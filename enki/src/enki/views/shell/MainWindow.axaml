@@ -366,7 +366,7 @@
               <TextBlock Text="{loc:Tr WebClip_Hint}" Classes="faint" TextWrapping="Wrap" />
 
               <Grid ColumnDefinitions="*,Auto,Auto">
-                <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,8,0"
+                <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
                         Command="{Binding WebClip.CancelCommand}">
                   <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
                 </Button>

@@ -153,6 +153,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - pruebas `ModuleProfileCatalogTests` y `HighContrastThemeTests`, guía `.docs/project-info/accesibilidad-y-alto-contraste.md` con el procedimiento de prueba con Orca, NVDA y VoiceOver (aún sin ejecutar) y `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` con la política de firma y notarización.
 
 #### CAMBIOS
+- ensanchar los popups de tareas de kanban (detalle y editor de tarjeta y de tarea) a 640-760 px y dar a las acciones secundarias del pie (`modal-action`), a cancelar y a las acciones principales la misma altura minima de 40 px
+- igualar a 18 px la separacion entre cancelar y la accion principal en los dialogos de nombre de tablero, confirmaciones, importacion de skills y captura web
 - corregir el estilo compartido `Button.ghost` para mostrar las acciones secundarias con contorno rectangular, espacio interior y foco visible; conservar su forma al desactivarlas y evitar el fondo de fluent pegado al texto
 - pulir los ajustes de inteligencia artificial y la cabecera del asistente: ayudas legibles, campos y acciones ordenados, modelo mas ancho, foco visible y popups de personalidad, ambito y esfuerzo adaptados a la ventana; mejorar evaluacion y confirmaciones con contenido desplazable y acciones accesibles
 - ajustar las acciones compactas de calendario, kanban, filtros y avisos para conservar el contorno sin desplazar el contenido ni perder el area pulsable
@@ -263,6 +265,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - alinear a la derecha las columnas de cifras que la nota no alinea y resaltar en negrita sobre gris la fila final de total en las tablas del pdf (`DocumentTableRules`), sin cambiar el texto de las celdas ni el png
 
 #### CORREGIDO
+- corregir el pie del detalle de tarjeta de kanban, cuyos botones se pegaban con el contenido estrecho, con separaciones fijas entre las acciones secundarias, cerrar y editar
 - corregir la alineacion vertical de iconos y etiquetas con `IconTextAlignment` y estilos comunes, adaptandola a la fuente activa, el tamaño y las lineas del texto sin compensaciones fijas
 - impedir que finalizar un turno vuelva a guardar una conversacion borrada del historial
 - corregir la prueba de enlaces de `KanbanViewUiTests` para renderizar los modales fuera del arbol visual del tablero
@@ -457,6 +460,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - `ModuleProfileCatalogTests` and `HighContrastThemeTests`, the `.docs/project-info/accesibilidad-y-alto-contraste.md` guide with the Orca, NVDA and VoiceOver test procedure (not yet run) and `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` with the signing and notarization policy.
 
 #### CHANGED
+- widen the Kanban task dialogs (card and task detail and editor) to 640-760 px and give secondary actions in dialog footers (`modal-action`), cancel and primary actions the same minimum height of 40 px
+- unify the gap between cancel and primary actions to 18 px in the board name, confirmation, skills import and web clip dialogs
 - fix the shared `Button.ghost` style so secondary actions have a rectangular outline, inner spacing and visible focus; preserve their shape when disabled and prevent fluent backgrounds from hugging the label
 - polish artificial intelligence settings and the assistant header: readable hints, organised fields and actions, wider model picker, visible focus and personality, scope and effort popups that fit the window; improve evaluation and confirmations with scrollable content and accessible actions
 - adjust compact actions in the calendar, kanban, filters and notifications so their outline stays intact without shifting content or reducing the hit area
@@ -566,6 +571,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - right-align figure columns the note leaves unaligned and highlight the final total row in bold on grey in pdf tables (`DocumentTableRules`), without changing the cell text or the png
 
 #### FIXED
+- fix the footer of the Kanban card detail dialog, whose buttons collided when the content was narrow, with fixed gaps between secondary actions, close and edit
 - fix vertical alignment of icons and labels with `IconTextAlignment` and shared styles, adapting it to the active font, size and text lines without fixed offsets
 - prevent turn completion from saving a conversation deleted from history again
 - fix the link test in `KanbanViewUiTests` to render dialogs outside the board visual tree

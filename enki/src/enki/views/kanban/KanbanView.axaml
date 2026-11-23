@@ -1760,8 +1760,8 @@
       <!-- ===================== Formulario emergente: crear / editar tarea ===================== -->
       <controls:ModalOverlayHost IsOpen="{Binding TaskEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
         <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-                MaxWidth="580" MaxHeight="720" DataContext="{Binding TaskEditor}" x:DataType="vm:PolarTaskEditorViewModel">
-          <Grid RowDefinitions="Auto,*,Auto" MinWidth="480">
+                MaxWidth="760" MaxHeight="720" DataContext="{Binding TaskEditor}" x:DataType="vm:PolarTaskEditorViewModel">
+          <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
 
             <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
               <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
@@ -2008,8 +2008,8 @@
            con accesos directos para completar, editar o eliminar sin tener que volver a la lista. -->
       <controls:ModalOverlayHost IsOpen="{Binding TaskDetail, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
         <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-                MaxWidth="500" MaxHeight="680" DataContext="{Binding TaskDetail}" x:DataType="vm:PolarTaskDetailViewModel">
-          <Grid RowDefinitions="Auto,*,Auto" MinWidth="420">
+                MaxWidth="760" MaxHeight="680" DataContext="{Binding TaskDetail}" x:DataType="vm:PolarTaskDetailViewModel">
+          <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
 
             <!-- Encabezado: lista de origen + bloqueo, botón de completar + título -->
             <StackPanel Grid.Row="0" Spacing="14" Margin="0,0,0,18">
@@ -2115,7 +2115,7 @@
 
             <!-- Acciones -->
             <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,18,0,0">
-              <Button Grid.Column="0" Classes="icon-btn icon-btn-danger" Width="30" Height="30"
+              <Button Grid.Column="0" Classes="icon-btn icon-btn-danger" Width="40" Height="40"
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).TaskManagement.DeleteTaskFromDetailCommand}"
                       ToolTip.Tip="{loc:Tr Kanban_Task_DeleteTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Task_DeleteTooltip}">
                 <mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" />
@@ -2139,8 +2139,8 @@
     <!-- ===================== Formulario emergente: crear / editar tarjeta (§7.10) ===================== -->
     <controls:ModalOverlayHost IsOpen="{Binding CardEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-              MaxWidth="480" MaxHeight="680" DataContext="{Binding CardEditor}" x:DataType="vm:KanbanCardEditorViewModel">
-        <Grid RowDefinitions="Auto,*,Auto" MinWidth="420">
+              MaxWidth="760" MaxHeight="680" DataContext="{Binding CardEditor}" x:DataType="vm:KanbanCardEditorViewModel">
+        <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
 
           <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
             <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
@@ -2622,12 +2622,12 @@
     <!-- ===================== Diálogo: detalle de tarjeta (solo lectura, salvo subtareas) ===================== -->
     <controls:ModalOverlayHost IsOpen="{Binding CardDetail, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-              MaxWidth="480" MaxHeight="640" DataContext="{Binding CardDetail}" x:DataType="vm:KanbanCardDetailViewModel">
-        <Grid RowDefinitions="Auto,*,Auto" MinWidth="420">
+              MaxWidth="760" MaxHeight="640" DataContext="{Binding CardDetail}" x:DataType="vm:KanbanCardDetailViewModel">
+        <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
 
           <!-- Encabezado: prioridad + fecha límite, título, descripción -->
           <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,18">
-            <Button Classes="ghost" Content="{loc:Tr Kanban_Multi_Move, Converter={StaticResource UpperCaseConverter}}"
+            <Button Classes="ghost modal-action" HorizontalAlignment="Left" Margin="0,0,0,6" Content="{loc:Tr Kanban_Multi_Move, Converter={StaticResource UpperCaseConverter}}"
                     IsVisible="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).MultipleBoardsEnabled}"
                     Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).MoveCardFromDetailCommand}" />
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -2775,9 +2775,9 @@
                aparecen al pasar el ratón por la tarjeta: este diálogo, al que se llega con un clic o con
                Enter desde el teclado, es la vía que no depende del hover. Eliminar va a la izquierda y
                separado del par cerrar/editar, para que no se pulse por inercia. -->
-          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,18,0,0">
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
-              <Button Classes="ghost" Padding="8,4" VerticalAlignment="Center"
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,22,0,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <Button Classes="ghost modal-action" VerticalAlignment="Center"
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).DeleteCardFromDetailCommand}"
                       ToolTip.Tip="{loc:Tr Kanban_Detail_DeleteTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Detail_DeleteTooltip}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
@@ -2791,7 +2791,7 @@
               <!-- Archivar/desarchivar viven aquí por el mismo motivo que editar y eliminar: en el tablero
                    solo se llega a ellas con el clic derecho, y este diálogo es la vía que no depende de
                    ningún gesto oculto. Solo una de las dos puede verse a la vez. -->
-              <Button Classes="ghost" Padding="8,4" VerticalAlignment="Center" IsVisible="{Binding CanArchive}"
+              <Button Classes="ghost modal-action" VerticalAlignment="Center" IsVisible="{Binding CanArchive}"
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).ArchiveCardFromDetailCommand}"
                       ToolTip.Tip="{loc:Tr Kanban_Detail_ArchiveTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Detail_ArchiveTooltip}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
@@ -2801,7 +2801,7 @@
                 </StackPanel>
               </Button>
 
-              <Button Classes="ghost" Padding="8,4" VerticalAlignment="Center" IsVisible="{Binding IsArchived}"
+              <Button Classes="ghost modal-action" VerticalAlignment="Center" IsVisible="{Binding IsArchived}"
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).UnarchiveCardFromDetailCommand}"
                       ToolTip.Tip="{loc:Tr Kanban_Detail_UnarchiveTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Detail_UnarchiveTooltip}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
@@ -2812,7 +2812,7 @@
               </Button>
             </StackPanel>
 
-            <Button Grid.Column="2" Classes="ghost modal-cancel" Margin="0,0,18,0"
+            <Button Grid.Column="2" Classes="ghost modal-cancel" Margin="24,0,12,0"
                     Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).CloseCardDetailCommand}">
               <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
@@ -3158,8 +3158,8 @@
           <TextBox x:Name="BoardNameBox" Text="{Binding BoardNameDraft}" MaxLength="80" AutomationProperties.Name="{loc:Tr Kanban_Multi_Name}" />
           <TextBlock Text="{Binding BoardError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">
-            <Button Classes="ghost modal-cancel" Margin="8,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelBoardNameEditorCommand}" />
-            <Button Classes="pill-primary" Margin="8,0,0,0" Content="{loc:Tr Common_Save, Converter={StaticResource UpperCaseConverter}}" Command="{Binding SaveBoardNameCommand}" />
+            <Button Classes="ghost modal-cancel" Margin="18,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelBoardNameEditorCommand}" />
+            <Button Classes="pill-primary" Margin="18,0,0,0" Content="{loc:Tr Common_Save, Converter={StaticResource UpperCaseConverter}}" Command="{Binding SaveBoardNameCommand}" />
           </WrapPanel>
         </StackPanel>
       </Border>
@@ -3172,8 +3172,8 @@
           <TextBlock Text="{loc:Tr Kanban_Multi_CannotDelete}" TextWrapping="Wrap" IsVisible="{Binding !CanDeleteCurrentBoard}" />
           <TextBlock Text="{Binding BoardError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">
-            <Button Classes="ghost modal-cancel" Margin="8,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelDeleteBoardCommand}" />
-            <Button Classes="pill-primary-danger" Margin="8,0,0,0" Content="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}" Command="{Binding DeleteBoardCommand}" IsEnabled="{Binding CanDeleteCurrentBoard}"/>
+            <Button Classes="ghost modal-cancel" Margin="18,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelDeleteBoardCommand}" />
+            <Button Classes="pill-primary-danger" Margin="18,0,0,0" Content="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}" Command="{Binding DeleteBoardCommand}" IsEnabled="{Binding CanDeleteCurrentBoard}"/>
           </WrapPanel>
         </StackPanel>
       </Border>
@@ -3199,8 +3199,8 @@
           <TextBlock Text="{loc:Tr Kanban_Multi_Unarchive}" IsVisible="{Binding MoveWillUnarchive}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding BoardError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">
-            <Button Classes="ghost modal-cancel" Margin="8,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelMoveCardCommand}" />
-            <Button Classes="pill-primary" Margin="8,0,0,0" Content="{loc:Tr Kanban_Multi_Move, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ConfirmMoveCardCommand}" />
+            <Button Classes="ghost modal-cancel" Margin="18,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelMoveCardCommand}" />
+            <Button Classes="pill-primary" Margin="18,0,0,0" Content="{loc:Tr Kanban_Multi_Move, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ConfirmMoveCardCommand}" />
           </WrapPanel>
         </StackPanel>
       </Border>
@@ -3210,9 +3210,9 @@
         <StackPanel Spacing="16">
           <TextBlock Text="{loc:Tr Kanban_Multi_Unsaved}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">
-            <Button Classes="ghost modal-cancel" Margin="8,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelBoardSwitchCommand}" />
-            <Button Classes="pill-primary" Margin="8,0,0,0" Content="{loc:Tr Kanban_Multi_Discard, Converter={StaticResource UpperCaseConverter}}" Command="{Binding DiscardAndSwitchBoardCommand}" />
-            <Button Classes="pill-primary" Margin="8,0,0,0" Content="{loc:Tr Common_Save, Converter={StaticResource UpperCaseConverter}}" Command="{Binding SaveAndSwitchBoardCommand}" />
+            <Button Classes="ghost modal-cancel" Margin="18,0,0,0" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelBoardSwitchCommand}" />
+            <Button Classes="pill-primary" Margin="18,0,0,0" Content="{loc:Tr Kanban_Multi_Discard, Converter={StaticResource UpperCaseConverter}}" Command="{Binding DiscardAndSwitchBoardCommand}" />
+            <Button Classes="pill-primary" Margin="18,0,0,0" Content="{loc:Tr Common_Save, Converter={StaticResource UpperCaseConverter}}" Command="{Binding SaveAndSwitchBoardCommand}" />
           </WrapPanel>
         </StackPanel>
       </Border>

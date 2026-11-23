@@ -300,7 +300,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Right">
-            <Button Grid.Column="0" Classes="ghost modal-cancel" Margin="0,0,10,0"
+            <Button Grid.Column="0" Classes="ghost modal-cancel" Margin="0,0,18,0"
                     Command="{Binding ResolveImportCancelCommand}">
               <TextBlock Text="{loc:Tr Skills_Cancel_Button, Converter={StaticResource UpperCaseConverter}}" />
             </Button>

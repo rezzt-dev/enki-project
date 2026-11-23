@@ -746,6 +746,18 @@
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
+  <!-- Acciones secundarias del pie de un diálogo (eliminar, archivar, mover…): misma altura, relleno y
+       contorno que cancelar y la acción principal, para que ningún botón del pie quede más bajo o
+       más estrecho que sus vecinos. -->
+  <Style Selector="Button.ghost.modal-action">
+    <Setter Property="Padding" Value="18,10" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+  <Style Selector="Border.modal-card Button.ghost.modal-cancel, Border.modal-card Button.ghost.modal-action, Border.modal-card Button.pill-primary, Border.modal-card Button.pill-primary-danger, Border.modal-card Button.pill">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
   <!-- ===================== Segmented control (RadioButton, GroupName) ===================== -->
   <Style Selector="RadioButton.segment">
     <Setter Property="Background" Value="Transparent" />
