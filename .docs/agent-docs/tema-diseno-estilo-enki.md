@@ -66,7 +66,7 @@ El acento es gris claro. La identidad de esta paleta no depende de introducir un
 
 Al seleccionar texto, el sistema utiliza el fondo de tinta `#EEEEEE` y el primer plano `#181818`. La misma relación permite que un botón principal tenga un relleno claro y un texto oscuro legible.
 
-El texto atenuado `#585858` tiene poco contraste sobre los fondos de esta paleta. Conviene reservarlo para información de menor énfasis y revisar su legibilidad según el tamaño y el contexto. La presencia del token no garantiza el cumplimiento de criterios de accesibilidad en todas sus combinaciones; una instrucción esencial, un error o el contenido principal requieren mayor contraste.
+El texto atenuado `#585858` tiene poco contraste sobre los fondos de esta paleta. `TextMutedBrush` se reserva para lo inactivo: placeholders, estados deshabilitados, días fuera del mes, tareas completadas e iconos decorativos de estados vacíos. Los metadatos informativos (fechas, contadores, rutas, ayudas breves) usan `TextFaintBrush`, un pincel derivado de `TextSecondaryColor` al 72 % de opacidad que no añade ninguna variable al formato CSS: con los temas predeterminados ronda 6:1 en oscuro y 4,5:1 en claro, y con esta paleta deriva de `#929292`. Una instrucción esencial, un error o el contenido principal requieren el texto principal o el secundario.
 
 ### 3.3. Estados semánticos
 
@@ -114,7 +114,8 @@ La aplicación distingue `DisplayFontFamily`, `InterfaceLabelFontFamily`, `Conte
 | `eyebrow` | 10,5 | Bold | 4 | Microetiqueta de contexto con `InterfaceLabelFontFamily` e `Ink40`. |
 | `section-title` | 12 | Bold | 1,5 | Encabezado de bloque. |
 | Texto de `nav-item` | 11,5 | Bold | 1,5 | Nombre de sección en la navegación principal. |
-| `faint` | 10,5 | Heredado | Heredado | Metadatos con `InterfaceLabelFontFamily` y `TextMutedBrush`. |
+| `faint` | 10,5 | Heredado | Heredado | Metadatos con `InterfaceLabelFontFamily` y `TextFaintBrush`. |
+| `result-count` | 10,5 | Heredado | 0,5 | Contador de resultados junto a la búsqueda de una cabecera, con `TextFaintBrush` y sin caja. |
 | `muted` | Heredado | Heredado | Heredado | Texto secundario mediante `TextSecondaryBrush`. |
 
 Son valores de los estilos globales; las vistas pueden redefinir tamaños para su contexto. El peso de `page-title` en la aplicación es `Bold`, aunque la referencia web describa titulares con peso 900. Los tamaños de la web no deben trasladarse a la aplicación como si ya fueran valores de Avalonia.
@@ -165,7 +166,9 @@ La franja superior reserva 44 unidades en la composición del shell. Los accesos
 
 ### 6.2. Área de trabajo y paneles secundarios
 
-El área principal cambia con la sección activa. Las páginas de resumen y gestión suelen comenzar con una microetiqueta, un título grande, una explicación y las acciones principales. El contenido aparece debajo en listas, retículas o paneles.
+El área principal cambia con la sección activa. Todas las páginas de sección comienzan con una microetiqueta, un título grande, una explicación y, debajo, la fila de acciones (alineada a la izquierda, con ajuste de línea y controles de 36 de alto). Ninguna sección coloca sus acciones a la derecha del titular. La microetiqueta nombra el grupo de la sección, no repite el título: *Espacio de trabajo* (Inicio), *Conocimiento* (Notas, Archivos, Sesiones, Etiquetas), *Organización* (Calendario, Kanban, Recordatorios, Hábitos), *Actividad* (Estadísticas, Notificaciones), *Inteligencia artificial* (Habilidades) y *Administración* (Papelera, Ajustes), con las claves `Nav_Group_*`. El contenido aparece debajo en listas, retículas o paneles; en Calendario la cabecera ocupa todo el ancho por encima del panel lateral y de la vista.
+
+Cuando una cabecera reúne varias acciones y una búsqueda (Notas, Archivos, Habilidades), se organiza en dos filas: primero las acciones, en un `WrapPanel` que pasa a otra línea si no caben, con el conmutador de vista alineado a la derecha; después el ámbito, la búsqueda (columna elástica con un máximo de 480) y el contador `result-count`. Los controles de estas filas miden 36 de alto. Así ningún control desaparece ni queda recortado al estrechar la ventana o al usar idiomas con etiquetas largas.
 
 Las superficies de edición y conversación priorizan el espacio útil: pestañas, barras de herramientas, árbol o historial y documento activo sustituyen a una portada de tarjetas cuando corresponde.
 

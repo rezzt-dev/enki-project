@@ -248,7 +248,7 @@
     <value>Búsqueda</value>
   </data>
   <data name="Calendar_Sidebar_SearchPlaceholder" xml:space="preserve">
-    <value>Buscar eventos...</value>
+    <value>Buscar eventos…</value>
   </data>
   <data name="Calendar_Sidebar_TagsHeader" xml:space="preserve">
     <value>Etiquetas</value>
@@ -332,7 +332,7 @@
     <value>Nueva nota desde plantilla</value>
   </data>
   <data name="CommandPalette_Action_OpenCommunitySkills" xml:space="preserve">
-    <value>Abrir Skills de la comunidad</value>
+    <value>Abrir Habilidades de la comunidad</value>
   </data>
   <data name="CommandPalette_Action_OpenDailyConsistency" xml:space="preserve">
     <value>Constancia de la nota diaria</value>
@@ -359,7 +359,7 @@
     <value>Abrir carpeta del almacén</value>
   </data>
   <data name="CommandPalette_Action_QuickNewNote" xml:space="preserve">
-    <value>Nota nueva</value>
+    <value>Nueva nota</value>
   </data>
   <data name="CommandPalette_Action_SyncPolarNow" xml:space="preserve">
     <value>Sincronizar Polar ahora</value>
@@ -521,7 +521,7 @@
     <value>Tiene subtareas</value>
   </data>
   <data name="Dashboard_NewNote" xml:space="preserve">
-    <value>Nota nueva</value>
+    <value>Nueva nota</value>
   </data>
   <data name="Dashboard_QuickAccess_Calendar_Subtitle" xml:space="preserve">
     <value>Ver mi agenda</value>
@@ -596,7 +596,7 @@
     <value>Un resumen de mis notas, tareas y actividad</value>
   </data>
   <data name="Dashboard_Title" xml:space="preserve">
-    <value>Dashboard</value>
+    <value>Inicio</value>
   </data>
   <data name="Dashboard_Today_EmptyState" xml:space="preserve">
     <value>Nada programado para hoy</value>
@@ -1435,10 +1435,10 @@
     <value>Tablero eliminado.</value>
   </data>
   <data name="Kanban_Multi_Description" xml:space="preserve">
-    <value>Activa la gestión de varios tableros locales: cada uno con sus columnas y tarjetas, todos dentro de este vault.</value>
+    <value>Activa la gestión de varios tableros locales: cada uno con sus columnas y tarjetas, todos dentro de este almacén.</value>
   </data>
   <data name="Kanban_Multi_DisableBlocked" xml:space="preserve">
-    <value>No se puede desactivar: este vault ya guarda más de un tablero.</value>
+    <value>No se puede desactivar: este almacén ya guarda más de un tablero.</value>
   </data>
   <data name="Kanban_Multi_Discard" xml:space="preserve">
     <value>Descartar y cambiar</value>
@@ -1480,7 +1480,7 @@
     <value>Ver tablero destino</value>
   </data>
   <data name="Kanban_Multi_Recovered" xml:space="preserve">
-    <value>Se activó la gestión de varios tableros: este vault ya guarda más de uno.</value>
+    <value>Se activó la gestión de varios tableros: este almacén ya guarda más de uno.</value>
   </data>
   <data name="Kanban_Multi_Rename" xml:space="preserve">
     <value>Renombrar</value>
@@ -1504,7 +1504,7 @@
     <value>Tienes cambios sin guardar en la tarjeta que estás editando.</value>
   </data>
   <data name="Kanban_Multi_VaultScope" xml:space="preserve">
-    <value>Los tableros viven en este vault: cambiar de vault cambia el juego entero.</value>
+    <value>Los tableros viven en este almacén: cambiar de almacén cambia el juego entero.</value>
   </data>
   <data name="Kanban_NotePicker_NoResults" xml:space="preserve">
     <value>Sin resultados</value>
@@ -1771,7 +1771,7 @@
     <value>Calendario</value>
   </data>
   <data name="Nav_Dashboard" xml:space="preserve">
-    <value>Dashboard</value>
+    <value>Inicio</value>
   </data>
   <data name="Nav_Documents" xml:space="preserve">
     <value>Notas</value>
@@ -1933,7 +1933,7 @@
     <value>Mostrar en el explorador de archivos</value>
   </data>
   <data name="Notes_SearchPlaceholder" xml:space="preserve">
-    <value>Buscar notas</value>
+    <value>Buscar notas…</value>
   </data>
   <data name="Notes_Templates_Button" xml:space="preserve">
     <value>Desde plantilla</value>
@@ -1954,7 +1954,7 @@
     <value>Editar plantilla</value>
   </data>
   <data name="Notes_Templates_Empty_Message" xml:space="preserve">
-    <value>Una plantilla es un archivo Markdown de .enki/templates, dentro del vault. Crea una para reutilizar la misma estructura en varias notas.</value>
+    <value>Una plantilla es un archivo Markdown de .enki/templates, dentro del almacén. Crea una para reutilizar la misma estructura en varias notas.</value>
   </data>
   <data name="Notes_Templates_Empty_Title" xml:space="preserve">
     <value>Aún no hay plantillas</value>
@@ -2053,13 +2053,13 @@
     <value>«{0}» no es una dirección web. Enki solo abre enlaces http, https y mailto, para que una nota escrita por otra persona no pueda lanzar nada en tu equipo.</value>
   </data>
   <data name="Notification_NoteLinkBlocked_OutsideVault" xml:space="preserve">
-    <value>«{0}» apunta fuera de tu vault. Enki solo abre archivos locales que vivan dentro de él.</value>
+    <value>«{0}» apunta fuera de tu almacén. Enki solo abre archivos locales que vivan dentro de él.</value>
   </data>
   <data name="Notification_NoteLinkBlocked_Executable" xml:space="preserve">
     <value>«{0}» es un archivo ejecutable. Enki nunca abre uno desde una nota.</value>
   </data>
   <data name="Notification_NoteLinkBlocked_Missing" xml:space="preserve">
-    <value>«{0}» no existe en tu vault. El enlace está roto.</value>
+    <value>«{0}» no existe en tu almacén. El enlace está roto.</value>
   </data>
   <data name="Notification_OpenLink" xml:space="preserve">
     <value>Abrir</value>
@@ -2251,7 +2251,7 @@
     <value>Ya hay una sincronización en curso — inténtalo de nuevo en unos segundos.</value>
   </data>
   <data name="Polar_Sync_Error_Forbidden" xml:space="preserve">
-    <value>No tenéis permiso para acceder a este recurso de Polar.</value>
+    <value>No tienes permiso para acceder a este recurso de Polar.</value>
   </data>
   <data name="Polar_Sync_Error_NoConnection" xml:space="preserve">
     <value>No se ha podido contactar con Polar. Comprobar mi conexión a internet.</value>
@@ -2380,7 +2380,7 @@
     <value>Borrar todo</value>
   </data>
   <data name="Reminders_ClearAllModal_Message" xml:space="preserve">
-    <value>¿Estáis seguros de que queréis borrar todos los recordatorios? Esta acción no se puede deshacer.</value>
+    <value>¿Seguro que quieres borrar todos los recordatorios? Esta acción no se puede deshacer.</value>
   </data>
   <data name="Reminders_ClearAllModal_Title" xml:space="preserve">
     <value>Borrar todos los recordatorios</value>
@@ -2398,7 +2398,7 @@
     <value>Cambiar estado completado</value>
   </data>
   <data name="Reminders_Editor_DescriptionPlaceholder" xml:space="preserve">
-    <value>Añadir una descripción...</value>
+    <value>Añadir una descripción…</value>
   </data>
   <data name="Reminders_Editor_Eyebrow" xml:space="preserve">
     <value>Recordatorio</value>
@@ -2446,7 +2446,7 @@
     <value>Recordatorios</value>
   </data>
   <data name="Reminders_MarkAllReadButton" xml:space="preserve">
-    <value>Marcar todo como leído</value>
+    <value>Marcar todo como visto</value>
   </data>
   <data name="Reminders_NewButton" xml:space="preserve">
     <value>Nuevo recordatorio</value>
@@ -2506,7 +2506,7 @@
     <value>Confirmar contraseña</value>
   </data>
   <data name="Sessions_CreateDialog_PasswordTooShort" xml:space="preserve">
-    <value>Usa al menos 12 caracteres. Una copia del vault se puede atacar sin conexión y sin límite de intentos: una contraseña larga es lo único que la protege.</value>
+    <value>Usa al menos 12 caracteres. Una copia del almacén se puede atacar sin conexión y sin límite de intentos: una contraseña larga es lo único que la protege.</value>
   </data>
   <data name="Sessions_CreateDialog_ProtectToggleLabel" xml:space="preserve">
     <value>Proteger con contraseña</value>
@@ -2728,7 +2728,7 @@
     <value>Los datos de cifrado de esta sesión no se pueden leer: el archivo que los guarda está dañado. Restaura la sesión desde una copia de seguridad; así no hay contraseña ni código de recuperación que la abra.</value>
   </data>
   <data name="Sessions_VaultOptionLabel" xml:space="preserve">
-    <value>Bóveda</value>
+    <value>Almacén</value>
   </data>
   <data name="Settings_About_Description" xml:space="preserve">
     <value>Información sobre la versión, los módulos y la privacidad.</value>
@@ -2851,7 +2851,7 @@
     <value>Mi cuenta Polar está conectada. Las tareas se sincronizarán automáticamente cuando Enki esté en línea.</value>
   </data>
   <data name="Settings_Account_LinkingButton" xml:space="preserve">
-    <value>Vinculando...</value>
+    <value>Vinculando…</value>
   </data>
   <data name="Settings_Account_Management_Description" xml:space="preserve">
     <value>Revisar o eliminar mi cuenta vinculada y los datos de sincronización locales.</value>
@@ -2884,7 +2884,7 @@
     <value>Sincronización</value>
   </data>
   <data name="Settings_Account_SyncingButton" xml:space="preserve">
-    <value>Sincronizando...</value>
+    <value>Sincronizando…</value>
   </data>
   <data name="Settings_Account_TaskManagement_Title" xml:space="preserve">
     <value>Gestión de tareas</value>
@@ -3184,7 +3184,7 @@
     <value>Horario laboral</value>
   </data>
   <data name="Settings_DangerZone_ResetDialog_Message" xml:space="preserve">
-    <value>Esto restablecerá todos los ajustes a sus valores predeterminados. No se eliminarán mis notas, tareas ni datos de la bóveda.</value>
+    <value>Esto restablecerá todos los ajustes a sus valores predeterminados. No se eliminarán mis notas, tareas ni datos del almacén.</value>
   </data>
   <data name="Settings_DangerZone_ResetDialog_Title" xml:space="preserve">
     <value>¿Restablecer ajustes?</value>
@@ -3277,7 +3277,7 @@
     <value>Números de línea</value>
   </data>
   <data name="Settings_Editor_RemoteImages_Description" xml:space="preserve">
-    <value>Descargar y mostrar las imágenes escritas con una dirección http(s). Las imágenes guardadas en el vault se muestran siempre.</value>
+    <value>Descargar y mostrar las imágenes escritas con una dirección http(s). Las imágenes guardadas en el almacén se muestran siempre.</value>
   </data>
   <data name="Settings_Editor_RemoteImages_Label" xml:space="preserve">
     <value>Imágenes remotas</value>
@@ -3307,7 +3307,7 @@
     <value>Plantilla de la nota diaria</value>
   </data>
   <data name="Settings_Editor_Templates_Description" xml:space="preserve">
-    <value>Las plantillas viven en .enki/templates, dentro del vault: cada archivo Markdown de ahí es una estructura reutilizable para notas nuevas.</value>
+    <value>Las plantillas viven en .enki/templates, dentro del almacén: cada archivo Markdown de ahí es una estructura reutilizable para notas nuevas.</value>
   </data>
   <data name="Settings_Editor_Templates_None" xml:space="preserve">
     <value>Sin plantilla</value>
@@ -3343,7 +3343,7 @@
     <value>Ajuste de línea</value>
   </data>
   <data name="Settings_General_ChangeVaultFolder_DialogTitle" xml:space="preserve">
-    <value>Seleccionar nueva carpeta de bóveda</value>
+    <value>Seleccionar nueva carpeta del almacén</value>
   </data>
   <data name="Settings_General_DangerZone_BackupCreatedMessage" xml:space="preserve">
     <value>Copia de seguridad creada en {0}</value>
@@ -3352,7 +3352,7 @@
     <value>Copia de seguridad creada</value>
   </data>
   <data name="Settings_General_DangerZone_BackupDialogTitle" xml:space="preserve">
-    <value>Guardar copia de seguridad de la bóveda</value>
+    <value>Guardar copia de seguridad del almacén</value>
   </data>
   <data name="Settings_General_DangerZone_BackupFailedTitle" xml:space="preserve">
     <value>Error en la copia de seguridad</value>
@@ -3433,13 +3433,13 @@
     <value>Archivos ZIP</value>
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Description" xml:space="preserve">
-    <value>Mostrar la barra de desplazamiento en el panel lateral del Dashboard.</value>
+    <value>Mostrar la barra de desplazamiento en la página de Inicio.</value>
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Label" xml:space="preserve">
     <value>Mostrar barra de desplazamiento</value>
   </data>
   <data name="Settings_General_Dashboard_Title" xml:space="preserve">
-    <value>Dashboard</value>
+    <value>Inicio</value>
   </data>
   <data name="Settings_General_Description" xml:space="preserve">
     <value>Ubicación del almacén, página de inicio y comportamiento general.</value>
@@ -3514,7 +3514,7 @@
     <value>CALENDARIO</value>
   </data>
   <data name="Settings_General_Startup_Dashboard" xml:space="preserve">
-    <value>DASHBOARD</value>
+    <value>INICIO</value>
   </data>
   <data name="Settings_General_Startup_Description" xml:space="preserve">
     <value>Elegir la página que abre Enki al iniciarse.</value>
@@ -3592,7 +3592,7 @@
     <value>Atajos de teclado</value>
   </data>
   <data name="Settings_Nav_Skills" xml:space="preserve">
-    <value>Skills de IA</value>
+    <value>Habilidades de IA</value>
   </data>
   <data name="Settings_Nav_Title" xml:space="preserve">
     <value>Ajustes</value>
@@ -4075,7 +4075,7 @@
     <value>Habilidades</value>
   </data>
   <data name="Skills_ImportConflict_Message" xml:space="preserve">
-    <value>Ya existe una habilidad con este nombre. ¿Qué queréis hacer?</value>
+    <value>Ya existe una habilidad con este nombre. ¿Qué quieres hacer?</value>
   </data>
   <data name="Skills_ImportConflict_OverwriteButton" xml:space="preserve">
     <value>Sobrescribir</value>
@@ -4186,7 +4186,7 @@
     <value>Se han omitido algunas habilidades</value>
   </data>
   <data name="Skills_Page_StaticNotice" xml:space="preserve">
-    <value>Son plantillas de prompt estáticas para usar con un asistente de IA externo — Enki no incluye ni se conecta a ningún motor de IA por sí misma.</value>
+    <value>Son instrucciones reutilizables en Markdown: el asistente de Enki puede seguir una en un chat, y también puedes instalarlas para Claude Code, Codex o Gemini CLI.</value>
   </data>
   <data name="Skills_Page_Subtitle" xml:space="preserve">
     <value>Gestionar las habilidades disponibles para mi asistente.</value>
@@ -4428,7 +4428,7 @@ Variables: {{date}} y {{time}} para el momento de creación, {{weekday}}, {{mont
     <value>Papelera vaciada</value>
   </data>
   <data name="Trash_PageSubtitle" xml:space="preserve">
-    <value>Los elementos eliminados permanecen aquí hasta que los restauréis o los eliminéis de forma permanente.</value>
+    <value>Los elementos eliminados permanecen aquí hasta que los restaures o los elimines de forma permanente.</value>
   </data>
   <data name="Trash_PageTitle" xml:space="preserve">
     <value>Papelera</value>
@@ -4479,7 +4479,7 @@ Variables: {{date}} y {{time}} para el momento de creación, {{weekday}}, {{mont
     <value>Crear almacén nuevo</value>
   </data>
   <data name="VaultSetup_Error_AccessDenied" xml:space="preserve">
-    <value>No tenéis permiso para usar esa carpeta.</value>
+    <value>No tienes permiso para usar esa carpeta.</value>
   </data>
   <data name="VaultSetup_Error_Generic" xml:space="preserve">
     <value>No se ha podido usar esa carpeta: {0}</value>
@@ -4554,7 +4554,7 @@ A disfrutar escribiendo.</value>
     <value>Ha fallado una operación del almacén</value>
   </data>
   <data name="Notification_SkillSaveFailed_Title" xml:space="preserve">
-    <value>No se ha podido guardar la skill</value>
+    <value>No se ha podido guardar la habilidad</value>
   </data>
   <data name="Notification_SkillSaveFailed_Message" xml:space="preserve">
     <value>"{0}" no se ha guardado: {1} Enki seguirá intentándolo automáticamente.</value>
@@ -4566,10 +4566,10 @@ A disfrutar escribiendo.</value>
     <value>El archivo settings.json estaba corrupto, así que Enki ha restablecido mis ajustes a los valores por defecto, incluido el vínculo con la cuenta Polar si estaba vinculada. Mis ajustes anteriores siguen en el disco.</value>
   </data>
   <data name="Notification_VaultSettingsCorrupt_Title" xml:space="preserve">
-    <value>No se han podido leer los ajustes del vault</value>
+    <value>No se han podido leer los ajustes del almacén</value>
   </data>
   <data name="Notification_VaultSettingsCorrupt_Message" xml:space="preserve">
-    <value>Los ajustes del vault estaban corruptos y se han restablecido. El archivo original se ha conservado en: {0}</value>
+    <value>Los ajustes del almacén estaban corruptos y se han restablecido. El archivo original se ha conservado en: {0}</value>
   </data>
   <data name="Notification_NotificationsCorrupt_Title" xml:space="preserve">
     <value>No se ha podido leer el registro de notificaciones</value>
@@ -4686,7 +4686,7 @@ A disfrutar escribiendo.</value>
     <value>Mis temas</value>
   </data>
   <data name="Settings_Nav_Dashboard" xml:space="preserve">
-    <value>Dashboard</value>
+    <value>Inicio</value>
   </data>
   <data name="Settings_Dashboard_Title" xml:space="preserve">
     <value>Diseño del panel</value>
@@ -4917,7 +4917,7 @@ A disfrutar escribiendo.</value>
     <value>Crear hábito</value>
   </data>
   <data name="Statistics_Eyebrow" xml:space="preserve">
-    <value>Insights</value>
+    <value>Análisis</value>
   </data>
   <data name="Statistics_Title" xml:space="preserve">
     <value>Estadísticas</value>
@@ -5088,7 +5088,7 @@ A disfrutar escribiendo.</value>
     <value>Un año de actividad</value>
   </data>
   <data name="Statistics_Chart_Growth" xml:space="preserve">
-    <value>Crecimiento del vault</value>
+    <value>Crecimiento del almacén</value>
   </data>
   <data name="Statistics_Chart_Priorities" xml:space="preserve">
     <value>Prioridad de las tareas</value>
@@ -5133,7 +5133,7 @@ A disfrutar escribiendo.</value>
     <value>Cada día de los últimos doce meses</value>
   </data>
   <data name="Statistics_Caption_Growth" xml:space="preserve">
-    <value>Notas totales del vault a lo largo del tiempo</value>
+    <value>Notas totales del almacén a lo largo del tiempo</value>
   </data>
   <data name="Statistics_Caption_NoteLengths" xml:space="preserve">
     <value>Cuántas notas caen en cada tramo de palabras</value>
@@ -5211,7 +5211,7 @@ A disfrutar escribiendo.</value>
     <value>Recurrentes</value>
   </data>
   <data name="Statistics_Tile_PerActiveDay" xml:space="preserve">
-    <value>Por día activo</value>
+    <value>por día activo</value>
   </data>
   <data name="Statistics_Unit_Days" xml:space="preserve">
     <value>días</value>
@@ -5232,13 +5232,13 @@ A disfrutar escribiendo.</value>
     <value>Etiqueta mis notas para ver en qué temas me apoyo más.</value>
   </data>
   <data name="Statistics_Empty_Files" xml:space="preserve">
-    <value>Añade archivos al vault para ver cómo se reparte mi almacén.</value>
+    <value>Añade archivos al almacén para ver cómo se reparte mi almacén.</value>
   </data>
   <data name="Statistics_Empty_PunchCard" xml:space="preserve">
     <value>Todavía no hay marcas de tiempo suficientes para dibujar mi ritmo.</value>
   </data>
   <data name="Statistics_Footnote" xml:space="preserve">
-    <value>La actividad sale de las fechas de creación y modificación de las notas, del momento en que se completó cada tarea y de las marcas de hábitos — el vault no guarda un historial de ediciones aparte.</value>
+    <value>La actividad sale de las fechas de creación y modificación de las notas, del momento en que se completó cada tarea y de las marcas de hábitos — el almacén no guarda un historial de ediciones aparte.</value>
   </data>
   <data name="Statistics_Section_Collapse" xml:space="preserve">
     <value>Plegar sección</value>
@@ -5316,7 +5316,7 @@ A disfrutar escribiendo.</value>
     <value>Carpeta nueva</value>
   </data>
   <data name="Skills_Error_FolderHasDefault" xml:space="preserve">
-    <value>Esta carpeta contiene la skill del sistema «{0}», que no se puede eliminar. Sácala de la carpeta primero.</value>
+    <value>Esta carpeta contiene la habilidad del sistema «{0}», que no se puede eliminar. Sácala de la carpeta primero.</value>
   </data>
   <data name="Skills_Error_FolderIntoItself" xml:space="preserve">
     <value>Una carpeta no se puede mover dentro de sí misma.</value>
@@ -5340,7 +5340,7 @@ A disfrutar escribiendo.</value>
     <value>Nueva carpeta</value>
   </data>
   <data name="Skills_NewFolder_Tooltip" xml:space="preserve">
-    <value>Crear una carpeta para agrupar skills por tema</value>
+    <value>Crear una carpeta para agrupar habilidades por tema</value>
   </data>
   <data name="Skills_CreateSubfolderMenuItem" xml:space="preserve">
     <value>Nueva subcarpeta</value>
@@ -5358,13 +5358,13 @@ A disfrutar escribiendo.</value>
     <value>Se eliminará la carpeta y todo lo que contiene.</value>
   </data>
   <data name="Skills_DeleteFolderModal_Warning" xml:space="preserve">
-    <value>La biblioteca de skills no tiene papelera, así que esto no se puede deshacer.</value>
+    <value>La biblioteca de habilidades no tiene papelera, así que esto no se puede deshacer.</value>
   </data>
   <data name="Skills_FolderEmpty_Title" xml:space="preserve">
     <value>Esta carpeta está vacía</value>
   </data>
   <data name="Skills_FolderEmpty_Description" xml:space="preserve">
-    <value>Arrastra aquí skills de otra carpeta, importa nuevas o crea una subcarpeta.</value>
+    <value>Arrastra aquí habilidades de otra carpeta, importa nuevas o crea una subcarpeta.</value>
   </data>
   <data name="Skills_UpOneLevel" xml:space="preserve">
     <value>Subir un nivel</value>
@@ -5376,7 +5376,7 @@ A disfrutar escribiendo.</value>
     <value>Explorador: panel de carpetas y rejilla de tarjetas</value>
   </data>
   <data name="Skills_Nav_Tree" xml:space="preserve">
-    <value>Árbol: carpetas y skills en un mismo panel</value>
+    <value>Árbol: carpetas y habilidades en un mismo panel</value>
   </data>
   <data name="Skills_Tree_Browse_Tooltip" xml:space="preserve">
     <value>Recorrer la biblioteca</value>
@@ -5391,16 +5391,16 @@ A disfrutar escribiendo.</value>
     <value>Contraer todas las carpetas</value>
   </data>
   <data name="Skills_Tree_SearchPlaceholder" xml:space="preserve">
-    <value>Buscar en toda la biblioteca</value>
+    <value>Buscar en toda la biblioteca…</value>
   </data>
   <data name="Skills_Tree_EmptyTree" xml:space="preserve">
-    <value>Todavía no hay skills. Importa una o crea una carpeta para empezar.</value>
+    <value>Todavía no hay habilidades. Importa una o crea una carpeta para empezar.</value>
   </data>
   <data name="Skills_Tree_SearchEmpty" xml:space="preserve">
-    <value>Ninguna skill coincide con esa búsqueda.</value>
+    <value>Ninguna habilidad coincide con esa búsqueda.</value>
   </data>
   <data name="Skills_Tree_NoSelection" xml:space="preserve">
-    <value>Elige una skill del panel para ver qué hace.</value>
+    <value>Elige una habilidad del panel para ver qué hace.</value>
   </data>
   <data name="Skills_Detail_Location_Label" xml:space="preserve">
     <value>Ubicación</value>
@@ -5439,7 +5439,7 @@ A disfrutar escribiendo.</value>
     <value>Contraer todas las carpetas</value>
   </data>
   <data name="Files_Tree_SearchPlaceholder" xml:space="preserve">
-    <value>Buscar archivos aquí</value>
+    <value>Buscar archivos aquí…</value>
   </data>
   <data name="Files_Tree_EmptyTree" xml:space="preserve">
     <value>Todavía no hay archivos ni carpetas. Importa un archivo o crea una carpeta para empezar.</value>
@@ -5517,7 +5517,7 @@ A disfrutar escribiendo.</value>
     <value>Mostrar el filtro por etiquetas</value>
   </data>
   <data name="Settings_Appearance_KanbanTags_Description" xml:space="preserve">
-    <value>Oculta la fila de etiquetas del tablero para despejarlo. Cuando pase de una línea, se ven hasta cinco y podéis desplegar el resto.</value>
+    <value>Oculta la fila de etiquetas del tablero para despejarlo. Cuando pase de una línea, se ven hasta cinco y puedes desplegar el resto.</value>
   </data>
   <data name="Settings_Appearance_KanbanToolbar_Title" xml:space="preserve">
     <value>Botones de la barra</value>
@@ -5775,7 +5775,7 @@ A disfrutar escribiendo.</value>
     <value>Gestiona las etiquetas de Notas, Kanban y Polar desde el mismo lugar.</value>
   </data>
   <data name="TagManager_Search" xml:space="preserve">
-    <value>Buscar etiquetas</value>
+    <value>Buscar etiquetas…</value>
   </data>
   <data name="TagManager_Merge" xml:space="preserve">
     <value>Fusionar seleccionadas</value>
@@ -5799,7 +5799,7 @@ A disfrutar escribiendo.</value>
     <value>Eliminar</value>
   </data>
   <data name="TagManager_Empty" xml:space="preserve">
-    <value>Aún no hay etiquetas en este vault.</value>
+    <value>Aún no hay etiquetas en este almacén.</value>
   </data>
   <data name="TagManager_NoResults" xml:space="preserve">
     <value>No hay etiquetas que coincidan con la búsqueda.</value>
@@ -5880,13 +5880,13 @@ A disfrutar escribiendo.</value>
     <value>No se pudieron actualizar las etiquetas</value>
   </data>
   <data name="TagManager_Error_Message" xml:space="preserve">
-    <value>Comprueba que el vault se puede escribir y vuelve a intentarlo.</value>
+    <value>Comprueba que el almacén se puede escribir y vuelve a intentarlo.</value>
   </data>
   <data name="TagManager_NameRules" xml:space="preserve">
     <value>Usa un nombre sin comas, corchetes ni saltos de línea.</value>
   </data>
   <data name="Sessions_Graph_GlobalTitle" xml:space="preserve">
-    <value>Grafo global del vault</value>
+    <value>Grafo global del almacén</value>
   </data>
   <data name="Sessions_Graph_Explore" xml:space="preserve">
     <value>Explorar</value>
@@ -5931,17 +5931,17 @@ A disfrutar escribiendo.</value>
     <value>Huérfanas: {0} · Enlaces entre sesiones: {1} · Grupos: {2}</value>
   </data>
   <data name="Sessions_Graph_AccessibleScope" xml:space="preserve">
-    <value>Totales del vault accesible. Las sesiones bloqueadas no se incluyen.</value>
+    <value>Totales del almacén accesible. Las sesiones bloqueadas no se incluyen.</value>
   </data>
   <data name="Settings_General_DangerZone_RestoreBackupButton" xml:space="preserve"><value>Restaurar copia</value></data>
   <data name="Settings_General_DangerZone_RestoreDialogTitle" xml:space="preserve"><value>Seleccionar copia de seguridad</value></data>
-  <data name="Settings_General_DangerZone_RestoreFolderDialogTitle" xml:space="preserve"><value>Seleccionar dónde crear el vault restaurado</value></data>
+  <data name="Settings_General_DangerZone_RestoreFolderDialogTitle" xml:space="preserve"><value>Seleccionar dónde crear el almacén restaurado</value></data>
   <data name="Settings_General_DangerZone_RestoreCompletedTitle" xml:space="preserve"><value>Copia restaurada</value></data>
-  <data name="Settings_General_DangerZone_RestoreCompletedMessage" xml:space="preserve"><value>El vault restaurado está activo en {0}.</value></data>
+  <data name="Settings_General_DangerZone_RestoreCompletedMessage" xml:space="preserve"><value>El almacén restaurado está activo en {0}.</value></data>
   <data name="Settings_General_DangerZone_RestoreFailedTitle" xml:space="preserve"><value>No se pudo restaurar la copia</value></data>
   <data name="Settings_General_DangerZone_RestoreInvalidMessage" xml:space="preserve"><value>El archivo no es una copia válida de Enki o contiene rutas no seguras.</value></data>
   <data name="Settings_RestoreDialog_Title" xml:space="preserve"><value>Restaurar copia de seguridad</value></data>
-  <data name="Settings_RestoreDialog_Message" xml:space="preserve"><value>Se cambiará el vault activo por una copia restaurada en una carpeta nueva. El vault actual no se modificará. ¿Quieres continuar?</value></data>
+  <data name="Settings_RestoreDialog_Message" xml:space="preserve"><value>Se cambiará el almacén activo por una copia restaurada en una carpeta nueva. El almacén actual no se modificará. ¿Quieres continuar?</value></data>
   <data name="Startup_Error_Title" xml:space="preserve"><value>Enki no ha podido iniciar</value></data>
   <data name="Startup_Error_Message" xml:space="preserve"><value>Se ha registrado el error. Revisa los archivos de diagnóstico en:&#10;{0}</value></data>
   <data name="Startup_Error_LogUnavailable" xml:space="preserve"><value>ruta de log no disponible</value></data>
@@ -5957,7 +5957,7 @@ A disfrutar escribiendo.</value>
   <data name="Editor_External_Badge" xml:space="preserve"><value>Conflicto</value></data>
   <data name="Editor_External_Badge_Tooltip" xml:space="preserve"><value>Hay un cambio externo sin resolver: el autoguardado de esta nota está en pausa. Pulsa para decidir.</value></data>
   <data name="Editor_External_Deleted_Title" xml:space="preserve"><value>Nota borrada fuera de Enki</value></data>
-  <data name="Editor_External_Deleted_Message" xml:space="preserve"><value>«{0}» ya no existe en el vault. Lo que hay en pantalla sigue aquí y no se ha perdido.</value></data>
+  <data name="Editor_External_Deleted_Message" xml:space="preserve"><value>«{0}» ya no existe en el almacén. Lo que hay en pantalla sigue aquí y no se ha perdido.</value></data>
   <data name="Editor_External_Deleted_Hint" xml:space="preserve"><value>Puedes guardarlo como nota nueva en la misma carpeta, o descartarlo y cerrar la pestaña.</value></data>
   <data name="Editor_External_Deleted_SaveAsNew" xml:space="preserve"><value>Guardar como nota nueva</value></data>
   <data name="Editor_External_Deleted_Discard" xml:space="preserve"><value>Descartar y cerrar</value></data>
@@ -5968,14 +5968,14 @@ A disfrutar escribiendo.</value>
   <data name="Notification_NoteRenamedExternally_Title" xml:space="preserve"><value>Nota movida desde fuera</value></data>
   <data name="Notification_NoteRenamedExternally_Message" xml:space="preserve"><value>La pestaña sigue a «{0}» en su nueva ruta.</value></data>
   <data name="Notification_NoteDeletedExternally_Title" xml:space="preserve"><value>Nota borrada desde fuera</value></data>
-  <data name="Notification_NoteDeletedExternally_Message" xml:space="preserve"><value>«{0}» ya no está en el vault. Su contenido sigue en pantalla y el autoguardado está en pausa.</value></data>
+  <data name="Notification_NoteDeletedExternally_Message" xml:space="preserve"><value>«{0}» ya no está en el almacén. Su contenido sigue en pantalla y el autoguardado está en pausa.</value></data>
   <data name="Notification_NoteConflictKeptMine_Title" xml:space="preserve"><value>Se conservó tu versión</value></data>
   <data name="Notification_NoteConflictKeptMine_Message" xml:space="preserve"><value>La versión de disco de «{0}» quedó guardada en el historial por si la necesitas.</value></data>
   <data name="Notification_NoteConflictLoadedFromDisk_Title" xml:space="preserve"><value>Se cargó la versión de disco</value></data>
   <data name="Notification_NoteConflictLoadedFromDisk_Message" xml:space="preserve"><value>Tu versión de «{0}» quedó guardada en el historial por si la necesitas.</value></data>
   <data name="Notification_NoteRecreatedAfterDelete_Title" xml:space="preserve"><value>Nota guardada de nuevo</value></data>
   <data name="Notification_NoteRecreatedAfterDelete_Message" xml:space="preserve"><value>«{0}» se ha vuelto a crear con el contenido que tenías en pantalla.</value></data>
-  <data name="Settings_Editor_WatchExternal_Label" xml:space="preserve"><value>Vigilar cambios externos en el vault</value></data>
+  <data name="Settings_Editor_WatchExternal_Label" xml:space="preserve"><value>Vigilar cambios externos en el almacén</value></data>
   <data name="Settings_Editor_WatchExternal_Description" xml:space="preserve"><value>Detecta lo que otros programas (Syncthing, Dropbox, otro editor) escriban en las notas que tengas abiertas. Aunque esté apagado, un guardado nunca pisa un cambio hecho fuera de Enki.</value></data>
   <data name="Settings_Editor_AutoReloadExternal_Label" xml:space="preserve"><value>Recargar automáticamente si no hay cambios locales</value></data>
   <data name="Settings_Editor_AutoReloadExternal_Description" xml:space="preserve"><value>Con cambios sin guardar siempre se pregunta antes; esto solo decide qué pasa cuando no los hay.</value></data>
@@ -6026,7 +6026,7 @@ A disfrutar escribiendo.</value>
   <data name="QuickCapture_KanbanColumn_Label" xml:space="preserve"><value>Columna Kanban</value></data>
   <data name="QuickCapture_Submit" xml:space="preserve"><value>Guardar</value></data>
   <data name="QuickCapture_SubmitHint" xml:space="preserve"><value>Ctrl+Enter</value></data>
-  <data name="QuickCapture_Error_NoVault" xml:space="preserve"><value>Elige o abre un vault antes de guardar esta captura.</value></data>
+  <data name="QuickCapture_Error_NoVault" xml:space="preserve"><value>Elige o abre un almacén antes de guardar esta captura.</value></data>
   <data name="QuickCapture_Error_NoKanbanColumn" xml:space="preserve"><value>El tablero Kanban no tiene ninguna columna disponible.</value></data>
   <data name="QuickCapture_Error_SaveFailed" xml:space="preserve"><value>No se ha podido guardar la captura: {0}</value></data>
   <data name="Notification_QuickCaptureSaved_Title" xml:space="preserve"><value>Captura guardada</value></data>
@@ -6060,9 +6060,9 @@ A disfrutar escribiendo.</value>
   <data name="Editor_Mermaid_Rendering" xml:space="preserve"><value>Renderizando diagrama…</value></data>
   <data name="Shell_InboxTooltip" xml:space="preserve"><value>Bandeja de entrada — apunta una idea rápida</value></data>
   <data name="Settings_Notifications_Inbox_Label" xml:space="preserve"><value>Botón de bandeja de entrada</value></data>
-  <data name="Settings_Notifications_Inbox_Description" xml:space="preserve"><value>Mostrar el botón de bandeja de entrada en la barra de título, para apuntar una idea directamente en el vault.</value></data>
-  <data name="Settings_General_Sidebar_VaultSwitcher_Label" xml:space="preserve"><value>Selector de vault</value></data>
-  <data name="Settings_General_Sidebar_VaultSwitcher_Description" xml:space="preserve"><value>Mostrar la fila para cambiar de vault encima de las secciones de la barra lateral. Oculta, la paleta de comandos sigue cambiando de vault.</value></data>
+  <data name="Settings_Notifications_Inbox_Description" xml:space="preserve"><value>Mostrar el botón de bandeja de entrada en la barra de título, para apuntar una idea directamente en el almacén.</value></data>
+  <data name="Settings_General_Sidebar_VaultSwitcher_Label" xml:space="preserve"><value>Selector de almacén</value></data>
+  <data name="Settings_General_Sidebar_VaultSwitcher_Description" xml:space="preserve"><value>Mostrar la fila para cambiar de almacén encima de las secciones de la barra lateral. Oculta, la paleta de comandos sigue cambiando de almacén.</value></data>
   <data name="Notification_NoteOpenFailed_Title" xml:space="preserve">
     <value>No se pudo abrir la nota</value>
   </data>
@@ -6072,7 +6072,7 @@ A disfrutar escribiendo.</value>
   <data name="Settings_Summary_Navigation" xml:space="preserve"><value>Orden y secciones de la barra lateral</value></data>
   <data name="Settings_Summary_Shortcuts" xml:space="preserve"><value>Combinaciones de teclas y referencia</value></data>
   <data name="Settings_Summary_Notifications" xml:space="preserve"><value>Avisos, sonido y recordatorios</value></data>
-  <data name="Settings_Nav_Vault" xml:space="preserve"><value>Vault y archivos</value></data>
+  <data name="Settings_Nav_Vault" xml:space="preserve"><value>Almacén y archivos</value></data>
   <data name="Settings_Summary_Vault" xml:space="preserve"><value>Ubicación, espacio y borrado</value></data>
   <data name="Settings_Nav_Backups" xml:space="preserve"><value>Copias de seguridad</value></data>
   <data name="Settings_Summary_Backups" xml:space="preserve"><value>Crear, restaurar y trasladar ajustes</value></data>
@@ -6158,8 +6158,8 @@ A disfrutar escribiendo.</value>
   <data name="Settings_Appearance_Motion_Description" xml:space="preserve"><value>Normales: transiciones completas y efectos decorativos. Sutiles: transiciones breves sin desplazamientos decorativos.</value></data>
   <data name="Settings_Appearance_Motion_Subtle" xml:space="preserve"><value>Sutiles</value></data>
   <data name="Settings_Appearance_Motion_Normal" xml:space="preserve"><value>Normales</value></data>
-  <data name="Skills_NewSkill" xml:space="preserve"><value>Nueva skill</value></data>
-  <data name="Skills_TemplateBody" xml:space="preserve"><value>Describe el objetivo, las instrucciones y el formato de respuesta de esta skill.</value></data>
+  <data name="Skills_NewSkill" xml:space="preserve"><value>Nueva habilidad</value></data>
+  <data name="Skills_TemplateBody" xml:space="preserve"><value>Describe el objetivo, las instrucciones y el formato de respuesta de esta habilidad.</value></data>
   <data name="Skills_WorkspaceTitle" xml:space="preserve"><value>TU BIBLIOTECA DE IA</value></data>
   <data name="Skills_DropHint" xml:space="preserve"><value>Arrastra archivos Markdown aquí o sobre una carpeta para importarlos.</value></data>
   <data name="Skills_EditorHelp" xml:space="preserve"><value>Edita el frontmatter y las instrucciones en Markdown. Los cambios se guardan automáticamente.</value></data>
@@ -6169,7 +6169,7 @@ A disfrutar escribiendo.</value>
   <data name="Skills_ExternalChange" xml:space="preserve"><value>El archivo ha cambiado fuera del editor. El borrador se conserva; copia tus cambios antes de volver a abrirlo.</value></data>
   <data name="Skills_Metadata" xml:space="preserve"><value>Metadatos</value></data>
   <data name="Skills_Reload" xml:space="preserve"><value>Recargar desde disco</value></data>
-  <data name="Skills_DiscardWarning" xml:space="preserve"><value>Se descartarán los cambios sin guardar de esta skill. Copia el borrador antes de continuar si quieres conservarlo.</value></data>
+  <data name="Skills_DiscardWarning" xml:space="preserve"><value>Se descartarán los cambios sin guardar de esta habilidad. Copia el borrador antes de continuar si quieres conservarlo.</value></data>
   <data name="Folders_Manage" xml:space="preserve"><value>GESTIONAR CARPETA</value></data>
   <data name="Folders_Create" xml:space="preserve"><value>NUEVA CARPETA</value></data>
   <data name="Folders_Rename" xml:space="preserve"><value>RENOMBRAR</value></data>
@@ -6188,9 +6188,9 @@ A disfrutar escribiendo.</value>
   <data name="Folders_Done" xml:space="preserve"><value>Carpeta actualizada</value></data>
   <data name="Folders_Trash" xml:space="preserve"><value>CARPETAS</value></data>
   <data name="Folders_Restore" xml:space="preserve"><value>RESTAURAR</value></data>
-  <data name="Folders_Error_OutsideVault" xml:space="preserve"><value>La carpeta debe pertenecer al vault.</value></data>
-  <data name="Folders_Error_Internal" xml:space="preserve"><value>No se pueden gestionar carpetas internas del vault.</value></data>
-  <data name="Folders_Error_RootProtected" xml:space="preserve"><value>La raíz del vault y las sesiones se gestionan desde Ajustes y Sesiones.</value></data>
+  <data name="Folders_Error_OutsideVault" xml:space="preserve"><value>La carpeta debe pertenecer al almacén.</value></data>
+  <data name="Folders_Error_Internal" xml:space="preserve"><value>No se pueden gestionar carpetas internas del almacén.</value></data>
+  <data name="Folders_Error_RootProtected" xml:space="preserve"><value>La raíz del almacén y las sesiones se gestionan desde Ajustes y Sesiones.</value></data>
   <data name="Folders_Error_SymbolicLink" xml:space="preserve"><value>No se pueden gestionar enlaces simbólicos.</value></data>
   <data name="Folders_Error_InvalidName" xml:space="preserve"><value>Usa un nombre visible, sin caracteres reservados ni espacios al principio o al final.</value></data>
   <data name="Folders_Error_Descendant" xml:space="preserve"><value>El destino no puede ser la propia carpeta ni una de sus subcarpetas.</value></data>
@@ -6288,7 +6288,7 @@ A disfrutar escribiendo.</value>
   <data name="Notes_Query_InvalidRange" xml:space="preserve"><value>La fecha inicial debe ser anterior a la final.</value></data>
   <data name="Notes_Query_NameRequired" xml:space="preserve"><value>Escribe un nombre para guardar la vista.</value></data>
   <data name="Editor_Properties_InvalidKey" xml:space="preserve"><value>Usa letras, números, guiones o guiones bajos; la clave no puede ser tags.</value></data>
-  <data name="Notes_Query_SaveFailed" xml:space="preserve"><value>No se pudo guardar la vista. Comprueba el acceso al vault e inténtalo de nuevo.</value></data>
+  <data name="Notes_Query_SaveFailed" xml:space="preserve"><value>No se pudo guardar la vista. Comprueba el acceso al almacén e inténtalo de nuevo.</value></data>
   <data name="Notes_Query_PropertyRequired" xml:space="preserve"><value>Escribe una propiedad antes de filtrar por su valor.</value></data>
   <data name="Editor_Properties_InvalidYaml" xml:space="preserve"><value>Repara el frontmatter YAML de la nota antes de editar propiedades.</value></data>
   <data name="Templates_Seed_Project_Name" xml:space="preserve">
@@ -6338,7 +6338,7 @@ A disfrutar escribiendo.</value>
 </value>
   </data>
   <data name="Settings_About_PolarPrivacy_1" xml:space="preserve">
-    <value>Las notas, archivos, tableros Kanban y sesiones permanecen en tu vault local. Al vincular Polar, solo se envían al proyecto Supabase compartido con Polar las listas, tareas, subtareas y recordatorios de Polar. Se incluyen los datos de ubicación de un recordatorio si los introduces.</value>
+    <value>Las notas, archivos, tableros Kanban y sesiones permanecen en tu almacén local. Al vincular Polar, solo se envían al proyecto Supabase compartido con Polar las listas, tareas, subtareas y recordatorios de Polar. Se incluyen los datos de ubicación de un recordatorio si los introduces.</value>
   </data>
   <data name="Settings_About_PolarPrivacy_2" xml:space="preserve">
     <value>El correo y la contraseña de Polar se envían a Supabase Auth por HTTPS para iniciar sesión. Enki no guarda la contraseña. Los tokens de sesión se guardan en el almacén de credenciales del sistema operativo. La sincronización usa HTTPS y WebSocket seguro; los datos de tareas no tienen cifrado de extremo a extremo y el servicio puede procesarlos.</value>
@@ -6525,7 +6525,7 @@ A disfrutar escribiendo.</value>
     <value>Conversaciones</value>
   </data>
   <data name="Assistant_History_SearchPlaceholder" xml:space="preserve">
-    <value>Buscar conversaciones</value>
+    <value>Buscar conversaciones…</value>
   </data>
   <data name="Assistant_History_Empty" xml:space="preserve">
     <value>Tus conversaciones aparecerán aquí.</value>
@@ -6576,10 +6576,10 @@ A disfrutar escribiendo.</value>
     <value>¿En qué te ayudo?</value>
   </data>
   <data name="Assistant_Welcome_Message" xml:space="preserve">
-    <value>Pregunta al asistente, adjunta notas como contexto o empieza desde una habilidad. Las acciones en el vault aparecen en la conversación.</value>
+    <value>Pregunta al asistente, adjunta notas como contexto o empieza desde una habilidad. Las acciones en el almacén aparecen en la conversación.</value>
   </data>
   <data name="Assistant_Welcome_Privacy" xml:space="preserve">
-    <value>El acceso al vault está limitado al ámbito del chat. Puedes desactivar las escrituras en Ajustes.</value>
+    <value>El acceso al almacén está limitado al ámbito del chat. Puedes desactivar las escrituras en Ajustes.</value>
   </data>
   <data name="Assistant_Suggestion_SummarizeNote_Label" xml:space="preserve">
     <value>Resumir la nota abierta</value>
@@ -6665,7 +6665,7 @@ A disfrutar escribiendo.</value>
     <value>Quitar habilidad</value>
   </data>
   <data name="Assistant_Composer_NoSkills" xml:space="preserve">
-    <value>Todavía no hay habilidades en este vault. Crea una en la sección Habilidades.</value>
+    <value>Todavía no hay habilidades en este almacén. Crea una en la sección Habilidades.</value>
   </data>
   <data name="Assistant_Composer_Disclaimer" xml:space="preserve">
     <value>Procesado por el proveedor elegido. La IA puede equivocarse: revisa las respuestas y las acciones.</value>
@@ -6728,7 +6728,7 @@ A disfrutar escribiendo.</value>
     <value>Respuesta guardada como nota</value>
   </data>
   <data name="Assistant_Notify_NoteSaved_Message" xml:space="preserve">
-    <value>Se ha creado «{0}» en la raíz del vault.</value>
+    <value>Se ha creado «{0}» en la raíz del almacén.</value>
   </data>
   <data name="Assistant_Notify_NoteSaveFailed_Title" xml:space="preserve">
     <value>No se pudo guardar la respuesta como nota</value>
@@ -6761,7 +6761,7 @@ A disfrutar escribiendo.</value>
     <value>Inicia sesión desde una terminal: claude auth login o codex login. Las claves de API de Claude y Gemini se guardan en el almacén seguro del sistema. Ollama no necesita cuenta para los modelos locales. Enki nunca lee ni guarda tokens de acceso.</value>
   </data>
   <data name="Settings_Ai_Usage_Data" xml:space="preserve">
-    <value>El proveedor recibe los mensajes, el contexto adjunto y los resultados de las herramientas dentro del ámbito del chat. Las escrituras respetan los permisos del vault; las acciones irreversibles requieren confirmación.</value>
+    <value>El proveedor recibe los mensajes, el contexto adjunto y los resultados de las herramientas dentro del ámbito del chat. Las escrituras respetan los permisos del almacén; las acciones irreversibles requieren confirmación.</value>
   </data>
   <data name="Settings_Ai_Usage_Terms" xml:space="preserve">
     <value>El uso está sujeto a los términos y límites del proveedor elegido. Enki es independiente de Anthropic, OpenAI, Google y Ollama. Revisa las condiciones antes de activar el asistente.</value>
@@ -6827,7 +6827,7 @@ A disfrutar escribiendo.</value>
     <value>Historial</value>
   </data>
   <data name="Settings_Ai_History_Description" xml:space="preserve">
-    <value>Las conversaciones se guardan en este equipo, fuera del vault. Borrarlas no afecta al historial propio de los CLI.</value>
+    <value>Las conversaciones se guardan en este equipo, fuera del almacén. Borrarlas no afecta al historial propio de los CLI.</value>
   </data>
   <data name="Settings_Ai_History_Count_one" xml:space="preserve">
     <value>{0} conversación guardada</value>
@@ -6854,13 +6854,13 @@ A disfrutar escribiendo.</value>
     <value>Antes de activar el asistente</value>
   </data>
   <data name="Settings_Ai_Consent_Intro" xml:space="preserve">
-    <value>Activa el asistente con el proveedor que elijas. Revisa cómo se comparten los datos y cómo se aplican los permisos del vault.</value>
+    <value>Activa el asistente con el proveedor que elijas. Revisa cómo se comparten los datos y cómo se aplican los permisos del almacén.</value>
   </data>
   <data name="Settings_Ai_Consent_Accept" xml:space="preserve">
     <value>Entendido, activar</value>
   </data>
   <data name="Assistant_Scope_Vault" xml:space="preserve">
-    <value>Vault</value>
+    <value>Almacén</value>
   </data>
   <data name="Assistant_Scope_Title" xml:space="preserve">
     <value>Espacio del asistente</value>
@@ -6887,7 +6887,7 @@ A disfrutar escribiendo.</value>
     <value>Acceso a las sesiones</value>
   </data>
   <data name="Assistant_Scope_AllowSessions_Description" xml:space="preserve">
-    <value>Acceder también a las sesiones sin contraseña de este vault.</value>
+    <value>Acceder también a las sesiones sin contraseña de este almacén.</value>
   </data>
   <data name="Assistant_Scope_AutoBadge" xml:space="preserve">
     <value>Auto</value>
@@ -6899,28 +6899,28 @@ A disfrutar escribiendo.</value>
     <value>Modo auto</value>
   </data>
   <data name="Assistant_Scope_AutoMode_Description" xml:space="preserve">
-    <value>Acceder también al vault y sus sesiones sin contraseña.</value>
+    <value>Acceder también al almacén y sus sesiones sin contraseña.</value>
   </data>
   <data name="Assistant_Scope_Summary_Vault" xml:space="preserve">
-    <value>Trabaja en el vault · sesiones excluidas</value>
+    <value>Trabaja en el almacén · sesiones excluidas</value>
   </data>
   <data name="Assistant_Scope_Summary_VaultAndSessions" xml:space="preserve">
-    <value>Trabaja en el vault y sus sesiones sin contraseña</value>
+    <value>Trabaja en el almacén y sus sesiones sin contraseña</value>
   </data>
   <data name="Assistant_Scope_Summary_Session" xml:space="preserve">
     <value>Trabaja solo en la sesión «{0}»</value>
   </data>
   <data name="Assistant_Scope_Summary_Auto" xml:space="preserve">
-    <value>Sesión «{0}» · acceso al vault y sus sesiones sin contraseña</value>
+    <value>Sesión «{0}» · acceso al almacén y sus sesiones sin contraseña</value>
   </data>
   <data name="Assistant_Scope_Summary_ReadOnly" xml:space="preserve">
     <value>Solo lectura</value>
   </data>
   <data name="Assistant_Scope_Summary_TextOnly" xml:space="preserve">
-    <value>Asistente de texto · herramientas del vault no disponibles con este proveedor o modelo</value>
+    <value>Asistente de texto · herramientas del almacén no disponibles con este proveedor o modelo</value>
   </data>
   <data name="Assistant_Scope_Warning_Missing" xml:space="preserve">
-    <value>La sesión «{0}» ya no existe en este vault. Elige otro espacio en un chat nuevo.</value>
+    <value>La sesión «{0}» ya no existe en este almacén. Elige otro espacio en un chat nuevo.</value>
   </data>
   <data name="Assistant_Scope_Warning_Locked" xml:space="preserve">
     <value>Desbloquea la sesión «{0}» en Sesiones para acceder a su contenido.</value>
@@ -7019,7 +7019,7 @@ A disfrutar escribiendo.</value>
     <value>Acción no aprobada. No se ha cambiado nada.</value>
   </data>
   <data name="Assistant_ToolError_Unavailable" xml:space="preserve">
-    <value>El vault o el servicio no está disponible.</value>
+    <value>El almacén o el servicio no está disponible.</value>
   </data>
   <data name="Assistant_ToolError_Failed" xml:space="preserve">
     <value>No se ha podido completar la acción.</value>
@@ -7184,13 +7184,13 @@ A disfrutar escribiendo.</value>
     <value>Vaciar papelera</value>
   </data>
   <data name="Settings_Ai_Vault_Title" xml:space="preserve">
-    <value>Herramientas del vault</value>
+    <value>Herramientas del almacén</value>
   </data>
   <data name="Settings_Ai_Vault_AllowChanges_Label" xml:space="preserve">
-    <value>Permitir cambios en el vault</value>
+    <value>Permitir cambios en el almacén</value>
   </data>
   <data name="Settings_Ai_Vault_AllowChanges_Description" xml:space="preserve">
-    <value>Permite al asistente crear, editar, organizar y eliminar notas, archivos, skills, tarjetas Kanban, tareas Polar y recordatorios en el ámbito seleccionado. Desactívalo para permitir solo consultas. El borrado definitivo sigue pidiendo confirmación.</value>
+    <value>Permite al asistente crear, editar, organizar y eliminar notas, archivos, habilidades, tarjetas Kanban, tareas Polar y recordatorios en el ámbito seleccionado. Desactívalo para permitir solo consultas. El borrado definitivo sigue pidiendo confirmación.</value>
   </data>
   <data name="Settings_Ai_Vault_Confirmations" xml:space="preserve">
     <value>Eliminar para siempre y sacar contenido de una sesión protegida requieren confirmación en el chat.</value>
@@ -7340,7 +7340,7 @@ A disfrutar escribiendo.</value>
     <value>No se pudo leer su contenido</value>
   </data>
   <data name="Assistant_Composer_SkillFixedHint" xml:space="preserve">
-    <value>La skill guía toda la conversación, por eso se elige antes del primer mensaje.</value>
+    <value>La habilidad guía toda la conversación, por eso se elige antes del primer mensaje.</value>
   </data>
   <data name="Assistant_Draft_MissingAttachments_one" xml:space="preserve">
     <value>{0} adjunto de este borrador ya no está disponible y se ha retirado.</value>
@@ -7355,16 +7355,16 @@ A disfrutar escribiendo.</value>
     <value>Continuar</value>
   </data>
   <data name="Assistant_Error_Continue_Tooltip" xml:space="preserve">
-    <value>Los cambios ya hechos en el vault no se repiten: el asistente sigue desde ahí.</value>
+    <value>Los cambios ya hechos en el almacén no se repiten: el asistente sigue desde ahí.</value>
   </data>
   <data name="Assistant_History_ClearSearch" xml:space="preserve">
     <value>Limpiar búsqueda</value>
   </data>
   <data name="Assistant_History_Unassigned" xml:space="preserve">
-    <value>Sin vault asignado</value>
+    <value>Sin almacén asignado</value>
   </data>
   <data name="Assistant_History_Unassigned_Hint" xml:space="preserve">
-    <value>Guardadas antes de separar el historial por vault. Asócialas a este vault para continuarlas aquí.</value>
+    <value>Guardadas antes de separar el historial por almacén. Asócialas a este almacén para continuarlas aquí.</value>
   </data>
   <data name="Assistant_Message_AppendToNote" xml:space="preserve">
     <value>Añadir a la nota abierta</value>
@@ -7391,7 +7391,7 @@ A disfrutar escribiendo.</value>
     <value>Conversación asociada</value>
   </data>
   <data name="Assistant_Notify_ChatAssigned_Message" xml:space="preserve">
-    <value>«{0}» ahora pertenece al vault {1}.</value>
+    <value>«{0}» ahora pertenece al almacén {1}.</value>
   </data>
   <data name="Assistant_Panel_Toggle" xml:space="preserve">
     <value>Panel del asistente</value>
@@ -7451,7 +7451,7 @@ A disfrutar escribiendo.</value>
     <value>Revocar permiso</value>
   </data>
   <data name="Assistant_ReadAccess_VaultAndSessions" xml:space="preserve">
-    <value>el vault y sus sesiones sin protección</value>
+    <value>el almacén y sus sesiones sin protección</value>
   </data>
   <data name="Assistant_Scope_Summary_SearchAllowed" xml:space="preserve">
     <value>consulta permitida</value>
@@ -7475,10 +7475,10 @@ A disfrutar escribiendo.</value>
     <value>Ir al final</value>
   </data>
   <data name="Assistant_Unassigned_Banner" xml:space="preserve">
-    <value>Esta conversación es de antes de separar el historial por vault. Asóciala a este vault para continuarla aquí; en cualquier caso se conserva en tu historial.</value>
+    <value>Esta conversación es de antes de separar el historial por almacén. Asóciala a este almacén para continuarla aquí; en cualquier caso se conserva en tu historial.</value>
   </data>
   <data name="Assistant_Unassigned_Assign" xml:space="preserve">
-    <value>Asociar a este vault</value>
+    <value>Asociar a este almacén</value>
   </data>
   <data name="CommandPalette_Action_OpenAssistantPanel" xml:space="preserve">
     <value>Abrir el asistente en el panel lateral</value>
@@ -7499,7 +7499,7 @@ A disfrutar escribiendo.</value>
     <value>Usa la cuenta con la que iniciaste sesión en Claude Code; las respuestas cuentan contra tu plan. Enki nunca ve tus credenciales.</value>
   </data>
   <data name="Settings_Ai_ClaudeAuth_ApiKeyHelp" xml:space="preserve">
-    <value>Claude Code se ejecuta con tu clave de API de Anthropic en vez de con tu suscripción, y Anthropic factura el uso por tokens. La clave se guarda en el almacén seguro del sistema, nunca en los ajustes de Enki ni en tu vault.</value>
+    <value>Claude Code se ejecuta con tu clave de API de Anthropic en vez de con tu suscripción, y Anthropic factura el uso por tokens. La clave se guarda en el almacén seguro del sistema, nunca en los ajustes de Enki ni en tu almacén de notas.</value>
   </data>
   <data name="Settings_Ai_ApiKey_Saved" xml:space="preserve">
     <value>Clave guardada: {0}</value>
@@ -7538,25 +7538,25 @@ A disfrutar escribiendo.</value>
     <value>Permitir consultas por defecto</value>
   </data>
   <data name="Settings_Ai_Vault_DefaultAccess_Description" xml:space="preserve">
-    <value>Permite al asistente leer notas, archivos, skills, tarjetas Kanban, tareas Polar y recordatorios dentro del ámbito de cada chat sin preguntar antes. Puedes revocar el acceso en un chat concreto. Activa los cambios de abajo para permitir también crear, editar, organizar y eliminar elementos.</value>
+    <value>Permite al asistente leer notas, archivos, habilidades, tarjetas Kanban, tareas Polar y recordatorios dentro del ámbito de cada chat sin preguntar antes. Puedes revocar el acceso en un chat concreto. Activa los cambios de abajo para permitir también crear, editar, organizar y eliminar elementos.</value>
   </data>
   <data name="Assistant_Tool_list_skills" xml:space="preserve">
-    <value>Listar skills</value>
+    <value>Listar habilidades</value>
   </data>
   <data name="Assistant_Tool_read_skill" xml:space="preserve">
-    <value>Leer skill</value>
+    <value>Leer habilidad</value>
   </data>
   <data name="Assistant_Tool_create_skill" xml:space="preserve">
-    <value>Crear skill</value>
+    <value>Crear habilidad</value>
   </data>
   <data name="Assistant_Tool_write_skill" xml:space="preserve">
-    <value>Editar skill</value>
+    <value>Editar habilidad</value>
   </data>
   <data name="Assistant_Tool_delete_skill" xml:space="preserve">
-    <value>Eliminar skill</value>
+    <value>Eliminar habilidad</value>
   </data>
   <data name="Assistant_Skill_DeleteConfirm" xml:space="preserve">
-    <value>¿Eliminar esta skill definitivamente?</value>
+    <value>¿Eliminar esta habilidad definitivamente?</value>
   </data>
   <data name="Assistant_Activity_Expand" xml:space="preserve">
     <value>Desplegar acciones</value>
@@ -7577,7 +7577,7 @@ A disfrutar escribiendo.</value>
     <value>¿Tienes Google AI Pro con la oferta para estudiantes? Google no permite usar los planes de consumo, tampoco el de estudiantes, desde aplicaciones de terceros, así que Enki no puede usarlo. Crea en su lugar una clave gratuita de AI Studio con la misma cuenta de Google. La API de Gemini exige tener 18 años o más.</value>
   </data>
   <data name="Ai_Gemini_ApiKeyHelp" xml:space="preserve">
-    <value>Enki llama directamente a la API de Gemini con esta clave y solo se la envía a Google. Se guarda en el almacén seguro del sistema, nunca en los ajustes de Enki ni en tu vault.</value>
+    <value>Enki llama directamente a la API de Gemini con esta clave y solo se la envía a Google. Se guarda en el almacén seguro del sistema, nunca en los ajustes de Enki ni en tu almacén de notas.</value>
   </data>
   <data name="Ai_Gemini_ApiKey_Placeholder" xml:space="preserve">
     <value>Pega tu clave de API de Google AI Studio</value>
@@ -7646,7 +7646,7 @@ A disfrutar escribiendo.</value>
     <value>¿Abrir esta dirección web? No aparece en tus mensajes ni en resultados anteriores.</value>
   </data>
   <data name="Assistant_Web_ApproveFetch_Hint" xml:space="preserve">
-    <value>Revisa la dirección completa antes de permitirla: una página podría intentar enviar tus datos dentro de un enlace. No se cambia nada en tu vault.</value>
+    <value>Revisa la dirección completa antes de permitirla: una página podría intentar enviar tus datos dentro de un enlace. No se cambia nada en tu almacén.</value>
   </data>
   <data name="Assistant_Web_Error_InvalidUrl" xml:space="preserve">
     <value>Dirección web no válida o no pública.</value>
@@ -7727,7 +7727,7 @@ A disfrutar escribiendo.</value>
     <value>Las habilidades predeterminadas no se pueden convertir en paquete. Duplícala primero.</value>
   </data>
   <data name="SkillInstall_Error_NameTaken" xml:space="preserve">
-    <value>{1} ya tiene una skill llamada «{0}» que no instaló Enki. Cambia el nombre del archivo de esta skill para instalarla.</value>
+    <value>{1} ya tiene una habilidad llamada «{0}» que no instaló Enki. Cambia el nombre del archivo de esta habilidad para instalarla.</value>
   </data>
   <data name="SkillInstall_Error_ModifiedExternally" xml:space="preserve">
     <value>La copia de «{0}» en {1} se editó fuera de Enki. Sobrescríbela de forma explícita para sustituir esos cambios.</value>
@@ -7742,10 +7742,10 @@ A disfrutar escribiendo.</value>
     <value>No tiene frontmatter YAML: Enki generará name y description al instalarla.</value>
   </data>
   <data name="SkillInstall_Warning_InvalidYaml" xml:space="preserve">
-    <value>El frontmatter no es YAML válido. Los asistentes podrían ignorar esta skill.</value>
+    <value>El frontmatter no es YAML válido. Los asistentes podrían ignorar esta habilidad.</value>
   </data>
   <data name="SkillInstall_Warning_NoDescription" xml:space="preserve">
-    <value>No tiene descripción. Los asistentes la usan para decidir cuándo cargar la skill, así que se usará su nombre.</value>
+    <value>No tiene descripción. Los asistentes la usan para decidir cuándo cargar la habilidad, así que se usará su nombre.</value>
   </data>
   <data name="SkillInstall_Warning_LongDescription" xml:space="preserve">
     <value>La descripción supera los {0} caracteres y se acortará.</value>
@@ -7769,7 +7769,7 @@ A disfrutar escribiendo.</value>
     <value>Editada fuera de Enki</value>
   </data>
   <data name="SkillInstall_State_NameTaken" xml:space="preserve">
-    <value>Nombre ocupado por otra skill</value>
+    <value>Nombre ocupado por otra habilidad</value>
   </data>
   <data name="SkillInstall_Action_Install" xml:space="preserve">
     <value>Instalar</value>
@@ -7808,13 +7808,13 @@ A disfrutar escribiendo.</value>
     <value>Fallo en la instalación en el sistema</value>
   </data>
   <data name="SkillInstall_Notify_Installed_Title" xml:space="preserve">
-    <value>Skill instalada</value>
+    <value>Habilidad instalada</value>
   </data>
   <data name="SkillInstall_Notify_Installed_Message" xml:space="preserve">
     <value>«{0}» ya está disponible en {1}.</value>
   </data>
   <data name="SkillInstall_Notify_Uninstalled_Title" xml:space="preserve">
-    <value>Skill desinstalada</value>
+    <value>Habilidad desinstalada</value>
   </data>
   <data name="SkillInstall_Notify_Uninstalled_Message" xml:space="preserve">
     <value>«{0}» se ha quitado de {1}.</value>
@@ -7835,7 +7835,7 @@ A disfrutar escribiendo.</value>
     <value>Instalar en el sistema</value>
   </data>
   <data name="SkillInstall_Button_Tooltip" xml:space="preserve">
-    <value>Poner esta skill a disposición de Claude Code, Codex o Gemini CLI fuera de Enki</value>
+    <value>Poner esta habilidad a disposición de Claude Code, Codex o Gemini CLI fuera de Enki</value>
   </data>
   <data name="SkillInstall_NotDetected" xml:space="preserve">
     <value>Asistente no detectado en este equipo; instalar crea su carpeta igualmente.</value>
@@ -7850,19 +7850,19 @@ A disfrutar escribiendo.</value>
     <value>Los asistentes la verán como</value>
   </data>
   <data name="SkillInstall_Dialog_Description" xml:space="preserve">
-    <value>Enki copia la skill a la carpeta de usuario de cada asistente como SKILL.md. Guardarla aquí actualiza las copias instaladas, salvo que se hayan editado en otro sitio.</value>
+    <value>Enki copia la habilidad a la carpeta de usuario de cada asistente como SKILL.md. Guardarla aquí actualiza las copias instaladas, salvo que se hayan editado en otro sitio.</value>
   </data>
   <data name="SkillInstall_Dialog_SharedDirectoryHint" xml:space="preserve">
-    <value>Codex lee ~/.agents/skills, que Gemini CLI también lee: una skill instalada para Codex aparecerá también en Gemini CLI.</value>
+    <value>Codex lee ~/.agents/skills, que Gemini CLI también lee: una habilidad instalada para Codex aparecerá también en Gemini CLI.</value>
   </data>
   <data name="SkillInstall_System_Title" xml:space="preserve">
-    <value>Skills del sistema</value>
+    <value>Habilidades del sistema</value>
   </data>
   <data name="SkillInstall_System_Button" xml:space="preserve">
     <value>Sistema</value>
   </data>
   <data name="SkillInstall_System_Tooltip" xml:space="preserve">
-    <value>Skills instaladas para Claude Code, Codex y Gemini CLI</value>
+    <value>Habilidades instaladas para Claude Code, Codex y Gemini CLI</value>
   </data>
   <data name="SkillInstall_System_Refresh" xml:space="preserve">
     <value>Actualizar</value>
@@ -7871,7 +7871,7 @@ A disfrutar escribiendo.</value>
     <value>Todo lo que los asistentes encuentran en sus carpetas de usuario. Importa cualquiera a la carpeta actual de tu biblioteca o desinstala las que instaló Enki.</value>
   </data>
   <data name="SkillInstall_System_Empty" xml:space="preserve">
-    <value>Todavía no hay skills instaladas para estos asistentes.</value>
+    <value>Todavía no hay habilidades instaladas para estos asistentes.</value>
   </data>
   <data name="SkillInstall_System_Import" xml:space="preserve">
     <value>Importar</value>
@@ -7907,16 +7907,16 @@ A disfrutar escribiendo.</value>
     <value>Instalación en el sistema</value>
   </data>
   <data name="Settings_Skills_SystemInstall_Label" xml:space="preserve">
-    <value>Instalar skills para Claude Code, Codex y Gemini CLI</value>
+    <value>Instalar habilidades para Claude Code, Codex y Gemini CLI</value>
   </data>
   <data name="Settings_Skills_SystemInstall_Description" xml:space="preserve">
-    <value>Addon que copia skills de la biblioteca a la carpeta de usuario de cada asistente para que las usen sin el asistente de Enki. Escribe fuera del vault y solo cuando instalas.</value>
+    <value>Addon que copia habilidades de la biblioteca a la carpeta de usuario de cada asistente para que las usen sin el asistente de Enki. Escribe fuera del almacén y solo cuando instalas.</value>
   </data>
   <data name="Settings_Skills_SystemAutoSync_Label" xml:space="preserve">
     <value>Mantener sincronizadas las copias instaladas</value>
   </data>
   <data name="Settings_Skills_SystemAutoSync_Description" xml:space="preserve">
-    <value>Guardar, mover o convertir una skill instalada actualiza sus copias. Las copias editadas fuera de Enki nunca se sobrescriben.</value>
+    <value>Guardar, mover o convertir una habilidad instalada actualiza sus copias. Las copias editadas fuera de Enki nunca se sobrescriben.</value>
   </data>
   <data name="Settings_Skills_SystemInstall_Targets" xml:space="preserve">
     <value>Destinos en este equipo</value>
@@ -7973,7 +7973,7 @@ A disfrutar escribiendo.</value>
     <value>Todo</value>
   </data>
   <data name="ModuleProfile_Everything_Description" xml:space="preserve">
-    <value>Todos los módulos salvo Skills, que sigue siendo opcional.</value>
+    <value>Todos los módulos salvo Habilidades, que sigue siendo opcional.</value>
   </data>
   <data name="ModuleProfile_Custom" xml:space="preserve">
     <value>Personalizado</value>
@@ -8138,7 +8138,7 @@ A disfrutar escribiendo.</value>
     <value>Falló la captura desde la línea de comandos</value>
   </data>
   <data name="Notification_CommandLineCaptureFailed_Message" xml:space="preserve">
-    <value>No se ha podido guardar la idea. Revisa el vault y el destino de la captura.</value>
+    <value>No se ha podido guardar la idea. Revisa el almacén y el destino de la captura.</value>
   </data>
   <data name="Kanban_Card_BlockedBy" xml:space="preserve">
     <value>Bloqueada por: {0}</value>
@@ -8201,7 +8201,7 @@ A disfrutar escribiendo.</value>
     <value>No hay tarjetas que mostrar.</value>
   </data>
   <data name="Settings_Diagnostics_Export_Description" xml:space="preserve">
-    <value>Crea un ZIP con la versión, el sistema, los ajustes sin credenciales y los registros recortados para adjuntar a un informe de fallo. Nunca incluye notas, rutas del vault ni claves. Lo revisas todo antes de guardarlo; no se envía nada.</value>
+    <value>Crea un ZIP con la versión, el sistema, los ajustes sin credenciales y los registros recortados para adjuntar a un informe de fallo. Nunca incluye notas, rutas del almacén ni claves. Lo revisas todo antes de guardarlo; no se envía nada.</value>
   </data>
   <data name="Settings_Diagnostics_Export_Button" xml:space="preserve">
     <value>Exportar paquete de diagnóstico</value>
@@ -8210,7 +8210,7 @@ A disfrutar escribiendo.</value>
     <value>Paquete de diagnóstico</value>
   </data>
   <data name="Settings_Diagnostics_Preview_Message" xml:space="preserve">
-    <value>Esto es exactamente lo que se guardará. Revísalo antes de compartirlo; no contiene notas, rutas del vault ni claves.</value>
+    <value>Esto es exactamente lo que se guardará. Revísalo antes de compartirlo; no contiene notas, rutas del almacén ni claves.</value>
   </data>
   <data name="Settings_Diagnostics_Preview_Summary" xml:space="preserve">
     <value>{0} archivos · {1}</value>
@@ -8270,7 +8270,7 @@ A disfrutar escribiendo.</value>
     <value>El fichero no es un perfil compatible o contiene preferencias inválidas. No se ha aplicado.</value>
   </data>
   <data name="Settings_Profile_Failed" xml:space="preserve">
-    <value>No se ha podido procesar el perfil. Comprueba el acceso al fichero y al vault.</value>
+    <value>No se ha podido procesar el perfil. Comprueba el acceso al fichero y al almacén.</value>
   </data>
   <data name="Settings_Profile_ThemeSummary" xml:space="preserve">
     <value>Tema activo: {0} · Temas incluidos: {1}</value>
@@ -8351,7 +8351,7 @@ A disfrutar escribiendo.</value>
     <value>Se aplica a todos los chats de esta sesión.</value>
   </data>
   <data name="Assistant_Persona_Session_Unavailable" xml:space="preserve">
-    <value>La sesión ya no está en el vault abierto, así que su contexto no se puede editar.</value>
+    <value>La sesión ya no está en el almacén abierto, así que su contexto no se puede editar.</value>
   </data>
   <data name="Assistant_Persona_Chat_Title" xml:space="preserve">
     <value>Contexto de este chat</value>
@@ -8390,7 +8390,7 @@ A disfrutar escribiendo.</value>
     <value>Por ejemplo: investigo en biología, uso Enki como segundo cerebro y prefiero respuestas breves con listas.</value>
   </data>
   <data name="Settings_Ai_Persona_ContextHelp" xml:space="preserve">
-    <value>Se envía al proveedor elegido con cada mensaje y se guarda solo en este equipo, fuera del vault, del paquete de diagnóstico y del perfil de personalización. No escribas contraseñas ni nada que no compartirías con el proveedor.</value>
+    <value>Se envía al proveedor elegido con cada mensaje y se guarda solo en este equipo, fuera del almacén, del paquete de diagnóstico y del perfil de personalización. No escribas contraseñas ni nada que no compartirías con el proveedor.</value>
   </data>
   <data name="Settings_Ai_Persona_Discard" xml:space="preserve">
     <value>Descartar</value>
@@ -8696,7 +8696,7 @@ A disfrutar escribiendo.</value>
     <value>Adjuntos</value>
   </data>
   <data name="Assistant_Export_Actions" xml:space="preserve">
-    <value>Acciones en el vault</value>
+    <value>Acciones en el almacén</value>
   </data>
   <data name="Assistant_Export_State_Failed" xml:space="preserve">
     <value>falló</value>
@@ -8858,7 +8858,7 @@ A disfrutar escribiendo.</value>
     <value>Evaluación de modelos</value>
   </data>
   <data name="Assistant_Evaluation_Help" xml:space="preserve">
-    <value>Ejecuta dos tareas sintéticas (editar una nota y crear una tarjeta) con el proveedor y modelo seleccionados. Usa un vault temporal. Puede consumir tokens de tu cuenta. Los resultados se guardan solo en este equipo, sin telemetría. Cerrar cancela la evaluación. Requiere un proveedor preparado con herramientas y un chat sin respuesta en curso.</value>
+    <value>Ejecuta dos tareas sintéticas (editar una nota y crear una tarjeta) con el proveedor y modelo seleccionados. Usa un almacén temporal. Puede consumir tokens de tu cuenta. Los resultados se guardan solo en este equipo, sin telemetría. Cerrar cancela la evaluación. Requiere un proveedor preparado con herramientas y un chat sin respuesta en curso.</value>
   </data>
   <data name="Assistant_Evaluation_Metrics" xml:space="preserve">
     <value>Puntuación sobre 100 · llamadas correctas/total · duración · tokens de entrada/salida. Solo se puntúa el resultado real; una respuesta de texto sin acciones obtiene cero.</value>
@@ -9020,7 +9020,7 @@ A disfrutar escribiendo.</value>
     <value>Quitar todos</value>
   </data>
   <data name="Settings_Calendar_Holidays_SearchPlaceholder" xml:space="preserve">
-    <value>Buscar país</value>
+    <value>Buscar país…</value>
   </data>
   <data name="Settings_Calendar_Holidays_NoMatches" xml:space="preserve">
     <value>Ningún país coincide con la búsqueda.</value>
@@ -9037,4 +9037,10 @@ A disfrutar escribiendo.</value>
   <data name="Settings_Calendar_Holidays_SecondaryDescription" xml:space="preserve">
     <value>Nochebuena, el Día de la Madre o los festivos de solo una parte del país. Se rotulan, pero no aclaran el día.</value>
   </data>
+  <data name="Nav_Group_Workspace" xml:space="preserve"><value>Espacio de trabajo</value></data>
+  <data name="Nav_Group_Knowledge" xml:space="preserve"><value>Conocimiento</value></data>
+  <data name="Nav_Group_Planning" xml:space="preserve"><value>Organización</value></data>
+  <data name="Nav_Group_Activity" xml:space="preserve"><value>Actividad</value></data>
+  <data name="Nav_Group_Ai" xml:space="preserve"><value>Inteligencia artificial</value></data>
+  <data name="Nav_Group_Administration" xml:space="preserve"><value>Administración</value></data>
 </root>

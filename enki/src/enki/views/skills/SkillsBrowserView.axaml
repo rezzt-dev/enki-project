@@ -239,87 +239,98 @@
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
       <!-- Header de sección: eyebrow + título + subtítulo alineados a la izquierda. -->
-      <StackPanel Grid.Row="0" Spacing="6" Margin="36,30,36,20">
-        <TextBlock Text="{loc:Tr Skills_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Skills_Page_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Skills_Page_Subtitle}"
-                   Classes="page-subtitle" />
-        <TextBlock Text="{loc:Tr Skills_Page_StaticNotice}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
-      </StackPanel>
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Ai, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Skills_Page_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+            <Button Classes="pill-primary" Height="36" Command="{Binding NewSkillCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Plus" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Skills_NewSkill, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="pill" Height="36" Command="{Binding ImportSkillsCommand}"
+                    ToolTip.Tip="{loc:Tr Skills_Import_Tooltip}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Skills_Import_Button, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="pill" Height="36" Command="{Binding ImportSkillsFolderCommand}"
+                    ToolTip.Tip="{loc:Tr Skills_ImportFolder_Tooltip}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="FolderOutline" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Skills_ImportFolder_Button, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="pill" Height="36" Command="{Binding ExportSkillsCommand}"
+                    ToolTip.Tip="{loc:Tr Skills_Export_Tooltip}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="TrayArrowUp" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Skills_Export_Button, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="pill" Height="36" Command="{Binding OpenSystemSkillsCommand}" IsVisible="{Binding IsSystemInstallAvailable}"
+                    ToolTip.Tip="{loc:Tr SkillInstall_System_Tooltip}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="PuzzleOutline" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr SkillInstall_System_Button, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
 
-      <!-- Toolbar: acciones principales a la izquierda, conmutador de navegación + búsqueda + contador a
-           la derecha. El conmutador vive aquí, en la propia sección, y no en Ajustes: es una decisión de
-           cómo navegar que se toma mientras se navega, y desde aquí se ve el efecto al instante. -->
-      <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="36,0,36,12">
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
-          <Button Classes="pill-primary" Command="{Binding NewSkillCommand}" Content="{loc:Tr Skills_NewSkill, Converter={StaticResource UpperCaseConverter}}" />
-          <Button Classes="pill" Command="{Binding ImportSkillsCommand}"
-                  ToolTip.Tip="{loc:Tr Skills_Import_Tooltip}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Skills_Import_Button, Converter={StaticResource UpperCaseConverter}}" />
-            </StackPanel>
-          </Button>
-          <Button Classes="pill" Command="{Binding ImportSkillsFolderCommand}"
-                  ToolTip.Tip="{loc:Tr Skills_ImportFolder_Tooltip}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="FolderOutline" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Skills_ImportFolder_Button, Converter={StaticResource UpperCaseConverter}}" />
-            </StackPanel>
-          </Button>
-          <Button Classes="pill" Command="{Binding ExportSkillsCommand}"
-                  ToolTip.Tip="{loc:Tr Skills_Export_Tooltip}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="TrayArrowUp" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Skills_Export_Button, Converter={StaticResource UpperCaseConverter}}" />
-            </StackPanel>
-          </Button>
-          <Button Classes="pill" Command="{Binding OpenSystemSkillsCommand}" IsVisible="{Binding IsSystemInstallAvailable}"
-                  ToolTip.Tip="{loc:Tr SkillInstall_System_Tooltip}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="PuzzleOutline" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr SkillInstall_System_Button, Converter={StaticResource UpperCaseConverter}}" />
-            </StackPanel>
-          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0,0,0" VerticalAlignment="Center"
+                      ToolTip.Tip="{loc:Tr Skills_Nav_Tooltip}">
+            <Button Classes="icon-btn active" Width="34" Height="34"
+                    Command="{Binding ShowBrowserViewCommand}"
+                    ToolTip.Tip="{loc:Tr Skills_Nav_Browser}"
+                    AutomationProperties.Name="{loc:Tr Skills_Nav_Browser}">
+              <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
+            </Button>
+            <Button Classes="icon-btn" Width="34" Height="34"
+                    Command="{Binding ShowTreeViewCommand}"
+                    ToolTip.Tip="{loc:Tr Skills_Nav_Tree}"
+                    AutomationProperties.Name="{loc:Tr Skills_Nav_Tree}">
+              <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="4">
+          <TextBlock Text="{loc:Tr Skills_Page_Subtitle}"
+                             Classes="page-subtitle" />
+          <TextBlock Text="{loc:Tr Skills_Page_StaticNotice}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
         </StackPanel>
-
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0" VerticalAlignment="Center"
-                    ToolTip.Tip="{loc:Tr Skills_Nav_Tooltip}">
-          <Button Classes="icon-btn active" Width="40" Height="40"
-                  Command="{Binding ShowBrowserViewCommand}"
-                  ToolTip.Tip="{loc:Tr Skills_Nav_Browser}"
-                  AutomationProperties.Name="{loc:Tr Skills_Nav_Browser}">
-            <mi:MaterialIcon Kind="ViewGridOutline" Width="17" Height="17" />
-          </Button>
-          <Button Classes="icon-btn" Width="40" Height="40"
-                  Command="{Binding ShowTreeViewCommand}"
-                  ToolTip.Tip="{loc:Tr Skills_Nav_Tree}"
-                  AutomationProperties.Name="{loc:Tr Skills_Nav_Tree}">
-            <mi:MaterialIcon Kind="FileTreeOutline" Width="17" Height="17" />
-          </Button>
-        </StackPanel>
-
-        <TextBox Grid.Column="3" Classes="search" Height="40" Width="220" Margin="0,0,10,0"
-                  VerticalAlignment="Center" PlaceholderText="{loc:Tr Skills_Search_Placeholder}"
-                  AutomationProperties.Name="{loc:Tr Skills_Search_Placeholder}"
-                  IsVisible="{Binding IsSearchOpen}" Text="{Binding SearchText, Mode=TwoWay}">
-          <TextBox.InnerLeftContent>
-            <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
-                              Margin="10,0,0,0" />
-          </TextBox.InnerLeftContent>
-        </TextBox>
-
-        <Button Grid.Column="4" Classes="icon-btn" Classes.active="{Binding IsSearchOpen}" Width="40" Height="40"
-                Margin="0,0,10,0" Command="{Binding ToggleSearchCommand}" ToolTip.Tip="{loc:Tr Skills_Search_Tooltip}"
-                AutomationProperties.Name="{loc:Tr Skills_Search_Tooltip}">
-          <mi:MaterialIcon Kind="Magnify" Width="17" Height="17" />
-        </Button>
-
-        <Border Grid.Column="5" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}"
-                BorderThickness="1" Padding="20,11" Height="40" HorizontalAlignment="Right" VerticalAlignment="Center">
-          <TextBlock Text="{Binding SkillsCountLabel}" Classes="faint" FontSize="10.5" VerticalAlignment="Center" />
-        </Border>
       </Grid>
+
+      <!-- Toolbar en dos filas, igual que Notas y Archivos (.docs/agent-docs/ui-ux-audit.md): acciones que se
+           ajustan a otra línea y el conmutador de navegación a la derecha; debajo, búsqueda y contador. En una
+           sola fila el contador quedaba cortado por el borde de la ventana a 1320 px. La búsqueda está siempre
+           visible, como en el resto de secciones: el botón de lupa que la ocultaba, pegado a la propia caja
+           de búsqueda, se leía como una segunda búsqueda. El conmutador vive aquí, en la propia sección, y no
+           en Ajustes: es una decisión de cómo navegar que se toma mientras se navega. -->
+      <StackPanel Grid.Row="1" Margin="36,0,36,12" Spacing="12">
+
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" MaxWidth="480" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox Grid.Column="0" Classes="search" Height="36" MinWidth="200" HorizontalAlignment="Stretch"
+                   VerticalAlignment="Center" PlaceholderText="{loc:Tr Skills_Search_Placeholder}"
+                   AutomationProperties.Name="{loc:Tr Skills_Search_Placeholder}"
+                   Text="{Binding SearchText, Mode=TwoWay}">
+            <TextBox.InnerLeftContent>
+              <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="10,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <TextBlock Grid.Column="2" Classes="result-count" Margin="14,0,0,0" Text="{Binding SkillsCountLabel}" />
+        </Grid>
+      </StackPanel>
 
       <!-- Filtro de etiquetas: misma pieza reutilizable que Notas/Kanban/Polar. Se colapsa sola
            (TagFilterView no pinta nada visible) cuando ninguna skill tiene etiquetas todavía. -->
@@ -414,7 +425,7 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                   <mi:MaterialIcon Kind="FolderOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}"
                                    VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding CurrentFolderLabel}" Classes="eyebrow" FontSize="10"
+                  <TextBlock Text="{Binding CurrentFolderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
                              VerticalAlignment="Center" />
                 </StackPanel>
               </Grid>

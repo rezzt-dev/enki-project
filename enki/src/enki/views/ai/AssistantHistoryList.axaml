@@ -39,7 +39,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:AiChatGroupViewModel">
               <StackPanel Spacing="4">
-                <TextBlock Text="{Binding Title}" Classes="eyebrow" FontSize="10" Margin="10,14,8,4"
+                <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10" Margin="10,14,8,4"
                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
                 <TextBlock Text="{loc:Tr Assistant_History_Unassigned_Hint}" Classes="faint" FontSize="10.5" TextWrapping="Wrap"
                            Margin="10,0,8,4" IsVisible="{Binding IsUnassigned}" />

@@ -105,6 +105,12 @@
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="{DynamicResource TextSecondaryColor}" />
   <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMutedColor}" />
+  <!-- Metadatos informativos (fechas, contadores, rutas, ayudas breves): derivado del texto secundario en vez
+       de TextMuted, que se reserva para lo inactivo (placeholder, deshabilitado, días fuera de mes, tareas
+       hechas). TextMuted rondaba 2:1 sobre los fondos predeterminados; al 72 % del secundario el texto queda
+       en torno a 6:1 en oscuro y 4,5:1 en claro, por debajo del secundario y sin añadir otra variable al
+       formato CSS de temas. Ver .docs/agent-docs/ui-ux-audit.md. -->
+  <SolidColorBrush x:Key="TextFaintBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.72" />
 
   <!-- ===================== La tinta: blanco puro (o negro en claro) ===================== -->
   <SolidColorBrush x:Key="InkBrush" Color="{DynamicResource InkColor}" />

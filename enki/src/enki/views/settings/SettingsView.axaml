@@ -69,7 +69,7 @@
     <Border Grid.Column="0" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,1,0">
       <Grid RowDefinitions="Auto,Auto,*" Margin="14,24,14,18">
         <StackPanel Spacing="6" Margin="4,0,0,0">
-          <TextBlock Text="{loc:Tr Settings_Nav_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+          <TextBlock Text="{loc:Tr Nav_Group_Administration, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
           <TextBlock Text="{loc:Tr Settings_Nav_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" FontSize="26" />
         </StackPanel>
 

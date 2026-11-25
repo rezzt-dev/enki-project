@@ -10,7 +10,7 @@
           <StackPanel.KeyBindings><KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" /></StackPanel.KeyBindings>
           <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
             <mi:MaterialIcon Kind="FolderOutline" Width="24" Height="24" Margin="0,0,12,0" />
-            <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="eyebrow" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
             <Button Grid.Column="2" Classes="icon-btn modal-cancel" Command="{Binding CloseCommand}"
                     AutomationProperties.Name="{loc:Tr Common_Cancel}" ToolTip.Tip="{loc:Tr Common_Cancel}">
               <mi:MaterialIcon Kind="Close" Width="18" Height="18" />

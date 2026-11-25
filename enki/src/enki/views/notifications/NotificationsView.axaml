@@ -15,37 +15,40 @@
 
    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="36,30,36,26" MaxWidth="1180" HorizontalAlignment="Stretch">
 
-    <Grid Grid.Row="0" Margin="0,0,0,24">
-      <StackPanel Grid.Column="0" Spacing="6">
-        <TextBlock Text="{loc:Tr Notifications_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Notifications_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Notifications_Subtitle}"
-                   Classes="page-subtitle" TextWrapping="Wrap" />
-      </StackPanel>
-
-    </Grid>
-
-    <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
-        <Button Classes="pill" Margin="0,0,8,8" Padding="14,10" IsEnabled="{Binding UnreadCount, Converter={StaticResource CountToBoolConverter}}" Command="{Binding MarkAllReadCommand}">
+    <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+         acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+         pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+    <Grid Grid.Row="0" Margin="0,0,0,24" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Activity, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+      <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Notifications_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+      <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                 ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+        <Button Classes="pill" Height="36" IsEnabled="{Binding UnreadCount, Converter={StaticResource CountToBoolConverter}}" Command="{Binding MarkAllReadCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="CheckAll" Width="14" Height="14" />
             <TextBlock Text="{loc:Tr Notifications_MarkAllReadButton, Converter={StaticResource UpperCaseConverter}}" />
           </StackPanel>
         </Button>
-        <Button Classes="pill" Margin="0,0,8,8" Padding="14,10" IsEnabled="{Binding !IsEmpty}" Command="{Binding RequestClearAllCommand}">
+        <Button Classes="pill" Height="36" IsEnabled="{Binding !IsEmpty}" Command="{Binding RequestClearAllCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
             <TextBlock Text="{loc:Tr Notifications_ClearAllButton, Converter={StaticResource UpperCaseConverter}}" />
           </StackPanel>
         </Button>
-    </WrapPanel>
+      </WrapPanel>
+      <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
+        <TextBlock Text="{loc:Tr Notifications_Subtitle}"
+                   Classes="page-subtitle" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
     <StackPanel Grid.Row="2" Spacing="14" Margin="0,0,0,16">
       <Grid ColumnDefinitions="*,Auto">
         <TextBox Grid.Column="0" Classes="search" Text="{Binding SearchText}"
                  PlaceholderText="{loc:Tr Activity_Search}" MinHeight="40"
                  AutomationProperties.Name="{loc:Tr Activity_Search}" />
-        <TextBlock Grid.Column="1" Text="{Binding ResultsLabel}" Classes="faint"
-                   Margin="16,0,0,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding ResultsLabel}" Classes="result-count"
+                   Margin="16,0,0,0" />
       </Grid>
       <WrapPanel Orientation="Horizontal">
         <RadioButton Classes="segment" GroupName="NotificationsFilter" Margin="0,0,8,6"

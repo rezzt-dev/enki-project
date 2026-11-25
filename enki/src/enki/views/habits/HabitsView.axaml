@@ -45,20 +45,23 @@
   <Grid>
     <Grid RowDefinitions="Auto,*" Margin="36,30,36,26" MaxWidth="1000" HorizontalAlignment="Stretch">
 
-      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,22">
-        <StackPanel Grid.Column="0" Spacing="6">
-          <TextBlock Text="{loc:Tr Habits_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+      <!-- Acciones en una fila bajo la explicación, como en el resto de secciones. -->
+      <StackPanel Grid.Row="0" Spacing="18" Margin="0,0,0,22">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr Nav_Group_Planning, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
           <TextBlock Text="{loc:Tr Habits_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
           <TextBlock Text="{loc:Tr Habits_Subtitle}" Classes="page-subtitle" />
         </StackPanel>
 
-        <Button Grid.Column="1" Classes="pill-primary" Command="{Binding NewHabitCommand}" VerticalAlignment="Center">
+        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+        <Button Classes="pill-primary" Height="36" Command="{Binding NewHabitCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
             <TextBlock Text="{loc:Tr Habits_NewButton, Converter={StaticResource UpperCaseConverter}}" />
           </StackPanel>
         </Button>
-      </Grid>
+        </WrapPanel>
+      </StackPanel>
 
       <ScrollViewer Grid.Row="1">
         <StackPanel Spacing="10">

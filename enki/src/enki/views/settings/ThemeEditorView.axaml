@@ -61,7 +61,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="vm:ThemeColorGroupViewModel">
             <StackPanel Spacing="10">
-              <TextBlock Text="{Binding Category}" Classes="eyebrow" FontSize="11" />
+              <TextBlock Text="{Binding Category, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="11" />
               <ItemsControl ItemsSource="{Binding Slots}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>

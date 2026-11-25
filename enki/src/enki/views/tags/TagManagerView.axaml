@@ -10,35 +10,58 @@
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
              x:Class="enki.Views.TagManagerView" x:DataType="vm:TagManagerViewModel">
   <Grid>
+    <!-- Cabecera alineada con el resto de secciones (microetiqueta, titular en mayúsculas, explicación) y
+         barra de búsqueda con el mismo alto, icono y contador que Notas o Archivos. Antes era la única página
+         con el título en minúsculas, sin microetiqueta y con la acción principal en texto normal. -->
     <Grid RowDefinitions="Auto,Auto,*" Margin="36,30,36,36" MaxWidth="1120" HorizontalAlignment="Stretch">
-      <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,26">
-        <TextBlock Classes="page-title" Text="{loc:Tr TagManager_Title}" />
-        <TextBlock Classes="page-subtitle" Text="{loc:Tr TagManager_Subtitle}" TextWrapping="Wrap" />
-      </StackPanel>
-
-      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
-        <TextBox Grid.Column="0" Classes="search" Width="320" HorizontalAlignment="Left"
-                 PlaceholderText="{loc:Tr TagManager_Search}" Text="{Binding SearchQuery, Mode=TwoWay}"
-                 AutomationProperties.Name="{loc:Tr TagManager_Search}" />
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <TextBlock Classes="faint" VerticalAlignment="Center" Text="{Binding SelectedCountLabel}" />
-          <Button Classes="pill-primary" Command="{Binding RequestMergeCommand}" IsEnabled="{Binding CanMerge}"
-                  AutomationProperties.Name="{loc:Tr TagManager_Merge}">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <mi:MaterialIcon Kind="Merge" Width="14" Height="14" />
-              <TextBlock Text="{loc:Tr TagManager_Merge}" />
-            </StackPanel>
-          </Button>
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid Grid.Row="0" Margin="0,0,0,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Classes="eyebrow" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Classes="page-title" Text="{loc:Tr TagManager_Title, Converter={StaticResource UpperCaseConverter}}" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <TextBlock Classes="result-count" Text="{Binding SelectedCountLabel}" />
+            <Button Classes="pill-primary" Height="36" Command="{Binding RequestMergeCommand}" IsEnabled="{Binding CanMerge}"
+                    AutomationProperties.Name="{loc:Tr TagManager_Merge}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Merge" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr TagManager_Merge, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
+          <TextBlock Classes="page-subtitle" Text="{loc:Tr TagManager_Subtitle}" TextWrapping="Wrap" />
         </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" Margin="0,0,0,16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" MaxWidth="480" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBox Grid.Column="0" Classes="search" Height="36" MinWidth="200" HorizontalAlignment="Stretch"
+                 VerticalAlignment="Center"
+                 PlaceholderText="{loc:Tr TagManager_Search}" Text="{Binding SearchQuery, Mode=TwoWay}"
+                 AutomationProperties.Name="{loc:Tr TagManager_Search}">
+          <TextBox.InnerLeftContent>
+            <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                             Margin="10,0,0,0" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
       </Grid>
 
       <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" CornerRadius="0">
         <Grid RowDefinitions="Auto,*">
           <Grid Grid.Row="0" ColumnDefinitions="32,*,88,88,88,90" Margin="16,12" IsVisible="{Binding !IsEmpty}">
-            <TextBlock Grid.Column="1" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Name}" />
-            <TextBlock Grid.Column="2" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Notes}" HorizontalAlignment="Center" />
-            <TextBlock Grid.Column="3" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Kanban}" HorizontalAlignment="Center" />
-            <TextBlock Grid.Column="4" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Polar}" HorizontalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Name, Converter={StaticResource UpperCaseConverter}}" />
+            <TextBlock Grid.Column="2" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Notes, Converter={StaticResource UpperCaseConverter}}" HorizontalAlignment="Center" />
+            <TextBlock Grid.Column="3" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Kanban, Converter={StaticResource UpperCaseConverter}}" HorizontalAlignment="Center" />
+            <TextBlock Grid.Column="4" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Polar, Converter={StaticResource UpperCaseConverter}}" HorizontalAlignment="Center" />
           </Grid>
           <ScrollViewer Grid.Row="1">
             <StackPanel>
@@ -88,7 +111,7 @@
     <controls:ModalOverlayHost IsOpen="{Binding PendingRename, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
-          <TextBlock Classes="eyebrow" Text="{loc:Tr TagManager_Rename}" />
+          <TextBlock Classes="eyebrow" Text="{loc:Tr TagManager_Rename, Converter={StaticResource UpperCaseConverter}}" />
           <TextBlock Classes="muted" Text="{loc:Tr TagManager_RenameHint}" TextWrapping="Wrap" />
           <TextBox Text="{Binding RenameInput, Mode=TwoWay}" AutomationProperties.Name="{loc:Tr TagManager_NewName}" />
           <TextBlock Classes="faint" Text="{loc:Tr TagManager_NameRules}" />
@@ -103,7 +126,7 @@
     <controls:ModalOverlayHost IsOpen="{Binding IsMergeDialogOpen}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
-          <TextBlock Classes="eyebrow" Text="{loc:Tr TagManager_Merge}" />
+          <TextBlock Classes="eyebrow" Text="{loc:Tr TagManager_Merge, Converter={StaticResource UpperCaseConverter}}" />
           <TextBlock Classes="muted" Text="{loc:Tr TagManager_MergeHint}" TextWrapping="Wrap" />
           <TextBox Text="{Binding MergeTargetInput, Mode=TwoWay}" AutomationProperties.Name="{loc:Tr TagManager_TargetName}" />
           <TextBlock Classes="faint" Text="{loc:Tr TagManager_NameRules}" />
@@ -118,7 +141,7 @@
     <controls:ModalOverlayHost IsOpen="{Binding PendingDelete, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
-          <TextBlock Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" Text="{loc:Tr TagManager_Delete}" />
+          <TextBlock Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" Text="{loc:Tr TagManager_Delete, Converter={StaticResource UpperCaseConverter}}" />
           <TextBlock Text="{Binding PendingDeleteMessage}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Classes="ghost modal-cancel" Command="{Binding CancelDeleteCommand}" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />

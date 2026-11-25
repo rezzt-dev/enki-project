@@ -574,22 +574,25 @@
   <ScrollViewer VerticalScrollBarVisibility="{Binding ScrollBarVisibility}">
     <StackPanel Margin="36,30,36,30" Spacing="28" MaxWidth="1320" HorizontalAlignment="Stretch">
 
-      <!-- Header -->
-      <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Grid.Column="0" Spacing="6">
-          <TextBlock Text="{loc:Tr Dashboard_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-          <TextBlock Text="{loc:Tr Dashboard_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Workspace, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Dashboard_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+          <Button Classes="pill" Height="36" Command="{Binding NewNoteCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="Plus" Width="15" Height="15" />
+              <TextBlock Text="{loc:Tr Dashboard_NewNote, Converter={StaticResource UpperCaseConverter}}" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
           <TextBlock Text="{loc:Tr Dashboard_Subtitle}" Classes="page-subtitle" />
         </StackPanel>
-        <Button Grid.Column="1" Classes="pill" Command="{Binding NewNoteCommand}"
-                VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <mi:MaterialIcon Kind="Plus" Width="15" Height="15" />
-            <TextBlock Text="{loc:Tr Dashboard_NewNote, Converter={StaticResource UpperCaseConverter}}" />
-          </StackPanel>
-        </Button>
       </Grid>
-
       <!-- Sections configurables por el usuario: orden, visibilidad y organización (Grid.Row/Column/
            RowSpan/ColumnSpan, calculados por Services.DashboardLayoutEngine) persistidos por vault. El
            ItemContainerTheme asigna la posición de cada contenedor generado por el ItemsControl (el

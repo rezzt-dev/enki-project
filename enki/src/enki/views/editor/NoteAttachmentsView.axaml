@@ -6,7 +6,7 @@
              x:Class="enki.Views.NoteAttachmentsView" x:DataType="vm:EditorViewModel" Focusable="True">
   <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" MinHeight="300">
     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-      <TextBlock Text="{loc:Tr Editor_Attachments_Title}" Classes="eyebrow" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:Tr Editor_Attachments_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
       <Button Grid.Column="1" Classes="ghost" Command="{Binding RequestAttachmentPickerCommand}" Content="{loc:Tr Editor_Attachments_Add, Converter={StaticResource UpperCaseConverter}}" />
       <Button Grid.Column="2" Classes="icon-btn" Command="{Binding CloseAttachmentsCommand}" AutomationProperties.Name="{loc:Tr Editor_Attachments_Close}" ToolTip.Tip="{loc:Tr Editor_Attachments_Close}">
         <mi:MaterialIcon Kind="Close" Width="18" Height="18" />

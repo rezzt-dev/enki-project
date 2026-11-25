@@ -403,7 +403,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
             new SettingsSectionViewModel { Section = SettingsSection.Account, Icon = MaterialIconKind.AccountCircleOutline, GroupKey = "Settings_Group_Data" },
             new SettingsSectionViewModel { Section = SettingsSection.Editor, Icon = MaterialIconKind.PencilOutline, GroupKey = "Settings_Group_Tools", StartsGroup = true },
             new SettingsSectionViewModel { Section = SettingsSection.Dashboard, Icon = MaterialIconKind.ViewDashboardOutline, GroupKey = "Settings_Group_Tools" },
-            new SettingsSectionViewModel { Section = SettingsSection.Kanban, Icon = MaterialIconKind.ViewDashboardOutline, GroupKey = "Settings_Group_Tools" },
+            new SettingsSectionViewModel { Section = SettingsSection.Kanban, Icon = MaterialIconKind.ViewColumnOutline, GroupKey = "Settings_Group_Tools" },
             new SettingsSectionViewModel { Section = SettingsSection.Calendar, Icon = MaterialIconKind.CalendarBlankOutline, GroupKey = "Settings_Group_Tools" },
             new SettingsSectionViewModel { Section = SettingsSection.Skills, Icon = MaterialIconKind.Brain, GroupKey = "Settings_Group_Tools" },
             new SettingsSectionViewModel { Section = SettingsSection.Ai, Icon = MaterialIconKind.Creation, GroupKey = "Settings_Group_Tools" },

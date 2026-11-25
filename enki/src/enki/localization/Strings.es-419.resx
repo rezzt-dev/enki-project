@@ -3892,7 +3892,7 @@
     <value>Algunas habilidades se omitieron</value>
   </data>
   <data name="Skills_Page_StaticNotice" xml:space="preserve">
-    <value>Son plantillas de prompt estáticas para usar con un asistente de IA externo — Enki no incluye ni se conecta a ningún motor de IA por sí misma.</value>
+    <value>Son instrucciones reutilizables en Markdown: el asistente de Enki puede seguir una en un chat, y también se pueden instalar para Claude Code, Codex o Gemini CLI.</value>
   </data>
   <data name="Skills_Page_Subtitle" xml:space="preserve">
     <value>Administrar las habilidades disponibles para mi asistente</value>
@@ -9037,4 +9037,10 @@ Feliz escritura.</value>
   <data name="Settings_Calendar_Holidays_SecondaryDescription" xml:space="preserve">
     <value>Nochebuena, el Día de la Madre o los feriados de solo una parte del país. Se rotulan, pero no aclaran el día.</value>
   </data>
+  <data name="Nav_Group_Workspace" xml:space="preserve"><value>Espacio de trabajo</value></data>
+  <data name="Nav_Group_Knowledge" xml:space="preserve"><value>Conocimiento</value></data>
+  <data name="Nav_Group_Planning" xml:space="preserve"><value>Organización</value></data>
+  <data name="Nav_Group_Activity" xml:space="preserve"><value>Actividad</value></data>
+  <data name="Nav_Group_Ai" xml:space="preserve"><value>Inteligencia artificial</value></data>
+  <data name="Nav_Group_Administration" xml:space="preserve"><value>Administración</value></data>
 </root>

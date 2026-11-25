@@ -43,7 +43,7 @@
               Background="{DynamicResource SidebarBackgroundBrush}">
         <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,1,0">
 
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="14,18,14,16">
+          <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="14,18,14,16">
 
             <!-- Brand header — logo, text, and (only while expanded) the toggle button all share this
                  one row so they line up on the same vertical center. Collapsed: the toggle moves to its
@@ -222,8 +222,13 @@
               </Popup>
             </Grid>
 
-            <!-- Nav items -->
-            <ItemsControl Grid.Row="3" ItemsSource="{Binding NavItems}" Margin="0,24,0,0">
+            <!-- Nav items: fila elástica con desplazamiento propio. Con la ventana en su alto mínimo (620)
+                 y todas las secciones activas, la lista no cabe; antes empujaba fuera de la ventana al grupo
+                 fijo de abajo, incluido Ajustes. Ahora es esta lista la que se desplaza y el grupo inferior
+                 queda siempre visible. -->
+            <ScrollViewer x:Name="NavScroll" Grid.Row="3" Margin="0,24,0,12" VerticalAlignment="Top"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding NavItems}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <StackPanel Spacing="4" />
@@ -258,12 +263,13 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </ScrollViewer>
 
             <!-- Grupo fijo del sidebar: hasta 3 secciones "extra" (Ajustes › General › Secciones de la
                  barra lateral), en el orden/visibilidad que el usuario decida arrastrando, más Ajustes
                  siempre al final — mismo ItemTemplate que el ItemsControl de NavItems de arriba, solo que
                  en una lista aparte para que este grupo quede fijo en vez de desplazarse con la principal. -->
-            <StackPanel Grid.Row="5" Spacing="4">
+            <StackPanel Grid.Row="4" Spacing="4">
               <ItemsControl ItemsSource="{Binding BottomNavItems}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>

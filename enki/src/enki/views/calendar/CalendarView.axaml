@@ -15,7 +15,8 @@
              Focusable="True" Loaded="CalendarView_Loaded" KeyDown="CalendarView_KeyDown">
 
   <UserControl.Styles>
-    <!-- Cabeceras plegables: solo el texto y la flecha reflejan la interacción. -->
+    <!-- Cabeceras plegables: solo el texto y la flecha reflejan la interacción. En reposo usan el texto
+         secundario: son controles, no metadatos, y TextMuted (pensado para lo inactivo) apenas se leía. -->
     <Style Selector="ToggleButton.calendar-section-toggle">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
@@ -26,7 +27,7 @@
       <Setter Property="Margin" Value="0" />
       <Setter Property="Padding" Value="8,4" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="ToggleButton.calendar-section-toggle /template/ ContentPresenter">
@@ -418,19 +419,81 @@
       </Border>
     </Canvas>
 
-    <!-- La cabecera ocupa solo la columna lateral; el calendario aprovecha toda la altura. -->
-    <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
+    <!-- Cabecera a todo el ancho (fila 0) y, debajo, el panel lateral y la vista activa (fila 2). La fila 1
+         queda vacía: antes alojaba la barra, repartida ahora entre la cabecera y la fila de navegación
+         temporal encima de la retícula. -->
+    <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="Auto,*">
 
-      <StackPanel Grid.Row="0" Grid.Column="0" Width="320" Spacing="6" Margin="0,0,0,22"
-                  IsVisible="{Binding !IsSidebarCollapsed}">
-        <TextBlock Text="{loc:Tr Calendar_PageEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Calendar_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Calendar_PageSubtitle}"
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): titular a la izquierda y, a su derecha en la
+           misma fila, «Hoy», el selector de vista, exportar y crear; explicación debajo. La cabecera ocupa
+           todo el ancho y no desaparece al plegar el panel lateral. -->
+      <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,18"
+            ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Planning, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Calendar_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <!-- Navegación temporal + selector de vista — docs/calendar-feature/04-vistas-y-navegacion.md
+             §9 (◀/▶/Hoy comunes a las cuatro vistas) y §1/10-diseno-visual-y-componentes.md §6
+             (segmented control, reutilizando literalmente RadioButton.segment). -->
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="0" LineSpacing="10" Margin="24,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+            <!-- "Hoy": abre el resumen del día como diálogo modal (ver "Diálogo: resumen de hoy" al final). -->
+            <Button Classes="pill calendar-toolbar-btn" Command="{Binding OpenTodayPopoverCommand}" Margin="0,0,14,0">
+              <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Month, Converter={StaticResource UpperCaseConverter}}"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Month}" />
+            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Week, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Week}" />
+            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Day, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Day, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Day}" />
+            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Agenda, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Agenda, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Agenda}" />
+
+            <!-- Exportar la vista actual a PNG/PDF (T8): lo que se exporta es exactamente el rango, las
+                 capas y los filtros que hay ahora en pantalla. -->
+            <Button Classes="icon-btn calendar-toolbar-btn" Margin="14,0,0,0"
+                    ToolTip.Tip="{loc:Tr Export_MenuTooltip}" AutomationProperties.Name="{loc:Tr Export_MenuTooltip}">
+              <mi:MaterialIcon Kind="TrayArrowDown" Width="17" Height="17" />
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Header="{loc:Tr Export_ToPng, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPngCommand}">
+                    <MenuItem.Icon>
+                      <mi:MaterialIcon Kind="ImageOutline" Width="14" Height="14" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Tr Export_ToPdf, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPdfCommand}">
+                    <MenuItem.Icon>
+                      <mi:MaterialIcon Kind="FilePdfBox" Width="14" Height="14" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Tr Export_ToIcs, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportIcsCommand}">
+                    <MenuItem.Icon>
+                      <mi:MaterialIcon Kind="CalendarExportOutline" Width="14" Height="14" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+
+            <!-- Creación rápida — docs/calendar-feature/06-creacion-y-edicion-de-items.md §1. -->
+            <Button Classes="icon-btn calendar-toolbar-btn" Margin="6,0,0,0" Command="{Binding OpenQuickCreateForReferenceDateCommand}"
+                    ToolTip.Tip="{loc:Tr Common_Create}" AutomationProperties.Name="{loc:Tr Common_Create}">
+              <mi:MaterialIcon Kind="Plus" Width="18" Height="18" />
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{loc:Tr Calendar_PageSubtitle}"
                    Classes="page-subtitle" />
-      </StackPanel>
+      </Grid>
+
 
       <!-- ===================== Sidebar: mini-calendario (§7) ===================== -->
-      <Border Grid.Row="1" Grid.Column="0" Classes="calendar-sidebar" Width="320" VerticalAlignment="Stretch"
+      <Border Grid.Row="2" Grid.Column="0" Classes="calendar-sidebar" Width="320" VerticalAlignment="Stretch"
               IsVisible="{Binding !IsSidebarCollapsed}">
         <ScrollViewer VerticalScrollBarVisibility="{Binding SidebarScrollBarVisibility}" Margin="0,0,-14,0" Padding="0,0,14,0">
         <StackPanel Spacing="22">
@@ -446,7 +509,7 @@
                           HorizontalContentAlignment="Stretch" IsChecked="{Binding IsMiniCalendarExpanded, Mode=TwoWay}"
                           AutomationProperties.Name="{Binding MiniCalendarLabel}">
               <Grid ColumnDefinitions="14,*,14" VerticalAlignment="Center">
-                <TextBlock Grid.Column="1" Text="{Binding MiniCalendarLabel}" Classes="eyebrow"
+                <TextBlock Grid.Column="1" Text="{Binding MiniCalendarLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow"
                            FontSize="10" LineHeight="14" LetterSpacing="3"
                            HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <Panel Grid.Column="2" Width="14" Height="14" VerticalAlignment="Center">
@@ -787,13 +850,12 @@
   </Border>
 
       <!-- ===================== Contenido: barra superior + vista activa ===================== -->
-      <Grid Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" RowDefinitions="Auto,*" Margin="20,0,0,0">
+      <Grid Grid.Row="2" Grid.Column="1" RowDefinitions="Auto,*" Margin="20,0,0,0">
 
-        <!-- Navegación temporal + selector de vista — docs/calendar-feature/04-vistas-y-navegacion.md
-             §9 (◀/▶/Hoy comunes a las cuatro vistas) y §1/10-diseno-visual-y-componentes.md §6
-             (segmented control, reutilizando literalmente RadioButton.segment). -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,0,0,18">
-          <Button Grid.Column="0" Classes="icon-btn calendar-toolbar-btn" Command="{Binding ToggleSidebarCommand}" Margin="0,0,10,0"
+        <!-- Navegación temporal (plegar panel, periodo anterior/siguiente y periodo visible) encima de la
+             retícula a la que afecta; las acciones de la sección van en la cabecera. -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
+          <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding ToggleSidebarCommand}" Margin="0,0,10,0"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_ToggleSidebarTooltip}"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_ToggleSidebarTooltip}">
             <Panel>
@@ -801,70 +863,19 @@
               <mi:MaterialIcon Kind="ChevronDoubleRight" Width="17" Height="17" IsVisible="{Binding IsSidebarCollapsed}" />
             </Panel>
           </Button>
-          <Button Grid.Column="1" Classes="icon-btn calendar-toolbar-btn" Command="{Binding PreviousPeriodCommand}"
+          <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding PreviousPeriodCommand}"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_PreviousPeriodTooltip}"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_PreviousPeriodTooltip}">
             <mi:MaterialIcon Kind="ChevronLeft" Width="18" Height="18" />
           </Button>
-          <Button Grid.Column="2" Classes="icon-btn calendar-toolbar-btn" Command="{Binding NextPeriodCommand}"
+          <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding NextPeriodCommand}"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_NextPeriodTooltip}" Margin="2,0,0,0"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_NextPeriodTooltip}">
             <mi:MaterialIcon Kind="ChevronRight" Width="18" Height="18" />
           </Button>
-          <TextBlock Grid.Column="3" Text="{Binding PeriodLabel}" Classes="section-title" FontSize="15"
+          <TextBlock Text="{Binding PeriodLabel}" Classes="section-title" FontSize="15"
                      VerticalAlignment="Center" Margin="16,0,0,0" />
-
-          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-            <!-- "Hoy": abre el resumen del día como diálogo modal (ver "Diálogo: resumen de hoy" al final). -->
-            <Button Classes="pill calendar-toolbar-btn" Command="{Binding OpenTodayPopoverCommand}" Margin="0,0,14,0">
-              <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" />
-            </Button>
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Month, Converter={StaticResource UpperCaseConverter}}"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Month}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Week, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Week}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Day, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Day, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Day}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Agenda, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Agenda, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Agenda}" />
-
-            <!-- Exportar la vista actual a PNG/PDF (T8): lo que se exporta es exactamente el rango, las
-                 capas y los filtros que hay ahora en pantalla. -->
-            <Button Classes="icon-btn calendar-toolbar-btn" Margin="14,0,0,0"
-                    ToolTip.Tip="{loc:Tr Export_MenuTooltip}" AutomationProperties.Name="{loc:Tr Export_MenuTooltip}">
-              <mi:MaterialIcon Kind="TrayArrowDown" Width="17" Height="17" />
-              <Button.Flyout>
-                <MenuFlyout Placement="BottomEdgeAlignedRight">
-                  <MenuItem Header="{loc:Tr Export_ToPng, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPngCommand}">
-                    <MenuItem.Icon>
-                      <mi:MaterialIcon Kind="ImageOutline" Width="14" Height="14" />
-                    </MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="{loc:Tr Export_ToPdf, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPdfCommand}">
-                    <MenuItem.Icon>
-                      <mi:MaterialIcon Kind="FilePdfBox" Width="14" Height="14" />
-                    </MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="{loc:Tr Export_ToIcs, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportIcsCommand}">
-                    <MenuItem.Icon>
-                      <mi:MaterialIcon Kind="CalendarExportOutline" Width="14" Height="14" />
-                    </MenuItem.Icon>
-                  </MenuItem>
-                </MenuFlyout>
-              </Button.Flyout>
-            </Button>
-
-            <!-- Creación rápida — docs/calendar-feature/06-creacion-y-edicion-de-items.md §1. -->
-            <Button Classes="icon-btn calendar-toolbar-btn" Margin="6,0,0,0" Command="{Binding OpenQuickCreateForReferenceDateCommand}"
-                    ToolTip.Tip="{loc:Tr Common_Create}" AutomationProperties.Name="{loc:Tr Common_Create}">
-              <mi:MaterialIcon Kind="Plus" Width="18" Height="18" />
-            </Button>
-          </StackPanel>
-        </Grid>
+        </StackPanel>
 
         <!-- Región exportable (T8): la cabecera de días de la semana y la vista activa, sin la barra
              de navegación de arriba — un PNG/PDF del calendario no debe llevar botones de interfaz.
@@ -1002,7 +1013,7 @@
                             Classes.non-working="{Binding Holiday.IsNonWorkingDay}"
                             ToolTip.Tip="{Binding Holiday.TooltipOrNull}">
                       <StackPanel Spacing="3">
-                        <TextBlock Text="{Binding DayLabel}" Classes="eyebrow calendar-week-header-label"
+                        <TextBlock Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow calendar-week-header-label"
                                    Classes.today="{Binding IsToday}" FontSize="11.5" HorizontalAlignment="Center" />
                         <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center" Margin="6,0"
                               IsVisible="{Binding Holiday.HasHolidays}">
@@ -1133,7 +1144,7 @@
                   <DataTemplate x:DataType="vm:CalendarAgendaGroupViewModel">
                     <Border Classes="calendar-agenda-day" Background="Transparent" Margin="0,0,0,26">
                     <StackPanel Spacing="8">
-                      <TextBlock Text="{Binding HeaderLabel}" Classes="eyebrow" />
+                      <TextBlock Text="{Binding HeaderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
                       <Rectangle Height="1" Fill="{DynamicResource Ink10}" Margin="0,0,0,4" />
                       <ItemsControl ItemsSource="{Binding Holidays}" ItemTemplate="{StaticResource CalendarHolidayRowTemplate}"
                                     IsVisible="{Binding HasHolidays}" />
@@ -1264,7 +1275,7 @@
                                 AutomationProperties.Name="{loc:Tr Calendar_MiniCalendar_PreviousMonthTooltip}">
                           <mi:MaterialIcon Kind="ChevronLeft" Width="15" Height="15" />
                         </Button>
-                        <TextBlock Grid.Column="1" Text="{Binding CalendarMonthLabel}" Classes="eyebrow" FontSize="10.5"
+                        <TextBlock Grid.Column="1" Text="{Binding CalendarMonthLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10.5"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Button Grid.Column="2" Classes="icon-btn calendar-nav" Command="{Binding NextMonthCommand}"
                                 ToolTip.Tip="{loc:Tr Calendar_MiniCalendar_NextMonthTooltip}"

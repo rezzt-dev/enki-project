@@ -3892,7 +3892,7 @@
     <value>Einige Skills wurden übersprungen</value>
   </data>
   <data name="Skills_Page_StaticNotice" xml:space="preserve">
-    <value>Das sind statische Prompt-Vorlagen für die Verwendung mit einem externen KI-Assistenten – Enki enthält selbst keine KI-Engine und verbindet sich auch nicht mit einer.</value>
+    <value>Skills sind wiederverwendbare Anweisungen in Markdown: Der Assistent von Enki kann ihnen in einem Chat folgen, und du kannst sie auch für Claude Code, Codex oder Gemini CLI installieren.</value>
   </data>
   <data name="Skills_Page_Subtitle" xml:space="preserve">
     <value>Die Skills verwalten, die meinem Assistenten zur Verfügung stehen</value>
@@ -9037,4 +9037,10 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Settings_Calendar_Holidays_SecondaryDescription" xml:space="preserve">
     <value>Heiligabend, Muttertag oder Feiertage, die nur in einem Teil des Landes gelten. Sie werden beschriftet, hellen den Tag aber nicht auf.</value>
   </data>
+  <data name="Nav_Group_Workspace" xml:space="preserve"><value>Arbeitsbereich</value></data>
+  <data name="Nav_Group_Knowledge" xml:space="preserve"><value>Wissen</value></data>
+  <data name="Nav_Group_Planning" xml:space="preserve"><value>Planung</value></data>
+  <data name="Nav_Group_Activity" xml:space="preserve"><value>Aktivität</value></data>
+  <data name="Nav_Group_Ai" xml:space="preserve"><value>Künstliche Intelligenz</value></data>
+  <data name="Nav_Group_Administration" xml:space="preserve"><value>Verwaltung</value></data>
 </root>

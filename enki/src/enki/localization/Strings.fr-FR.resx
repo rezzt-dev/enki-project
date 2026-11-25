@@ -3892,7 +3892,7 @@
     <value>Certaines compétences ont été ignorées</value>
   </data>
   <data name="Skills_Page_StaticNotice" xml:space="preserve">
-    <value>Ce sont des modèles de prompt statiques destinés à être utilisés avec un assistant IA externe — Enki n'intègre ni ne se connecte à aucun moteur d'IA.</value>
+    <value>Ce sont des instructions réutilisables en Markdown : l'assistant d'Enki peut en suivre une dans une discussion, et vous pouvez aussi les installer pour Claude Code, Codex ou Gemini CLI.</value>
   </data>
   <data name="Skills_Page_Subtitle" xml:space="preserve">
     <value>Gérer les compétences disponibles pour mon assistant</value>
@@ -9037,4 +9037,10 @@ Bonne rédaction.</value>
   <data name="Settings_Calendar_Holidays_SecondaryDescription" xml:space="preserve">
     <value>Réveillon de Noël, fête des mères ou jours fériés limités à une partie du pays. Ils sont indiqués sans éclaircir la journée.</value>
   </data>
+  <data name="Nav_Group_Workspace" xml:space="preserve"><value>Espace de travail</value></data>
+  <data name="Nav_Group_Knowledge" xml:space="preserve"><value>Connaissances</value></data>
+  <data name="Nav_Group_Planning" xml:space="preserve"><value>Organisation</value></data>
+  <data name="Nav_Group_Activity" xml:space="preserve"><value>Activité</value></data>
+  <data name="Nav_Group_Ai" xml:space="preserve"><value>Intelligence artificielle</value></data>
+  <data name="Nav_Group_Administration" xml:space="preserve"><value>Gestion</value></data>
 </root>

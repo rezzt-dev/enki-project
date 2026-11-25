@@ -57,25 +57,31 @@
     <StackPanel Margin="36,30,36,44" Spacing="26" MaxWidth="1240" HorizontalAlignment="Stretch">
 
       <!-- ═══════════════════════════ Cabecera + rango ═══════════════════════════ -->
-      <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Grid.Column="0" Spacing="6">
-          <TextBlock Text="{loc:Tr Statistics_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-          <TextBlock Text="{loc:Tr Statistics_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Activity, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Statistics_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <RadioButton Classes="segment" GroupName="StatisticsRange"
+                         Content="{loc:Tr Statistics_Range_Week, Converter={StaticResource UpperCaseConverter}}"
+                         IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
+                         Command="{Binding SelectRangeCommand}" CommandParameter="Week" />
+            <RadioButton Classes="segment" GroupName="StatisticsRange"
+                         Content="{loc:Tr Statistics_Range_Month, Converter={StaticResource UpperCaseConverter}}"
+                         IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
+                         Command="{Binding SelectRangeCommand}" CommandParameter="Month" />
+            <RadioButton Classes="segment" GroupName="StatisticsRange"
+                         Content="{loc:Tr Statistics_Range_AllTime, Converter={StaticResource UpperCaseConverter}}"
+                         IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=AllTime, Mode=OneWay}"
+                         Command="{Binding SelectRangeCommand}" CommandParameter="AllTime" />
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
           <TextBlock Text="{loc:Tr Statistics_Subtitle}" Classes="page-subtitle" />
-        </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-          <RadioButton Classes="segment" GroupName="StatisticsRange"
-                       Content="{loc:Tr Statistics_Range_Week, Converter={StaticResource UpperCaseConverter}}"
-                       IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
-                       Command="{Binding SelectRangeCommand}" CommandParameter="Week" />
-          <RadioButton Classes="segment" GroupName="StatisticsRange"
-                       Content="{loc:Tr Statistics_Range_Month, Converter={StaticResource UpperCaseConverter}}"
-                       IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
-                       Command="{Binding SelectRangeCommand}" CommandParameter="Month" />
-          <RadioButton Classes="segment" GroupName="StatisticsRange"
-                       Content="{loc:Tr Statistics_Range_AllTime, Converter={StaticResource UpperCaseConverter}}"
-                       IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=AllTime, Mode=OneWay}"
-                       Command="{Binding SelectRangeCommand}" CommandParameter="AllTime" />
         </StackPanel>
       </Grid>
 
@@ -216,10 +222,10 @@
                   </StackPanel>
                 </Grid>
                 <charts:LineAreaChart Height="210"
-                                      Series="{Binding DailyNotesSeries}"
-                                      ComparisonSeries="{Binding DailyTasksSeries}"
-                                      SeriesName="{loc:Tr Statistics_Chart_NotesLegend}"
-                                      ComparisonSeriesName="{loc:Tr Statistics_Chart_TasksLegend}" />
+                          Series="{Binding DailyNotesSeries}"
+                          ComparisonSeries="{Binding DailyTasksSeries}"
+                          SeriesName="{loc:Tr Statistics_Chart_NotesLegend}"
+                          ComparisonSeriesName="{loc:Tr Statistics_Chart_TasksLegend}" />
               </StackPanel>
             </Border>
 
@@ -229,11 +235,11 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_ActivityTitle, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:BarSeriesChart Height="180"
-                                         Series="{Binding WeeklyNotesSeries}"
-                                         ComparisonSeries="{Binding WeeklyTasksSeries}"
-                                         SeriesName="{loc:Tr Statistics_Chart_NotesLegend}"
-                                         ComparisonSeriesName="{loc:Tr Statistics_Chart_TasksLegend}"
-                                         ShowAverageLine="True" />
+                             Series="{Binding WeeklyNotesSeries}"
+                             ComparisonSeries="{Binding WeeklyTasksSeries}"
+                             SeriesName="{loc:Tr Statistics_Chart_NotesLegend}"
+                             ComparisonSeriesName="{loc:Tr Statistics_Chart_TasksLegend}"
+                             ShowAverageLine="True" />
                 </StackPanel>
               </Border>
 
@@ -241,9 +247,9 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_WeekdayActivity, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:BarSeriesChart Height="180"
-                                         Series="{Binding WeekdaySeries}"
-                                         SeriesName="{loc:Tr Statistics_Chart_WeekdayActivity}"
-                                         ShowValueLabels="True" ShowAverageLine="True" MaxBarWidth="34" />
+                             Series="{Binding WeekdaySeries}"
+                             SeriesName="{loc:Tr Statistics_Chart_WeekdayActivity}"
+                             ShowValueLabels="True" ShowAverageLine="True" MaxBarWidth="34" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -274,7 +280,7 @@
                   </StackPanel>
                 </Grid>
                 <charts:CalendarHeatmap Cells="{Binding ActivityHeatmapCells}" DayLabels="{Binding DayOfWeekHeaders}"
-                                        IsVisible="{Binding HasActivityHeatmap}" />
+                            IsVisible="{Binding HasActivityHeatmap}" />
                 <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasActivityHeatmap}" />
               </StackPanel>
             </Border>
@@ -287,7 +293,7 @@
                     <TextBlock Text="{Binding RangeLabel}" Classes="card-caption" />
                   </StackPanel>
                   <charts:RadialGauge Height="150" Value="{Binding ActiveDaysPercent}"
-                                      Caption="{Binding ActiveDaysLabel}" Thickness="14" />
+                          Caption="{Binding ActiveDaysLabel}" Thickness="14" />
                   <Grid ColumnDefinitions="*,*">
                     <StackPanel Grid.Column="0" Spacing="4">
                       <TextBlock Text="{loc:Tr Statistics_Tile_Streak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
@@ -374,7 +380,7 @@
                        borde derecho de la tarjeta y queda a medio palmo de su etiqueta. -->
                   <Grid ColumnDefinitions="170,Auto,*" IsVisible="{Binding HasPriorityData}">
                     <charts:DonutChart Grid.Column="0" Height="170" Items="{Binding PriorityDistribution}"
-                                       CenterCaption="{loc:Tr Statistics_Unit_Cards}" Thickness="26" />
+                           CenterCaption="{loc:Tr Statistics_Unit_Cards}" Thickness="26" />
                     <ItemsControl Grid.Column="1" Margin="22,0,0,0" MinWidth="180" VerticalAlignment="Center"
                                   ItemsSource="{Binding PriorityDistribution}" ItemTemplate="{StaticResource CategoryLegendTemplate}" />
                   </Grid>
@@ -387,7 +393,7 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_Columns, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding ColumnDistribution}" ShowRank="False" RowHeight="28"
-                                      IsVisible="{Binding HasColumnCards}" />
+                          IsVisible="{Binding HasColumnCards}" />
                   <TextBlock Text="{loc:Tr Statistics_Empty_Tasks}" Classes="muted" FontSize="12.5"
                              TextWrapping="Wrap" IsVisible="{Binding !HasColumnCards}" />
                   <StackPanel Spacing="10" IsVisible="{Binding HasSubtasks}">
@@ -428,7 +434,7 @@
                   <TextBlock Text="{loc:Tr Statistics_Caption_Growth}" Classes="card-caption" />
                 </StackPanel>
                 <charts:LineAreaChart Height="170" Series="{Binding GrowthSeries}"
-                                      SeriesName="{loc:Tr Statistics_Unit_Notes}" GridLines="3" />
+                          SeriesName="{loc:Tr Statistics_Unit_Notes}" GridLines="3" />
               </StackPanel>
             </Border>
 
@@ -459,9 +465,9 @@
                     <TextBlock Text="{loc:Tr Statistics_Caption_NoteLengths}" Classes="card-caption" />
                   </StackPanel>
                   <charts:BarSeriesChart Height="180" Series="{Binding NoteLengthBuckets}"
-                                         SeriesName="{loc:Tr Statistics_Unit_Notes}"
-                                         ShowValueLabels="True" MaxBarWidth="40"
-                                         IsVisible="{Binding HasNoteLengths}" />
+                             SeriesName="{loc:Tr Statistics_Unit_Notes}"
+                             ShowValueLabels="True" MaxBarWidth="40"
+                             IsVisible="{Binding HasNoteLengths}" />
                   <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasNoteLengths}" />
                 </StackPanel>
               </Border>
@@ -493,7 +499,7 @@
                   <StackPanel Spacing="16">
                     <TextBlock Text="{loc:Tr Statistics_Tile_HabitConsistency, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                     <charts:RadialGauge Height="160" Value="{Binding HabitCompletionValue}" Thickness="16"
-                                        Caption="{Binding RangeLabel}" />
+                            Caption="{Binding RangeLabel}" />
                     <Grid ColumnDefinitions="*,*">
                       <StackPanel Grid.Column="0" Spacing="4">
                         <TextBlock Text="{loc:Tr Statistics_Tile_HabitStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
@@ -511,7 +517,7 @@
                   <StackPanel Spacing="16">
                     <TextBlock Text="{loc:Tr Statistics_Chart_HabitConsistency, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                     <charts:RankingBars Items="{Binding HabitConsistency}" ValueSuffix="%" RowHeight="30"
-                                        IsVisible="{Binding HasHabitRanking}" />
+                            IsVisible="{Binding HasHabitRanking}" />
                     <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasHabitRanking}" />
                   </StackPanel>
                 </Border>
@@ -599,7 +605,7 @@
                   <TextBlock Text="{loc:Tr Statistics_Chart_FileTypes, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <Grid ColumnDefinitions="170,Auto,*" IsVisible="{Binding HasFiles}">
                     <charts:DonutChart Grid.Column="0" Height="170" Items="{Binding FileTypes}" Thickness="26"
-                                       CenterCaption="{loc:Tr Statistics_Tile_Files}" />
+                           CenterCaption="{loc:Tr Statistics_Tile_Files}" />
                     <ItemsControl Grid.Column="1" Margin="22,0,0,0" MinWidth="180" VerticalAlignment="Center"
                                   ItemsSource="{Binding FileTypes}" ItemTemplate="{StaticResource CategoryLegendTemplate}" />
                   </Grid>
@@ -612,7 +618,7 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_Sessions, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding SessionNotes}" ShowRank="False" RowHeight="30"
-                                      IsVisible="{Binding HasSessionNotes}" />
+                          IsVisible="{Binding HasSessionNotes}" />
                   <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasSessionNotes}" />
                 </StackPanel>
               </Border>

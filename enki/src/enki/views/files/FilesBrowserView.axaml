@@ -314,109 +314,113 @@
 
     <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
-      <StackPanel Grid.Row="0" Spacing="6" Margin="36,30,36,20">
-        <TextBlock Text="{loc:Tr Files_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Files_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Files_PageSubtitle}"
-                   Classes="page-subtitle" />
-      </StackPanel>
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Files_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+            <Button Classes="pill" Height="36" Command="{Binding ImportCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
 
-      <Grid Grid.Row="1" Margin="36,0,36,18">
-        <!-- La búsqueda crece hasta 360 px y el hueco sobrante va a la columna vacía de detrás: así queda pegada a
-             los selectores, y el contador y el conmutador siguen alineados a la derecha. -->
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="3*" MaxWidth="360" />
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <Button Grid.Column="0" Classes="pill" Height="36" Command="{Binding ImportCommand}" Margin="0,0,14,0">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
-            <TextBlock Text="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+            <!-- Filtro por tipo de archivo — mismo tratamiento visual que el selector de sesión. -->
+            <ComboBox Height="36" MinWidth="150"
+                      ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilterOption}"
+                      AutomationProperties.Name="{loc:Tr A11y_Files_FilterSelector}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:FileKindFilterOption">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <mi:MaterialIcon Kind="FilterVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <ComboBox Height="36" MinWidth="150"
+                      ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}"
+                      ToolTip.Tip="{loc:Tr A11y_Files_SortSelector}"
+                      AutomationProperties.Name="{loc:Tr A11y_Files_SortSelector}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:FileSortOption">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <mi:MaterialIcon Kind="SortVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+          <!-- Conmutador de navegación: explorador (esta vista) o árbol. Vive aquí, en la sección, y no en
+               Ajustes, porque es una decisión de *cómo navegar* que se toma mientras se navega y cuyo efecto
+               se ve al instante — mismo criterio que el de IA Skills. -->
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                      Margin="4,0,0,0" ToolTip.Tip="{loc:Tr Files_Nav_Tooltip}">
+            <Button Classes="icon-btn active" Width="34" Height="34"
+                    Command="{Binding ShowBrowserViewCommand}"
+                    ToolTip.Tip="{loc:Tr Files_Nav_Browser}"
+                    AutomationProperties.Name="{loc:Tr Files_Nav_Browser}">
+              <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
+            </Button>
+            <Button Classes="icon-btn" Width="34" Height="34"
+                    Command="{Binding ShowTreeViewCommand}"
+                    ToolTip.Tip="{loc:Tr Files_Nav_Tree}"
+                    AutomationProperties.Name="{loc:Tr Files_Nav_Tree}">
+              <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
+            </Button>
           </StackPanel>
-        </Button>
-
-        <!-- Workspace selector: mismas sesiones que ya ve Notas — un archivo soltado en la sesión "X" es
-             visible desde Notas y Archivos sin ningún concepto nuevo (docs/agent-docs/seccion-archivos.md §3). -->
-        <ComboBox Grid.Column="1" Height="36" Margin="0,0,10,0" MinWidth="180"
-                  ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
-                  AutomationProperties.Name="{loc:Tr A11y_Files_SessionSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:SessionOptionViewModel">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
-                                  Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding DisplayName}" FontSize="12" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-
-        <!-- Filtro por tipo de archivo — mismo tratamiento visual que el selector de sesión. -->
-        <ComboBox Grid.Column="2" Height="36" Margin="0,0,10,0" MinWidth="150"
-                  ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilterOption}"
-                  AutomationProperties.Name="{loc:Tr A11y_Files_FilterSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:FileKindFilterOption">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="FilterVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding Label}" FontSize="12" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-
-        <ComboBox Grid.Column="3" Height="36" Margin="0,0,14,0" MinWidth="150"
-                  ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}"
-                  ToolTip.Tip="{loc:Tr A11y_Files_SortSelector}"
-                  AutomationProperties.Name="{loc:Tr A11y_Files_SortSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:FileSortOption">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="SortVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding Label}" FontSize="12" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-
-        <TextBox Grid.Column="4" Classes="search" Height="36" PlaceholderText="{loc:Tr Files_SearchPlaceholder}"
-                 AutomationProperties.Name="{loc:Tr Files_SearchPlaceholder}" Text="{Binding SearchText}"
-                 HorizontalAlignment="Stretch" VerticalAlignment="Center">
-          <TextBox.InnerLeftContent>
-            <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
-                    Margin="10,0,0,0" />
-          </TextBox.InnerLeftContent>
-        </TextBox>
-
-        <Border Grid.Column="6" Classes="card" Padding="14,9" Margin="14,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding FilesCountLabel}" Classes="faint" FontSize="10.5" />
-        </Border>
-
-        <!-- Conmutador de navegación: explorador (esta vista) o árbol. Vive aquí, en la sección, y no en
-             Ajustes, porque es una decisión de *cómo navegar* que se toma mientras se navega y cuyo efecto
-             se ve al instante — mismo criterio que el de IA Skills. -->
-        <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                    Margin="14,0,0,0" ToolTip.Tip="{loc:Tr Files_Nav_Tooltip}">
-          <Button Classes="icon-btn active" Width="34" Height="34"
-                  Command="{Binding ShowBrowserViewCommand}"
-                  ToolTip.Tip="{loc:Tr Files_Nav_Browser}"
-                  AutomationProperties.Name="{loc:Tr Files_Nav_Browser}">
-            <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
-          </Button>
-          <Button Classes="icon-btn" Width="34" Height="34"
-                  Command="{Binding ShowTreeViewCommand}"
-                  ToolTip.Tip="{loc:Tr Files_Nav_Tree}"
-                  AutomationProperties.Name="{loc:Tr Files_Nav_Tree}">
-            <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
-          </Button>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="4">
+          <TextBlock Text="{loc:Tr Files_PageSubtitle}"
+                             Classes="page-subtitle" />
         </StackPanel>
       </Grid>
+
+      <!-- Ámbito, búsqueda y contador en su propia fila, como en Notas: en una sola fila con las acciones la
+           búsqueda se quedaba en «Bus…» a 1320 px y fuera de la pantalla a 980. -->
+      <StackPanel Grid.Row="1" Margin="36,0,36,18" Spacing="12">
+
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="3*" MaxWidth="480" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <!-- Workspace selector: mismas sesiones que ya ve Notas — un archivo soltado en la sesión "X" es
+               visible desde Notas y Archivos sin ningún concepto nuevo (docs/agent-docs/seccion-archivos.md §3). -->
+          <ComboBox Grid.Column="0" Height="36" Margin="0,0,10,0" MinWidth="180"
+                    ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
+                    AutomationProperties.Name="{loc:Tr A11y_Files_SessionSelector}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:SessionOptionViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
+                                    Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                  <TextBlock Text="{Binding DisplayName}" FontSize="12" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <TextBox Grid.Column="1" Classes="search" Height="36" PlaceholderText="{loc:Tr Files_SearchPlaceholder}"
+                   AutomationProperties.Name="{loc:Tr Files_SearchPlaceholder}" Text="{Binding SearchText}"
+                   MinWidth="160" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <TextBox.InnerLeftContent>
+              <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                      Margin="10,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+
+          <TextBlock Grid.Column="3" Classes="result-count" Margin="14,0,0,0" Text="{Binding FilesCountLabel}" />
+        </Grid>
+      </StackPanel>
 
       <controls:SidePanelGrid Grid.Row="2" Margin="24,0,24,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.FilesOnRight}">
         <Grid.ColumnDefinitions>

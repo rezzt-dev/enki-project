@@ -1068,26 +1068,59 @@ public sealed partial class VaultService
         var lines = content.Replace("\r\n", "\n").Split('\n');
         string? title = null;
         var bodyLines = new List<string>();
+        var inFence = false;
 
         foreach (var line in lines)
         {
-            if (title is null && line.TrimStart().StartsWith('#'))
+            var trimmed = line.TrimStart();
+            // Las vallas de código (``` o ~~~) no son texto de lectura: ni la línea de la valla ni su
+            // lenguaje deben aparecer en el extracto de la tarjeta.
+            if (trimmed.StartsWith("```", StringComparison.Ordinal) || trimmed.StartsWith("~~~", StringComparison.Ordinal))
             {
-                title = line.TrimStart('#', ' ').Trim();
+                inFence = !inFence;
                 continue;
             }
-            if (!string.IsNullOrWhiteSpace(line)) bodyLines.Add(line);
+            if (inFence) continue;
+            if (title is null && trimmed.StartsWith('#'))
+            {
+                title = trimmed.TrimStart('#', ' ').Trim();
+                continue;
+            }
+            if (PreviewTableSeparator.IsMatch(trimmed)) continue;
+            if (!string.IsNullOrWhiteSpace(line)) bodyLines.Add(PreviewLinePrefix.Replace(line, string.Empty));
         }
 
         title ??= fallbackTitle;
         if (string.IsNullOrWhiteSpace(title)) title = LocalizationService.Instance["Vault_UntitledNoteTitle"];
 
         var body = string.Join(" ", bodyLines.Where(l => l != title));
-        body = Regex.Replace(body, @"[#*`_>\-\[\]!]", " ", RegexOptions.None, RegexSafety.MatchTimeout);
-        body = Regex.Replace(body, @"\s+", " ", RegexOptions.None, RegexSafety.MatchTimeout).Trim();
+        body = ToPreviewText(body);
 
         var preview = body.Length > 160 ? body[..160].TrimEnd() + "…" : body;
         return (title, preview);
+    }
+
+    // Extracto de las tarjetas de nota: texto legible, sin marcas de Markdown. Antes cada marca se
+    // sustituía por un espacio y quedaban huecos ante la puntuación («negrita , cursiva»), los guiones de
+    // las palabras compuestas se perdían y los enlaces dejaban su URL.
+    private static readonly Regex PreviewLinePrefix = new(@"^\s*(?:>\s*)*(?:#{1,6}\s+)?(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[ xX]\]\s+)?",
+        RegexOptions.Compiled, RegexSafety.MatchTimeout);
+    private static readonly Regex PreviewTableSeparator = new(@"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$",
+        RegexOptions.Compiled, RegexSafety.MatchTimeout);
+
+    internal static string ToPreviewText(string body)
+    {
+        var options = RegexOptions.None;
+        var timeout = RegexSafety.MatchTimeout;
+        body = Regex.Replace(body, @"!\[([^\]]*)\]\([^)]*\)", "$1", options, timeout);
+        body = Regex.Replace(body, @"!?\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", m => m.Groups[2].Success ? m.Groups[2].Value : m.Groups[1].Value, options, timeout);
+        body = Regex.Replace(body, @"\[([^\]]+)\]\([^)]*\)", "$1", options, timeout);
+        body = Regex.Replace(body, @"(\*\*|__|~~|==|\*|`)", string.Empty, options, timeout);
+        body = Regex.Replace(body, @"(?<![\w])_(?=\S)|(?<=\S)_(?![\w])", string.Empty, options, timeout);
+        body = body.Replace('|', ' ');
+        body = Regex.Replace(body, @"\s+", " ", options, timeout).Trim();
+        body = Regex.Replace(body, @"\s+([,.;:!?…)\]»])", "$1", options, timeout);
+        return body;
     }
 
     private static int CountWords(string content)

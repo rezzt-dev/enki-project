@@ -10,6 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `UiAuditCaptureTests`, un arnes de capturas de todas las secciones en tema oscuro y claro y a 980 x 620 que solo actua con `ENKI_UI_AUDIT` y `ENKI_GRAPH_PREVIEW`, y ampliar el seguimiento de `.docs/agent-docs/ui-ux-audit.md` a toda la interfaz
 - conservar entre arranques los filtros y la visualizacion del grafo global de sesiones (busqueda, explorar, grupo conectado, sesiones visibles, etiquetas, nombres de notas, malla, tamaño de nodos y grosor de enlaces) en `AppSettings`, por vault y sin que un reinicio los restablezca; las sesiones nuevas aparecen visibles
 - añadir festivos al calendario para los 27 paises de la union europea, latinoamerica, estados unidos y reino unido, calculados sin red en `services/holidays/` con traslados legales y dias sustitutivos
 - aclarar el fondo de los fines de semana y festivos nacionales en mes, semana, dia y mini-calendario, rotular festivos regionales y dias especiales y listarlos en la agenda
@@ -153,6 +154,17 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - pruebas `ModuleProfileCatalogTests` y `HighContrastThemeTests`, guía `.docs/project-info/accesibilidad-y-alto-contraste.md` con el procedimiento de prueba con Orca, NVDA y VoiceOver (aún sin ejecutar) y `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` con la política de firma y notarización.
 
 #### CAMBIOS
+- traducir `dashboard` como `inicio` en castellano, en la navegacion, el titulo de la pagina y `ajustes`
+- usar la microetiqueta de cada cabecera como grupo de la seccion (`Nav_Group_*`: espacio de trabajo, conocimiento, organizacion, actividad, inteligencia artificial y administracion) en los siete idiomas, en vez de repetir el titulo
+- colocar las acciones de todas las cabeceras en una fila bajo la explicacion, tambien en inicio, kanban, gestion de tareas, habitos, estadisticas, papelera y calendario; en calendario la cabecera ocupa todo el ancho, no desaparece al plegar el panel y la barra muestra el periodo
+- reescribir el aviso de `habilidades` en los siete idiomas: son instrucciones en markdown que sigue el asistente de enki y que se pueden instalar para claude code, codex o gemini cli, en vez de afirmar que enki no se conecta a ningun motor de ia
+- organizar en dos filas las cabeceras de `notas`, `archivos` y `habilidades`: las acciones pasan a otra linea si no caben y el ambito, la busqueda y el contador van debajo, para que la busqueda no desaparezca en ventanas estrechas ni con etiquetas largas
+- dejar siempre visible la busqueda de `habilidades` y retirar el boton de lupa contiguo que solo la ocultaba
+- alinear la cabecera de `etiquetas` con el resto de secciones: microetiqueta, titular en mayusculas, busqueda con icono y boton de fusionar en mayusculas
+- mostrar los contadores de resultados como texto (`TextBlock.result-count`) en vez de una caja con borde que parecia un boton desactivado, y juntar el contador de cada columna de kanban con su titulo
+- unificar los textos en castellano: `almacen` y `habilidad` en lugar de `vault`, `boveda` y `skill`, tuteo en lugar de `vosotros`, `analisis` en lugar de `insights`, `nueva nota`, `marcar todo como visto` en recordatorios y puntos suspensivos tipograficos
+- poner en mayusculas las microetiquetas que recibian texto en minusculas y usar en `ajustes` el mismo icono de kanban que en la barra lateral
+- actualizar `.docs/agent-docs/tema-diseno-estilo-enki.md` con `TextFaintBrush`, `result-count`, los grupos `Nav_Group_*` y las cabeceras de dos filas
 - ensanchar los popups de tareas de kanban (detalle y editor de tarjeta y de tarea) a 640-760 px y dar a las acciones secundarias del pie (`modal-action`), a cancelar y a las acciones principales la misma altura minima de 40 px
 - igualar a 18 px la separacion entre cancelar y la accion principal en los dialogos de nombre de tablero, confirmaciones, importacion de skills y captura web
 - corregir el estilo compartido `Button.ghost` para mostrar las acciones secundarias con contorno rectangular, espacio interior y foco visible; conservar su forma al desactivarlas y evitar el fondo de fluent pegado al texto
@@ -265,6 +277,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - alinear a la derecha las columnas de cifras que la nota no alinea y resaltar en negrita sobre gris la fila final de total en las tablas del pdf (`DocumentTableRules`), sin cambiar el texto de las celdas ni el png
 
 #### CORREGIDO
+- subir el contraste de fechas, contadores, rutas y ayudas con `TextFaintBrush`, derivado del texto secundario (unos 6:1 en oscuro y 4,5:1 en claro frente a 2:1), y el de las cabeceras plegables del calendario
+- hacer desplazable la lista de secciones de la barra lateral y desplazarla hasta la seccion activa: a la altura minima de la ventana `ajustes` quedaba fuera de la vista
+- limpiar el extracto de las tarjetas de nota (`VaultService`): sin espacios antes de la puntuacion, con los guiones de las palabras, con el texto de los enlaces y sin vallas de codigo ni separadores de tabla
 - corregir el pie del detalle de tarjeta de kanban, cuyos botones se pegaban con el contenido estrecho, con separaciones fijas entre las acciones secundarias, cerrar y editar
 - corregir la alineacion vertical de iconos y etiquetas con `IconTextAlignment` y estilos comunes, adaptandola a la fuente activa, el tamaño y las lineas del texto sin compensaciones fijas
 - impedir que finalizar un turno vuelva a guardar una conversacion borrada del historial
@@ -317,6 +332,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `UiAuditCaptureTests`, a capture harness for every section in dark and light themes and at 980 x 620 that only runs with `ENKI_UI_AUDIT` and `ENKI_GRAPH_PREVIEW`, and extend the `.docs/agent-docs/ui-ux-audit.md` log to the whole interface
 - keep the global sessions graph filters and display options (search, explore, connected group, visible sessions, tags, note names, mesh, node size and link thickness) across restarts in `AppSettings`, per vault, so a restart no longer resets them; new sessions appear visible
 - add calendar holidays for the 27 european union countries, latin america, the united states and the united kingdom, computed offline in `services/holidays/` with legal moves and substitute days
 - lighten weekends and national holidays in month, week, day and the mini calendar, label regional holidays and special days and list them in the agenda
@@ -460,6 +476,17 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - `ModuleProfileCatalogTests` and `HighContrastThemeTests`, the `.docs/project-info/accesibilidad-y-alto-contraste.md` guide with the Orca, NVDA and VoiceOver test procedure (not yet run) and `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` with the signing and notarization policy.
 
 #### CHANGED
+- translate `dashboard` as `inicio` in Spanish, in the navigation, the page title and `settings`
+- use each header eyebrow as the section group (`Nav_Group_*`: workspace, knowledge, planning, activity, artificial intelligence and administration) in the seven languages instead of repeating the title
+- place every header's actions in a row below the description, including home, Kanban, task management, habits, statistics, trash and calendar; in calendar the header spans the full width, no longer disappears when the side panel is collapsed and the toolbar shows the period
+- rewrite the `skills` notice in the seven languages: skills are Markdown instructions that Enki's assistant follows and that can be installed for Claude Code, Codex or Gemini CLI, instead of claiming Enki connects to no AI engine
+- lay out the `notes`, `files` and `skills` headers in two rows: actions wrap when they do not fit and scope, search and counter sit below, so search no longer disappears in narrow windows or with long labels
+- keep the `skills` search always visible and remove the adjacent magnifier button that only hid it
+- align the `tags` header with the other sections: eyebrow, uppercase title, search with icon and uppercase merge button
+- show result counters as text (`TextBlock.result-count`) instead of a bordered box that looked like a disabled button, and keep each Kanban column counter next to its title
+- unify the Spanish copy: `almacen` and `habilidad` instead of `vault`, `boveda` and `skill`, informal singular instead of `vosotros`, `analisis` instead of `insights`, `nueva nota`, `marcar todo como visto` in reminders and typographic ellipses
+- uppercase the eyebrows that received lowercase text and use the sidebar Kanban icon in `settings`
+- update `.docs/agent-docs/tema-diseno-estilo-enki.md` with `TextFaintBrush`, `result-count`, the `Nav_Group_*` groups and the two-row headers
 - widen the Kanban task dialogs (card and task detail and editor) to 640-760 px and give secondary actions in dialog footers (`modal-action`), cancel and primary actions the same minimum height of 40 px
 - unify the gap between cancel and primary actions to 18 px in the board name, confirmation, skills import and web clip dialogs
 - fix the shared `Button.ghost` style so secondary actions have a rectangular outline, inner spacing and visible focus; preserve their shape when disabled and prevent fluent backgrounds from hugging the label
@@ -571,6 +598,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - right-align figure columns the note leaves unaligned and highlight the final total row in bold on grey in pdf tables (`DocumentTableRules`), without changing the cell text or the png
 
 #### FIXED
+- raise the contrast of dates, counters, paths and hints with `TextFaintBrush`, derived from secondary text (about 6:1 dark and 4.5:1 light instead of 2:1), and of the collapsible calendar headers
+- make the sidebar section list scrollable and scroll it to the active section: at the minimum window height `settings` fell out of view
+- clean the note card excerpt (`VaultService`): no spaces before punctuation, hyphens kept inside words, link text shown and no code fences or table separators
 - fix the footer of the Kanban card detail dialog, whose buttons collided when the content was narrow, with fixed gaps between secondary actions, close and edit
 - fix vertical alignment of icons and labels with `IconTextAlignment` and shared styles, adapting it to the active font, size and text lines without fixed offsets
 - prevent turn completion from saving a conversation deleted from history again

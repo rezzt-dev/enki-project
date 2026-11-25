@@ -81,9 +81,22 @@
   </Style>
 
   <Style Selector="TextBlock.faint">
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
     <Setter Property="FontSize" Value="10.5" />
+  </Style>
+
+  <!-- Contador de resultados de una cabecera de página ("4 notas", "0 de 0"): texto informativo junto a la
+       búsqueda, nunca dentro de una caja con borde, que se leía como un botón deshabilitado. Mismo pincel que
+       los metadatos (TextFaintBrush) y alineado al centro de la fila de controles de 36. -->
+  <Style Selector="TextBlock.result-count">
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="LetterSpacing" Value="0.5" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxLines" Value="1" />
   </Style>
 
   <!-- Titular gigante: negro/black (peso máximo disponible), mayúsculas, tracking apretado -->
@@ -1422,7 +1435,7 @@
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
     <Setter Property="FontSize" Value="10" />
     <Setter Property="LineHeight" Value="16" />
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     <Setter Property="MaxLines" Value="1" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -1967,7 +1980,7 @@
        secundario que los subtítulos de página. -->
   <Style Selector="TextBlock.card-caption">
     <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 

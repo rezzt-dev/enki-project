@@ -310,28 +310,33 @@
          240px se reparten a lo largo de toda la pantalla y la página deja de alinearse con el resto. -->
     <Grid RowDefinitions="Auto,*" Margin="36,30,36,26" MaxWidth="1180" HorizontalAlignment="Stretch">
 
-      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,28">
-        <StackPanel Grid.Column="0" Spacing="6">
-          <TextBlock Text="{loc:Tr Trash_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-          <TextBlock Text="{loc:Tr Trash_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid Grid.Row="0" Margin="0,0,0,28" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Administration, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Trash_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center"
+                      IsVisible="{Binding !IsFullyEmpty}">
+            <!-- El mismo total que la insignia del nav, escrito, para no tener que sumar de cabeza las
+                 seis secciones. Se oculta cuando no hay nada que contar. -->
+            <Border Classes="trash-count-badge" IsVisible="{Binding !IsFullyEmpty}">
+              <TextBlock Text="{Binding TotalCountLabel, Converter={StaticResource UpperCaseConverter}}" />
+            </Border>
+
+            <Button Classes="pill" Height="36" IsEnabled="{Binding !IsFullyEmpty}"
+                    Command="{Binding RequestEmptyTrashCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Trash_EmptyAllButton, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
           <TextBlock Text="{loc:Tr Trash_PageSubtitle}" Classes="page-subtitle" />
-        </StackPanel>
-
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center"
-                    IsVisible="{Binding !IsFullyEmpty}">
-          <!-- El mismo total que la insignia del nav, escrito, para no tener que sumar de cabeza las
-               seis secciones. Se oculta cuando no hay nada que contar. -->
-          <Border Classes="trash-count-badge" IsVisible="{Binding !IsFullyEmpty}">
-            <TextBlock Text="{Binding TotalCountLabel, Converter={StaticResource UpperCaseConverter}}" />
-          </Border>
-
-          <Button Classes="pill" IsEnabled="{Binding !IsFullyEmpty}"
-                  Command="{Binding RequestEmptyTrashCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="DeleteSweepOutline" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Trash_EmptyAllButton, Converter={StaticResource UpperCaseConverter}}" />
-            </StackPanel>
-          </Button>
         </StackPanel>
       </Grid>
 

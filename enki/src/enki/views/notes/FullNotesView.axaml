@@ -145,124 +145,152 @@
     <!-- ===================== Browsing mode ===================== -->
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
-      <StackPanel Grid.Row="0" Spacing="6" Margin="36,30,36,20">
-        <TextBlock Text="{loc:Tr Notes_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Notes_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Notes_PageSubtitle}"
-                   Classes="page-subtitle" />
-      </StackPanel>
-
-      <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="36,0,36,18">
-        <Button Grid.Column="0" Classes="pill" Height="36" Command="{Binding NewNoteCommand}" Margin="0,0,10,0">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <mi:MaterialIcon Kind="NotePlusOutline" Width="15" Height="15" />
-            <TextBlock Text="{loc:Tr Notes_NewNoteButton, Converter={StaticResource UpperCaseConverter}}" />
-          </StackPanel>
-        </Button>
-
-        <!-- Junto a "Nueva nota" y no en un menú: es la misma acción —crear una nota— con un punto de
-             partida distinto, y esconderla la dejaría sin descubrir. -->
-        <Button Grid.Column="1" Classes="pill" Height="36" Command="{Binding ShowTemplatePickerCommand}" Margin="0,0,10,0"
-                ToolTip.Tip="{loc:Tr Notes_Templates_Tooltip}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <mi:MaterialIcon Kind="FileDocumentMultipleOutline" Width="15" Height="15" />
-            <TextBlock Text="{loc:Tr Notes_Templates_Button, Converter={StaticResource UpperCaseConverter}}" />
-          </StackPanel>
-        </Button>
-
-        <!-- Importar y, pegado a él, el web clipper (T3): las dos formas de traer algo de fuera al vault,
-             así que comparten sitio igual que la nota diaria y su calendario de constancia más a la
-             derecha. El clipper va como botón de icono porque su diálogo vive en el shell y no en esta
-             pantalla — abrir el popup es todo lo que hace desde aquí. -->
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,14,0">
-          <Button Classes="pill" Height="36" Command="{Binding ImportCommand}">
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Notes_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+          <Button Classes="pill" Height="36" Command="{Binding NewNoteCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Notes_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+              <mi:MaterialIcon Kind="NotePlusOutline" Width="15" Height="15" />
+              <TextBlock Text="{loc:Tr Notes_NewNoteButton, Converter={StaticResource UpperCaseConverter}}" />
             </StackPanel>
           </Button>
-
-          <Button Classes="icon-btn" Width="34" Height="34" VerticalAlignment="Center"
-                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).WebClip.ShowCommand}"
-                  ToolTip.Tip="{loc:Tr WebClip_Title}"
-                  AutomationProperties.Name="{loc:Tr WebClip_Title}">
-            <mi:MaterialIcon Kind="WebPlus" Width="16" Height="16" />
-          </Button>
-        </StackPanel>
-
-        <!-- Nota diaria y, pegado a ella, el calendario de constancia: son la misma idea vista de dos
-             maneras (la nota de hoy y el rastro de todas las demás), así que comparten sitio en la
-             cabecera en vez de esconder el calendario en un menú. -->
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="0,0,14,0">
-          <Button Classes="pill" Height="36" Command="{Binding OpenDailyNoteCommand}">
+          <!-- Junto a "Nueva nota" y no en un menú: es la misma acción —crear una nota— con un punto de
+               partida distinto, y esconderla la dejaría sin descubrir. -->
+          <Button Classes="pill" Height="36" Command="{Binding ShowTemplatePickerCommand}"
+                  ToolTip.Tip="{loc:Tr Notes_Templates_Tooltip}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <mi:MaterialIcon Kind="CalendarToday" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Notes_DailyNoteButton, Converter={StaticResource UpperCaseConverter}}" />
+              <mi:MaterialIcon Kind="FileDocumentMultipleOutline" Width="15" Height="15" />
+              <TextBlock Text="{loc:Tr Notes_Templates_Button, Converter={StaticResource UpperCaseConverter}}" />
             </StackPanel>
           </Button>
-
-          <Panel>
-            <Button x:Name="ConsistencyTrigger" Classes="icon-btn" Classes.active="{Binding IsConsistencyOpen}"
-                    Width="34" Height="34" VerticalAlignment="Center"
-                    Command="{Binding ToggleConsistencyCommand}"
-                    ToolTip.Tip="{loc:Tr Notes_Consistency_Tooltip}"
-                    AutomationProperties.Name="{loc:Tr Notes_Consistency_Tooltip}">
-              <mi:MaterialIcon Kind="CalendarCheckOutline" Width="16" Height="16" />
-            </Button>
-            <!-- Sin OverlayInputPassThroughElement y con IsOpen en TwoWay: el cierre por clic fuera
-                 devuelve el estado al viewmodel, y un clic sobre el propio botón mientras el panel está
-                 abierto lo cierra (con pass-through volvería a abrirlo en el mismo gesto). -->
-            <Popup PlacementTarget="{Binding #ConsistencyTrigger}" Placement="BottomEdgeAlignedLeft" VerticalOffset="4"
-                   IsLightDismissEnabled="True"
-                   IsOpen="{Binding IsConsistencyOpen, Mode=TwoWay}">
-              <Border Classes="dropdown-popover" MaxHeight="560">
-                <views:DailyConsistencyView />
-              </Border>
-            </Popup>
-          </Panel>
-        </StackPanel>
-
-        <!-- Workspace selector: the vault itself, o una de sus sesiones aisladas (§ sesiones). -->
-        <ComboBox Grid.Column="4" Height="36" Margin="0,0,14,0" MinWidth="190"
-                  ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
-                  AutomationProperties.Name="{loc:Tr A11y_Notes_SessionSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:SessionOptionViewModel">
+          <!-- Importar y, pegado a él, el web clipper (T3): las dos formas de traer algo de fuera al vault,
+               así que comparten sitio igual que la nota diaria y su calendario de constancia más a la
+               derecha. El clipper va como botón de icono porque su diálogo vive en el shell y no en esta
+               pantalla — abrir el popup es todo lo que hace desde aquí. -->
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="pill" Height="36" Command="{Binding ImportCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
-                                  Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding DisplayName}" FontSize="12" />
+                <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Notes_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
               </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
+            </Button>
 
-        <TextBox Grid.Column="5" Classes="search" Height="36" PlaceholderText="{loc:Tr Notes_SearchPlaceholder}" Text="{Binding SearchText}"
-                  MaxWidth="360" HorizontalAlignment="Left" VerticalAlignment="Center">
-          <TextBox.InnerLeftContent>
-            <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
-                    Margin="10,0,0,0" />
-          </TextBox.InnerLeftContent>
-        </TextBox>
+            <Button Classes="icon-btn" Width="34" Height="34" VerticalAlignment="Center"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).WebClip.ShowCommand}"
+                    ToolTip.Tip="{loc:Tr WebClip_Title}"
+                    AutomationProperties.Name="{loc:Tr WebClip_Title}">
+              <mi:MaterialIcon Kind="WebPlus" Width="16" Height="16" />
+            </Button>
+          </StackPanel>
+          <!-- Nota diaria y, pegado a ella, el calendario de constancia: son la misma idea vista de dos
+               maneras (la nota de hoy y el rastro de todas las demás), así que comparten sitio en la
+               cabecera en vez de esconder el calendario en un menú. -->
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="pill" Height="36" Command="{Binding OpenDailyNoteCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="CalendarToday" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Notes_DailyNoteButton, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
 
-        <Border Grid.Column="6" Classes="card" Padding="14,9" VerticalAlignment="Center">
-          <TextBlock Text="{Binding NotesCountLabel}" Classes="faint" FontSize="10.5" />
-        </Border>
+            <Panel>
+              <Button x:Name="ConsistencyTrigger" Classes="icon-btn" Classes.active="{Binding IsConsistencyOpen}"
+                      Width="34" Height="34" VerticalAlignment="Center"
+                      Command="{Binding ToggleConsistencyCommand}"
+                      ToolTip.Tip="{loc:Tr Notes_Consistency_Tooltip}"
+                      AutomationProperties.Name="{loc:Tr Notes_Consistency_Tooltip}">
+                <mi:MaterialIcon Kind="CalendarCheckOutline" Width="16" Height="16" />
+              </Button>
+              <!-- Sin OverlayInputPassThroughElement y con IsOpen en TwoWay: el cierre por clic fuera
+                   devuelve el estado al viewmodel, y un clic sobre el propio botón mientras el panel está
+                   abierto lo cierra (con pass-through volvería a abrirlo en el mismo gesto). -->
+              <Popup PlacementTarget="{Binding #ConsistencyTrigger}" Placement="BottomEdgeAlignedLeft" VerticalOffset="4"
+                     IsLightDismissEnabled="True"
+                     IsOpen="{Binding IsConsistencyOpen, Mode=TwoWay}">
+                <Border Classes="dropdown-popover" MaxHeight="560">
+                  <views:DailyConsistencyView />
+                </Border>
+              </Popup>
+            </Panel>
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="4">
+          <TextBlock Text="{loc:Tr Notes_PageSubtitle}"
+                             Classes="page-subtitle" />
+        </StackPanel>
       </Grid>
+
+      <!-- Ámbito, búsqueda y contador en su propia fila: en una sola fila con las acciones, la búsqueda era la
+           que cedía el sitio y desaparecía bajo el contador con etiquetas largas o ventanas estrechas. -->
+      <StackPanel Grid.Row="1" Margin="36,0,36,14" Spacing="12">
+
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="3*" MaxWidth="480" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <!-- Workspace selector: the vault itself, o una de sus sesiones aisladas (§ sesiones). -->
+          <ComboBox Grid.Column="0" Height="36" Margin="0,0,10,0" MinWidth="190"
+                    ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
+                    AutomationProperties.Name="{loc:Tr A11y_Notes_SessionSelector}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:SessionOptionViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
+                                    Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                  <TextBlock Text="{Binding DisplayName}" FontSize="12" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <TextBox Grid.Column="1" Classes="search" Height="36" PlaceholderText="{loc:Tr Notes_SearchPlaceholder}" Text="{Binding SearchText}"
+                   AutomationProperties.Name="{loc:Tr Notes_SearchPlaceholder}"
+                    MinWidth="160" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <TextBox.InnerLeftContent>
+              <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                      Margin="10,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+
+          <TextBlock Grid.Column="3" Classes="result-count" Margin="14,0,0,0" Text="{Binding NotesCountLabel}" />
+        </Grid>
+      </StackPanel>
 
       <views:TagFilterView Grid.Row="2" DataContext="{Binding TagFilter}" Margin="36,0,36,12" />
 
       <StackPanel Grid.Row="3" Margin="36,0,36,12" Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Classes="pill" Command="{Binding ToggleQueryPanelCommand}" AutomationProperties.Name="{loc:Tr Notes_Query_Toggle}">
-            <StackPanel Orientation="Horizontal" Spacing="6"><mi:MaterialIcon Kind="FilterVariant" Width="15" Height="15" />
-              <TextBlock Text="{loc:Tr Notes_Query_Toggle}" /></StackPanel>
+        <!-- Misma altura (36) y mismo tratamiento en mayúsculas que la fila de acciones de arriba; el rótulo
+             «Vistas guardadas» pasa a ser el texto de ayuda del propio selector y limpiar es una acción
+             secundaria, subordinada a abrir los filtros. -->
+        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+          <Button Classes="pill" Height="36" Command="{Binding ToggleQueryPanelCommand}"
+                  AutomationProperties.Name="{loc:Tr Notes_Query_Toggle}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="FilterVariant" Width="15" Height="15" />
+              <TextBlock Text="{loc:Tr Notes_Query_Toggle, Converter={StaticResource UpperCaseConverter}}" />
+              <mi:MaterialIcon Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsQueryPanelOpen}" />
+              <mi:MaterialIcon Kind="ChevronUp" Width="14" Height="14" IsVisible="{Binding IsQueryPanelOpen}" />
+            </StackPanel>
           </Button>
-          <TextBlock Text="{loc:Tr Notes_Query_Saved}" VerticalAlignment="Center" Classes="faint" />
-          <ComboBox Width="190" ItemsSource="{Binding SavedQueries}" SelectedItem="{Binding SelectedQuery}"
+          <ComboBox Width="200" Height="36" ItemsSource="{Binding SavedQueries}" SelectedItem="{Binding SelectedQuery}"
+                    PlaceholderText="{loc:Tr Notes_Query_Saved}"
                     AutomationProperties.Name="{loc:Tr Notes_Query_Saved}" />
-          <Button Classes="pill" Command="{Binding ClearQueryCommand}" Content="{loc:Tr Notes_Query_Clear, Converter={StaticResource UpperCaseConverter}}" />
-        </StackPanel>
+          <Button Classes="ghost" Height="36" Command="{Binding ClearQueryCommand}"
+                  AutomationProperties.Name="{loc:Tr Notes_Query_Clear}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="FilterRemoveOutline" Width="15" Height="15" />
+              <TextBlock Text="{loc:Tr Notes_Query_Clear, Converter={StaticResource UpperCaseConverter}}" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
         <Border Classes="calendar-popover" IsVisible="{Binding IsQueryPanelOpen}" Padding="14">
           <StackPanel Spacing="10">
             <TextBlock Classes="eyebrow" Text="{loc:Tr Notes_Query_Title}" />
@@ -377,7 +405,7 @@
           </Border.ContextMenu>
           <Grid RowDefinitions="Auto,*">
 
-            <TextBlock Grid.Row="0" Text="{Binding CurrentFolderLabel}"
+            <TextBlock Grid.Row="0" Text="{Binding CurrentFolderLabel, Converter={StaticResource UpperCaseConverter}}"
                        Classes="eyebrow" Margin="24,16,24,0" />
 
             <Grid Grid.Row="1">
