@@ -328,6 +328,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - conservar el destino de los enlaces que cuelgan directamente de un bloque al convertir HTML a Markdown, que se perdían en las notas del web clipper y en las páginas leídas por el asistente.
 - refrescar el permiso de consulta y la disponibilidad del acceso a internet del asistente cuando cambia el estado del proveedor, que no se notificaba.
 - corregir los iconos de la lista y del detalle de `recordatorios`, que bajaban fuera de su caja al alinearse con el bloque de texto contiguo: `RemindersView.axaml` desactiva `IconTextAlignment` en ellos y los centra en la caja
+- hacer bien visibles los separadores del editor markdown (`---`) pintandolos con `Ink30` en lugar de `BorderSubtleBrush` (5 % de tinta), en el editor y en las notas incrustadas (`MarkdownStyle.cs`)
 
 ### ENGLISH
 
@@ -649,6 +650,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - keep the destination of links hanging directly from a block when converting HTML to Markdown, which were lost in web clipper notes and in pages read by the assistant.
 - refresh the assistant read permission and internet access availability when the provider state changes, which was not being notified.
 - fix the icons in the `reminders` list and detail, which dropped out of their box by aligning with the adjacent text block: `RemindersView.axaml` disables `IconTextAlignment` on them and centres them in the box
+- make the editor horizontal rules (`---`) clearly visible by drawing them with `Ink30` instead of `BorderSubtleBrush` (5 % ink), in the editor and in transcluded notes (`MarkdownStyle.cs`)
 
 ## [0.2.0] - 2026-09-23
 

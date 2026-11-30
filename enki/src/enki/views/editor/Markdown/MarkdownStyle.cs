@@ -76,13 +76,15 @@ public sealed class MarkdownStyle
         var danger = FindBrush("DangerBrush", "#F76B6B");
         var highlight = FindBrush("HighlightBrush", "#F5C542");
         var success = FindBrush("SuccessBrush", "#5FBF7F");
-        var border = FindBrush("BorderSubtleBrush", "#1A1A1E");
         var selectionForeground = FindBrush("SelectionForegroundBrush", "#000000");
         // PanelBackgroundBrush is the same color as the editor card behind it, so filling code blocks
         // with it was invisible — InputBackgroundBrush plus a visible border is what actually reads as a box.
         var codeBackground = FindBrush("InputBackgroundBrush", "#141414");
         var codeBorder = FindBrush("Ink10", "#2A2A2E");
         var tableHeader = FindBrush("Ink05", "#1A1A1A");
+        // BorderSubtleBrush (5 % de tinta) apenas se distinguía del fondo del editor: el separador `---`
+        // necesita un trazo claramente visible para cortar la nota en secciones.
+        var ruleLine = FindBrush("Ink30", "#4A4A4A");
 
         return new MarkdownStyle
         {
@@ -101,7 +103,7 @@ public sealed class MarkdownStyle
                 ? new SolidColorBrush(solid.Color, 0.28)
                 : new SolidColorBrush(Color.Parse("#F5C542"), 0.28),
             QuoteBar = accent,
-            RuleLine = border,
+            RuleLine = ruleLine,
             TableBorder = codeBorder,
             TableHeaderBackground = tableHeader,
             BodyFontFamily = bodyFont,
