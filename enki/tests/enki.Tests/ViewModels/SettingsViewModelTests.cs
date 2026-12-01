@@ -68,6 +68,33 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void CalendarCapacitySettings_PersistAndRestoreWithoutResettingPreferences()
+    {
+        var (vm, _, _, _) = CreateViewModel();
+        vm.CalendarCapacityWarningsEnabled = false;
+        vm.CalendarPlannerDefaultMinutes = 75;
+        vm.CalendarCapacityEnabled = false;
+        var saved = new SettingsService(_storageDirectory).Settings;
+        Assert.False(saved.CalendarCapacityEnabled);
+        Assert.False(saved.CalendarCapacityWarningsEnabled);
+        Assert.Equal(75, saved.CalendarPlannerDefaultMinutes);
+        vm.CalendarCapacityEnabled = true;
+        Assert.False(vm.CalendarCapacityWarningsEnabled);
+        Assert.Equal(75, vm.CalendarPlannerDefaultMinutes);
+    }
+
+    [Theory]
+    [InlineData(-5, 5)]
+    [InlineData(600, 480)]
+    public void CalendarCapacityDefault_ClampsInput(int input, int expected)
+    {
+        var (vm, _, _, _) = CreateViewModel();
+        vm.CalendarPlannerDefaultMinutes = input;
+        Assert.Equal(expected, vm.CalendarPlannerDefaultMinutes);
+        Assert.Equal(expected, new SettingsService(_storageDirectory).Settings.CalendarPlannerDefaultMinutes);
+    }
+
+    [Fact]
     public void PersonalizationPreview_CancelDoesNotWrite_AndConfirmUsesThePreviewSnapshot()
     {
         var (vm, settings, _, panel) = CreateViewModel();

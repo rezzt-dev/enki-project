@@ -53,6 +53,7 @@ public sealed class AppSettings
 
         // La franja horaria laboral necesita además que el final sea posterior al principio: dos valores
         // individualmente válidos pero cruzados dejan el calendario sin ninguna hora que pintar.
+        CalendarPlannerDefaultMinutes = Clamp(CalendarPlannerDefaultMinutes, 5, 480, 30);
         CalendarWorkingHoursStart = Clamp(CalendarWorkingHoursStart, 0, 23, 9);
         CalendarWorkingHoursEnd = Clamp(CalendarWorkingHoursEnd, 1, 24, 18);
         if (CalendarWorkingHoursEnd <= CalendarWorkingHoursStart)
@@ -407,6 +408,10 @@ public sealed class AppSettings
 
     /// <summary>Working-hours band (0–23) highlighted in the Semana/Día hour grid and used as the initial
     /// scroll position on those views.</summary>
+    public bool CalendarCapacityEnabled { get; set; } = true;
+    public bool CalendarCapacityWarningsEnabled { get; set; } = true;
+    public int CalendarPlannerDefaultMinutes { get; set; } = 30;
+
     public int CalendarWorkingHoursStart { get; set; } = 9;
 
     public int CalendarWorkingHoursEnd { get; set; } = 18;
@@ -695,6 +700,14 @@ public sealed class AppSettings
     // El interruptor general apaga el intérprete entero: sin vista previa, sin chips y sin el destino
     // «recordatorio», que necesita una fecha entendida. Los otros tres eligen qué tipos se reconocen; un tipo
     // apagado se queda como texto del título. Ver Services.NaturalLanguageCaptureParser.
+
+    // ===================== Búsquedas guardadas (FC-08) =====================
+
+    /// <summary>Calcular y enseñar cuántos resultados tiene cada búsqueda guardada (en el popup de búsqueda y
+    /// en las fijadas) y mantenerlo al día cuando cambian notas, tarjetas, tareas o recordatorios. Apagado,
+    /// las búsquedas siguen guardándose y abriéndose igual, pero no se recorre el vault para contarlas: útil
+    /// en vaults muy grandes o equipos lentos.</summary>
+    public bool SavedSearchLiveCounts { get; set; } = true;
 
     /// <summary>Interpretar en la captura rápida lo que el usuario escribe en lenguaje natural.</summary>
     public bool QuickCaptureNaturalLanguageEnabled { get; set; } = true;

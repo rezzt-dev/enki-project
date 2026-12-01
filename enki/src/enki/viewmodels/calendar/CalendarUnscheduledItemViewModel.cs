@@ -43,5 +43,6 @@ public sealed record CalendarUnscheduledItemViewModel
     // unscheduled item doesn't render a priority/tag/completed indicator of its own in this phase.
     public CalendarItemPriority Priority { get; init; } = CalendarItemPriority.None;
     public IReadOnlyList<string> Tags { get; init; } = [];
+    public int? DurationMinutes { get; init; }
     public bool IsCompleted { get; init; }
 }

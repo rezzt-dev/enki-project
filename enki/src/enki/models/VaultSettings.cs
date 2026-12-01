@@ -18,6 +18,10 @@ public sealed class VaultSettings
         // versión (o editado a mano) sí puede traer un número mayor, y una rejilla de 40 columnas no la
         // rechazaría nadie más — solo se vería un Dashboard de fichas ilegibles.
         NoteQueries ??= [];
+        SavedSearches ??= [];
+        VaultHealthLargeFileMb = VaultHealthLargeFileMb < 1 ? DefaultVaultHealthLargeFileMb : System.Math.Min(VaultHealthLargeFileMb, MaxVaultHealthLargeFileMb);
+        SavedSearches.RemoveAll(search => search is null || string.IsNullOrWhiteSpace(search.Id) || string.IsNullOrWhiteSpace(search.Name));
+        foreach (var search in SavedSearches) search.Text ??= string.Empty;
         PinnedItems ??= [];
         PinnedItems.RemoveAll(item => item is null || string.IsNullOrWhiteSpace(item.Target));
         RediscoverTag ??= string.Empty;
@@ -87,6 +91,23 @@ public sealed class VaultSettings
 
     /// <summary>Consultas guardadas del vault. Solo criterios, nunca copias de notas ni resultados.</summary>
     public List<NoteQuery> NoteQueries { get; set; } = [];
+
+    /// <summary>Búsquedas globales guardadas (FC-08): criterios sobre notas, tarjetas, tareas y
+    /// recordatorios, en el orden en que se crearon. Ver <see cref="SavedSearch"/>.</summary>
+    public List<SavedSearch> SavedSearches { get; set; } = [];
+
+    // ===================== Salud del vault (FC-07) =====================
+
+    public const int DefaultVaultHealthLargeFileMb = 10;
+    public const int MaxVaultHealthLargeFileMb = 4096;
+
+    /// <summary>Tamaño a partir del cual el informe de salud marca un archivo como «muy grande», en MB. Depende
+    /// del vault (uno de fotos y otro de texto no comparten umbral), por eso vive aquí.</summary>
+    public int VaultHealthLargeFileMb { get; set; } = DefaultVaultHealthLargeFileMb;
+
+    /// <summary>No contar como huérfanas las notas diarias: casi nunca se enlazan y llenarían el informe de
+    /// avisos que no piden ninguna acción.</summary>
+    public bool VaultHealthIgnoreDailyNotes { get; set; } = true;
 
     // ===================== Elementos fijados (FC-01) =====================
 

@@ -406,6 +406,9 @@
                   <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=FirstDayMonth, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="FirstDayMonth" />
+                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Yearly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Yearly, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="Yearly" />
                 </WrapPanel>
               </StackPanel>
 

@@ -291,6 +291,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _editorAutoPairs = settingsService.Settings.EditorAutoPairs;
         _editorSnippetsEnabled = settingsService.Settings.EditorSnippetsEnabled;
         LoadQuickCapturePreferences();
+        LoadSavedSearchPreferences();
         _editorRemoteImages = settingsService.Settings.EditorRemoteImages;
         _vaultWatchExternalChanges = settingsService.Settings.VaultWatchExternalChanges;
         _vaultAutoReloadExternalChanges = settingsService.Settings.VaultAutoReloadExternalChanges;
@@ -323,6 +324,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _calendarWeekStartsOnMonday = settingsService.Settings.CalendarWeekStartsOnMonday;
         _calendarShowWeekends = settingsService.Settings.CalendarShowWeekends;
         _calendarWorkingHoursStart = settingsService.Settings.CalendarWorkingHoursStart;
+        _calendarCapacityEnabled = settingsService.Settings.CalendarCapacityEnabled;
+        _calendarCapacityWarningsEnabled = settingsService.Settings.CalendarCapacityWarningsEnabled;
+        _calendarPlannerDefaultMinutes = settingsService.Settings.CalendarPlannerDefaultMinutes;
         _calendarWorkingHoursEnd = settingsService.Settings.CalendarWorkingHoursEnd;
         _calendarTimeFormat24h = settingsService.Settings.CalendarTimeFormat24h;
         _calendarPanelEnabled = settingsService.Settings.CalendarPanelEnabled;
@@ -641,6 +645,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     /// docs/agent-docs/internacionalizacion-i18n.md §3.3.</summary>
     public void RefreshLocalizedLabels()
     {
+        _vaultHealth?.RefreshLocalizedLabels();
         RebuildHolidayCountryGroups();
         OnPropertyChanged(nameof(AppVersionLabel));
         OnPropertyChanged(nameof(ActiveModuleProfileLabel));

@@ -106,6 +106,9 @@ public sealed record CalendarItemViewModel
     /// same fixed minimum visual height every timed item used before this field existed.</summary>
     public int? DurationMinutes { get; init; }
 
+    /// <summary>Estimación del origen, también sin hora; no modifica la altura visual del calendario.</summary>
+    public int? EstimatedDurationMinutes { get; init; }
+
     /// <summary>Which layer toggle (docs/calendar-feature/07-filtros-busqueda-y-capas.md §1) this item
     /// belongs to: <c>"kanban"</c>, <c>"reminder"</c>, or a <c>PolarTaskList.Id</c> for Polar tasks/
     /// subtasks — a <see cref="CalendarItemSourceType.PolarSubtask"/> uses its parent task's list, since

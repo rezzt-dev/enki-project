@@ -173,18 +173,181 @@
         <Popup Name="GlobalSearchPopup" PlacementTarget="{Binding #GlobalSearchTrigger}"
                Placement="BottomEdgeAlignedRight" VerticalOffset="6"
                IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #GlobalSearchTrigger}"
-               IsOpen="{Binding GlobalSearch.IsOpen, Mode=TwoWay}" Width="600" MaxHeight="520"
+               IsOpen="{Binding GlobalSearch.IsOpen, Mode=TwoWay}" Width="600" MaxHeight="640"
                Opened="GlobalSearchPopup_Opened">
-          <Border Classes="dropdown-popover" Width="600" MaxHeight="520">
+          <Border Classes="dropdown-popover" Width="600" MaxHeight="640">
             <StackPanel Spacing="12">
               <TextBox Name="GlobalSearchTextBox" Classes="search"
                        Text="{Binding GlobalSearch.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                        PlaceholderText="{loc:Tr Shell_SearchPlaceholder}"
                        AutomationProperties.Name="{loc:Tr Shell_SearchPlaceholder}" />
 
+              <!-- Filtros (FC-08): tipos de entidad, estado y vencimiento. Los mismos criterios que se guardan
+                   como búsqueda; un tipo cuyo módulo está apagado no se ofrece. -->
+              <StackPanel Spacing="8">
+                <WrapPanel>
+                  <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterNotes}"
+                                IsChecked="{Binding GlobalSearch.IncludeNotes, Mode=TwoWay}"
+                                Content="{loc:Tr Search_Filter_Notes, Converter={StaticResource UpperCaseConverter}}"
+                                AutomationProperties.Name="{loc:Tr Search_Filter_Notes}" />
+                  <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterCards}"
+                                IsChecked="{Binding GlobalSearch.IncludeCards, Mode=TwoWay}"
+                                Content="{loc:Tr Search_Filter_Cards, Converter={StaticResource UpperCaseConverter}}"
+                                AutomationProperties.Name="{loc:Tr Search_Filter_Cards}" />
+                  <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterTasks}"
+                                IsChecked="{Binding GlobalSearch.IncludeTasks, Mode=TwoWay}"
+                                Content="{loc:Tr Search_Filter_Tasks, Converter={StaticResource UpperCaseConverter}}"
+                                AutomationProperties.Name="{loc:Tr Search_Filter_Tasks}" />
+                  <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterReminders}"
+                                IsChecked="{Binding GlobalSearch.IncludeReminders, Mode=TwoWay}"
+                                Content="{loc:Tr Search_Filter_Reminders, Converter={StaticResource UpperCaseConverter}}"
+                                AutomationProperties.Name="{loc:Tr Search_Filter_Reminders}" />
+                </WrapPanel>
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_StatusLabel, Converter={StaticResource UpperCaseConverter}}"
+                             Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,10,6" />
+                  <WrapPanel Grid.Column="1">
+                    <RadioButton Classes="segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Status_Any, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Any, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Any" />
+                    <RadioButton Classes="segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Status_Open, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Open, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Open" />
+                    <RadioButton Classes="segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Status_Completed, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Completed, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Completed" />
+                  </WrapPanel>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_DueLabel, Converter={StaticResource UpperCaseConverter}}"
+                             Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,10,6" />
+                  <WrapPanel Grid.Column="1">
+                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Due_Any, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Any, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Any" />
+                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Due_Overdue, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Overdue" />
+                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Due_Today, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Today" />
+                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Due_Next7Days, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Next7Days, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Next7Days" />
+                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                                 Content="{loc:Tr Search_Due_NoDate, Converter={StaticResource UpperCaseConverter}}"
+                                 IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=NoDate, Mode=OneWay}"
+                                 Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="NoDate" />
+                  </WrapPanel>
+                </Grid>
+                <TextBlock Text="{loc:Tr Search_Filter_NotesExcluded}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+                           IsVisible="{Binding GlobalSearch.ShowNotesExcludedHint}" />
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <Button Grid.Column="1" Classes="ghost" Margin="0,0,14,0" Command="{Binding GlobalSearch.ClearFiltersCommand}"
+                          IsVisible="{Binding GlobalSearch.HasActiveFilters}">
+                    <TextBlock Text="{loc:Tr Search_Filter_Clear, Converter={StaticResource UpperCaseConverter}}" />
+                  </Button>
+                  <Button Grid.Column="2" Classes="ghost" Command="{Binding GlobalSearch.OpenSaveFormCommand}"
+                          IsVisible="{Binding GlobalSearch.CanSaveSearch}" AutomationProperties.Name="{loc:Tr SavedSearch_SaveButton}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <mi:MaterialIcon Kind="ContentSaveOutline" Width="13" Height="13" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Tr SavedSearch_SaveButton, Converter={StaticResource UpperCaseConverter}}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <!-- Formulario en línea para nombrar la búsqueda. Un nombre existente la actualiza. -->
+                <StackPanel Spacing="6" IsVisible="{Binding GlobalSearch.IsSaveFormOpen}">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBox Grid.Column="0" Classes="search" Text="{Binding GlobalSearch.SaveName, Mode=TwoWay}"
+                             MaxLength="60" PlaceholderText="{loc:Tr SavedSearch_NamePlaceholder}"
+                             AutomationProperties.Name="{loc:Tr SavedSearch_NamePlaceholder}">
+                      <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding GlobalSearch.ConfirmSaveCommand}" />
+                        <KeyBinding Gesture="Escape" Command="{Binding GlobalSearch.CancelSaveFormCommand}" />
+                      </TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="1" Classes="ghost" Margin="12,0,0,0" Command="{Binding GlobalSearch.CancelSaveFormCommand}">
+                      <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="pill-primary" Margin="12,0,0,0" Command="{Binding GlobalSearch.ConfirmSaveCommand}">
+                      <TextBlock Text="{loc:Tr Common_Save, Converter={StaticResource UpperCaseConverter}}" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Text="{Binding GlobalSearch.SaveError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                             IsVisible="{Binding GlobalSearch.HasSaveError}" />
+                </StackPanel>
+              </StackPanel>
+
               <TextBlock Text="{loc:Tr Search_Prompt}"
                          Classes="faint" TextWrapping="Wrap"
                          IsVisible="{Binding GlobalSearch.ShowSearchPrompt}" />
+
+              <!-- Búsquedas guardadas (FC-08): en lugar del mensaje inicial cuando no se busca nada. -->
+              <StackPanel Spacing="6" IsVisible="{Binding GlobalSearch.ShowSavedSearches}">
+                <TextBlock Text="{loc:Tr SavedSearch_ListTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <ScrollViewer MaxHeight="300">
+                  <ItemsControl ItemsSource="{Binding SavedSearches.Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SavedSearchItemViewModel">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                          <Button Grid.Column="0" Classes="dropdown-item"
+                                  Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SavedSearches.ApplyCommand}"
+                                  CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
+                                  AutomationProperties.HelpText="{Binding Summary}">
+                            <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+                              <mi:MaterialIcon Grid.Column="0" Kind="Magnify" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Summary}" Classes="faint" FontSize="11" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <mi:MaterialIcon Classes="spin" Kind="Loading" Width="12" Height="12" IsVisible="{Binding IsCounting}" />
+                                <TextBlock Text="{Binding CountLabel}" Classes="faint" FontFamily="{DynamicResource MonoFontFamily}"
+                                           IsVisible="{Binding HasCount}" ToolTip.Tip="{Binding CountAccessibleName}" />
+                              </StackPanel>
+                            </Grid>
+                          </Button>
+                          <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center" Margin="4,0,0,0"
+                                  Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SavedSearches.TogglePinCommand}"
+                                  CommandParameter="{Binding}" IsVisible="{Binding !IsDeletePending}"
+                                  ToolTip.Tip="{Binding PinAccessibleName}" AutomationProperties.Name="{Binding PinAccessibleName}">
+                            <Panel>
+                              <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" IsVisible="{Binding !IsPinned}" />
+                              <mi:MaterialIcon Kind="Pin" Width="14" Height="14" IsVisible="{Binding IsPinned}" />
+                            </Panel>
+                          </Button>
+                          <Button Grid.Column="2" Classes="icon-btn" VerticalAlignment="Center" Margin="4,0,0,0"
+                                  Command="{Binding CancelDeleteCommand}" IsVisible="{Binding IsDeletePending}"
+                                  ToolTip.Tip="{loc:Tr Common_Cancel}" AutomationProperties.Name="{loc:Tr Common_Cancel}">
+                            <mi:MaterialIcon Kind="Close" Width="14" Height="14" />
+                          </Button>
+                          <Button Grid.Column="3" Classes="icon-btn" Classes.icon-btn-danger="{Binding IsDeletePending}" VerticalAlignment="Center" Margin="4,0,0,0"
+                                  Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SavedSearches.DeleteCommand}"
+                                  CommandParameter="{Binding}"
+                                  ToolTip.Tip="{Binding DeleteAccessibleName}" AutomationProperties.Name="{Binding DeleteAccessibleName}">
+                            <Panel>
+                              <mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" IsVisible="{Binding !IsDeletePending}" />
+                              <mi:MaterialIcon Kind="Check" Width="14" Height="14" IsVisible="{Binding IsDeletePending}" />
+                            </Panel>
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
 
               <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding GlobalSearch.IsSearching}">
                 <mi:MaterialIcon Classes="spin" Kind="Loading" Width="14" Height="14" />
@@ -195,7 +358,7 @@
                          Classes="faint" TextWrapping="Wrap"
                          IsVisible="{Binding GlobalSearch.ShowNoResults}" />
 
-              <ScrollViewer IsVisible="{Binding GlobalSearch.HasResults}" MaxHeight="380">
+              <ScrollViewer IsVisible="{Binding GlobalSearch.HasResults}" MaxHeight="300">
                 <ItemsControl ItemsSource="{Binding GlobalSearch.Results}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

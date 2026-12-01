@@ -965,6 +965,10 @@ public sealed partial class KanbanViewModel : ViewModelBase
         // como completada en el Calendario ni en las estadísticas de "completadas por semana".
         card.Card.CompletedAtUtc ??= DateTime.UtcNow;
 
+        // Una tarjeta recurrente creada directamente en «Hecho» nunca pasó por MoveCard: archivarla
+        // también la completa, así que la serie continúa aquí. La marca NextOccurrenceId evita duplicar.
+        SpawnNextOccurrence(card);
+
         column?.Cards.Remove(card);
         card.CanArchive = false;
         card.RefreshFromModel();
@@ -1278,12 +1282,15 @@ public sealed partial class KanbanViewModel : ViewModelBase
         targetColumn.Cards.Insert(insertIndex, card);
         targetColumn.Column.Cards.Insert(modelIndex, card.Card);
 
+        KanbanRecurrenceSpawn? spawned = null;
         if (!sameColumn)
         {
             ApplySubtaskAutomation(card, targetColumn);
+            // FC-09: completar una tarjeta recurrente crea la siguiente ocurrencia en el mismo guardado.
+            if (targetColumn.Column.Role == CoreColumnRole.Done) spawned = SpawnNextOccurrence(card);
         }
 
-        Persist();
+        PersistWithSpawn(card, spawned);
     }
 
     /// <summary>Moving a card to the "Done" core column checks off every subtask; moving it back to the

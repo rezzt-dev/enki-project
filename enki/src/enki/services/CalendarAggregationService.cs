@@ -46,8 +46,18 @@ public sealed class CalendarAggregationService(
     /// <param name="includeExternalEvents">Eventos de los calendarios suscritos. La exportación a <c>.ics</c>
     /// los deja fuera —ya viven en otro calendario— y así tampoco expande sus recurrencias.</param>
     public List<CalendarItemViewModel> BuildItems(DateTime rangeStartUtc, DateTime rangeEndUtc, bool includeGhostOccurrences = true,
-        bool includeExternalEvents = true)
+        bool includeExternalEvents = true, bool includeOverlappingItems = false, int fallbackDurationMinutes = 30)
     {
+        // Solo el planificador pide bloques que empezaron antes del rango. Las vistas conservan
+        // su contrato de proyectar cada elemento en el día de inicio.
+        DateTime ExtendedStart(int? duration)
+        {
+            var ticks = TimeSpan.FromMinutes(DayCapacityPlanner.Estimate(duration, fallbackDurationMinutes)).Ticks;
+            return new DateTime(Math.Max(0, rangeStartUtc.Ticks - ticks), DateTimeKind.Utc);
+        }
+        bool InRange(DateTime due, int? duration) => due < rangeEndUtc && (due >= rangeStartUtc ||
+            includeOverlappingItems && !IsAllDay(due) && due > ExtendedStart(duration));
+
         var items = new List<CalendarItemViewModel>();
         // Un solo mapa por reconstrucción (ver CalendarLayerColorService) — resolver el color item a item
         // recorrería columnas y listas una vez por tarjeta.
@@ -57,7 +67,7 @@ public sealed class CalendarAggregationService(
         foreach (var card in column.Cards)
         foreach (var milestone in new[] { (Date: card.StartDateUtc, IsOpening: true), (Date: card.DueDateUtc, IsOpening: false) })
         {
-            if (milestone.Date is not { } due || due < rangeStartUtc || due >= rangeEndUtc) continue;
+            if (milestone.Date is not { } due || !InRange(due, card.DurationMinutes)) continue;
 
             var isAllDay = IsAllDay(due);
             items.Add(new CalendarItemViewModel
@@ -73,9 +83,10 @@ public sealed class CalendarAggregationService(
                 MomentUtc = due,
                 IsAllDay = isAllDay,
                 IsCompleted = card.CompletedAtUtc is not null,
-                // A duration only ever means something alongside a real time of day (doc §5) — an all-day
-                // card ignores whatever DurationMinutes happens to be stored.
+                // Conservar la estimación sin hora para el planificador; la vista solo dibuja
+                // duración en los bloques horarios y nunca en los hitos de apertura.
                 DurationMinutes = isAllDay || milestone.IsOpening ? null : card.DurationMinutes,
+                EstimatedDurationMinutes = milestone.IsOpening ? null : card.DurationMinutes,
                 LayerColorHex = CalendarItemViewModel.KanbanLayerColorHex,
                 CalendarColorHex = ResolveKanbanColumnColor(colors, column.Id),
                 LayerKey = KanbanLayerKey,
@@ -88,6 +99,13 @@ public sealed class CalendarAggregationService(
             });
         }
 
+        // Ocurrencias futuras de las tarjetas recurrentes (FC-09), igual que las de Polar y recordatorios.
+        if (includeGhostOccurrences)
+            foreach (var column in kanbanService.AllColumns)
+            foreach (var card in column.Cards)
+                items.AddRange(BuildGhostOccurrences(card, kanbanService.ColumnLabel(column), includeOverlappingItems ? ExtendedStart(card.DurationMinutes) : rangeStartUtc, rangeEndUtc,
+                    ResolveKanbanColumnColor(colors, column.Id)));
+
         // Same gate the "Gestión de tareas" view itself uses before showing any Polar data — see
         // docs/calendar-feature/11-arquitectura-tecnica.md §3.
         if (polarAuthService.IsLinked)
@@ -98,7 +116,7 @@ public sealed class CalendarAggregationService(
             {
                 var list = lists.FirstOrDefault(l => l.Id == task.ListId);
 
-                if (task.DueDateUtc is { } due && due >= rangeStartUtc && due < rangeEndUtc)
+                if (task.DueDateUtc is { } due && InRange(due, task.DurationMinutes))
                 {
                     var taskSubtasks = polarTaskService.Store.Subtasks.Where(s => s.TaskId == task.Id && !s.IsDeleted).ToList();
                     var isAllDay = IsAllDay(due);
@@ -112,6 +130,7 @@ public sealed class CalendarAggregationService(
                         IsAllDay = isAllDay,
                         IsCompleted = task.Completed,
                         DurationMinutes = isAllDay ? null : task.DurationMinutes,
+                        EstimatedDurationMinutes = task.DurationMinutes,
                         LayerColorHex = list?.Color ?? CalendarItemViewModel.KanbanLayerColorHex,
                         CalendarColorHex = ResolvePolarListColor(colors, task.ListId),
                         LayerKey = task.ListId,
@@ -130,12 +149,12 @@ public sealed class CalendarAggregationService(
                 // DueDateUtc itself falls in this range — a weekly task due last month still needs to
                 // preview this week's upcoming occurrence.
                 if (includeGhostOccurrences)
-                    items.AddRange(BuildGhostOccurrences(task, list, rangeStartUtc, rangeEndUtc, ResolvePolarListColor(colors, task.ListId)));
+                    items.AddRange(BuildGhostOccurrences(task, list, includeOverlappingItems ? ExtendedStart(task.DurationMinutes) : rangeStartUtc, rangeEndUtc, ResolvePolarListColor(colors, task.ListId)));
             }
 
             foreach (var subtask in polarTaskService.Store.Subtasks.Where(s => !s.IsDeleted))
             {
-                if (subtask.DueDateUtc is not { } due || due < rangeStartUtc || due >= rangeEndUtc) continue;
+                if (subtask.DueDateUtc is not { } due || !InRange(due, null)) continue;
 
                 var parentTask = polarTaskService.Store.Tasks.FirstOrDefault(t => t.Id == subtask.TaskId);
                 var list = parentTask is null ? null : lists.FirstOrDefault(l => l.Id == parentTask.ListId);
@@ -159,7 +178,7 @@ public sealed class CalendarAggregationService(
 
         foreach (var reminder in reminderService.ActiveReminders)
         {
-            if (reminder.NotifyAtUtc >= rangeStartUtc && reminder.NotifyAtUtc < rangeEndUtc)
+            if (InRange(reminder.NotifyAtUtc, reminder.DurationMinutes))
             {
                 items.Add(new CalendarItemViewModel
                 {
@@ -171,6 +190,7 @@ public sealed class CalendarAggregationService(
                     IsAllDay = IsAllDay(reminder.NotifyAtUtc),
                     IsCompleted = reminder.IsCompleted,
                     DurationMinutes = IsAllDay(reminder.NotifyAtUtc) ? null : reminder.DurationMinutes,
+                    EstimatedDurationMinutes = reminder.DurationMinutes,
                     LayerColorHex = CalendarItemViewModel.ReminderLayerColorHex,
                     CalendarColorHex = Resolve(colors, ReminderLayerKey),
                     LayerKey = ReminderLayerKey,
@@ -181,7 +201,7 @@ public sealed class CalendarAggregationService(
             // Same parity gap this preview closes for Polar tasks above: previewed regardless of whether
             // the reminder's *real* NotifyAtUtc itself falls in this range (análisis alfa-3 §4.4, Media).
             if (includeGhostOccurrences)
-                items.AddRange(BuildGhostOccurrences(reminder, rangeStartUtc, rangeEndUtc, Resolve(colors, ReminderLayerKey)));
+                items.AddRange(BuildGhostOccurrences(reminder, includeOverlappingItems ? ExtendedStart(reminder.DurationMinutes) : rangeStartUtc, rangeEndUtc, Resolve(colors, ReminderLayerKey)));
         }
 
         if (includeExternalEvents && externalCalendarService is not null)
@@ -235,6 +255,7 @@ public sealed class CalendarAggregationService(
                 SourceId = card.Id,
                 SourceType = CalendarItemSourceType.Kanban,
                 Title = card.Title,
+                DurationMinutes = card.DurationMinutes,
                 LayerColorHex = CalendarItemViewModel.KanbanLayerColorHex,
                 CalendarColorHex = ResolveKanbanColumnColor(colors, column.Id),
                 LayerKey = KanbanLayerKey,
@@ -256,6 +277,7 @@ public sealed class CalendarAggregationService(
                     SourceId = task.Id,
                     SourceType = CalendarItemSourceType.PolarTask,
                     Title = task.Title,
+                    DurationMinutes = task.DurationMinutes,
                     LayerColorHex = list?.Color ?? CalendarItemViewModel.KanbanLayerColorHex,
                     CalendarColorHex = ResolvePolarListColor(colors, task.ListId),
                     LayerKey = task.ListId,
@@ -318,6 +340,8 @@ public sealed class CalendarAggregationService(
                 Description = task.Description,
                 MomentUtc = current,
                 IsAllDay = IsAllDay(current),
+                DurationMinutes = IsAllDay(current) ? null : task.DurationMinutes,
+                EstimatedDurationMinutes = task.DurationMinutes,
                 IsCompleted = false,
                 IsGhostOccurrence = true,
                 LayerColorHex = list?.Color ?? CalendarItemViewModel.KanbanLayerColorHex,
@@ -327,6 +351,48 @@ public sealed class CalendarAggregationService(
                 Tags = task.Tags,
                 IconKind = MaterialIconKind.CheckboxMarkedOutline,
                 ParentContextLabel = list?.Title ?? string.Empty
+            });
+        }
+
+        return results;
+    }
+
+    /// <summary>Ocurrencias futuras de una tarjeta Kanban recurrente (FC-09). Solo se previsualizan las de
+    /// una tarjeta que todavía no generó la siguiente: al completarla, la ocurrencia real nueva toma el
+    /// relevo y la completada deja de proyectar fantasmas, así que nunca hay dos tarjetas en la misma fecha.</summary>
+    public static List<CalendarItemViewModel> BuildGhostOccurrences(
+        KanbanCard card, string columnLabel, DateTime rangeStartUtc, DateTime rangeEndUtc, string? calendarColorHex = null)
+    {
+        var results = new List<CalendarItemViewModel>();
+        if (card.Recurrence == PolarRecurrence.None || card.NextOccurrenceId is not null || card.IsArchived
+            || card.DueDateUtc is not { } current) return results;
+
+        for (var i = 0; i < MaxGhostOccurrenceIterations; i++)
+        {
+            var next = PolarTaskService.CalculateNextDueDate(current, card.Recurrence);
+            if (next <= current || next >= rangeEndUtc) break;
+            current = next;
+            if (current < rangeStartUtc) continue;
+
+            var isAllDay = IsAllDay(current);
+            results.Add(new CalendarItemViewModel
+            {
+                ParentContextLabel = columnLabel,
+                SourceId = card.Id,
+                SourceType = CalendarItemSourceType.Kanban,
+                Title = card.Title,
+                Description = card.Description,
+                MomentUtc = current,
+                IsAllDay = isAllDay,
+                IsCompleted = false,
+                IsGhostOccurrence = true,
+                DurationMinutes = isAllDay ? null : card.DurationMinutes,
+                EstimatedDurationMinutes = card.DurationMinutes,
+                LayerColorHex = CalendarItemViewModel.KanbanLayerColorHex,
+                CalendarColorHex = calendarColorHex,
+                LayerKey = KanbanLayerKey,
+                Priority = MapPriority(card.Priority),
+                IconKind = MaterialIconKind.ViewColumnOutline
             });
         }
 
@@ -363,6 +429,7 @@ public sealed class CalendarAggregationService(
                 IsCompleted = false,
                 IsGhostOccurrence = true,
                 DurationMinutes = isAllDay ? null : reminder.DurationMinutes,
+                EstimatedDurationMinutes = reminder.DurationMinutes,
                 LayerColorHex = CalendarItemViewModel.ReminderLayerColorHex,
                 CalendarColorHex = calendarColorHex,
                 LayerKey = ReminderLayerKey,

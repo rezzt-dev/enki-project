@@ -20,13 +20,31 @@ namespace enki.ViewModels;
 /// </summary>
 public sealed partial class GlobalSearchViewModel : ObservableObject
 {
-    private readonly VaultService _vaultService;
-    private readonly NoteSearchService _noteSearchService;
-    private readonly KanbanService _kanbanService;
-    private readonly PolarTaskService _polarTaskService;
-    private readonly ReminderService _reminderService;
-    private readonly PolarAuthService _polarAuthService;
     private readonly Action<GlobalSearchResultViewModel> _onResultSelected;
+
+    /// <summary>Motor compartido con los recuentos de las búsquedas guardadas (FC-08).</summary>
+    public GlobalSearchEngine Engine { get; }
+
+    /// <summary>Búsquedas guardadas del vault (FC-08). Las conecta el shell; sin ellas (tests, uso aislado)
+    /// el popup sigue buscando, pero no ofrece guardar.</summary>
+    public SavedSearchListViewModel? SavedSearches
+    {
+        get => _savedSearches;
+        set
+        {
+            if (ReferenceEquals(_savedSearches, value)) return;
+            if (_savedSearches is not null) _savedSearches.Items.CollectionChanged -= OnSavedSearchesChanged;
+            _savedSearches = value;
+            if (value is not null) value.Items.CollectionChanged += OnSavedSearchesChanged;
+            OnPropertyChanged();
+            NotifySearchStateChanged();
+        }
+    }
+
+    private SavedSearchListViewModel? _savedSearches;
+
+    private void OnSavedSearchesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) =>
+        NotifySearchStateChanged();
     private readonly DispatcherTimer? _searchDebounceTimer;
 
     /// <summary>
@@ -52,15 +70,184 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
     /// </summary>
     public bool HasResults => Results.Count > 0;
 
+    // ===================== Filtros (FC-08) =====================
+    // Los mismos criterios que guarda una búsqueda guardada; cualquier cambio relanza la búsqueda con el
+    // mismo debounce que el texto.
+
+    [ObservableProperty]
+    private bool _includeNotes = true;
+
+    [ObservableProperty]
+    private bool _includeCards = true;
+
+    [ObservableProperty]
+    private bool _includeTasks = true;
+
+    [ObservableProperty]
+    private bool _includeReminders = true;
+
+    [ObservableProperty]
+    private SavedSearchStatus _statusFilter;
+
+    [ObservableProperty]
+    private SavedSearchDue _dueFilter;
+
+    partial void OnIncludeNotesChanged(bool value) => OnCriteriaChanged();
+    partial void OnIncludeCardsChanged(bool value) => OnCriteriaChanged();
+    partial void OnIncludeTasksChanged(bool value) => OnCriteriaChanged();
+    partial void OnIncludeRemindersChanged(bool value) => OnCriteriaChanged();
+    partial void OnStatusFilterChanged(SavedSearchStatus value) => OnCriteriaChanged();
+    partial void OnDueFilterChanged(SavedSearchDue value) => OnCriteriaChanged();
+
+    /// <summary>Los tipos que ofrecen los módulos activos: un chip de un módulo apagado no se enseña.</summary>
+    public bool CanFilterNotes => Includes(GlobalSearchResultType.Note);
+    public bool CanFilterCards => Includes(GlobalSearchResultType.KanbanCard);
+    public bool CanFilterTasks => Includes(GlobalSearchResultType.PolarTask);
+    public bool CanFilterReminders => Includes(GlobalSearchResultType.Reminder);
+
+    /// <summary>Estado de la búsqueda en forma de criterios, listo para buscar, contar o guardar.</summary>
+    public SavedSearch CurrentCriteria => new()
+    {
+        Text = SearchText.Trim(),
+        IncludeNotes = IncludeNotes,
+        IncludeCards = IncludeCards,
+        IncludeTasks = IncludeTasks,
+        IncludeReminders = IncludeReminders,
+        Status = StatusFilter,
+        Due = DueFilter
+    };
+
+    public bool HasCriteria => CurrentCriteria.HasCriteria;
+
+    /// <summary>Hay algún filtro distinto del predeterminado, así que «limpiar filtros» tiene sentido.</summary>
+    public bool HasActiveFilters => !IncludeNotes || !IncludeCards || !IncludeTasks || !IncludeReminders
+                                    || StatusFilter != SavedSearchStatus.Any || DueFilter != SavedSearchDue.Any;
+
+    /// <summary>Estado y vencimiento no existen en las notas: con esos filtros las notas se omiten, y el
+    /// popup lo explica en vez de dejar al usuario buscando por qué no aparecen.</summary>
+    public bool ShowNotesExcludedHint => IncludeNotes && CanFilterNotes && CurrentCriteria.UsesTaskFilters;
+
+    private void OnCriteriaChanged()
+    {
+        _searchDebounceTimer?.Stop();
+        _searchDebounceTimer?.Start();
+        if (!_applyingSavedSearch) ActiveSavedSearchId = null;
+        NotifySearchStateChanged();
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ClearFilters()
+    {
+        _applyingSavedSearch = true;
+        IncludeNotes = IncludeCards = IncludeTasks = IncludeReminders = true;
+        StatusFilter = SavedSearchStatus.Any;
+        DueFilter = SavedSearchDue.Any;
+        _applyingSavedSearch = false;
+        OnCriteriaChanged();
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void SelectStatus(string value)
+    {
+        if (Enum.TryParse<SavedSearchStatus>(value, out var status)) StatusFilter = status;
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void SelectDue(string value)
+    {
+        if (Enum.TryParse<SavedSearchDue>(value, out var due)) DueFilter = due;
+    }
+
+    // ===================== Guardar y aplicar (FC-08) =====================
+
+    private bool _applyingSavedSearch;
+
+    /// <summary>Búsqueda guardada aplicada ahora mismo, mientras no se toquen sus criterios: guardar con su
+    /// mismo nombre la actualiza.</summary>
+    [ObservableProperty]
+    private string? _activeSavedSearchId;
+
+    [ObservableProperty]
+    private bool _isSaveFormOpen;
+
+    [ObservableProperty]
+    private string _saveName = string.Empty;
+
+    [ObservableProperty]
+    private string _saveError = string.Empty;
+
+    partial void OnSaveNameChanged(string value) => SaveError = string.Empty;
+
+    public bool HasSaveError => SaveError.Length > 0;
+    partial void OnSaveErrorChanged(string value) => OnPropertyChanged(nameof(HasSaveError));
+
+    public bool CanSaveSearch => SavedSearches is not null && HasCriteria;
+
+    /// <summary>Lista de búsquedas guardadas en lugar del mensaje inicial cuando no se busca nada.</summary>
+    public bool ShowSavedSearches => !HasCriteria && SavedSearches is { HasItems: true };
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void OpenSaveForm()
+    {
+        if (!CanSaveSearch) return;
+        SaveName = SavedSearches!.Find(ActiveSavedSearchId)?.Name ?? SearchText.Trim();
+        if (SaveName.Length > SavedSearch.MaxNameLength) SaveName = SaveName[..SavedSearch.MaxNameLength];
+        SaveError = string.Empty;
+        IsSaveFormOpen = true;
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void CancelSaveForm()
+    {
+        IsSaveFormOpen = false;
+        SaveError = string.Empty;
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ConfirmSave()
+    {
+        if (SavedSearches is not { } list) return;
+        var result = list.Save(CurrentCriteria, SaveName);
+        if (result.Error is { } error)
+        {
+            SaveError = error;
+            return;
+        }
+        IsSaveFormOpen = false;
+        _applyingSavedSearch = true;
+        ActiveSavedSearchId = result.Search!.Id;
+        _applyingSavedSearch = false;
+    }
+
+    /// <summary>Abre el popup con los criterios de una búsqueda guardada y la ejecuta.</summary>
+    public void ApplySavedSearch(SavedSearch search)
+    {
+        _applyingSavedSearch = true;
+        Results.Clear();
+        IsSaveFormOpen = false;
+        SearchText = search.Text;
+        IncludeNotes = search.IncludeNotes;
+        IncludeCards = search.IncludeCards;
+        IncludeTasks = search.IncludeTasks;
+        IncludeReminders = search.IncludeReminders;
+        StatusFilter = search.Status;
+        DueFilter = search.Due;
+        ActiveSavedSearchId = search.Id;
+        _applyingSavedSearch = false;
+        IsOpen = true;
+        NotifySearchStateChanged();
+        _ = SearchAsync();
+    }
+
     /// <summary>
     /// True cuando el usuario ha escrito algo pero no hay resultados.
     /// </summary>
-    public bool IsEmpty => !HasResults && !string.IsNullOrWhiteSpace(SearchText);
+    public bool IsEmpty => !HasResults && HasCriteria;
 
     /// <summary>
-    /// True cuando no hay texto de búsqueda; muestra el mensaje inicial del popup.
+    /// True cuando no hay criterios ni búsquedas guardadas; muestra el mensaje inicial del popup.
     /// </summary>
-    public bool ShowSearchPrompt => string.IsNullOrWhiteSpace(SearchText);
+    public bool ShowSearchPrompt => !HasCriteria && !ShowSavedSearches;
 
     /// <summary>
     /// True cuando hay texto pero no hay resultados; muestra el estado vacío.
@@ -98,12 +285,7 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
         PolarAuthService polarAuthService,
         Action<GlobalSearchResultViewModel> onResultSelected)
     {
-        _vaultService = vaultService;
-        _noteSearchService = noteSearchService;
-        _kanbanService = kanbanService;
-        _polarTaskService = polarTaskService;
-        _reminderService = reminderService;
-        _polarAuthService = polarAuthService;
+        Engine = new GlobalSearchEngine(vaultService, noteSearchService, kanbanService, polarTaskService, reminderService, polarAuthService);
         _onResultSelected = onResultSelected;
 
         try
@@ -129,12 +311,7 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
         }
     }
 
-    partial void OnSearchTextChanged(string value)
-    {
-        _searchDebounceTimer?.Stop();
-        _searchDebounceTimer?.Start();
-        NotifySearchStateChanged();
-    }
+    partial void OnSearchTextChanged(string value) => OnCriteriaChanged();
 
     partial void OnIsSearchingChanged(bool value) => OnPropertyChanged(nameof(ShowNoResults));
 
@@ -144,9 +321,18 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
     public void Open()
     {
         Results.Clear();
+        _applyingSavedSearch = true;
         SearchText = string.Empty;
+        IncludeNotes = IncludeCards = IncludeTasks = IncludeReminders = true;
+        StatusFilter = SavedSearchStatus.Any;
+        DueFilter = SavedSearchDue.Any;
+        ActiveSavedSearchId = null;
+        _applyingSavedSearch = false;
+        IsSaveFormOpen = false;
         IsOpen = true;
         NotifySearchStateChanged();
+        // Los recuentos de la lista se calculan al enseñarla, no en segundo plano todo el tiempo.
+        SavedSearches?.RequestCounts();
     }
 
     /// <summary>
@@ -175,7 +361,7 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
         if (!IsOpen) return;
         _searchCts?.Cancel();
         Results.Clear();
-        OnSearchTextChanged(SearchText);
+        OnCriteriaChanged();
     }
 
     private void NotifySearchStateChanged()
@@ -184,6 +370,15 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(ShowSearchPrompt));
         OnPropertyChanged(nameof(ShowNoResults));
+        OnPropertyChanged(nameof(HasCriteria));
+        OnPropertyChanged(nameof(HasActiveFilters));
+        OnPropertyChanged(nameof(ShowNotesExcludedHint));
+        OnPropertyChanged(nameof(CanSaveSearch));
+        OnPropertyChanged(nameof(ShowSavedSearches));
+        OnPropertyChanged(nameof(CanFilterNotes));
+        OnPropertyChanged(nameof(CanFilterCards));
+        OnPropertyChanged(nameof(CanFilterTasks));
+        OnPropertyChanged(nameof(CanFilterReminders));
     }
 
     private async Task SearchAsync()
@@ -198,8 +393,8 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
 
         try
         {
-            var query = SearchText.Trim();
-            if (string.IsNullOrWhiteSpace(query))
+            var criteria = CurrentCriteria;
+            if (!criteria.HasCriteria)
             {
                 Results.Clear();
                 NotifySearchStateChanged();
@@ -208,17 +403,16 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
 
             IsSearching = true;
 
-            // El .ToList() dentro de cada Task.Run es necesario, no cosmético: Search* devuelve un
+            // El .ToList() dentro de cada Task.Run es necesario, no cosmético: SearchType devuelve un
             // IEnumerable perezoso (yield return), así que sin materializarlo aquí el recorrido real del
             // vault/tablero/tareas ocurriría al enumerarlo más abajo (SelectMany/OrderBy), es decir en el
             // hilo de UI tras el await — justo el trabajo que Task.Run pretendía sacar de ese hilo.
-            var noEntries = Task.FromResult(new List<GlobalSearchResultViewModel>());
-            var noteTask = Includes(GlobalSearchResultType.Note) ? Task.Run(() => SearchNotes(query, token).ToList(), token) : noEntries;
-            var kanbanTask = Includes(GlobalSearchResultType.KanbanCard) ? Task.Run(() => SearchKanban(query, token).ToList(), token) : noEntries;
-            var polarTask = Includes(GlobalSearchResultType.PolarTask) ? Task.Run(() => SearchPolar(query, token).ToList(), token) : noEntries;
-            var reminderTask = Includes(GlobalSearchResultType.Reminder) ? Task.Run(() => SearchReminders(query, token).ToList(), token) : noEntries;
+            var tasks = Enum.GetValues<GlobalSearchResultType>()
+                .Where(type => GlobalSearchEngine.Includes(criteria, type, IsSourceEnabled))
+                .Select(type => Task.Run(() => Engine.SearchType(criteria, type, token).Select(ToResult).ToList(), token))
+                .ToArray();
 
-            var results = await Task.WhenAll(noteTask, kanbanTask, polarTask, reminderTask);
+            var results = await Task.WhenAll(tasks);
 
             var combined = results
                 .SelectMany(r => r)
@@ -247,131 +441,6 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
         }
     }
 
-    /// <summary>Notas que casan con la consulta, delegando en <see cref="NoteSearchService"/> — que busca en
-    /// el <b>contenido completo</b> de cada nota y en todas las notas del vault, incluidas las que viven
-    /// dentro de sesiones.
-    ///
-    /// <para>Esta parte de la búsqueda global recorría antes <c>GetAllNotesRecursive(VaultPath)</c> y
-    /// comparaba contra <see cref="Models.NoteFile.Preview"/>, con dos consecuencias que se notaban a
-    /// diario: cualquier texto más allá de los primeros 160 caracteres de una nota no aparecía nunca, y
-    /// ninguna nota guardada dentro de una sesión aparecía tampoco, porque ese recorrido excluye
-    /// <c>.sessions/</c>.</para></summary>
-    private IEnumerable<GlobalSearchResultViewModel> SearchNotes(string query, CancellationToken token)
-    {
-        foreach (var hit in _noteSearchService.Search(query, token: token))
-        {
-            token.ThrowIfCancellationRequested();
-
-            yield return new GlobalSearchResultViewModel(
-                GlobalSearchResultType.Note,
-                hit.Note.FullPath,
-                hit.Note.Title,
-                BuildSubtitle(hit),
-                "NoteTextOutline",
-                hit.Note,
-                _onResultSelected,
-                hit.Field == NoteSearchField.Content ? hit.Offset : null);
-        }
-    }
-
-    /// <summary>El fragmento del cuerpo donde apareció la consulta cuando el acierto fue de contenido —lo
-    /// que de verdad le dice al usuario por qué esta nota está en la lista— y la ruta relativa de la nota
-    /// en cualquier otro caso, que es lo que este subtítulo mostraba siempre.</summary>
-    private string BuildSubtitle(NoteSearchHit hit)
-    {
-        if (hit.Field == NoteSearchField.Content && !string.IsNullOrWhiteSpace(hit.Snippet))
-            return hit.Snippet;
-
-        return string.IsNullOrWhiteSpace(_vaultService.VaultPath)
-            ? hit.Note.FileName
-            : Path.GetRelativePath(_vaultService.VaultPath, hit.Note.FullPath);
-    }
-
-    private IEnumerable<GlobalSearchResultViewModel> SearchKanban(string query, CancellationToken token)
-    {
-        foreach (var column in _kanbanService.AllColumns)
-        {
-            foreach (var card in column.Cards)
-            {
-                token.ThrowIfCancellationRequested();
-
-                if (!Matches(card.Title, query)
-                    && !Matches(card.Description, query)
-                    && !card.Tags.Any(tag => Matches(tag, query)))
-                {
-                    continue;
-                }
-
-                yield return new GlobalSearchResultViewModel(
-                    GlobalSearchResultType.KanbanCard,
-                    card.Id,
-                    card.Title,
-                    _kanbanService.ColumnLabel(column),
-                    "ViewColumnOutline",
-                    card,
-                    _onResultSelected);
-            }
-        }
-    }
-
-    private IEnumerable<GlobalSearchResultViewModel> SearchPolar(string query, CancellationToken token)
-    {
-        if (!_polarAuthService.IsLinked) yield break;
-
-        var tasks = _polarTaskService.Store.Tasks.Where(t => !t.IsDeleted);
-        foreach (var task in tasks)
-        {
-            token.ThrowIfCancellationRequested();
-
-            if (!Matches(task.Title, query)
-                && !Matches(task.Description, query)
-                && !task.Tags.Any(tag => Matches(tag, query)))
-            {
-                continue;
-            }
-
-            var list = _polarTaskService.Store.Lists.FirstOrDefault(l => l.Id == task.ListId);
-
-            yield return new GlobalSearchResultViewModel(
-                GlobalSearchResultType.PolarTask,
-                task.Id,
-                task.Title,
-                list?.Title ?? LocalizationService.Instance["Search_UnknownPolarList"],
-                "ListStatus",
-                task,
-                _onResultSelected);
-        }
-    }
-
-    private IEnumerable<GlobalSearchResultViewModel> SearchReminders(string query, CancellationToken token)
-    {
-        foreach (var reminder in _reminderService.ActiveReminders)
-        {
-            token.ThrowIfCancellationRequested();
-
-            if (!Matches(reminder.Title, query)
-                && !Matches(reminder.Description, query))
-            {
-                continue;
-            }
-
-            var localNotifyAt = reminder.NotifyAtUtc.ToLocalTime();
-            var culture = LocalizationService.Instance.CurrentCulture;
-            var subtitle = localNotifyAt.TimeOfDay == TimeSpan.Zero
-                ? localNotifyAt.ToString("dd MMM", culture)
-                : localNotifyAt.ToString("dd MMM HH:mm", culture);
-
-            yield return new GlobalSearchResultViewModel(
-                GlobalSearchResultType.Reminder,
-                reminder.Id,
-                reminder.Title,
-                subtitle,
-                "BellRingOutline",
-                reminder,
-                _onResultSelected);
-        }
-    }
-
-    private static bool Matches(string? text, string query) =>
-        text is not null && text.Contains(query, StringComparison.OrdinalIgnoreCase);
+    private GlobalSearchResultViewModel ToResult(GlobalSearchHit hit) =>
+        new(hit.Type, hit.Id, hit.Title, hit.Subtitle, hit.IconKind, hit.Payload, _onResultSelected, hit.CaretOffset);
 }

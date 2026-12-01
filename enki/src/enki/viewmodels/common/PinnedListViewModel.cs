@@ -28,6 +28,21 @@ public sealed partial class PinnedListViewModel : ObservableObject
 
     public bool HasItems => Items.Count > 0;
 
+    /// <summary>Búsquedas globales guardadas (FC-08), para resolver las fijadas y enlazar su recuento. Las
+    /// conecta el shell al componer.</summary>
+    public SavedSearchListViewModel? SavedSearches
+    {
+        get => _savedSearches;
+        set
+        {
+            if (_savedSearches is not null) _savedSearches.Changed -= Reload;
+            _savedSearches = value;
+            if (value is not null) value.Changed += Reload;
+        }
+    }
+
+    private SavedSearchListViewModel? _savedSearches;
+
     public PinnedListViewModel(PinnedItemsService service, KanbanService kanbanService, SessionService sessionService,
         VaultSettingsService vaultSettingsService, NotificationService? notificationService, Action<ResolvedPinnedItem> open)
     {
@@ -49,8 +64,9 @@ public sealed partial class PinnedListViewModel : ObservableObject
         {
             var sessions = SafeSessions();
             var resolved = _service.Resolve(_kanbanService.Boards, sessions, _vaultSettingsService.Settings.NoteQueries,
-                _sessionService.IsUnlocked);
-            foreach (var entry in resolved) Items.Add(new PinnedEntryViewModel(entry));
+                _sessionService.IsUnlocked, _vaultSettingsService.Settings.SavedSearches);
+            foreach (var entry in resolved)
+                Items.Add(new PinnedEntryViewModel(entry) { Search = _savedSearches?.Find(entry.GlobalSearch?.Id) });
             WarnNewlyMissing(_service.TakeNewlyMissing(resolved));
         }
         OnPropertyChanged(nameof(HasItems));

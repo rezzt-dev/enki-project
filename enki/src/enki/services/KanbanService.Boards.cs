@@ -222,16 +222,19 @@ public sealed partial class KanbanService
         var subtasks = card.Subtasks.Select(s => s.IsDone).ToArray();
         source.Column.Cards.Remove(card);
         target.Cards.Insert(before is null ? target.Cards.Count : target.Cards.IndexOf(before), card);
+        KanbanRecurrenceSpawn? spawned = null;
         if (source.Column.Role != target.Role)
         {
             card.CompletedAtUtc = target.Role == CoreColumnRole.Done ? card.CompletedAtUtc ?? DateTime.UtcNow : null;
             if (target.Role != CoreColumnRole.Done) card.ArchivedAtUtc = null;
             if (target.Role is CoreColumnRole.Done or CoreColumnRole.Backlog)
                 foreach (var subtask in card.Subtasks) subtask.IsDone = target.Role == CoreColumnRole.Done;
+            if (target.Role == CoreColumnRole.Done) spawned = SpawnNextOccurrence(card);
         }
         try { Save(); }
         catch
         {
+            if (spawned is { } s) UndoSpawn(card, s);
             target.Cards.Remove(card);
             source.Column.Cards.Insert(index, card);
             card.CompletedAtUtc = completed;
@@ -240,4 +243,32 @@ public sealed partial class KanbanService
             throw;
         }
     }
+
+    /// <summary>Crea la siguiente ocurrencia de una tarjeta recurrente que acaba de completarse (FC-09) y la
+    /// coloca al final de la columna «Pendiente» (<see cref="CoreColumnRole.Backlog"/>) de su mismo tablero,
+    /// o de la primera columna que no sea «Hecho» si el tablero no tiene esa columna. No guarda: el llamador
+    /// ya está dentro de su propia escritura y deshace con <see cref="UndoSpawn"/> si falla. Devuelve
+    /// <c>null</c> si la tarjeta no genera ocurrencia (sin recurrencia, sin vencimiento o ya generada).</summary>
+    public KanbanRecurrenceSpawn? SpawnNextOccurrence(KanbanCard completed)
+    {
+        if (!KanbanRecurrence.ShouldSpawn(completed)) return null;
+        var board = Boards.FirstOrDefault(b => b.Columns.Any(c => c.Cards.Contains(completed)));
+        var column = board?.Columns.FirstOrDefault(c => c.Role == CoreColumnRole.Backlog)
+                     ?? board?.Columns.FirstOrDefault(c => c.Role != CoreColumnRole.Done);
+        if (column is null) return null;
+        if (KanbanRecurrence.CreateNextOccurrence(completed, DateTime.UtcNow) is not { } next) return null;
+        column.Cards.Add(next);
+        return new KanbanRecurrenceSpawn(column, next);
+    }
+
+    /// <summary>Retira una ocurrencia recién creada por <see cref="SpawnNextOccurrence"/> cuando la escritura
+    /// que la acompañaba falla, y libera la marca de la tarjeta de origen.</summary>
+    public static void UndoSpawn(KanbanCard source, KanbanRecurrenceSpawn spawn)
+    {
+        spawn.Column.Cards.Remove(spawn.Card);
+        if (source.NextOccurrenceId == spawn.Card.Id) source.NextOccurrenceId = null;
+    }
 }
+
+/// <summary>Ocurrencia recurrente recién creada y la columna en la que se colocó.</summary>
+public sealed record KanbanRecurrenceSpawn(KanbanColumn Column, KanbanCard Card);

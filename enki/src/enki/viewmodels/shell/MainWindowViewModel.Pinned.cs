@@ -25,6 +25,8 @@ public sealed partial class MainWindowViewModel
     {
         Pinned = new PinnedListViewModel(_pinnedItemsService, _kanbanService, _sessionService, _vaultSettingsService,
             _notificationService, OpenPinnedItem);
+        InitializeSavedSearches();
+        Pinned.SavedSearches = SavedSearches;
         Notes!.PinnedItems = _pinnedItemsService;
         Notes.PinnedList = Pinned;
         Kanban!.PinnedItems = _pinnedItemsService;
@@ -75,6 +77,10 @@ public sealed partial class MainWindowViewModel
             case PinnedItemKind.SavedSearch:
                 Navigate(AppPage.Notes);
                 Notes?.ApplySavedQuery(pinned.Item.Target);
+                break;
+            // La búsqueda global guardada (FC-08) se abre en su popup, con los criterios aplicados.
+            case PinnedItemKind.GlobalSearch when pinned.GlobalSearch is { } search:
+                GlobalSearch.ApplySavedSearch(search);
                 break;
             default:
                 Pinned?.Reload();

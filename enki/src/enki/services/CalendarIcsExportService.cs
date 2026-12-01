@@ -37,7 +37,8 @@ public sealed record IcsEntry(string Uid, string Title, string Description, Date
 /// <para>Una diferencia conocida: «mensual» de Enki suma un mes sobre la fecha anterior (31 de enero →
 /// 28 de febrero → 28 de marzo); <c>FREQ=MONTHLY</c> de iCalendar omite los meses que no tienen ese día.</para></summary>
 public sealed class CalendarIcsExportService(
-    CalendarAggregationService aggregation, ReminderService reminders, PolarTaskService polarTasks)
+    CalendarAggregationService aggregation, ReminderService reminders, PolarTaskService polarTasks,
+    KanbanService? kanban = null)
 {
     /// <summary>Margen alrededor de hoy dentro del que se buscan fechas. No hay recorrido por días, así
     /// que un rango enorme no cuesta más que uno pequeño.</summary>
@@ -55,6 +56,11 @@ public sealed class CalendarIcsExportService(
             recurrences["reminder:" + reminder.Id] = reminder.Recurrence;
         foreach (var task in polarTasks.Store.Tasks.Where(t => !t.IsDeleted && t.Recurrence != PolarRecurrence.None))
             recurrences["polar:" + task.Id] = task.Recurrence;
+        // Tarjetas recurrentes (FC-09): solo el vencimiento repite; la apertura conserva su UID propio
+        // («-start») y se exporta como un evento suelto.
+        if (kanban is not null)
+            foreach (var card in kanban.AllColumns.SelectMany(c => c.Cards).Where(c => c.Recurrence != PolarRecurrence.None && !c.IsCompleted))
+                recurrences["kanban:" + card.Id] = card.Recurrence;
 
         var entries = new List<IcsEntry>();
         foreach (var item in items)
@@ -68,7 +74,9 @@ public sealed class CalendarIcsExportService(
                 CalendarItemSourceType.PolarSubtask => "polar-subtask",
                 _ => "kanban"
             };
-            var recurrence = recurrences.GetValueOrDefault(kind + ":" + item.SourceId, PolarRecurrence.None);
+            var recurrence = item.IsOpeningMilestone
+                ? PolarRecurrence.None
+                : recurrences.GetValueOrDefault(kind + ":" + item.SourceId, PolarRecurrence.None);
             var uid = $"{kind}-{item.SourceId}{(item.IsOpeningMilestone ? "-start" : string.Empty)}@enki";
             entries.Add(new IcsEntry(uid, item.Title, ComposeDescription(item), item.MomentUtc, item.IsAllDay,
                 item.DurationMinutes, recurrence));
@@ -146,6 +154,7 @@ public sealed class CalendarIcsExportService(
         PolarRecurrence.Daily => new RecurrencePattern(FrequencyType.Daily, 1),
         PolarRecurrence.Weekly => new RecurrencePattern(FrequencyType.Weekly, 1),
         PolarRecurrence.Monthly => new RecurrencePattern(FrequencyType.Monthly, 1),
+        PolarRecurrence.Yearly => new RecurrencePattern(FrequencyType.Yearly, 1),
         PolarRecurrence.MonWed => new RecurrencePattern(FrequencyType.Weekly, 1)
         {
             ByDay = [new WeekDay(DayOfWeek.Monday), new WeekDay(DayOfWeek.Wednesday)]

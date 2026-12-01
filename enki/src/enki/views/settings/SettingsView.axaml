@@ -816,6 +816,141 @@
               </Border>
             </controls:SettingsSearchOption>
 
+            <!-- Salud del vault (FC-07): análisis bajo demanda, en segundo plano. Solo las notas vacías y los
+                 adjuntos sin uso se arreglan por lotes, a la papelera y con confirmación en línea. -->
+            <controls:SettingsSearchOption
+                ResourceKeys="Settings_Nav_Maintenance VaultHealth_Title VaultHealth_Description VaultHealth_LargeFileLabel
+                              VaultHealth_IgnoreDailyNotes VaultHealth_IgnoreDailyNotes_Description VaultHealth_AnalyzeButton">
+              <Border Classes="card" Padding="22" DataContext="{Binding VaultHealth}" x:DataType="vm:VaultHealthViewModel">
+                <StackPanel Spacing="14">
+                  <StackPanel Orientation="Horizontal" Spacing="9">
+                    <mi:MaterialIcon Kind="HeartPulse" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{loc:Tr VaultHealth_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+                  </StackPanel>
+                  <TextBlock Text="{loc:Tr VaultHealth_Description}" Classes="muted" FontSize="12.5" TextWrapping="Wrap" />
+
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{loc:Tr VaultHealth_LargeFileLabel}" FontSize="12.5" Classes="muted"
+                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" />
+                    <NumericUpDown Grid.Column="1" Value="{Binding LargeFileThresholdMb}" Minimum="1" Maximum="4096" Increment="5"
+                                   FormatString="0" Width="130" ShowButtonSpinner="True"
+                                   AutomationProperties.Name="{loc:Tr VaultHealth_LargeFileLabel}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                      <TextBlock Text="{loc:Tr VaultHealth_IgnoreDailyNotes}" FontSize="13" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Tr VaultHealth_IgnoreDailyNotes_Description}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding IgnoreDailyNotes}" OnContent="" OffContent=""
+                                  AutomationProperties.Name="{loc:Tr VaultHealth_IgnoreDailyNotes}" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsAnalyzing}">
+                      <mi:MaterialIcon Classes="spin" Kind="Loading" Width="14" Height="14" />
+                      <TextBlock Text="{loc:Tr VaultHealth_Analyzing}" Classes="faint" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost" Margin="0,0,14,0" Command="{Binding ExportReportCommand}"
+                            IsVisible="{Binding HasReport}" IsEnabled="{Binding !IsAnalyzing}">
+                      <TextBlock Text="{loc:Tr VaultHealth_ExportButton, Converter={StaticResource UpperCaseConverter}}" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="pill" Height="34" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding CanAnalyze}">
+                      <TextBlock Text="{loc:Tr VaultHealth_AnalyzeButton, Converter={StaticResource UpperCaseConverter}}" />
+                    </Button>
+                  </Grid>
+
+                  <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+
+                  <StackPanel Spacing="10" IsVisible="{Binding HasReport}">
+                    <Rectangle Height="1" Fill="{DynamicResource Ink10}" />
+                    <TextBlock Text="{Binding SummaryLabel}" Classes="faint" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding LockedSessionsLabel}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" IsVisible="{Binding HasLockedSessions}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsHealthy}">
+                      <mi:MaterialIcon Kind="CheckCircleOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
+                      <TextBlock Text="{loc:Tr VaultHealth_Healthy}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:VaultHealthGroupViewModel">
+                          <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="1" CornerRadius="0">
+                            <StackPanel>
+                              <Button Classes="dropdown-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Command="{Binding ToggleExpandedCommand}" AutomationProperties.Name="{Binding Label}"
+                                      AutomationProperties.HelpText="{Binding Description}">
+                                <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto,Auto">
+                                  <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                  <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{Binding Label}" FontWeight="Bold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Description}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                                  </StackPanel>
+                                  <TextBlock Grid.Column="2" Text="{Binding CountLabel}" FontFamily="{DynamicResource MonoFontFamily}"
+                                             VerticalAlignment="Center" Margin="10,0" />
+                                  <Panel Grid.Column="3" VerticalAlignment="Center">
+                                    <mi:MaterialIcon Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsExpanded}" />
+                                    <mi:MaterialIcon Kind="ChevronUp" Width="14" Height="14" IsVisible="{Binding IsExpanded}" />
+                                  </Panel>
+                                </Grid>
+                              </Button>
+                              <StackPanel Spacing="8" Margin="12,4,12,12" IsVisible="{Binding IsExpanded}">
+                                <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding CanMoveToTrash}">
+                                  <Button Grid.Column="0" Classes="ghost" Command="{Binding SelectAllCommand}">
+                                    <TextBlock Text="{loc:Tr VaultHealth_SelectAll, Converter={StaticResource UpperCaseConverter}}" />
+                                  </Button>
+                                  <Button Grid.Column="2" Classes="pill" Height="30" Command="{Binding RequestMoveCommand}"
+                                          IsEnabled="{Binding HasSelection}" IsVisible="{Binding !IsConfirmPending}">
+                                    <TextBlock Text="{Binding MoveLabel}" />
+                                  </Button>
+                                </Grid>
+                                <Border Classes="dropdown-popover" IsVisible="{Binding IsConfirmPending}">
+                                  <StackPanel Spacing="10">
+                                    <TextBlock Text="{Binding ConfirmQuestion}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Right">
+                                      <Button Classes="ghost" Command="{Binding CancelMoveCommand}">
+                                        <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+                                      </Button>
+                                      <Button Classes="pill-primary-danger" Command="{Binding ConfirmMoveCommand}">
+                                        <TextBlock Text="{loc:Tr VaultHealth_ConfirmButton, Converter={StaticResource UpperCaseConverter}}" />
+                                      </Button>
+                                    </StackPanel>
+                                  </StackPanel>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:VaultHealthIssueViewModel">
+                                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}"
+                                                  VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="{Binding Title}" />
+                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                          <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                          <TextBlock Text="{Binding RelativePath}" Classes="faint" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                          <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Classes="icon-btn" VerticalAlignment="Center"
+                                                Command="{Binding OpenCommand}"
+                                                ToolTip.Tip="{Binding OpenAccessibleName}" AutomationProperties.Name="{Binding OpenAccessibleName}">
+                                          <mi:MaterialIcon Kind="OpenInNew" Width="13" Height="13" />
+                                        </Button>
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </StackPanel>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </controls:SettingsSearchOption>
+
             <controls:SettingsSearchOption
                 ResourceKeys="Settings_Nav_Maintenance Settings_General_Diagnostics_Title
                               Settings_General_Diagnostics_DebugLogging_Label
@@ -1017,6 +1152,32 @@
                                     AutomationProperties.Name="{loc:Tr Settings_General_QuickCapture_Tags}" />
                     </Grid>
                   </StackPanel>
+                </StackPanel>
+              </Border>
+            </controls:SettingsSearchOption>
+
+            <!-- Búsquedas guardadas (FC-08): los recuentos en vivo recorren el vault; se pueden apagar sin
+                 tocar las búsquedas, que se siguen guardando, fijando y abriendo igual. -->
+            <controls:SettingsSearchOption
+                ResourceKeys="Settings_Nav_General Settings_General_SavedSearches_Title Settings_General_SavedSearches_Description
+                              Settings_General_SavedSearches_LiveCounts Settings_General_SavedSearches_LiveCounts_Description">
+              <Border Classes="card" Padding="22">
+                <StackPanel Spacing="14">
+                  <StackPanel Orientation="Horizontal" Spacing="9">
+                    <mi:MaterialIcon Kind="Magnify" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{loc:Tr Settings_General_SavedSearches_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+                  </StackPanel>
+                  <TextBlock Text="{loc:Tr Settings_General_SavedSearches_Description}"
+                             Classes="muted" FontSize="12.5" TextWrapping="Wrap" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                      <TextBlock Text="{loc:Tr Settings_General_SavedSearches_LiveCounts}" FontSize="13" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Tr Settings_General_SavedSearches_LiveCounts_Description}"
+                                 Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding SavedSearchLiveCounts}" OnContent="" OffContent=""
+                                  AutomationProperties.Name="{loc:Tr Settings_General_SavedSearches_LiveCounts}" />
+                  </Grid>
                 </StackPanel>
               </Border>
             </controls:SettingsSearchOption>
@@ -2457,6 +2618,31 @@
                   </controls:SettingsSearchOption>
                 </StackPanel>
          </Border>
+            </controls:SettingsSearchOption>
+
+            <controls:SettingsSearchOption ResourceKeys="Settings_Nav_Calendar Calendar_Capacity_Title Calendar_Capacity_Enabled Calendar_Capacity_Warnings Calendar_Capacity_DefaultMinutes">
+              <Border Classes="card" Padding="22">
+                <StackPanel Spacing="14">
+                  <TextBlock Text="{loc:Tr Calendar_Capacity_Title}" Classes="section-title" />
+                  <TextBlock Text="{loc:Tr Calendar_Capacity_SettingsHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Tr Calendar_Capacity_Enabled}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding CalendarCapacityEnabled}" OnContent="" OffContent=""
+                                  AutomationProperties.Name="{loc:Tr Calendar_Capacity_Enabled}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding CalendarCapacityEnabled}">
+                    <TextBlock Text="{loc:Tr Calendar_Capacity_Warnings}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding CalendarCapacityWarningsEnabled}" OnContent="" OffContent=""
+                                  AutomationProperties.Name="{loc:Tr Calendar_Capacity_Warnings}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding CalendarCapacityEnabled}">
+                    <TextBlock Text="{loc:Tr Calendar_Capacity_DefaultMinutes}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <NumericUpDown Grid.Column="1" Minimum="5" Maximum="480" Increment="5" Width="110"
+                                   Value="{Binding CalendarPlannerDefaultMinutes}" CornerRadius="0"
+                                   AutomationProperties.Name="{loc:Tr Calendar_Capacity_DefaultMinutes}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
             </controls:SettingsSearchOption>
 
             <controls:SettingsSearchOption

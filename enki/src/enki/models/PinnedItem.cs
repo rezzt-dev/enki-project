@@ -11,7 +11,11 @@ public enum PinnedItemKind
     Note,
     KanbanBoard,
     Session,
-    SavedSearch
+    SavedSearch,
+    /// <summary>Búsqueda global guardada (FC-08); la referencia es su <see cref="Models.SavedSearch.Id"/>.
+    /// <see cref="SavedSearch"/> sigue siendo la vista guardada de Notas por compatibilidad con los ajustes
+    /// ya escritos.</summary>
+    GlobalSearch
 }
 
 /// <summary>Referencia débil a algo fijado por el usuario, persistida por vault en

@@ -244,6 +244,8 @@ public sealed partial class KanbanService
         if (card is null || card.Title is null || card.Description is null || card.Tags is null || card.Subtasks is null
             || card.Tags.Any(t => t is null) || card.Subtasks.Any(t => t is null || t.Title is null || string.IsNullOrWhiteSpace(t.Id)))
             throw new InvalidDataException("Tarjeta incompleta.");
+        // Mismo saneado que tareas Polar y recordatorios: un entero fuera de rango no debe llegar al motor.
+        card.Recurrence = PolarTaskService.NormalizeRecurrence(card.Recurrence);
     }
 
     /// <summary>Crea los datos de bienvenida cuando ya se conoce el idioma de primer arranque.

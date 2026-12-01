@@ -24,6 +24,8 @@ public sealed partial class CalendarWeekColumnViewModel : ObservableObject
     /// 04-vistas-y-navegacion.md §5: none of the three source models has a real duration field.</summary>
     public const double MinimumVisualHeightMinutes = 40;
 
+    [ObservableProperty] private CalendarCapacitySummary? _capacity;
+
     public DateTime Date { get; }
     public string DayLabel { get; }
     public bool IsToday { get; }

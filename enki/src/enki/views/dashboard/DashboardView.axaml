@@ -571,12 +571,18 @@
                     <Button Classes="dropdown-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                             Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.OpenCommand}" CommandParameter="{Binding}"
                             AutomationProperties.Name="{Binding Title}">
-                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
                         <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15"
                                           Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Spacing="3">
                           <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
                           <TextBlock Text="{Binding Detail}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                        <!-- Recuento en vivo de una búsqueda guardada fijada (FC-08). -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                          <mi:MaterialIcon Classes="spin" Kind="Loading" Width="12" Height="12" IsVisible="{Binding Search.IsCounting, FallbackValue=False}" />
+                          <TextBlock Text="{Binding Search.CountLabel, FallbackValue=''}" Classes="faint" FontFamily="{DynamicResource MonoFontFamily}"
+                                     IsVisible="{Binding Search.HasCount, FallbackValue=False}" ToolTip.Tip="{Binding Search.CountAccessibleName, FallbackValue=''}" />
                         </StackPanel>
                       </Grid>
                     </Button>

@@ -100,6 +100,42 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
     [ObservableProperty]
     private string _tagsInput = string.Empty;
 
+    /// <summary>Recurrencia de la tarjeta (FC-09), con el mismo selector segmentado que tareas Polar y
+    /// recordatorios. Solo se guarda si hay vencimiento (<see cref="CanChooseRecurrence"/>): quitar la
+    /// fecha no borra la elección del formulario, pero <see cref="EffectiveRecurrence"/> la ignora, así que
+    /// volver a poner fecha antes de guardar la recupera.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRecurring))]
+    [NotifyPropertyChangedFor(nameof(RecurrenceSummaryLabel))]
+    private PolarRecurrence _recurrence = PolarRecurrence.None;
+
+    /// <summary>La recurrencia necesita un vencimiento del que partir.</summary>
+    public bool CanChooseRecurrence => HasDueDate;
+    public bool IsRecurring => Recurrence != PolarRecurrence.None;
+    public bool ShowRecurrenceNeedsDueDate => !CanChooseRecurrence;
+
+    private PolarRecurrence EffectiveRecurrence => CanChooseRecurrence ? Recurrence : PolarRecurrence.None;
+
+    /// <summary>Lo que pasará al completar, con la próxima fecha calculada por el mismo motor que la
+    /// creará: «al completarla se creará otra para el 12 mar». Vacío sin recurrencia o sin fecha.</summary>
+    public string RecurrenceSummaryLabel
+    {
+        get
+        {
+            if (EffectiveRecurrence == PolarRecurrence.None || CombinedDueDate is not { } due) return string.Empty;
+            var probe = new KanbanCard { Id = string.Empty, Title = string.Empty, DueDateUtc = ToUtc(due), Recurrence = EffectiveRecurrence };
+            return KanbanRecurrence.NextDueDate(probe, DateTime.UtcNow) is { } next
+                ? string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Kanban_CardEditor_RecurrenceSummary"], KanbanCard.FormatDueLabel(next))
+                : string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectRecurrence(string recurrenceName)
+    {
+        if (Enum.TryParse<PolarRecurrence>(recurrenceName, out var recurrence)) Recurrence = recurrence;
+    }
+
     /// <summary>Ruta completa de la nota vinculada (enlace nota↔tarea, "Capa 1"), o <c>null</c> si no hay
     /// ninguna. Se persiste tal cual en
     /// <see cref="KanbanCard.LinkedNotePath"/> vía <see cref="BuildCard"/>/<see cref="ApplyTo"/>.</summary>
@@ -228,6 +264,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         OnPropertyChanged(nameof(CalendarMonthLabel));
         OnPropertyChanged(nameof(NewLinkErrorLabel));
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
     }
 
     // ===================== Dependencias «bloquea a» (MED-07) =====================
@@ -368,7 +405,8 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
             DueMinute = hasDueTime ? dueLocal!.Value.Minute : 0,
             HasDuration = hasDueTime && card.Card.DurationMinutes is > 0,
             DurationMinutes = card.Card.DurationMinutes is > 0 ? card.Card.DurationMinutes.Value : 30,
-            LinkedNotePath = card.Card.LinkedNotePath
+            LinkedNotePath = card.Card.LinkedNotePath,
+            Recurrence = card.Card.Recurrence
         };
 
         if (dueDate is { } due) editor.CalendarMonth = new DateTime(due.Year, due.Month, 1);
@@ -396,11 +434,15 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(HasDueDate));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
+        OnPropertyChanged(nameof(CanChooseRecurrence));
+        OnPropertyChanged(nameof(ShowRecurrenceNeedsDueDate));
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         RebuildCalendarDays();
     }
 
     partial void OnHasDueTimeChanged(bool value)
     {
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         // A duration is only meaningful alongside a start time — turning the time off drops any duration
         // that was set, same "no orphaned state" rule ClearDueDate already follows for HasDueTime itself.
@@ -410,6 +452,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     partial void OnDueHourChanged(int value)
     {
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         DurationMinutes = Math.Min(DurationMinutes, MaxDurationMinutes);
         OnPropertyChanged(nameof(DurationRangeLabel));
@@ -417,6 +460,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     partial void OnDueMinuteChanged(int value)
     {
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         DurationMinutes = Math.Min(DurationMinutes, MaxDurationMinutes);
         OnPropertyChanged(nameof(DurationRangeLabel));
@@ -661,6 +705,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         StartDateUtc = ToUtc(StartDate?.Date),
         DueDateUtc = ToUtc(CombinedDueDate),
         DurationMinutes = EffectiveDurationMinutes,
+        Recurrence = EffectiveRecurrence,
         Subtasks = Subtasks.Select(ToModel).ToList(),
         Tags = BuildTags().ToList(),
         LinkedNotePath = LinkedNotePath,
@@ -676,6 +721,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         card.StartDateUtc = ToUtc(StartDate?.Date);
         card.DueDateUtc = ToUtc(CombinedDueDate);
         card.DurationMinutes = EffectiveDurationMinutes;
+        card.Recurrence = EffectiveRecurrence;
         card.Subtasks = Subtasks.Select(ToModel).ToList();
         card.Tags = BuildTags().ToList();
         card.LinkedNotePath = LinkedNotePath;

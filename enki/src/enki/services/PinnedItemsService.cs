@@ -17,7 +17,8 @@ public enum PinnedItemState
 /// <summary>Un elemento fijado ya resuelto: la referencia guardada más lo necesario para pintarlo. Nunca
 /// contiene una copia del contenido, solo el nombre visible y, para las notas, la ruta absoluta.</summary>
 public sealed record ResolvedPinnedItem(PinnedItem Item, string Title, string Detail, PinnedItemState State,
-    string? NotePath = null, Session? Session = null, KanbanBoard? Board = null, NoteQuery? Query = null);
+    string? NotePath = null, Session? Session = null, KanbanBoard? Board = null, NoteQuery? Query = null,
+    SavedSearch? GlobalSearch = null);
 
 /// <summary>Elementos fijados del vault (FC-01): notas, tableros Kanban, sesiones y búsquedas guardadas.
 /// Guarda referencias en <see cref="VaultSettings.PinnedItems"/> —mismo archivo y mismo guardado que el resto
@@ -99,8 +100,9 @@ public sealed class PinnedItemsService
     /// <summary>Resuelve cada referencia contra las entidades reales que le pasa el llamante (tableros,
     /// sesiones y búsquedas guardadas ya cargados), sin leer el contenido de ninguna nota.</summary>
     public List<ResolvedPinnedItem> Resolve(IEnumerable<KanbanBoard> boards, IEnumerable<Session> sessions,
-        IEnumerable<NoteQuery> queries, Func<Session, bool> isSessionUnlocked)
+        IEnumerable<NoteQuery> queries, Func<Session, bool> isSessionUnlocked, IEnumerable<SavedSearch>? globalSearches = null)
     {
+        var searchList = globalSearches?.ToList() ?? [];
         var boardList = boards.ToList();
         var sessionList = sessions.ToList();
         var queryList = queries.ToList();
@@ -119,6 +121,9 @@ public sealed class PinnedItemsService
                     : Missing(item),
                 PinnedItemKind.SavedSearch => queryList.FirstOrDefault(q => string.Equals(q.Name, item.Target, StringComparison.OrdinalIgnoreCase)) is { } query
                     ? new ResolvedPinnedItem(item, query.Name, string.Empty, PinnedItemState.Available, Query: query)
+                    : Missing(item),
+                PinnedItemKind.GlobalSearch => searchList.FirstOrDefault(s => s.Id == item.Target) is { } search
+                    ? new ResolvedPinnedItem(item, search.Name, string.Empty, PinnedItemState.Available, GlobalSearch: search)
                     : Missing(item),
                 _ => Missing(item)
             });

@@ -9131,4 +9131,100 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Settings_Snippets_Saved" xml:space="preserve"><value>„{0}“ gespeichert.</value></data>
   <data name="Settings_Snippets_Deleted" xml:space="preserve"><value>„{0}“ gelöscht.</value></data>
   <data name="Editor_SlashCommand_Snippet_Label" xml:space="preserve"><value>Baustein {0}</value></data>
+  <data name="Polar_Recurrence_Yearly" xml:space="preserve"><value>JÄHRLICH</value></data>
+  <data name="Kanban_CardEditor_RecurrenceNeedsDueDate" xml:space="preserve"><value>Lege ein Fälligkeitsdatum fest, damit sich die Karte wiederholt.</value></data>
+  <data name="Kanban_CardEditor_RecurrenceSummary" xml:space="preserve"><value>Nach dem Abschluss wird eine neue Karte für den {0} erstellt.</value></data>
+  <data name="Kanban_Card_RecurrenceTooltip" xml:space="preserve"><value>Wiederholt sich: {0}</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Title" xml:space="preserve"><value>Nächstes Vorkommen erstellt</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Message" xml:space="preserve"><value>„{0}“ ist wieder in „{1}“ für den {2}.</value></data>
+  <data name="Search_Filter_Notes" xml:space="preserve"><value>Notizen</value></data>
+  <data name="Search_Filter_Cards" xml:space="preserve"><value>Karten</value></data>
+  <data name="Search_Filter_Tasks" xml:space="preserve"><value>Aufgaben</value></data>
+  <data name="Search_Filter_Reminders" xml:space="preserve"><value>Erinnerungen</value></data>
+  <data name="Search_Filter_StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="Search_Filter_DueLabel" xml:space="preserve"><value>Fällig</value></data>
+  <data name="Search_Status_Any" xml:space="preserve"><value>Alle</value></data>
+  <data name="Search_Status_Open" xml:space="preserve"><value>Offen</value></data>
+  <data name="Search_Status_Completed" xml:space="preserve"><value>Erledigt</value></data>
+  <data name="Search_Due_Any" xml:space="preserve"><value>Beliebig</value></data>
+  <data name="Search_Due_Overdue" xml:space="preserve"><value>Überfällig</value></data>
+  <data name="Search_Due_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Search_Due_Next7Days" xml:space="preserve"><value>Nächste 7 Tage</value></data>
+  <data name="Search_Due_NoDate" xml:space="preserve"><value>Ohne Datum</value></data>
+  <data name="Search_Filter_NotesExcluded" xml:space="preserve"><value>Notizen haben weder Status noch Fälligkeit, daher schließen diese Filter sie aus.</value></data>
+  <data name="Search_Filter_Clear" xml:space="preserve"><value>Filter zurücksetzen</value></data>
+  <data name="SavedSearch_SaveButton" xml:space="preserve"><value>Suche speichern</value></data>
+  <data name="SavedSearch_NamePlaceholder" xml:space="preserve"><value>Name der Suche</value></data>
+  <data name="SavedSearch_ListTitle" xml:space="preserve"><value>Gespeicherte Suchen</value></data>
+  <data name="SavedSearch_CountAccessible" xml:space="preserve"><value>{0} Ergebnisse</value></data>
+  <data name="SavedSearch_PinNamed" xml:space="preserve"><value>„{0}“ anheften</value></data>
+  <data name="SavedSearch_UnpinNamed" xml:space="preserve"><value>„{0}“ lösen</value></data>
+  <data name="SavedSearch_DeleteNamed" xml:space="preserve"><value>„{0}“ löschen</value></data>
+  <data name="SavedSearch_Error_NameRequired" xml:space="preserve"><value>Gib der Suche einen Namen.</value></data>
+  <data name="SavedSearch_Error_NameTooLong" xml:space="preserve"><value>Der Name darf höchstens 60 Zeichen lang sein.</value></data>
+  <data name="SavedSearch_Error_Empty" xml:space="preserve"><value>Gib etwas ein oder wähle vor dem Speichern einen Status- oder Fälligkeitsfilter.</value></data>
+  <data name="SavedSearch_Error_NoTypes" xml:space="preserve"><value>Wähle mindestens einen Elementtyp.</value></data>
+  <data name="SavedSearch_Error_Limit" xml:space="preserve"><value>Du kannst höchstens {0} Suchen speichern. Lösche zuerst eine.</value></data>
+  <data name="SavedSearch_Error_SaveFailed" xml:space="preserve"><value>Die Suche konnte nicht in den Tresoreinstellungen gespeichert werden.</value></data>
+  <data name="SavedSearch_Notify_SaveFailed_Title" xml:space="preserve"><value>Gespeicherte Suchen</value></data>
+  <data name="Pinned_Kind_GlobalSearch" xml:space="preserve"><value>Suche</value></data>
+  <data name="CommandPalette_Action_OpenSavedSearchFormat" xml:space="preserve"><value>Gespeicherte Suche öffnen: {0}</value></data>
+  <data name="Settings_General_SavedSearches_Title" xml:space="preserve"><value>Gespeicherte Suchen</value></data>
+  <data name="Settings_General_SavedSearches_Description" xml:space="preserve"><value>Speichere jede globale Suche (Notizen, Karten, Aufgaben und Erinnerungen) im Suchfenster, hefte sie an das Dashboard oder das Notizen-Panel und öffne sie über die Befehlspalette.</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts" xml:space="preserve"><value>Live-Ergebniszahlen</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts_Description" xml:space="preserve"><value>Zeigt, wie viele Ergebnisse jede gespeicherte Suche hat, und hält die Zahl aktuell. In sehr großen Tresoren abschalten: Die Suchen funktionieren weiter, nur ohne Zahlen.</value></data>
+  <data name="VaultHealth_Title" xml:space="preserve"><value>Tresor-Zustand</value></data>
+  <data name="VaultHealth_Description" xml:space="preserve"><value>Sucht nach defekten Links, verwaisten Notizen, doppelten Titeln, leeren Notizen, ungenutzten Anhängen und sehr großen Dateien. Nichts ändert sich ohne deine Bestätigung, und Entferntes landet im Papierkorb.</value></data>
+  <data name="VaultHealth_LargeFileLabel" xml:space="preserve"><value>Dateien markieren ab (MB)</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes" xml:space="preserve"><value>Tagesnotizen nicht als verwaist zählen</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes_Description" xml:space="preserve"><value>Tagesnotizen werden selten verlinkt; sie mitzuzählen würde den Bericht mit Hinweisen füllen, die nichts erfordern.</value></data>
+  <data name="VaultHealth_AnalyzeButton" xml:space="preserve"><value>Tresor analysieren</value></data>
+  <data name="VaultHealth_Analyzing" xml:space="preserve"><value>Wird analysiert…</value></data>
+  <data name="VaultHealth_ExportButton" xml:space="preserve"><value>Bericht als Notiz speichern</value></data>
+  <data name="VaultHealth_Healthy" xml:space="preserve"><value>Alles in Ordnung: keine Probleme gefunden.</value></data>
+  <data name="VaultHealth_Summary" xml:space="preserve"><value>{0} Notizen und {1} Dateien analysiert · {2}</value></data>
+  <data name="VaultHealth_LockedSessionsSkipped" xml:space="preserve"><value>{0} gesperrte Sitzung(en) wurden nicht analysiert: Links zu ihren Notizen können als defekt erscheinen, ihre Anhänge werden nicht gezählt.</value></data>
+  <data name="VaultHealth_Error" xml:space="preserve"><value>Der Tresor konnte nicht analysiert werden. Prüfe, ob der Ordner verfügbar ist, und versuche es erneut.</value></data>
+  <data name="VaultHealth_ExportError" xml:space="preserve"><value>Der Bericht konnte nicht als Notiz gespeichert werden.</value></data>
+  <data name="VaultHealth_Kind_BrokenLink" xml:space="preserve"><value>Defekte Links</value></data>
+  <data name="VaultHealth_Kind_OrphanNote" xml:space="preserve"><value>Verwaiste Notizen</value></data>
+  <data name="VaultHealth_Kind_DuplicateTitle" xml:space="preserve"><value>Doppelte Titel</value></data>
+  <data name="VaultHealth_Kind_EmptyNote" xml:space="preserve"><value>Leere Notizen</value></data>
+  <data name="VaultHealth_Kind_UnusedAttachment" xml:space="preserve"><value>Ungenutzte Anhänge</value></data>
+  <data name="VaultHealth_Kind_LargeFile" xml:space="preserve"><value>Sehr große Dateien</value></data>
+  <data name="VaultHealth_KindDescription_BrokenLink" xml:space="preserve"><value>Notizen mit [[Links]] zu Notizen, die es nicht gibt.</value></data>
+  <data name="VaultHealth_KindDescription_OrphanNote" xml:space="preserve"><value>Notizen, die weder auf andere verlinken noch verlinkt werden.</value></data>
+  <data name="VaultHealth_KindDescription_DuplicateTitle" xml:space="preserve"><value>Notizen mit gleichem Titel: Links auf diesen Titel sind mehrdeutig.</value></data>
+  <data name="VaultHealth_KindDescription_EmptyNote" xml:space="preserve"><value>Notizen ohne Text außer ihren Eigenschaften oder einer einzigen Überschrift.</value></data>
+  <data name="VaultHealth_KindDescription_UnusedAttachment" xml:space="preserve"><value>Dateien in Anhangordnern, die keine Notiz erwähnt. Etwas außerhalb des Tresors könnte sie noch nutzen.</value></data>
+  <data name="VaultHealth_KindDescription_LargeFile" xml:space="preserve"><value>Dateien über dem Größenschwellenwert, die größten zuerst.</value></data>
+  <data name="VaultHealth_Detail_Broken" xml:space="preserve"><value>Verlinkt auf: {0}</value></data>
+  <data name="VaultHealth_Detail_Duplicate" xml:space="preserve"><value>{0} Notizen teilen diesen Titel</value></data>
+  <data name="VaultHealth_OpenNoteNamed" xml:space="preserve"><value>„{0}“ öffnen</value></data>
+  <data name="VaultHealth_RevealFileNamed" xml:space="preserve"><value>„{0}“ im Ordner anzeigen</value></data>
+  <data name="VaultHealth_SelectAll" xml:space="preserve"><value>Alle auswählen</value></data>
+  <data name="VaultHealth_MoveSelected" xml:space="preserve"><value>In den Papierkorb ({0})</value></data>
+  <data name="VaultHealth_ConfirmMove" xml:space="preserve"><value>{0} Element(e) in den Papierkorb verschieben? Du kannst sie aus dem Papierkorb wiederherstellen.</value></data>
+  <data name="VaultHealth_ConfirmButton" xml:space="preserve"><value>In den Papierkorb</value></data>
+  <data name="VaultHealth_Notify_Moved_Title" xml:space="preserve"><value>Tresor-Zustand</value></data>
+  <data name="VaultHealth_Notify_Moved_Message" xml:space="preserve"><value>{0} in den Papierkorb verschoben · {1} übersprungen, weil sie nicht mehr zutrafen · {2} fehlgeschlagen</value></data>
+  <data name="VaultHealth_Notify_Exported_Title" xml:space="preserve"><value>Bericht gespeichert</value></data>
+  <data name="VaultHealth_Notify_Exported_Message" xml:space="preserve"><value>Der Bericht steht in „{0}“.</value></data>
+  <data name="VaultHealth_Export_NoteTitle" xml:space="preserve"><value>Tresor-Zustand {0}</value></data>
+  <data name="Calendar_Capacity_Title" xml:space="preserve"><value>Tageskapazität</value></data>
+  <data name="Calendar_Capacity_Balance" xml:space="preserve"><value>{0} / {1} Min. Auslastung</value></data>
+  <data name="Calendar_Capacity_Free" xml:space="preserve"><value>{0} Min. ohne Zeitblöcke</value></data>
+  <data name="Calendar_Capacity_Overload" xml:space="preserve"><value>Die Auslastung überschreitet die Arbeitszeit.</value></data>
+  <data name="Calendar_Capacity_Overlap" xml:space="preserve"><value>Zeitblöcke überschneiden sich.</value></data>
+  <data name="Calendar_Capacity_Hint" xml:space="preserve"><value>Berücksichtigt alle Ebenen. Sucht Zeitfenster für heutige Aufgaben ohne Uhrzeit und offene ungeplante Elemente. Entfernen Sie die Auswahl für Aufgaben, die Sie verschieben möchten.</value></data>
+  <data name="Calendar_Capacity_Propose" xml:space="preserve"><value>Plan vorschlagen</value></data>
+  <data name="Calendar_Capacity_Preview" xml:space="preserve"><value>{0} Vorschläge · {1} Elemente ohne Zeitfenster. Keine Änderungen gespeichert.</value></data>
+  <data name="Calendar_Capacity_Apply" xml:space="preserve"><value>Auswahl anwenden</value></data>
+  <data name="Calendar_Capacity_Stale" xml:space="preserve"><value>Der Plan hat sich geändert oder ist veraltet. Erstellen Sie einen neuen Vorschlag.</value></data>
+  <data name="Calendar_Capacity_Applied" xml:space="preserve"><value>{0} Elemente eingeplant.</value></data>
+  <data name="Calendar_Capacity_Failed" xml:space="preserve"><value>Speichern konnte nicht abgeschlossen werden. {0} Elemente waren eingeplant; prüfen Sie den Kalender vor einem erneuten Versuch.</value></data>
+  <data name="Calendar_Capacity_Enabled" xml:space="preserve"><value>Kapazitätsplaner anzeigen</value></data>
+  <data name="Calendar_Capacity_Warnings" xml:space="preserve"><value>Warnungen bei Überlastung und Überschneidungen anzeigen</value></data>
+  <data name="Calendar_Capacity_DefaultMinutes" xml:space="preserve"><value>Standarddauer (Minuten)</value></data>
+  <data name="Calendar_Capacity_SettingsHint" xml:space="preserve"><value>Der Planer verschiebt Aufgaben nie automatisch. Er verwendet die Arbeitszeit und diese Schätzung, wenn keine Dauer festgelegt ist. Deaktivieren erhält Termine und Dauern.</value></data>
 </root>

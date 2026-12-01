@@ -267,6 +267,7 @@ public sealed partial class AiVaultToolbox
         card.StartDateUtc = previous.StartDateUtc;
         card.DueDateUtc = previous.DueDateUtc;
         card.DurationMinutes = previous.DurationMinutes;
+        card.Recurrence = previous.Recurrence;
         card.CompletedAtUtc = previous.CompletedAtUtc;
         card.ArchivedAtUtc = previous.ArchivedAtUtc;
         card.LinkedNotePath = previous.LinkedNotePath;

@@ -224,6 +224,7 @@ public sealed partial class AiVaultToolbox
         PolarRecurrence.Monthly => "monthly",
         PolarRecurrence.MonWed => "mon_wed",
         PolarRecurrence.FirstDayMonth => "first_day_month",
+        PolarRecurrence.Yearly => "yearly",
         _ => "none"
     };
 

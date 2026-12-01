@@ -31,6 +31,8 @@ public sealed partial class SettingsViewModel
         _editorAutoPairs = _settingsService.Settings.EditorAutoPairs;
         _editorSnippetsEnabled = _settingsService.Settings.EditorSnippetsEnabled;
         LoadQuickCapturePreferences();
+        LoadSavedSearchPreferences();
+        _vaultHealth?.ReloadForVault();
         _editorRemoteImages = _settingsService.Settings.EditorRemoteImages;
         _vaultWatchExternalChanges = _settingsService.Settings.VaultWatchExternalChanges;
         _vaultAutoReloadExternalChanges = _settingsService.Settings.VaultAutoReloadExternalChanges;
@@ -60,6 +62,9 @@ public sealed partial class SettingsViewModel
         _calendarWeekStartsOnMonday = _settingsService.Settings.CalendarWeekStartsOnMonday;
         _calendarShowWeekends = _settingsService.Settings.CalendarShowWeekends;
         _calendarWorkingHoursStart = _settingsService.Settings.CalendarWorkingHoursStart;
+        _calendarCapacityEnabled = _settingsService.Settings.CalendarCapacityEnabled;
+        _calendarCapacityWarningsEnabled = _settingsService.Settings.CalendarCapacityWarningsEnabled;
+        _calendarPlannerDefaultMinutes = _settingsService.Settings.CalendarPlannerDefaultMinutes;
         _calendarWorkingHoursEnd = _settingsService.Settings.CalendarWorkingHoursEnd;
         _calendarTimeFormat24h = _settingsService.Settings.CalendarTimeFormat24h;
         _calendarPanelEnabled = _settingsService.Settings.CalendarPanelEnabled;
@@ -168,6 +173,9 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(CalendarWeekStartsOnMonday));
         OnPropertyChanged(nameof(CalendarShowWeekends));
         OnPropertyChanged(nameof(CalendarWorkingHoursStart));
+        OnPropertyChanged(nameof(CalendarCapacityEnabled));
+        OnPropertyChanged(nameof(CalendarCapacityWarningsEnabled));
+        OnPropertyChanged(nameof(CalendarPlannerDefaultMinutes));
         OnPropertyChanged(nameof(CalendarWorkingHoursEnd));
         OnPropertyChanged(nameof(CalendarTimeFormat24h));
         OnPropertyChanged(nameof(CalendarPanelEnabled));

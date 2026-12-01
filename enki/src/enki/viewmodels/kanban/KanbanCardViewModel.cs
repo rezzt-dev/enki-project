@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Material.Icons;
 using enki.Localization;
 using enki.Models;
+using enki.Services;
 
 namespace enki.ViewModels;
 
@@ -50,6 +51,12 @@ public sealed partial class KanbanCardViewModel : ObservableObject
             ? $"{KanbanCard.FormatDueLabel(start)} → {KanbanCard.FormatDueLabel(end)}"
             : $"{LocalizationService.Instance["Kanban_Field_StartDateLabel"]}: {KanbanCard.FormatDueLabel(start)}")
         : Card.DueDateUtc is { } due ? KanbanCard.FormatDueLabel(due) : string.Empty;
+
+    /// <summary>Tarjeta recurrente (FC-09): el pie enseña un icono de repetición junto a la fecha.</summary>
+    public bool IsRecurring => Card.Recurrence != PolarRecurrence.None && Card.DueDateUtc is not null;
+    public string RecurrenceTooltip => IsRecurring
+        ? string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Kanban_Card_RecurrenceTooltip"], PolarRecurrenceFormatter.Format(Card.Recurrence))
+        : string.Empty;
 
     public bool HasSubtasks => Card.Subtasks.Count > 0;
     private int DoneSubtaskCount => Card.Subtasks.Count(s => s.IsDone);
@@ -256,6 +263,8 @@ public sealed partial class KanbanCardViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCompleted));
         OnPropertyChanged(nameof(IsOverdue));
         OnPropertyChanged(nameof(DueDateLabel));
+        OnPropertyChanged(nameof(IsRecurring));
+        OnPropertyChanged(nameof(RecurrenceTooltip));
         OnPropertyChanged(nameof(HasSubtasks));
         OnPropertyChanged(nameof(SubtaskProgressLabel));
         OnPropertyChanged(nameof(SubtaskProgressDoneStar));

@@ -83,6 +83,21 @@ public sealed class KanbanCard
     /// this field (see the calendar docs for why).</summary>
     public int? DurationMinutes { get; set; }
 
+    /// <summary>Recurrencia de la tarjeta (FC-09): mismo enum que las tareas Polar y los recordatorios,
+    /// así que el motor de fechas (<see cref="Services.PolarTaskService.CalculateNextDueDate"/>), el
+    /// formateador y la expansión de ocurrencias del calendario son los mismos. Al pasar a la columna
+    /// «Hecho», <see cref="Services.KanbanRecurrence"/> crea la siguiente ocurrencia como una tarjeta nueva
+    /// con las subtareas sin marcar; esta se queda completada tal cual, así que cada ocurrencia cuenta una
+    /// sola vez en las estadísticas. Exige vencimiento: sin <see cref="DueDateUtc"/> no hay fecha de la que
+    /// partir. Los <c>kanban.json</c> anteriores no traen el campo y se leen como <c>None</c>.</summary>
+    public PolarRecurrence Recurrence { get; set; } = PolarRecurrence.None;
+
+    /// <summary>Identificador de la ocurrencia siguiente que ya se creó a partir de esta tarjeta, o
+    /// <c>null</c> si todavía no. Es la marca que evita duplicados: si la tarjeta sale de «Hecho» y vuelve a
+    /// entrar, la serie no genera una segunda copia. La siguiente ocurrencia es una tarjeta independiente;
+    /// borrarla o editarla no toca a esta.</summary>
+    public string? NextOccurrenceId { get; set; }
+
     /// <summary>True once <paramref name="dueUtc"/> is behind us. A due date carrying a specific time of
     /// day (anything but local midnight — the calendar-only picker always leaves it at midnight) is
     /// compared against the current instant; a plain calendar date is compared whole-day, so "vence hoy"

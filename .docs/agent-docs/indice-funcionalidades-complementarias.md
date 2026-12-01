@@ -2,7 +2,7 @@
 
 Este índice ordena las 32 propuestas de Enki desde las más sencillas hasta las más complejas de implementar. Resume el [análisis original](analysis/funcionalidades-complementarias/00-indice.md) e incorpora el contraste con el código de la rama `beta-v2.0`, commit `022dbbc`, revisado el 1 de diciembre de 2026.
 
-Las cuatro propuestas de nivel 1 (`FC-01` a `FC-04`) están implementadas con el alcance de su ficha; el detalle está en [funcionalidades complementarias de nivel 1](../project-info/funcionalidades-complementarias-nivel-1.md). Del resto, ninguna está completa. Hay partes funcionales de salud del vault (`FC-07`) y anotaciones en PDF (`FC-24`), además de componentes reutilizables para otras propuestas.
+Las cuatro propuestas de nivel 1 (`FC-01` a `FC-04`) están implementadas con el alcance de su ficha; el detalle está en [funcionalidades complementarias de nivel 1](../project-info/funcionalidades-complementarias-nivel-1.md). También está implementado `FC-12`; su alcance y decisiones se describen en [planificador de capacidad del día](../project-info/planificador-capacidad-dia.md). Del resto, ninguna está completa. Hay partes funcionales de salud del vault (`FC-07`) y anotaciones en PDF (`FC-24`), además de componentes reutilizables para otras propuestas.
 
 ## Criterio de orden y lectura
 
@@ -38,7 +38,7 @@ Fichas completas: [funcionalidades de dificultad baja](analysis/funcionalidades-
 | 9 | `FC-07` | Salud del vault | 6 a 8 días | Parcial: filtro de notas huérfanas en el grafo y avisos de enlaces rotos. Faltan informe conjunto, otras detecciones y arreglos por lotes confirmados. |
 | 10 | `FC-10` | Lectura en voz alta | 6 a 8 días | Pendiente. Añadir voz local por plataforma, controles de reproducción y resaltado donde el backend lo permita. |
 | 11 | `FC-11` | Modo presentación | 6 a 9 días | Base existente: modo zen y exportación. Faltan partición en diapositivas, ventana de presentación y notas del orador. |
-| 12 | `FC-12` | Planificador de capacidad del día | 6 a 9 días | Base existente: horario laboral, duraciones y arrastre desde elementos sin programar. Faltan balance de carga, aviso de sobrecarga y propuesta de plan. |
+| 12 | `FC-12` | Planificador de capacidad del día | 6 a 9 días | Implementada. Balance en día y semana, avisos visuales configurables y propuesta local con vista previa, selección y duración por defecto configurable. |
 
 ## Nivel 3 · Media · De 2 a 3 semanas
 

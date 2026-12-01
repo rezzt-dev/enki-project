@@ -647,6 +647,11 @@ public sealed partial class MainWindowViewModel
             () => { Navigate(AppPage.Kanban); Kanban.DisplayMode = KanbanDisplayMode.Board; Kanban.IsBoardSelectorOpen = true; },
             _reminderService, () => { Notes.Reload(); Kanban.Reload(); }, externalCalendarService,
             AiCliStatus, _aiChatService, SidePanels, _aiWebService, ApplyVaultPreferences, _aiSemanticIndex);
+        // Salud del vault (FC-07): sus notas se abren como desde el selector rápido.
+        Settings.VaultHealth.OpenNote = path =>
+        {
+            if (_vaultService.GetNote(path) is { } note) OpenNoteFromQuickSwitcher(note);
+        };
         Reminders = new RemindersViewModel(_reminderService, _polarAuthService, _polarSyncService);
         Notifications = new NotificationsViewModel(_notificationService);
         Reminders.PropertyChanged += (_, e) =>

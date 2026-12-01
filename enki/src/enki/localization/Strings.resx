@@ -9132,4 +9132,100 @@ Happy writing.</value>
   <data name="Settings_Snippets_Saved" xml:space="preserve"><value>“{0}” saved.</value></data>
   <data name="Settings_Snippets_Deleted" xml:space="preserve"><value>“{0}” deleted.</value></data>
   <data name="Editor_SlashCommand_Snippet_Label" xml:space="preserve"><value>Snippet {0}</value></data>
+  <data name="Polar_Recurrence_Yearly" xml:space="preserve"><value>YEARLY</value></data>
+  <data name="Kanban_CardEditor_RecurrenceNeedsDueDate" xml:space="preserve"><value>Set a due date so the card can repeat.</value></data>
+  <data name="Kanban_CardEditor_RecurrenceSummary" xml:space="preserve"><value>When you complete it, a new card will be created for {0}.</value></data>
+  <data name="Kanban_Card_RecurrenceTooltip" xml:space="preserve"><value>Repeats: {0}</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Title" xml:space="preserve"><value>Next occurrence created</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Message" xml:space="preserve"><value>“{0}” is back in “{1}” for {2}.</value></data>
+  <data name="Search_Filter_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Search_Filter_Cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="Search_Filter_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Search_Filter_Reminders" xml:space="preserve"><value>Reminders</value></data>
+  <data name="Search_Filter_StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="Search_Filter_DueLabel" xml:space="preserve"><value>Due</value></data>
+  <data name="Search_Status_Any" xml:space="preserve"><value>All</value></data>
+  <data name="Search_Status_Open" xml:space="preserve"><value>Pending</value></data>
+  <data name="Search_Status_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Search_Due_Any" xml:space="preserve"><value>Any date</value></data>
+  <data name="Search_Due_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Search_Due_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Search_Due_Next7Days" xml:space="preserve"><value>Next 7 days</value></data>
+  <data name="Search_Due_NoDate" xml:space="preserve"><value>No date</value></data>
+  <data name="Search_Filter_NotesExcluded" xml:space="preserve"><value>Notes have no status or due date, so these filters leave them out.</value></data>
+  <data name="Search_Filter_Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="SavedSearch_SaveButton" xml:space="preserve"><value>Save search</value></data>
+  <data name="SavedSearch_NamePlaceholder" xml:space="preserve"><value>Search name</value></data>
+  <data name="SavedSearch_ListTitle" xml:space="preserve"><value>Saved searches</value></data>
+  <data name="SavedSearch_CountAccessible" xml:space="preserve"><value>{0} results</value></data>
+  <data name="SavedSearch_PinNamed" xml:space="preserve"><value>Pin “{0}”</value></data>
+  <data name="SavedSearch_UnpinNamed" xml:space="preserve"><value>Unpin “{0}”</value></data>
+  <data name="SavedSearch_DeleteNamed" xml:space="preserve"><value>Delete “{0}”</value></data>
+  <data name="SavedSearch_Error_NameRequired" xml:space="preserve"><value>Give the search a name.</value></data>
+  <data name="SavedSearch_Error_NameTooLong" xml:space="preserve"><value>The name can have at most 60 characters.</value></data>
+  <data name="SavedSearch_Error_Empty" xml:space="preserve"><value>Type something or choose a status or due filter before saving.</value></data>
+  <data name="SavedSearch_Error_NoTypes" xml:space="preserve"><value>Choose at least one type of item.</value></data>
+  <data name="SavedSearch_Error_Limit" xml:space="preserve"><value>You can keep up to {0} saved searches. Delete one first.</value></data>
+  <data name="SavedSearch_Error_SaveFailed" xml:space="preserve"><value>The search couldn’t be saved in the vault settings.</value></data>
+  <data name="SavedSearch_Notify_SaveFailed_Title" xml:space="preserve"><value>Saved searches</value></data>
+  <data name="Pinned_Kind_GlobalSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="CommandPalette_Action_OpenSavedSearchFormat" xml:space="preserve"><value>Open saved search: {0}</value></data>
+  <data name="Settings_General_SavedSearches_Title" xml:space="preserve"><value>Saved searches</value></data>
+  <data name="Settings_General_SavedSearches_Description" xml:space="preserve"><value>Save any global search (notes, cards, tasks and reminders) from the search popup, pin it to the Dashboard or the Notes panel and open it from the command palette.</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts" xml:space="preserve"><value>Live result counts</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts_Description" xml:space="preserve"><value>Shows how many results each saved search has and keeps it up to date. Turn it off in very large vaults: searches still work, just without numbers.</value></data>
+  <data name="VaultHealth_Title" xml:space="preserve"><value>Vault health</value></data>
+  <data name="VaultHealth_Description" xml:space="preserve"><value>Looks for broken links, orphan notes, duplicate titles, empty notes, unused attachments and very large files. Nothing changes until you confirm it, and anything you remove goes to the Trash.</value></data>
+  <data name="VaultHealth_LargeFileLabel" xml:space="preserve"><value>Flag files larger than (MB)</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes" xml:space="preserve"><value>Don’t count daily notes as orphans</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes_Description" xml:space="preserve"><value>Daily notes are rarely linked; counting them would fill the report with warnings that need no action.</value></data>
+  <data name="VaultHealth_AnalyzeButton" xml:space="preserve"><value>Analyze vault</value></data>
+  <data name="VaultHealth_Analyzing" xml:space="preserve"><value>Analyzing…</value></data>
+  <data name="VaultHealth_ExportButton" xml:space="preserve"><value>Save report as note</value></data>
+  <data name="VaultHealth_Healthy" xml:space="preserve"><value>All good: no problems found.</value></data>
+  <data name="VaultHealth_Summary" xml:space="preserve"><value>{0} notes and {1} files analyzed · {2}</value></data>
+  <data name="VaultHealth_LockedSessionsSkipped" xml:space="preserve"><value>{0} locked session(s) were not analyzed: links to their notes may show as broken and their attachments are not counted.</value></data>
+  <data name="VaultHealth_Error" xml:space="preserve"><value>The vault couldn’t be analyzed. Check that the folder is available and try again.</value></data>
+  <data name="VaultHealth_ExportError" xml:space="preserve"><value>The report couldn’t be saved as a note.</value></data>
+  <data name="VaultHealth_Kind_BrokenLink" xml:space="preserve"><value>Broken links</value></data>
+  <data name="VaultHealth_Kind_OrphanNote" xml:space="preserve"><value>Orphan notes</value></data>
+  <data name="VaultHealth_Kind_DuplicateTitle" xml:space="preserve"><value>Duplicate titles</value></data>
+  <data name="VaultHealth_Kind_EmptyNote" xml:space="preserve"><value>Empty notes</value></data>
+  <data name="VaultHealth_Kind_UnusedAttachment" xml:space="preserve"><value>Unused attachments</value></data>
+  <data name="VaultHealth_Kind_LargeFile" xml:space="preserve"><value>Very large files</value></data>
+  <data name="VaultHealth_KindDescription_BrokenLink" xml:space="preserve"><value>Notes with [[links]] to notes that don’t exist.</value></data>
+  <data name="VaultHealth_KindDescription_OrphanNote" xml:space="preserve"><value>Notes that neither link to nor are linked from any other note.</value></data>
+  <data name="VaultHealth_KindDescription_DuplicateTitle" xml:space="preserve"><value>Notes sharing a title: links to that title are ambiguous.</value></data>
+  <data name="VaultHealth_KindDescription_EmptyNote" xml:space="preserve"><value>Notes with no text beyond their properties or a single heading.</value></data>
+  <data name="VaultHealth_KindDescription_UnusedAttachment" xml:space="preserve"><value>Files in note attachment folders that no note mentions. Something outside the vault may still use them.</value></data>
+  <data name="VaultHealth_KindDescription_LargeFile" xml:space="preserve"><value>Files above the size threshold, largest first.</value></data>
+  <data name="VaultHealth_Detail_Broken" xml:space="preserve"><value>Links to: {0}</value></data>
+  <data name="VaultHealth_Detail_Duplicate" xml:space="preserve"><value>{0} notes share this title</value></data>
+  <data name="VaultHealth_OpenNoteNamed" xml:space="preserve"><value>Open “{0}”</value></data>
+  <data name="VaultHealth_RevealFileNamed" xml:space="preserve"><value>Show “{0}” in its folder</value></data>
+  <data name="VaultHealth_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="VaultHealth_MoveSelected" xml:space="preserve"><value>Move to Trash ({0})</value></data>
+  <data name="VaultHealth_ConfirmMove" xml:space="preserve"><value>Move {0} item(s) to the Trash? You can restore them from the Trash.</value></data>
+  <data name="VaultHealth_ConfirmButton" xml:space="preserve"><value>Move to Trash</value></data>
+  <data name="VaultHealth_Notify_Moved_Title" xml:space="preserve"><value>Vault health</value></data>
+  <data name="VaultHealth_Notify_Moved_Message" xml:space="preserve"><value>{0} moved to the Trash · {1} skipped because they no longer qualified · {2} failed</value></data>
+  <data name="VaultHealth_Notify_Exported_Title" xml:space="preserve"><value>Report saved</value></data>
+  <data name="VaultHealth_Notify_Exported_Message" xml:space="preserve"><value>The report is in “{0}”.</value></data>
+  <data name="VaultHealth_Export_NoteTitle" xml:space="preserve"><value>Vault health {0}</value></data>
+  <data name="Calendar_Capacity_Title" xml:space="preserve"><value>Day capacity</value></data>
+  <data name="Calendar_Capacity_Balance" xml:space="preserve"><value>{0} / {1} min workload</value></data>
+  <data name="Calendar_Capacity_Free" xml:space="preserve"><value>{0} min without timed blocks</value></data>
+  <data name="Calendar_Capacity_Overload" xml:space="preserve"><value>Workload exceeds working hours.</value></data>
+  <data name="Calendar_Capacity_Overlap" xml:space="preserve"><value>Timed blocks overlap.</value></data>
+  <data name="Calendar_Capacity_Hint" xml:space="preserve"><value>Includes all layers. Finds slots for this day’s untimed tasks and pending Unscheduled items. Uncheck anything you want to leave for later.</value></data>
+  <data name="Calendar_Capacity_Propose" xml:space="preserve"><value>Propose plan</value></data>
+  <data name="Calendar_Capacity_Preview" xml:space="preserve"><value>{0} proposals · {1} items without a slot. No changes saved.</value></data>
+  <data name="Calendar_Capacity_Apply" xml:space="preserve"><value>Apply selection</value></data>
+  <data name="Calendar_Capacity_Stale" xml:space="preserve"><value>The plan has changed or is out of date. Propose it again.</value></data>
+  <data name="Calendar_Capacity_Applied" xml:space="preserve"><value>Scheduled {0} items.</value></data>
+  <data name="Calendar_Capacity_Failed" xml:space="preserve"><value>Saving could not finish. {0} items had been scheduled; review the calendar before trying again.</value></data>
+  <data name="Calendar_Capacity_Enabled" xml:space="preserve"><value>Show capacity planner</value></data>
+  <data name="Calendar_Capacity_Warnings" xml:space="preserve"><value>Show workload and overlap warnings</value></data>
+  <data name="Calendar_Capacity_DefaultMinutes" xml:space="preserve"><value>Default duration (minutes)</value></data>
+  <data name="Calendar_Capacity_SettingsHint" xml:space="preserve"><value>The planner never moves tasks automatically. Uses working hours and this estimate when no duration is set. Disabling it preserves dates and durations.</value></data>
 </root>

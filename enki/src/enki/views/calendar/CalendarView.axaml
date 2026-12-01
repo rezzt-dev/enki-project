@@ -65,6 +65,14 @@
   </UserControl.Styles>
 
   <UserControl.Resources>
+    <DataTemplate x:Key="CalendarCapacityTemplate" x:DataType="vm:CalendarCapacitySummary">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding Label}" FontSize="10" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding FreeLabel}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Warning}" IsVisible="{Binding ShowWarning}"
+                   Foreground="{DynamicResource DangerBrush}" FontSize="10" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
 
     <!-- Fila del resumen de hoy (diálogo "Hoy"): barra de color de la capa, casilla de completar (o el
          icono de origen si el item no se puede completar, p. ej. una tarjeta de Kanban), título + origen
@@ -566,6 +574,37 @@
           </ItemsControl>
         </StackPanel>
 
+        <StackPanel x:Name="CapacityPanel" Spacing="8" IsVisible="{Binding CapacityEnabled}">
+          <TextBlock Text="{loc:Tr Calendar_Capacity_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+          <TextBlock Text="{Binding CapacityDateLabel}" FontSize="11" TextWrapping="Wrap" />
+          <ContentControl Content="{Binding DayCapacity}" ContentTemplate="{StaticResource CalendarCapacityTemplate}" />
+          <Button x:Name="ProposeCapacityPlanButton" Classes="pill" Command="{Binding ProposeCapacityPlanCommand}" HorizontalAlignment="Stretch"
+                  ToolTip.Tip="{loc:Tr Calendar_Capacity_Hint}" AutomationProperties.HelpText="{loc:Tr Calendar_Capacity_Hint}">
+            <TextBlock Text="{loc:Tr Calendar_Capacity_Propose, Converter={StaticResource UpperCaseConverter}}" />
+          </Button>
+          <StackPanel IsVisible="{Binding HasCapacityPlan}" Spacing="8">
+            <TextBlock Text="{Binding CapacityPlanStatus}" TextWrapping="Wrap" FontSize="11" />
+            <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding CapacityPlan}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CalendarPlanEntryViewModel">
+                    <CheckBox Theme="{StaticResource RectangularCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{Binding Label}">
+                      <TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontSize="11" />
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Button x:Name="ApplyCapacityPlanButton" Classes="pill-primary" Command="{Binding ApplyCapacityPlanCommand}" HorizontalAlignment="Stretch">
+              <TextBlock Text="{loc:Tr Calendar_Capacity_Apply, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Classes="ghost" Command="{Binding ClearCapacityPlanCommand}" HorizontalAlignment="Stretch">
+              <TextBlock Text="{loc:Tr Common_Cancel}" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+
         <!-- ===================== Capas por origen — docs/calendar-feature/
              07-filtros-busqueda-y-capas.md §1 ===================== -->
         <StackPanel Spacing="8">
@@ -1015,6 +1054,8 @@
                       <StackPanel Spacing="3">
                         <TextBlock Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow calendar-week-header-label"
                                    Classes.today="{Binding IsToday}" FontSize="11.5" HorizontalAlignment="Center" />
+                        <ContentControl Content="{Binding Capacity}" ContentTemplate="{StaticResource CalendarCapacityTemplate}"
+                                        HorizontalAlignment="Center" />
                         <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center" Margin="6,0"
                               IsVisible="{Binding Holiday.HasHolidays}">
                           <Border Grid.Column="0" Classes="calendar-holiday-mark"

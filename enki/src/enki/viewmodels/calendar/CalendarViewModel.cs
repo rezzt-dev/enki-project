@@ -264,8 +264,8 @@ public sealed partial class CalendarViewModel : ViewModelBase
         Rebuild();
     }
 
-    partial void OnWorkingHoursStartChanged(int value) => RebuildHourRows();
-    partial void OnWorkingHoursEndChanged(int value) => RebuildHourRows();
+    partial void OnWorkingHoursStartChanged(int value) { RebuildHourRows(); Rebuild(); }
+    partial void OnWorkingHoursEndChanged(int value) { RebuildHourRows(); Rebuild(); }
     partial void OnTimeFormat24hChanged(bool value) => RebuildHourRows();
 
     /// <summary>Non-null while the quick-create popover (docs/calendar-feature/
@@ -673,6 +673,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
         // isn't stomped on the next data-change event.
         MiniCalendarMonth = new DateTime(ReferenceDate.Year, ReferenceDate.Month, 1);
         RebuildMiniCalendar();
+        RebuildCapacity();
     }
 
     /// <summary>Fetches the unfiltered range from <see cref="CalendarAggregationService"/> (honoring
@@ -1326,7 +1327,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
     /// <paramref name="sourceId"/>. El controlador de arrastre comparte este camino entre chips y filas
     /// sin programar. Con <paramref name="newLocalTime"/> nulo (Mes, todo el día o Agenda) conserva la
     /// hora original; al soltar en una franja horaria actualiza tanto la fecha como la hora.</summary>
-    public void MoveItem(CalendarItemSourceType sourceType, string sourceId, DateTime newLocalDate, TimeSpan? newLocalTime, bool isOpeningMilestone = false)
+    public void MoveItem(CalendarItemSourceType sourceType, string sourceId, DateTime newLocalDate, TimeSpan? newLocalTime, bool isOpeningMilestone = false, int? plannedDurationMinutes = null)
     {
         switch (sourceType)
         {
@@ -1347,6 +1348,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
                 }
                 if (isOpeningMilestone) card.StartDateUtc = newDate;
                 else card.DueDateUtc = newDate;
+                if (plannedDurationMinutes is { } duration) card.DurationMinutes = duration;
                 _kanbanService.Save();
                 break;
             }
@@ -1355,7 +1357,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
                 var task = _polarTaskService.Store.Tasks.FirstOrDefault(t => t.Id == sourceId && !t.IsDeleted);
                 if (task is null) return;
                 var newDue = CombineUtc(newLocalDate, newLocalTime, task.DueDateUtc);
-                _polarTaskService.UpdateTask(task, task.Title, task.Description, task.Priority, newDue, task.Recurrence, task.TimeEstimate, task.Tags.ToArray());
+                _polarTaskService.UpdateTask(task, task.Title, task.Description, task.Priority, newDue, task.Recurrence, task.TimeEstimate, task.Tags.ToArray(), plannedDurationMinutes ?? task.DurationMinutes);
                 break;
             }
             case CalendarItemSourceType.PolarSubtask:
@@ -1369,7 +1371,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
             {
                 var reminder = _reminderService.ActiveReminders.FirstOrDefault(r => r.Id == sourceId);
                 if (reminder is null) return;
-                _reminderService.Reschedule(sourceId, CombineUtc(newLocalDate, newLocalTime, reminder.NotifyAtUtc));
+                _reminderService.Reschedule(sourceId, CombineUtc(newLocalDate, newLocalTime, reminder.NotifyAtUtc), plannedDurationMinutes);
                 break;
             }
         }

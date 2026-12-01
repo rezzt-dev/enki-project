@@ -249,12 +249,13 @@ public sealed class ReminderService
     /// (<see cref="Reminder.IsTriggered"/> vuelve a <c>false</c>): sin ese reset, un recordatorio ya
     /// disparado que se arrastra a otra fecha en el calendario se mostraría como "Programado" pero no
     /// volvería a notificar jamás (docs/analisis-proyecto/roadmap.md, Fase 2).</summary>
-    public void Reschedule(string id, DateTime notifyAtUtc)
+    public void Reschedule(string id, DateTime notifyAtUtc, int? durationMinutes = null)
     {
         var reminder = Reminders.Find(r => r.Id == id);
         if (reminder is null) return;
 
         reminder.NotifyAtUtc = notifyAtUtc;
+        if (durationMinutes is { } duration) reminder.DurationMinutes = Math.Max(5, duration);
         reminder.IsTriggered = reminder.IsImportedCalendarEvent;
         ReminderAttention.ArmNewOccurrence(reminder, DateTime.UtcNow, AdvanceNoticeHours);
         Touch(reminder);

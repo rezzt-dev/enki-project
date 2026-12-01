@@ -13,7 +13,12 @@ public enum PolarRecurrence
     Weekly,
     Monthly,
     MonWed,
-    FirstDayMonth
+    FirstDayMonth,
+    /// <summary>Cada año en la misma fecha. Solo local (tarjetas Kanban y recordatorios): el contrato de
+    /// Polar no lo define, así que <see cref="Services.PolarWire.RecurrenceToWire"/> lo degrada a
+    /// <c>NONE</c> y el editor de tareas Polar no lo ofrece. Va al final para no mover los valores
+    /// numéricos ya guardados en los JSON.</summary>
+    Yearly
 }
 
 /// <summary>Local mirror of Supabase's <c>tasks</c> table. See <see cref="PolarTaskList"/> for why there's

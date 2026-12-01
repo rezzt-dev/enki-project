@@ -9131,4 +9131,100 @@ Bonne rédaction.</value>
   <data name="Settings_Snippets_Saved" xml:space="preserve"><value>« {0} » enregistré.</value></data>
   <data name="Settings_Snippets_Deleted" xml:space="preserve"><value>« {0} » supprimé.</value></data>
   <data name="Editor_SlashCommand_Snippet_Label" xml:space="preserve"><value>Extrait {0}</value></data>
+  <data name="Polar_Recurrence_Yearly" xml:space="preserve"><value>ANNUEL</value></data>
+  <data name="Kanban_CardEditor_RecurrenceNeedsDueDate" xml:space="preserve"><value>Définissez une échéance pour que la carte se répète.</value></data>
+  <data name="Kanban_CardEditor_RecurrenceSummary" xml:space="preserve"><value>Une fois terminée, une nouvelle carte sera créée pour le {0}.</value></data>
+  <data name="Kanban_Card_RecurrenceTooltip" xml:space="preserve"><value>Se répète : {0}</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Title" xml:space="preserve"><value>Occurrence suivante créée</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Message" xml:space="preserve"><value>« {0} » revient dans « {1} » pour le {2}.</value></data>
+  <data name="Search_Filter_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Search_Filter_Cards" xml:space="preserve"><value>Cartes</value></data>
+  <data name="Search_Filter_Tasks" xml:space="preserve"><value>Tâches</value></data>
+  <data name="Search_Filter_Reminders" xml:space="preserve"><value>Rappels</value></data>
+  <data name="Search_Filter_StatusLabel" xml:space="preserve"><value>Statut</value></data>
+  <data name="Search_Filter_DueLabel" xml:space="preserve"><value>Échéance</value></data>
+  <data name="Search_Status_Any" xml:space="preserve"><value>Toutes</value></data>
+  <data name="Search_Status_Open" xml:space="preserve"><value>En cours</value></data>
+  <data name="Search_Status_Completed" xml:space="preserve"><value>Terminées</value></data>
+  <data name="Search_Due_Any" xml:space="preserve"><value>Toute date</value></data>
+  <data name="Search_Due_Overdue" xml:space="preserve"><value>En retard</value></data>
+  <data name="Search_Due_Today" xml:space="preserve"><value>Aujourd’hui</value></data>
+  <data name="Search_Due_Next7Days" xml:space="preserve"><value>7 prochains jours</value></data>
+  <data name="Search_Due_NoDate" xml:space="preserve"><value>Sans date</value></data>
+  <data name="Search_Filter_NotesExcluded" xml:space="preserve"><value>Les notes n’ont ni statut ni échéance : ces filtres les excluent.</value></data>
+  <data name="Search_Filter_Clear" xml:space="preserve"><value>Effacer les filtres</value></data>
+  <data name="SavedSearch_SaveButton" xml:space="preserve"><value>Enregistrer la recherche</value></data>
+  <data name="SavedSearch_NamePlaceholder" xml:space="preserve"><value>Nom de la recherche</value></data>
+  <data name="SavedSearch_ListTitle" xml:space="preserve"><value>Recherches enregistrées</value></data>
+  <data name="SavedSearch_CountAccessible" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="SavedSearch_PinNamed" xml:space="preserve"><value>Épingler « {0} »</value></data>
+  <data name="SavedSearch_UnpinNamed" xml:space="preserve"><value>Désépingler « {0} »</value></data>
+  <data name="SavedSearch_DeleteNamed" xml:space="preserve"><value>Supprimer « {0} »</value></data>
+  <data name="SavedSearch_Error_NameRequired" xml:space="preserve"><value>Donnez un nom à la recherche.</value></data>
+  <data name="SavedSearch_Error_NameTooLong" xml:space="preserve"><value>Le nom ne peut pas dépasser 60 caractères.</value></data>
+  <data name="SavedSearch_Error_Empty" xml:space="preserve"><value>Saisissez un texte ou choisissez un filtre de statut ou d’échéance avant d’enregistrer.</value></data>
+  <data name="SavedSearch_Error_NoTypes" xml:space="preserve"><value>Choisissez au moins un type d’élément.</value></data>
+  <data name="SavedSearch_Error_Limit" xml:space="preserve"><value>Vous pouvez conserver jusqu’à {0} recherches. Supprimez-en une d’abord.</value></data>
+  <data name="SavedSearch_Error_SaveFailed" xml:space="preserve"><value>Impossible d’enregistrer la recherche dans les réglages du coffre.</value></data>
+  <data name="SavedSearch_Notify_SaveFailed_Title" xml:space="preserve"><value>Recherches enregistrées</value></data>
+  <data name="Pinned_Kind_GlobalSearch" xml:space="preserve"><value>Recherche</value></data>
+  <data name="CommandPalette_Action_OpenSavedSearchFormat" xml:space="preserve"><value>Ouvrir la recherche enregistrée : {0}</value></data>
+  <data name="Settings_General_SavedSearches_Title" xml:space="preserve"><value>Recherches enregistrées</value></data>
+  <data name="Settings_General_SavedSearches_Description" xml:space="preserve"><value>Enregistrez n’importe quelle recherche globale (notes, cartes, tâches et rappels) depuis la fenêtre de recherche, épinglez-la au tableau de bord ou au panneau Notes et ouvrez-la depuis la palette de commandes.</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts" xml:space="preserve"><value>Décomptes en direct</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts_Description" xml:space="preserve"><value>Affiche le nombre de résultats de chaque recherche enregistrée et le tient à jour. Désactivez-le dans les très grands coffres : les recherches fonctionnent toujours, sans les chiffres.</value></data>
+  <data name="VaultHealth_Title" xml:space="preserve"><value>Santé du coffre</value></data>
+  <data name="VaultHealth_Description" xml:space="preserve"><value>Recherche les liens cassés, les notes orphelines, les titres en double, les notes vides, les pièces jointes inutilisées et les fichiers très volumineux. Rien ne change sans votre confirmation, et ce que vous retirez va dans la Corbeille.</value></data>
+  <data name="VaultHealth_LargeFileLabel" xml:space="preserve"><value>Signaler les fichiers de plus de (Mo)</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes" xml:space="preserve"><value>Ne pas compter les notes quotidiennes comme orphelines</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes_Description" xml:space="preserve"><value>Les notes quotidiennes sont rarement liées ; les compter remplirait le rapport d’avertissements sans action à mener.</value></data>
+  <data name="VaultHealth_AnalyzeButton" xml:space="preserve"><value>Analyser le coffre</value></data>
+  <data name="VaultHealth_Analyzing" xml:space="preserve"><value>Analyse en cours…</value></data>
+  <data name="VaultHealth_ExportButton" xml:space="preserve"><value>Enregistrer le rapport en note</value></data>
+  <data name="VaultHealth_Healthy" xml:space="preserve"><value>Tout va bien : aucun problème trouvé.</value></data>
+  <data name="VaultHealth_Summary" xml:space="preserve"><value>{0} notes et {1} fichiers analysés · {2}</value></data>
+  <data name="VaultHealth_LockedSessionsSkipped" xml:space="preserve"><value>{0} session(s) verrouillée(s) n’ont pas été analysées : les liens vers leurs notes peuvent apparaître cassés et leurs pièces jointes ne sont pas comptées.</value></data>
+  <data name="VaultHealth_Error" xml:space="preserve"><value>Impossible d’analyser le coffre. Vérifiez que le dossier est disponible et réessayez.</value></data>
+  <data name="VaultHealth_ExportError" xml:space="preserve"><value>Impossible d’enregistrer le rapport en note.</value></data>
+  <data name="VaultHealth_Kind_BrokenLink" xml:space="preserve"><value>Liens cassés</value></data>
+  <data name="VaultHealth_Kind_OrphanNote" xml:space="preserve"><value>Notes orphelines</value></data>
+  <data name="VaultHealth_Kind_DuplicateTitle" xml:space="preserve"><value>Titres en double</value></data>
+  <data name="VaultHealth_Kind_EmptyNote" xml:space="preserve"><value>Notes vides</value></data>
+  <data name="VaultHealth_Kind_UnusedAttachment" xml:space="preserve"><value>Pièces jointes inutilisées</value></data>
+  <data name="VaultHealth_Kind_LargeFile" xml:space="preserve"><value>Fichiers très volumineux</value></data>
+  <data name="VaultHealth_KindDescription_BrokenLink" xml:space="preserve"><value>Notes avec des [[liens]] vers des notes inexistantes.</value></data>
+  <data name="VaultHealth_KindDescription_OrphanNote" xml:space="preserve"><value>Notes qui ne lient aucune autre note et ne sont liées par aucune.</value></data>
+  <data name="VaultHealth_KindDescription_DuplicateTitle" xml:space="preserve"><value>Notes partageant un titre : les liens vers ce titre sont ambigus.</value></data>
+  <data name="VaultHealth_KindDescription_EmptyNote" xml:space="preserve"><value>Notes sans texte au-delà de leurs propriétés ou d’un seul titre.</value></data>
+  <data name="VaultHealth_KindDescription_UnusedAttachment" xml:space="preserve"><value>Fichiers des dossiers de pièces jointes qu’aucune note ne mentionne. Quelque chose hors du coffre peut encore les utiliser.</value></data>
+  <data name="VaultHealth_KindDescription_LargeFile" xml:space="preserve"><value>Fichiers au-dessus du seuil de taille, du plus grand au plus petit.</value></data>
+  <data name="VaultHealth_Detail_Broken" xml:space="preserve"><value>Lie vers : {0}</value></data>
+  <data name="VaultHealth_Detail_Duplicate" xml:space="preserve"><value>{0} notes partagent ce titre</value></data>
+  <data name="VaultHealth_OpenNoteNamed" xml:space="preserve"><value>Ouvrir « {0} »</value></data>
+  <data name="VaultHealth_RevealFileNamed" xml:space="preserve"><value>Afficher « {0} » dans son dossier</value></data>
+  <data name="VaultHealth_SelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="VaultHealth_MoveSelected" xml:space="preserve"><value>Mettre à la corbeille ({0})</value></data>
+  <data name="VaultHealth_ConfirmMove" xml:space="preserve"><value>Mettre {0} élément(s) à la corbeille ? Vous pourrez les restaurer depuis la Corbeille.</value></data>
+  <data name="VaultHealth_ConfirmButton" xml:space="preserve"><value>Mettre à la corbeille</value></data>
+  <data name="VaultHealth_Notify_Moved_Title" xml:space="preserve"><value>Santé du coffre</value></data>
+  <data name="VaultHealth_Notify_Moved_Message" xml:space="preserve"><value>{0} mis à la corbeille · {1} ignorés car ils ne correspondaient plus · {2} en échec</value></data>
+  <data name="VaultHealth_Notify_Exported_Title" xml:space="preserve"><value>Rapport enregistré</value></data>
+  <data name="VaultHealth_Notify_Exported_Message" xml:space="preserve"><value>Le rapport se trouve dans « {0} ».</value></data>
+  <data name="VaultHealth_Export_NoteTitle" xml:space="preserve"><value>Santé du coffre {0}</value></data>
+  <data name="Calendar_Capacity_Title" xml:space="preserve"><value>Capacité du jour</value></data>
+  <data name="Calendar_Capacity_Balance" xml:space="preserve"><value>{0} / {1} min de charge</value></data>
+  <data name="Calendar_Capacity_Free" xml:space="preserve"><value>{0} min sans créneaux occupés</value></data>
+  <data name="Calendar_Capacity_Overload" xml:space="preserve"><value>La charge dépasse les heures de travail.</value></data>
+  <data name="Calendar_Capacity_Overlap" xml:space="preserve"><value>Des créneaux horaires se chevauchent.</value></data>
+  <data name="Calendar_Capacity_Hint" xml:space="preserve"><value>Inclut toutes les couches. Cherche des créneaux pour les tâches sans heure du jour et les éléments non planifiés en attente. Décochez ce que vous souhaitez reporter.</value></data>
+  <data name="Calendar_Capacity_Propose" xml:space="preserve"><value>Proposer un planning</value></data>
+  <data name="Calendar_Capacity_Preview" xml:space="preserve"><value>{0} propositions · {1} éléments sans créneau. Aucun changement enregistré.</value></data>
+  <data name="Calendar_Capacity_Apply" xml:space="preserve"><value>Appliquer la sélection</value></data>
+  <data name="Calendar_Capacity_Stale" xml:space="preserve"><value>Le planning a changé ou est périmé. Proposez-le à nouveau.</value></data>
+  <data name="Calendar_Capacity_Applied" xml:space="preserve"><value>{0} éléments planifiés.</value></data>
+  <data name="Calendar_Capacity_Failed" xml:space="preserve"><value>L’enregistrement a échoué. {0} éléments avaient été planifiés ; vérifiez le calendrier avant de réessayer.</value></data>
+  <data name="Calendar_Capacity_Enabled" xml:space="preserve"><value>Afficher le planificateur de capacité</value></data>
+  <data name="Calendar_Capacity_Warnings" xml:space="preserve"><value>Afficher les alertes de surcharge et de chevauchement</value></data>
+  <data name="Calendar_Capacity_DefaultMinutes" xml:space="preserve"><value>Durée par défaut (minutes)</value></data>
+  <data name="Calendar_Capacity_SettingsHint" xml:space="preserve"><value>Le planificateur ne déplace jamais les tâches automatiquement. Il utilise les heures de travail et cette estimation en l’absence de durée. Le désactiver conserve les dates et durées.</value></data>
 </root>

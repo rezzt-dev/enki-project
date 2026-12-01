@@ -101,6 +101,7 @@ public sealed partial class MainWindowViewModel
         }
 
         AddPinnedCommandPaletteItems(items);
+        AddSavedSearchCommandPaletteItems(items);
 
         if (KanbanPanelEnabled && Kanban is not null)
             items.Add(new CommandPaletteItem(LocalizationService.Instance["CommandPalette_Action_AddKanbanColumn"], MaterialIconKind.ViewColumnOutline, AddKanbanColumnFromPalette));

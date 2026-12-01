@@ -21,11 +21,15 @@
             <Button Classes="dropdown-item" Padding="12,0" Height="34" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Command="{Binding $parent[UserControl].((vm:PinnedListViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
                     ToolTip.Tip="{Binding Detail}" AutomationProperties.Name="{Binding Title}">
-              <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+              <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
                 <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15" Margin="0,0,8,0"
                                   Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13.5" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <!-- Recuento en vivo de una búsqueda guardada fijada (FC-08). -->
+                <TextBlock Grid.Column="2" Text="{Binding Search.CountLabel, FallbackValue=''}" Classes="faint" Margin="8,0,0,0"
+                           FontFamily="{DynamicResource MonoFontFamily}" VerticalAlignment="Center"
+                           IsVisible="{Binding Search.HasCount, FallbackValue=False}" ToolTip.Tip="{Binding Search.CountAccessibleName, FallbackValue=''}" />
               </Grid>
             </Button>
             <Button Grid.Column="1" Classes="icon-btn" Width="22" Height="22" Margin="2,0,4,0" VerticalAlignment="Center"

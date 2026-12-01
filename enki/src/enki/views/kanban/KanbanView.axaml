@@ -181,6 +181,9 @@
               <mi:MaterialIcon Kind="CalendarOutline" Width="11" Height="11" Margin="0,0,0,0" VerticalAlignment="Center"
                                 Classes.overdue="{Binding IsOverdue}" Foreground="{DynamicResource Ink40}" />
               <TextBlock Text="{Binding DueDateLabel}" Classes="faint" VerticalAlignment="Center" Classes.overdue="{Binding IsOverdue}" />
+              <mi:MaterialIcon Kind="RepeatVariant" Width="11" Height="11" VerticalAlignment="Center" Foreground="{DynamicResource Ink40}"
+                               IsVisible="{Binding IsRecurring}" ToolTip.Tip="{Binding RecurrenceTooltip}"
+                               AutomationProperties.Name="{Binding RecurrenceTooltip}" />
             </StackPanel>
 
             <mi:MaterialIcon Grid.Column="2" Kind="{Binding LinkedNoteIcon}" Width="11" Height="11" Margin="0,0,12,0"
@@ -789,6 +792,9 @@
                   <mi:MaterialIcon Kind="CalendarOutline" Width="11" Height="11" Margin="0,0,0,0" VerticalAlignment="Center"
                                     Classes.overdue="{Binding IsOverdue}" Foreground="{DynamicResource Ink40}" />
                   <TextBlock Text="{Binding DueDateLabel}" Classes="faint" VerticalAlignment="Center" Classes.overdue="{Binding IsOverdue}" />
+                  <mi:MaterialIcon Kind="RepeatVariant" Width="11" Height="11" VerticalAlignment="Center" Foreground="{DynamicResource Ink40}"
+                                   IsVisible="{Binding IsRecurring}" ToolTip.Tip="{Binding RecurrenceTooltip}"
+                                   AutomationProperties.Name="{Binding RecurrenceTooltip}" />
                 </StackPanel>
 
                 <mi:MaterialIcon Grid.Column="2" Kind="{Binding LinkedNoteIcon}" Width="11" Height="11" Margin="0,0,0,0"
@@ -2438,6 +2444,39 @@
 
               <TextBlock Text="{loc:Tr Kanban_DateRange_Invalid}" IsVisible="{Binding HasInvalidDateRange}"
                          Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+
+              <!-- Recurrencia (FC-09): mismo selector segmentado que tareas Polar y recordatorios. Exige
+                   vencimiento; sin fecha queda deshabilitado con su explicación, sin perder la elección. -->
+              <StackPanel Spacing="6">
+                <TextBlock Text="{loc:Tr Kanban_Field_RecurrenceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <WrapPanel IsEnabled="{Binding CanChooseRecurrence}">
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=None, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="None" />
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Daily, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="Daily" />
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Weekly, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="Weekly" />
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Monthly, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="Monthly" />
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=MonWed, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="MonWed" />
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=FirstDayMonth, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="FirstDayMonth" />
+                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Yearly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                               IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Yearly, Mode=OneWay}"
+                               Command="{Binding SelectRecurrenceCommand}" CommandParameter="Yearly" />
+                </WrapPanel>
+                <TextBlock Text="{loc:Tr Kanban_CardEditor_RecurrenceNeedsDueDate}" Classes="faint" TextWrapping="Wrap"
+                           IsVisible="{Binding ShowRecurrenceNeedsDueDate}" />
+                <TextBlock Text="{Binding RecurrenceSummaryLabel}" Classes="faint" TextWrapping="Wrap"
+                           IsVisible="{Binding RecurrenceSummaryLabel, Converter={x:Static baseconv:StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
 
               <!-- Subtareas -->
               <StackPanel Spacing="8">

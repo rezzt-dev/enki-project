@@ -22,6 +22,7 @@ public sealed class PinnedEntryViewModel(ResolvedPinnedItem resolved)
         PinnedItemKind.Note => MaterialIconKind.NoteTextOutline,
         PinnedItemKind.KanbanBoard => MaterialIconKind.ViewColumnOutline,
         PinnedItemKind.Session => MaterialIconKind.SitemapOutline,
+        PinnedItemKind.GlobalSearch => MaterialIconKind.Magnify,
         _ => MaterialIconKind.FilterVariant
     };
 
@@ -37,6 +38,10 @@ public sealed class PinnedEntryViewModel(ResolvedPinnedItem resolved)
             return detail.Length == 0 ? kind : string.Format(CultureInfo.CurrentCulture, "{0} · {1}", kind, detail);
         }
     }
+
+    /// <summary>Búsqueda global guardada (FC-08) con su recuento en vivo; <c>null</c> para el resto de tipos.
+    /// La comparte con el popup de búsqueda, así que el recuento se actualiza solo.</summary>
+    public SavedSearchItemViewModel? Search { get; init; }
 
     public string UnpinAccessibleName => string.Format(CultureInfo.CurrentCulture,
         LocalizationService.Instance["Pinned_UnpinNamed"], Title);

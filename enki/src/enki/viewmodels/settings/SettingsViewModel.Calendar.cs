@@ -33,6 +33,33 @@ public sealed partial class SettingsViewModel
     [ObservableProperty]
     private double _calendarWorkingHoursEnd;
 
+    [ObservableProperty] private bool _calendarCapacityEnabled;
+    [ObservableProperty] private bool _calendarCapacityWarningsEnabled;
+    [ObservableProperty] private int _calendarPlannerDefaultMinutes;
+
+    partial void OnCalendarCapacityEnabledChanged(bool value)
+    {
+        _settingsService.Settings.CalendarCapacityEnabled = value;
+        _settingsService.Save();
+        _onCalendarSettingsChanged();
+    }
+
+    partial void OnCalendarCapacityWarningsEnabledChanged(bool value)
+    {
+        _settingsService.Settings.CalendarCapacityWarningsEnabled = value;
+        _settingsService.Save();
+        _onCalendarSettingsChanged();
+    }
+
+    partial void OnCalendarPlannerDefaultMinutesChanged(int value)
+    {
+        var clamped = Math.Clamp(value, 5, 480);
+        if (value != clamped) { CalendarPlannerDefaultMinutes = clamped; return; }
+        _settingsService.Settings.CalendarPlannerDefaultMinutes = clamped;
+        _settingsService.Save();
+        _onCalendarSettingsChanged();
+    }
+
     [ObservableProperty]
     private bool _calendarTimeFormat24h;
 

@@ -131,15 +131,27 @@ public sealed partial class MainWindowViewModel
             Interlocked.Exchange(ref _vaultInvalidationQueued, 0);
             InvalidatePages(AppPage.Dashboard, AppPage.Files, AppPage.Sessions, AppPage.Trash,
                 AppPage.TagManager, AppPage.Statistics, AppPage.Skills);
+            SavedSearches?.NotifyDataChanged();
         }, DispatcherPriority.Background);
     }
 
-    private void OnBoardDataChanged() => InvalidatePages(AppPage.Kanban, AppPage.Dashboard,
-        AppPage.Statistics, AppPage.TagManager, AppPage.Trash, AppPage.Sessions);
-    private void OnPolarDataChanged() => InvalidatePages(AppPage.Dashboard, AppPage.Statistics,
-        AppPage.TagManager, AppPage.Trash);
+    private void OnBoardDataChanged()
+    {
+        InvalidatePages(AppPage.Kanban, AppPage.Dashboard, AppPage.Statistics, AppPage.TagManager, AppPage.Trash, AppPage.Sessions);
+        SavedSearches?.NotifyDataChanged();
+    }
+
+    private void OnPolarDataChanged()
+    {
+        InvalidatePages(AppPage.Dashboard, AppPage.Statistics, AppPage.TagManager, AppPage.Trash);
+        SavedSearches?.NotifyDataChanged();
+    }
     private void OnHabitDataChanged() => InvalidatePages(AppPage.Habits, AppPage.Dashboard, AppPage.Statistics);
-    private void OnReminderDataChanged() => InvalidatePages(AppPage.Dashboard, AppPage.Statistics, AppPage.Trash);
+    private void OnReminderDataChanged()
+    {
+        InvalidatePages(AppPage.Dashboard, AppPage.Statistics, AppPage.Trash);
+        SavedSearches?.NotifyDataChanged();
+    }
     private void OnVaultSettingsChanged() => InvalidatePages(AppPage.Dashboard);
 
     private void InvalidatePages(params AppPage[] pages)

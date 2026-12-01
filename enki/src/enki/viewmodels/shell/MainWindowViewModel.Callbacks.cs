@@ -51,6 +51,7 @@ public sealed partial class MainWindowViewModel
         RebuildNavItems();
         CommandPalette.RefreshLocalizedLabels();
         GlobalSearch.RefreshLocalizedLabels();
+        SavedSearches?.RefreshLocalizedLabels();
     }
 
     /// <summary>Whether the sidebar section for <paramref name="page"/> is currently shown — one flag per
@@ -263,6 +264,7 @@ public sealed partial class MainWindowViewModel
         Calendar!.WorkingHoursStart = settings.CalendarWorkingHoursStart;
         Calendar!.WorkingHoursEnd = settings.CalendarWorkingHoursEnd;
         Calendar!.TimeFormat24h = settings.CalendarTimeFormat24h;
+        Calendar!.ApplyCapacitySettings();
         Calendar!.ApplyHolidaySettings();
     }
 

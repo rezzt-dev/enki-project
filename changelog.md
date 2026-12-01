@@ -10,6 +10,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir el planificador de capacidad del dia (FC-12) al calendario: balance y avisos de sobrecarga y solapamientos, propuesta local con vista previa y seleccion, y ajustes persistentes de visibilidad, avisos y duracion por defecto; conservar la duracion de Polar al reprogramar
+- añadir busquedas globales guardadas (FC-08) con texto, tipos, estado y vencimiento (`SavedSearch`, `GlobalSearchEngine`): se guardan por vault desde el popup de busqueda, se abren desde la paleta, se fijan y muestran su recuento en vivo, que se puede apagar con `SavedSearchLiveCounts`
+- añadir el informe de salud del vault (FC-07) en `ajustes > mantenimiento` (`VaultHealthService`): enlaces rotos, notas huerfanas, titulos duplicados, notas vacias, adjuntos sin uso y archivos grandes, con umbral por vault, arreglo por lotes confirmado solo a la papelera y exportacion a una nota; no lee sesiones bloqueadas
+- añadir tarjetas de Kanban recurrentes (FC-09, `KanbanRecurrence`): al pasar a «hecho» se crea la siguiente ocurrencia con las subtareas sin marcar y la apertura desplazada, sin duplicados al volver a abrir y conservando la hora de pared en los cambios de horario
+- añadir `.docs/project-info/planificador-capacidad-dia.md` y pruebas `DayCapacityPlannerTests`, `CalendarCapacityViewModelTests`, `CalendarCapacityUiTests`, `SavedSearchTests`, `VaultHealthServiceTests`, `KanbanRecurrenceTests` y `KanbanRecurrenceViewModelTests`, con textos en los siete recursos de idioma
 - añadir elementos fijados por vault (`PinnedItemsService`): notas, tableros, sesiones y vistas guardadas se fijan desde su menu y aparecen en el bloque «fijados» del dashboard, al principio del panel de notas, en la paleta y primero en `ctrl+p`; siguen a la nota al renombrarla o moverla y avisan una vez si el destino desaparece
 - añadir el bloque «redescubrir» del dashboard con «un dia como hoy» y una nota al azar estable durante el dia, filtros de ambito, etiqueta y antigüedad, exclusion de sesiones bloqueadas y el comando «abrir una nota al azar»
 - interpretar fecha, hora, prioridad y etiquetas en español e ingles al escribir en la captura rapida (`NaturalLanguageCaptureParser`), con vista previa de chips que se pueden ignorar, aplicarlos a la tarjeta o la nota creada y añadir el destino «recordatorio»
@@ -161,6 +166,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - pruebas `ModuleProfileCatalogTests` y `HighContrastThemeTests`, guía `.docs/project-info/accesibilidad-y-alto-contraste.md` con el procedimiento de prueba con Orca, NVDA y VoiceOver (aún sin ejecutar) y `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` con la política de firma y notarización.
 
 #### CAMBIOS
+- mover la logica de busqueda de `GlobalSearchViewModel` a `GlobalSearchEngine` para que el popup y los recuentos de las busquedas guardadas coincidan
+- marcar `FC-12` como implementada en `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - unificar en `DashboardLayoutEngine.DefaultSectionOrder` la lista de secciones del dashboard y colocar las secciones compactas sin hueco en una plantilla en filas compartidas de hasta tres
 - marcar `FC-01` a `FC-04` como implementadas en `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - traducir `dashboard` como `inicio` en castellano, en la navegacion, el titulo de la pagina y `ajustes`
@@ -342,6 +349,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the day capacity planner (FC-12) to the calendar: workload and overlap warnings, local proposals with preview and selection, and persistent visibility, warning and default-duration settings; preserve Polar duration when rescheduling
+- add saved global searches (FC-08) with text, types, status and due window (`SavedSearch`, `GlobalSearchEngine`): they are saved per vault from the search popup, opened from the palette, pinned and show a live count that can be turned off with `SavedSearchLiveCounts`
+- add the vault health report (FC-07) in `settings > maintenance` (`VaultHealthService`): broken links, orphan notes, duplicate titles, empty notes, unused attachments and large files, with a per-vault threshold, confirmed batch fixes that only move to the trash and export to a note; locked sessions are never read
+- add recurring Kanban cards (FC-09, `KanbanRecurrence`): moving one to «done» creates the next occurrence with unchecked subtasks and a shifted start, with no duplicates on reopening and wall-clock time kept across daylight saving changes
+- add `.docs/project-info/planificador-capacidad-dia.md` and tests `DayCapacityPlannerTests`, `CalendarCapacityViewModelTests`, `CalendarCapacityUiTests`, `SavedSearchTests`, `VaultHealthServiceTests`, `KanbanRecurrenceTests` and `KanbanRecurrenceViewModelTests`, with texts in the seven language resources
 - add per-vault pinned items (`PinnedItemsService`): notes, boards, sessions and saved views are pinned from their menu and show up in the dashboard «pinned» block, at the top of the notes panel, in the palette and first in `ctrl+p`; they follow a renamed or moved note and warn once if the target disappears
 - add the dashboard «rediscover» block with «on this day» and a random note that stays the same all day, scope, tag and age filters, locked sessions excluded and the «open a random note» command
 - parse date, time, priority and tags in spanish and english while typing in quick capture (`NaturalLanguageCaptureParser`), with a preview of chips that can be ignored, apply them to the created card or note and add the «reminder» destination
@@ -493,6 +505,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - `ModuleProfileCatalogTests` and `HighContrastThemeTests`, the `.docs/project-info/accesibilidad-y-alto-contraste.md` guide with the Orca, NVDA and VoiceOver test procedure (not yet run) and `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` with the signing and notarization policy.
 
 #### CHANGED
+- move the search logic from `GlobalSearchViewModel` into `GlobalSearchEngine` so the popup and the saved search counts always agree
+- mark `FC-12` as implemented in `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - unify the dashboard section list in `DashboardLayoutEngine.DefaultSectionOrder` and place compact sections without a template slot in shared rows of up to three
 - mark `FC-01` to `FC-04` as implemented in `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - translate `dashboard` as `inicio` in Spanish, in the navigation, the page title and `settings`

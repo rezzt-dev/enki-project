@@ -58,7 +58,7 @@ public sealed partial class CalendarViewModel
         if (topLevel?.StorageProvider is null) return false;
         var loc = LocalizationService.Instance;
 
-        var exporter = new CalendarIcsExportService(_aggregationService, _reminderService, _polarTaskService);
+        var exporter = new CalendarIcsExportService(_aggregationService, _reminderService, _polarTaskService, _kanbanService);
         var entries = exporter.CollectEntries();
         if (entries.Count == 0)
         {

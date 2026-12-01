@@ -18,6 +18,7 @@ public static class PolarRecurrenceFormatter
         PolarRecurrence.Daily => LocalizationService.Instance["Polar_Recurrence_Daily"],
         PolarRecurrence.Weekly => LocalizationService.Instance["Polar_Recurrence_Weekly"],
         PolarRecurrence.Monthly => LocalizationService.Instance["Polar_Recurrence_Monthly"],
+        PolarRecurrence.Yearly => LocalizationService.Instance["Polar_Recurrence_Yearly"],
         PolarRecurrence.MonWed => BuildDaysOfWeekLabel(DayOfWeek.Monday, DayOfWeek.Wednesday),
         PolarRecurrence.FirstDayMonth => string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Polar_Recurrence_DayOfMonth"], 1),
         _ => string.Empty
