@@ -50,6 +50,7 @@ public sealed partial class NotesViewModel
 
     partial void OnSelectedQueryChanged(NoteQuery? value)
     {
+        OnPropertyChanged(nameof(IsSelectedQueryPinned));
         if (value is null) return;
         _applyingQuery = true;
         QueryName = value.Name;

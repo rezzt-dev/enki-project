@@ -62,6 +62,22 @@
                   <mi:MaterialIcon Kind="FolderPlusOutline" Width="14" Height="14" />
                 </MenuItem.Icon>
               </MenuItem>
+              <MenuItem Header="{loc:Tr Pinned_Pin, Converter={StaticResource UpperCaseConverter}}"
+                        IsVisible="{Binding CanPin}"
+                        Command="{Binding $parent[UserControl].((vm:NotesViewModel)DataContext).TogglePinNoteCommand}"
+                        CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{loc:Tr Pinned_Unpin, Converter={StaticResource UpperCaseConverter}}"
+                        IsVisible="{Binding CanUnpin}"
+                        Command="{Binding $parent[UserControl].((vm:NotesViewModel)DataContext).TogglePinNoteCommand}"
+                        CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="PinOffOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
               <MenuItem Header="{loc:Tr Notes_RenameMenuItem, Converter={StaticResource UpperCaseConverter}}" Command="{Binding BeginRenameCommand}">
                 <MenuItem.Icon>
                   <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" />
@@ -427,13 +443,16 @@
               </ContextMenu>
             </Grid.ContextMenu>
             <ScrollViewer Padding="0,0,0,10">
-              <ItemsControl ItemsSource="{Binding SimpleTreeRoots}" Margin="8,0,0,0">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <StackPanel />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-              </ItemsControl>
+              <StackPanel>
+                <views:PinnedPanelView DataContext="{Binding PinnedList}" Margin="8,4,8,0" />
+                <ItemsControl ItemsSource="{Binding SimpleTreeRoots}" Margin="8,0,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
             </ScrollViewer>
 
             <TextBlock Text="{loc:Tr Notes_SimpleView_EmptyTree}" Classes="muted" FontSize="12"

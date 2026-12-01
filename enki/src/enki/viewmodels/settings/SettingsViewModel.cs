@@ -289,6 +289,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _editorWordWrap = settingsService.Settings.EditorWordWrap;
         _editorJustifyText = settingsService.Settings.EditorJustifyParagraphs;
         _editorAutoPairs = settingsService.Settings.EditorAutoPairs;
+        _editorSnippetsEnabled = settingsService.Settings.EditorSnippetsEnabled;
+        LoadQuickCapturePreferences();
         _editorRemoteImages = settingsService.Settings.EditorRemoteImages;
         _vaultWatchExternalChanges = settingsService.Settings.VaultWatchExternalChanges;
         _vaultAutoReloadExternalChanges = settingsService.Settings.VaultAutoReloadExternalChanges;
@@ -378,6 +380,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         EditorPreferences.WordWrap = _editorWordWrap;
         EditorPreferences.JustifyParagraphs = _editorJustifyText;
         EditorPreferences.AutoPairs = _editorAutoPairs;
+        EditorPreferences.SnippetsEnabled = _editorSnippetsEnabled;
         EditorPreferences.RemoteImages = _editorRemoteImages;
         EditorPreferences.SidePanelVisible = _editorSidePanelVisible;
         EditorPreferences.ToolbarVisible = settingsService.Settings.EditorToolbarVisible;
@@ -434,6 +437,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         BuildDashboardSections();
         BuildSidebarSections();
         ReloadDailyNoteTemplates();
+        ReloadSnippets();
 
         // Only request a built-in variant when no custom theme is active. A custom theme overrides the
         // colors in Application.Resources and must not be clobbered by the dark/light toggle.

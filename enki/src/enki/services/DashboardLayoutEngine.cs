@@ -42,6 +42,16 @@ public static class DashboardLayoutEngine
     /// <summary>Every known style key, in the order offered to the user in Ajustes › Dashboard.</summary>
     public static readonly string[] AllStyles = [Classic, InvertedPyramid, Lateral, ModularGrid, Mosaic, Custom];
 
+    /// <summary>Orden por defecto de todas las secciones conocidas del Dashboard. Es la única lista: la usan
+    /// el propio Dashboard, Ajustes › Dashboard y la importación de perfiles de personalización, así que una
+    /// sección nueva solo se registra aquí (más su tamaño en <see cref="SectionSizes"/>). Las que se añaden en
+    /// versiones nuevas van al final para que un vault con un orden guardado las reciba debajo de lo suyo.</summary>
+    public static readonly IReadOnlyList<string> DefaultSectionOrder = Array.AsReadOnly(new[]
+    {
+        "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits",
+        "Pinned", "Rediscover"
+    });
+
     public const int DefaultRows = 4;
     public const int DefaultColumns = 6;
 
@@ -88,8 +98,16 @@ public static class DashboardLayoutEngine
         // originales que las plantillas de abajo ya reparten exactas (3 Wide + 4 Compact) — no tiene hueco
         // propio en ninguna, así que cae en el "leftover" que Compute() ya documenta: una fila a todo lo
         // ancho debajo de la plantilla en vez de desaparecer o forzar un rediseño de las 4 plantillas.
-        ["Habits"] = DashboardSectionSize.Compact
+        ["Habits"] = DashboardSectionSize.Compact,
+
+        // FC-01 y FC-02: listas cortas de una columna, igual que Hábitos. Tampoco tienen hueco en las
+        // plantillas, así que se colocan en las filas sobrantes de debajo.
+        ["Pinned"] = DashboardSectionSize.Compact,
+        ["Rediscover"] = DashboardSectionSize.Compact
     };
+
+    /// <summary>Secciones compactas sobrantes que comparten una fila bajo una plantilla.</summary>
+    private const int LeftoverCompactsPerRow = 3;
 
     private readonly record struct TemplateSlot(int Row, int Column, int RowSpan, int ColumnSpan, DashboardSectionSize Size);
 
@@ -192,14 +210,24 @@ public static class DashboardLayoutEngine
                 result[queue.Dequeue()] = new DashboardGridSlot(slot.Row, slot.Column, slot.RowSpan, slot.ColumnSpan);
             }
 
-            // Belt and braces: a template is designed to have exactly one slot per known section key, so
-            // this should never fire — but if a future section is added without a matching template slot,
-            // it still gets a full-width row below the template instead of silently vanishing.
+            // Secciones sin tramo propio en la plantilla (Hábitos, Fijados, Redescubrir): debajo, nunca
+            // desaparecen. Cada ancha ocupa su fila; las compactas comparten filas de hasta tres, repartiendo
+            // las 6 columnas a partes iguales (tres de 2, dos de 3 o una a todo lo ancho), así que una sola
+            // sobrante se ve igual que antes de existir las demás.
             if (wideQueue.Count > 0 || compactQueue.Count > 0)
             {
                 var nextRow = slots.Max(s => s.Row + s.RowSpan);
-                foreach (var leftover in wideQueue.Concat(compactQueue))
+                foreach (var leftover in wideQueue)
                     result[leftover] = new DashboardGridSlot(nextRow++, 0, 1, ColumnCount);
+                var compacts = compactQueue.ToList();
+                for (var first = 0; first < compacts.Count; first += LeftoverCompactsPerRow)
+                {
+                    var row = compacts.Skip(first).Take(LeftoverCompactsPerRow).ToList();
+                    var span = ColumnCount / row.Count;
+                    for (var i = 0; i < row.Count; i++)
+                        result[row[i]] = new DashboardGridSlot(nextRow, i * span, 1, span);
+                    nextRow++;
+                }
             }
 
             return result;

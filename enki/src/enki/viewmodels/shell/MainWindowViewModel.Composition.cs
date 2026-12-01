@@ -58,6 +58,7 @@ public sealed partial class MainWindowViewModel
         // hay (en el primer arranque todavía no hay ninguno) — y se reinicia en OnVaultChanged.
         _vaultChangeWatcher = new VaultChangeWatcher(_vaultService, _settingsService);
         _vaultSettingsService = new VaultSettingsService(_vaultService);
+        _pinnedItemsService = new PinnedItemsService(_vaultService, _vaultSettingsService);
         _noteTemplateService = new NoteTemplateService(_vaultService);
         _habitService = new HabitService(_vaultService);
         _sessionService = new SessionService(_vaultService);
@@ -213,12 +214,16 @@ public sealed partial class MainWindowViewModel
         WebClip = new WebClipViewModel(_webClipService, _vaultService, _notificationService,
             _ => Notes?.Reload());
         QuickCapture = new QuickCaptureViewModel(
-            new QuickCaptureService(_vaultService, _kanbanService), _vaultService, _kanbanService,
-            _vaultSettingsService, _notificationService,
+            new QuickCaptureService(_vaultService, _kanbanService, _reminderService), _vaultService, _kanbanService,
+            _vaultSettingsService, _settingsService, _notificationService,
             result =>
             {
-                if (result.Destination == Models.QuickCaptureDestination.InboxNote) Notes?.Reload();
-                else Kanban?.Reload();
+                switch (result.Destination)
+                {
+                    case Models.QuickCaptureDestination.InboxNote: Notes?.Reload(); break;
+                    case Models.QuickCaptureDestination.KanbanCard: Kanban?.Reload(); break;
+                    default: InvalidatePages(AppPage.Reminders, AppPage.Calendar); break;
+                }
                 InvalidatePages(AppPage.Dashboard, AppPage.Statistics);
             });
         // Capturas que llegan de «enki --capture» (otra instancia, o los argumentos de esta): el canal las
@@ -652,6 +657,7 @@ public sealed partial class MainWindowViewModel
         {
             if (e.PropertyName == nameof(NotificationsViewModel.UnreadCount)) UpdateNotificationsBadge();
         };
+        InitializePinned();
 
         RebuildNavItems();
 

@@ -372,6 +372,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         VaultChangeWatcher? changeWatcher = null, Func<NoteFile, ExportFormat, Task>? onExportDocument = null)
     {
         _vaultService = vaultService;
+        SlashCommands.SnippetProvider = ListSnippets;
         _onBack = onBack;
         _onChanged = onChanged;
         _onOpenNote = onOpenNote;

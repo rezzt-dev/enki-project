@@ -158,6 +158,19 @@ public static class EditorPreferences
         }
     }
 
+    /// <summary>Expandir los snippets del vault (<c>;nombre</c> + espacio o tabulador) al escribir (FC-04).</summary>
+    private static bool _snippetsEnabled = true;
+    public static bool SnippetsEnabled
+    {
+        get => _snippetsEnabled;
+        set
+        {
+            if (_snippetsEnabled == value) return;
+            _snippetsEnabled = value;
+            Changed?.Invoke();
+        }
+    }
+
     private static bool _wordWrap = true;
     public static bool WordWrap
     {

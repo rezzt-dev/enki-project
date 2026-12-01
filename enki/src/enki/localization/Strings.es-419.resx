@@ -6046,6 +6046,16 @@ Feliz escritura.</value>
   <data name="Settings_General_Tray_Title" xml:space="preserve"><value>Bandeja del sistema</value></data>
   <data name="Settings_General_Tray_Description" xml:space="preserve"><value>Mantén la captura rápida al alcance aunque la ventana principal esté oculta.</value></data>
   <data name="Settings_General_Tray_KeepRunning" xml:space="preserve"><value>Mantener Enki en la bandeja al cerrar la ventana principal</value></data>
+  <data name="Settings_General_QuickCapture_Title" xml:space="preserve"><value>Captura rápida</value></data>
+  <data name="Settings_General_QuickCapture_Description" xml:space="preserve"><value>Cómo interpreta Enki lo que escribes en la mini-ventana de captura y en la bandeja de entrada de la barra de título.</value></data>
+  <data name="Settings_General_QuickCapture_NaturalLanguage" xml:space="preserve"><value>Entender lenguaje natural</value></data>
+  <data name="Settings_General_QuickCapture_NaturalLanguage_Description" xml:space="preserve"><value>Convierte «dentista mañana 10h !alta #salud» en fecha, prioridad y etiquetas, con una vista previa antes de guardar. Desactivado, cada idea se guarda tal cual la escribes.</value></data>
+  <data name="Settings_General_QuickCapture_Dates" xml:space="preserve"><value>Fechas y horas</value></data>
+  <data name="Settings_General_QuickCapture_Dates_Description" xml:space="preserve"><value>«mañana», «el viernes», «15 de marzo», «10h». También ofrece el destino «recordatorio», que necesita una fecha.</value></data>
+  <data name="Settings_General_QuickCapture_Priority" xml:space="preserve"><value>Prioridad</value></data>
+  <data name="Settings_General_QuickCapture_Priority_Description" xml:space="preserve"><value>«!alta», «!media», «!baja» o «!1», «!2», «!3».</value></data>
+  <data name="Settings_General_QuickCapture_Tags" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="Settings_General_QuickCapture_Tags_Description" xml:space="preserve"><value>«#etiqueta» se añade a la nota o la tarjeta en vez de quedarse en el título.</value></data>
   <data name="Editor_Transclusion_AccessibleName" xml:space="preserve"><value>Nota incrustada: {0}</value></data>
   <data name="Editor_Transclusion_Truncated" xml:space="preserve"><value>Vista previa recortada. Abre la nota para leer el resto.</value></data>
   <data name="Editor_Transclusion_Broken" xml:space="preserve"><value>La nota incrustada no existe.</value></data>
@@ -9043,4 +9053,82 @@ Feliz escritura.</value>
   <data name="Nav_Group_Activity" xml:space="preserve"><value>Actividad</value></data>
   <data name="Nav_Group_Ai" xml:space="preserve"><value>Inteligencia artificial</value></data>
   <data name="Nav_Group_Administration" xml:space="preserve"><value>Administración</value></data>
+  <data name="QuickCapture_Destination_Reminder" xml:space="preserve"><value>Recordatorio</value></data>
+  <data name="QuickCapture_Preview_ChipIgnored" xml:space="preserve"><value>{0} (ignorado)</value></data>
+  <data name="QuickCapture_Preview_ChipApplied" xml:space="preserve"><value>{0} (aplicado)</value></data>
+  <data name="QuickCapture_Preview_ChipTooltip" xml:space="preserve"><value>Pulsa para ignorarlo o volver a aplicarlo</value></data>
+  <data name="QuickCapture_Preview_Title" xml:space="preserve"><value>Se guardará como «{0}»</value></data>
+  <data name="QuickCapture_Preview_TimeWithDate" xml:space="preserve"><value>{1} a las {0}</value></data>
+  <data name="QuickCapture_Preview_Today" xml:space="preserve"><value>Hoy, {0}</value></data>
+  <data name="QuickCapture_Preview_Tomorrow" xml:space="preserve"><value>Mañana, {0}</value></data>
+  <data name="QuickCapture_Reminder_NeedsDate" xml:space="preserve"><value>Un recordatorio necesita una fecha: escribe, por ejemplo, «mañana 10h» o «el viernes».</value></data>
+  <data name="QuickCapture_Reminder_DropsDetails" xml:space="preserve"><value>Los recordatorios no guardan etiquetas ni prioridad.</value></data>
+  <data name="Notification_QuickCaptureSaved_Reminder" xml:space="preserve"><value>Se ha programado el recordatorio «{0}».</value></data>
+  <data name="Pinned_State_Missing" xml:space="preserve"><value>No disponible</value></data>
+  <data name="Pinned_State_Locked" xml:space="preserve"><value>Sesión bloqueada</value></data>
+  <data name="Pinned_Kind_Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="Pinned_Kind_KanbanBoard" xml:space="preserve"><value>Tablero</value></data>
+  <data name="Pinned_Kind_Session" xml:space="preserve"><value>Sesión</value></data>
+  <data name="Pinned_Kind_SavedSearch" xml:space="preserve"><value>Vista guardada</value></data>
+  <data name="Pinned_UnpinNamed" xml:space="preserve"><value>Quitar «{0}» de fijados</value></data>
+  <data name="Pinned_Pin" xml:space="preserve"><value>Fijar</value></data>
+  <data name="Pinned_Unpin" xml:space="preserve"><value>Quitar de fijados</value></data>
+  <data name="Pinned_Badge" xml:space="preserve"><value>Fijado</value></data>
+  <data name="Pinned_Eyebrow" xml:space="preserve"><value>Fijados</value></data>
+  <data name="Pinned_ToggleSession" xml:space="preserve"><value>Fijar o quitar esta sesión de los fijados</value></data>
+  <data name="Notification_PinnedMissing_Title" xml:space="preserve"><value>Elemento fijado no disponible</value></data>
+  <data name="Notification_PinnedMissing_Message" xml:space="preserve"><value>Ya no se encuentra: {0}. Puede haberse movido o borrado fuera de Enki; quítalo de los fijados si no va a volver.</value></data>
+  <data name="Notification_PinnedFull_Title" xml:space="preserve"><value>Lista de fijados completa</value></data>
+  <data name="Notification_PinnedFull_Message" xml:space="preserve"><value>Se pueden fijar hasta {0} elementos. Quita alguno para fijar otro.</value></data>
+  <data name="CommandPalette_Action_OpenPinnedFormat" xml:space="preserve"><value>Abrir fijado: {0}</value></data>
+  <data name="CommandPalette_Action_PinActiveNote" xml:space="preserve"><value>Fijar la nota actual</value></data>
+  <data name="CommandPalette_Action_UnpinActiveNote" xml:space="preserve"><value>Quitar la nota actual de fijados</value></data>
+  <data name="CommandPalette_Action_OpenRandomNote" xml:space="preserve"><value>Abrir una nota al azar</value></data>
+  <data name="Notification_RandomNoteEmpty_Title" xml:space="preserve"><value>Ninguna nota al azar</value></data>
+  <data name="Notification_RandomNoteEmpty_Message" xml:space="preserve"><value>Ninguna nota cumple los filtros de «Redescubrir».</value></data>
+  <data name="DashboardSection_Pinned" xml:space="preserve"><value>Fijados</value></data>
+  <data name="DashboardSection_Pinned_Description" xml:space="preserve"><value>Notas, tableros, sesiones y vistas guardadas que has fijado</value></data>
+  <data name="DashboardSection_Rediscover" xml:space="preserve"><value>Redescubrir</value></data>
+  <data name="DashboardSection_Rediscover_Description" xml:space="preserve"><value>Un día como hoy en años anteriores y una nota al azar del día</value></data>
+  <data name="Dashboard_Pinned_EmptyState" xml:space="preserve"><value>Fija notas, tableros, sesiones o vistas guardadas desde su menú para tenerlos a mano aquí.</value></data>
+  <data name="Dashboard_Rediscover_Age_Any" xml:space="preserve"><value>Cualquier antigüedad</value></data>
+  <data name="Dashboard_Rediscover_Age_Year" xml:space="preserve"><value>Más de un año</value></data>
+  <data name="Dashboard_Rediscover_Age_Days" xml:space="preserve"><value>Más de {0} días</value></data>
+  <data name="Dashboard_Rediscover_CreatedYearsAgo_one" xml:space="preserve"><value>Creada hace {0} año</value></data>
+  <data name="Dashboard_Rediscover_CreatedYearsAgo_other" xml:space="preserve"><value>Creada hace {0} años</value></data>
+  <data name="Dashboard_Rediscover_EditedYearsAgo_one" xml:space="preserve"><value>Editada hace {0} año</value></data>
+  <data name="Dashboard_Rediscover_EditedYearsAgo_other" xml:space="preserve"><value>Editada hace {0} años</value></data>
+  <data name="Dashboard_Rediscover_Filters" xml:space="preserve"><value>Filtros de la nota al azar</value></data>
+  <data name="Dashboard_Rediscover_IncludeSessions" xml:space="preserve"><value>Incluir las sesiones desbloqueadas</value></data>
+  <data name="Dashboard_Rediscover_Tag" xml:space="preserve"><value>Solo con la etiqueta</value></data>
+  <data name="Dashboard_Rediscover_TagHint" xml:space="preserve"><value>p. ej. ideas</value></data>
+  <data name="Dashboard_Rediscover_Age" xml:space="preserve"><value>Antigüedad mínima</value></data>
+  <data name="Dashboard_Rediscover_FiltersHint" xml:space="preserve"><value>Las sesiones bloqueadas nunca se incluyen. La nota del día cambia una vez al día o al pulsar «Otra».</value></data>
+  <data name="Dashboard_Rediscover_ClearFilters" xml:space="preserve"><value>Quitar filtros</value></data>
+  <data name="Dashboard_Rediscover_Loading" xml:space="preserve"><value>Buscando notas…</value></data>
+  <data name="Dashboard_Rediscover_OnThisDay" xml:space="preserve"><value>Un día como hoy</value></data>
+  <data name="Dashboard_Rediscover_OnThisDayEmpty" xml:space="preserve"><value>Ninguna nota se creó ni se editó un día como hoy en años anteriores.</value></data>
+  <data name="Dashboard_Rediscover_Random" xml:space="preserve"><value>Nota al azar</value></data>
+  <data name="Dashboard_Rediscover_Another" xml:space="preserve"><value>Otra</value></data>
+  <data name="Dashboard_Rediscover_RandomEmpty" xml:space="preserve"><value>Ninguna nota cumple los filtros.</value></data>
+  <data name="Settings_Snippets_Title" xml:space="preserve"><value>Snippets</value></data>
+  <data name="Settings_Snippets_Description" xml:space="preserve"><value>Escribe una abreviatura como «;firma» y pulsa espacio o tabulador para sustituirla por su texto. Cada snippet es un archivo Markdown de la carpeta .enki/snippets del vault, así que viaja con él.</value></data>
+  <data name="Settings_Snippets_Enabled_Label" xml:space="preserve"><value>Expandir al escribir</value></data>
+  <data name="Settings_Snippets_Enabled_Description" xml:space="preserve"><value>Nunca dentro de bloques de código, código en línea ni propiedades. Los snippets también aparecen en el menú «/» al filtrarlo.</value></data>
+  <data name="Settings_Snippets_NoVault" xml:space="preserve"><value>Abre un vault para crear y editar sus snippets.</value></data>
+  <data name="Settings_Snippets_New" xml:space="preserve"><value>Nuevo snippet</value></data>
+  <data name="Settings_Snippets_Empty" xml:space="preserve"><value>Este vault todavía no tiene snippets.</value></data>
+  <data name="Settings_Snippets_Name" xml:space="preserve"><value>Abreviatura</value></data>
+  <data name="Settings_Snippets_NameHint" xml:space="preserve"><value>firma</value></data>
+  <data name="Settings_Snippets_Content" xml:space="preserve"><value>Texto</value></data>
+  <data name="Settings_Snippets_ContentHint" xml:space="preserve"><value>Texto que sustituirá a la abreviatura</value></data>
+  <data name="Settings_Snippets_Save" xml:space="preserve"><value>Guardar snippet</value></data>
+  <data name="Settings_Snippets_Variables" xml:space="preserve"><value>Mismas variables que las plantillas: {{date}}, {{time}}, {{datetime}}, {{weekday}}, {{title}} (el título de la nota) y {{cursor}} para dejar ahí el cursor.</value></data>
+  <data name="Settings_Snippets_OpenFolder" xml:space="preserve"><value>Abrir carpeta de snippets</value></data>
+  <data name="Settings_Snippets_Error_InvalidName" xml:space="preserve"><value>La abreviatura solo admite letras, números, guiones y guiones bajos (hasta 40).</value></data>
+  <data name="Settings_Snippets_Error_Duplicate" xml:space="preserve"><value>Ya existe un snippet con esa abreviatura.</value></data>
+  <data name="Settings_Snippets_Error_TooLong" xml:space="preserve"><value>El texto es demasiado largo para un snippet.</value></data>
+  <data name="Settings_Snippets_Saved" xml:space="preserve"><value>Se ha guardado «{0}».</value></data>
+  <data name="Settings_Snippets_Deleted" xml:space="preserve"><value>Se ha borrado «{0}».</value></data>
+  <data name="Editor_SlashCommand_Snippet_Label" xml:space="preserve"><value>Snippet {0}</value></data>
 </root>

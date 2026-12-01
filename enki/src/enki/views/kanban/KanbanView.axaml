@@ -1028,8 +1028,11 @@
                                 FontSize="10" LetterSpacing="1" FontFamily="{DynamicResource InterfaceLabelFontFamily}"
                                 Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding IsDefault}" />
                             </StackPanel>
-                            <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="18" Height="18"
-                              IsVisible="{Binding IsSelected}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                              <mi:MaterialIcon Kind="Pin" Width="14" Height="14" Foreground="{DynamicResource Ink40}"
+                                IsVisible="{Binding IsPinned}" ToolTip.Tip="{loc:Tr Pinned_Badge}" />
+                              <mi:MaterialIcon Kind="Check" Width="18" Height="18" IsVisible="{Binding IsSelected}" />
+                            </StackPanel>
                           </Grid>
                         </Button>
                         <Button Grid.Column="1" Classes="icon-btn" Width="36" Height="36" Margin="4,0,6,0" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Kanban_Multi_Manage}" AutomationProperties.Name="{loc:Tr Kanban_Multi_Manage}">
@@ -1038,6 +1041,8 @@
                             <MenuFlyout>
                               <MenuItem Header="{loc:Tr Kanban_Multi_Rename, Converter={StaticResource UpperCaseConverter}}" Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).RenameSelectedBoardCommand}" CommandParameter="{Binding}" />
                               <MenuItem Header="{loc:Tr Kanban_Multi_SetDefault, Converter={StaticResource UpperCaseConverter}}" Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).UseSelectedBoardAsDefaultCommand}" CommandParameter="{Binding}" IsEnabled="{Binding !IsDefault}" />
+                              <MenuItem Header="{loc:Tr Pinned_Pin, Converter={StaticResource UpperCaseConverter}}" IsVisible="{Binding !IsPinned}" Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).TogglePinBoardCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{loc:Tr Pinned_Unpin, Converter={StaticResource UpperCaseConverter}}" IsVisible="{Binding IsPinned}" Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).TogglePinBoardCommand}" CommandParameter="{Binding}" />
                               <MenuItem Header="{loc:Tr Kanban_Multi_Delete, Converter={StaticResource UpperCaseConverter}}" Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).DeleteSelectedBoardCommand}" CommandParameter="{Binding}" />
                             </MenuFlyout>
                           </Button.Flyout>

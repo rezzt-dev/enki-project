@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:Class="enki.Views.QuickCapturePreviewView"
+             x:DataType="vm:QuickCaptureViewModel"
+             IsVisible="{Binding HasPreviewContent}">
+
+  <!-- Vista previa de la captura con lenguaje natural (FC-03), compartida por la mini-ventana global y el
+       popup de la barra de título. Enseña lo entendido antes de guardar —no se crea nada sin que el usuario
+       lo vea— y cada chip se puede pulsar para ignorarlo: su texto vuelve al título. Qué se interpreta, o si
+       se interpreta algo, se decide en Ajustes › General › Captura rápida; apagado, aquí no se ve nada. -->
+  <UserControl.Styles>
+    <!-- Un elemento ignorado se tacha: sigue a la vista para poder recuperarlo, pero no se aplicará. -->
+    <Style Selector="TextBlock.ignored">
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="8">
+    <StackPanel Spacing="6" IsVisible="{Binding HasPreviewChips}">
+      <TextBlock Text="{Binding PreviewTitleLabel}" Classes="muted" FontSize="11.5"
+                 TextTrimming="CharacterEllipsis" MaxLines="1" />
+      <ItemsControl ItemsSource="{Binding PreviewChips}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:QuickCapturePreviewChip">
+            <ToggleButton Classes="tag-chip" Margin="0,0,6,6" Padding="8,4"
+                          IsChecked="{Binding !IsIgnored, Mode=OneWay}"
+                          Command="{Binding $parent[UserControl].((vm:QuickCaptureViewModel)DataContext).TogglePreviewChipCommand}"
+                          CommandParameter="{Binding}"
+                          ToolTip.Tip="{loc:Tr QuickCapture_Preview_ChipTooltip}"
+                          AutomationProperties.Name="{Binding AccessibleName}">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <mi:MaterialIcon Kind="{Binding Icon}" Width="12" Height="12" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Classes.ignored="{Binding IsIgnored}" />
+              </StackPanel>
+            </ToggleButton>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <TextBlock Text="{loc:Tr QuickCapture_Reminder_NeedsDate}" Classes="muted" FontSize="11.5" TextWrapping="Wrap"
+               IsVisible="{Binding ShowReminderNeedsDate}" />
+    <TextBlock Text="{loc:Tr QuickCapture_Reminder_DropsDetails}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+               IsVisible="{Binding ShowReminderDropsDetails}" />
+  </StackPanel>
+</UserControl>

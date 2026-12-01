@@ -44,6 +44,9 @@ Notes are plain Markdown files inside that folder, so you can open, copy or sync
 - Formatting from the format bar or with shortcuts: headings, bold, italic, strikethrough, highlight, quotes, lists,
   tasks, links, images, code and separators.
 - Type `/` in the editor to insert a command without remembering the Markdown syntax.
+- Snippets: type `;name` and press Space or Tab to replace it with its text. Create and edit them in Settings › Notes and editor ›
+  Snippets (they are files in the vault's `.enki/snippets/`); they accept the template variables and never expand inside
+  code or properties. They also show up in the `/` menu when you filter it.
 - Lists continue and renumber themselves; items can be nested and lines moved or duplicated.
 - Pasting a web address over selected text turns it into a link.
 - Next to the editor you can check the heading outline, backlinks, reading statistics, tags, history and linked tasks.
@@ -163,6 +166,9 @@ Notes are plain Markdown files inside that folder, so you can open, copy or sync
 - Quick capture saves an idea as a note in `Inbox/` or as a Kanban card from a small window. Open it with its shortcut,
   from the palette or from the system tray.
 - If you close it without sending, the draft is kept.
+- It understands dates, times, priority and tags in English or Spanish: "call the dentist tomorrow 10am !high #health".
+  Before saving it shows what it understood; click an item to ignore it. With the "Reminder" destination it creates a
+  reminder at that time (09:00 if no time is given).
 - Pasting a web address creates a clean note with the title, the original link and the readable content of the page.
 
 ## Export, import and backups
@@ -177,6 +183,11 @@ Notes are plain Markdown files inside that folder, so you can open, copy or sync
 
 - The Dashboard summarises the day: recent notes, task status, habits, activity, storage and quick links.
 - Which blocks appear, in what order and how wide is configured in Settings › Dashboard.
+- Pinned: pin notes (context menu), boards (each board's menu), the session chosen in Notes (pin next to the selector)
+  or a saved view (the "Pin" button of the filter panel). They appear on the Dashboard, at the top of the Notes folder
+  panel, in the palette and first in the quick switcher.
+- Rediscover: notes created or edited on this day in past years and a random note that stays the same all day. Its
+  filter button limits the scope, tag and age; the palette has "Open a random note".
 
 ## Appearance and personalisation
 

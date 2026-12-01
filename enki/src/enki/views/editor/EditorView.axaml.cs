@@ -628,6 +628,19 @@ public partial class EditorView : UserControl, IDisposable
         var context = GetSlashCommandContext();
         if (context is null) return;
 
+        // Un snippet del vault (FC-04): mismo reemplazo que al escribir «;nombre», con sus variables.
+        if (command.SnippetName is { } snippetName)
+        {
+            if (_boundVm.ExpandSnippetByName(snippetName, context.Value.StartOffset, context.Value.Length) is { } expansion)
+            {
+                using (Editor.Document.RunUpdate())
+                    Editor.Document.Replace(expansion.Start, expansion.Length, expansion.Text);
+                Editor.CaretOffset = expansion.Start + expansion.CaretOffset;
+            }
+            Editor.Focus();
+            return;
+        }
+
         // "/imagen" no inserta texto: abre el diálogo de archivos y deja que el flujo de adjuntos escriba
         // el ![](…) ya resuelto, igual que el botón de la barra de formato.
         if (command.Key == "imagen")
@@ -970,6 +983,12 @@ public partial class EditorView : UserControl, IDisposable
         // Tabulador dentro de una tabla: salta de celda en celda, como en cualquier hoja de cálculo.
         // Dentro de una lista: anida un nivel (o lo saca, con Mayús) y renumera. Fuera de las dos cosas el
         // tabulador sigue indentando, que es lo que hace AvaloniaEdit por su cuenta.
+        if (e.Key == Key.Tab && e.KeyModifiers == KeyModifiers.None && TryExpandSnippet(keepDelimiter: false))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
         {
             var forward = e.KeyModifiers != KeyModifiers.Shift;

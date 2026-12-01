@@ -68,6 +68,12 @@ public sealed partial class SlashCommandsViewModel : ObservableObject
 
     public event Action<SlashCommand>? CommandSelected;
 
+    /// <summary>Snippets del vault (FC-04), que aparecen detrás de los comandos al filtrar. Se leen una vez
+    /// por apertura del menú, no en cada tecla.</summary>
+    public Func<IReadOnlyList<Services.Snippet>>? SnippetProvider { get; set; }
+
+    private IReadOnlyList<Services.Snippet> _snippets = [];
+
     partial void OnFilterChanged(string value)
     {
         Refresh();
@@ -77,6 +83,7 @@ public sealed partial class SlashCommandsViewModel : ObservableObject
     {
         if (value)
         {
+            _snippets = SnippetProvider?.Invoke() ?? [];
             Filter = string.Empty;
             SelectedIndex = 0;
             Refresh();
@@ -129,7 +136,21 @@ public sealed partial class SlashCommandsViewModel : ObservableObject
                 c.Key.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
                 c.Label.Contains(trimmed, StringComparison.OrdinalIgnoreCase));
 
-        foreach (var cmd in filtered.Take(10)) FilteredCommands.Add(new SlashCommandItemViewModel(cmd));
+        // Los snippets solo entran al filtrar: con el menú recién abierto, la lista es la de siempre.
+        var snippets = string.IsNullOrEmpty(trimmed)
+            ? []
+            : _snippets.Where(snippet => snippet.Name.Contains(trimmed, StringComparison.OrdinalIgnoreCase))
+                .Select(snippet => new SlashCommand
+                {
+                    Key = snippet.Name,
+                    Label = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                        LocalizationService.Instance["Editor_SlashCommand_Snippet_Label"], Services.SnippetService.TriggerPrefix + snippet.Name),
+                    Icon = "CardTextOutline",
+                    CursorOffset = 0,
+                    SnippetName = snippet.Name
+                });
+
+        foreach (var cmd in filtered.Concat(snippets).Take(10)) FilteredCommands.Add(new SlashCommandItemViewModel(cmd));
         UpdateSelection();
     }
 

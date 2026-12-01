@@ -536,6 +536,9 @@ public sealed class AppSettings
 
     public bool EditorAutoPairs { get; set; } = true;
 
+    /// <summary>Expandir snippets al escribir en el editor — Ajustes › Editor › Snippets (FC-04).</summary>
+    public bool EditorSnippetsEnabled { get; set; } = true;
+
     /// <summary>Si el editor descarga y dibuja las imágenes escritas con una URL http(s) — Ajustes ›
     /// Editor. Las imágenes del propio vault y las <c>data:</c> incrustadas se dibujan siempre; estas
     /// otras convierten abrir una nota en una petición a un servidor de terceros, así que se pueden
@@ -687,6 +690,24 @@ public sealed class AppSettings
     /// apile una notificación idéntica en cada arranque: solo se avisa cuando cambia el gesto o el motivo.
     /// Ver <c>ViewModels.Shell.MainWindowViewModel.ApplyQuickCaptureHotkey</c>.</summary>
     public string? QuickCaptureHotkeyWarningSignature { get; set; }
+
+    // ===================== Captura con lenguaje natural (FC-03, Ajustes › General) =====================
+    // El interruptor general apaga el intérprete entero: sin vista previa, sin chips y sin el destino
+    // «recordatorio», que necesita una fecha entendida. Los otros tres eligen qué tipos se reconocen; un tipo
+    // apagado se queda como texto del título. Ver Services.NaturalLanguageCaptureParser.
+
+    /// <summary>Interpretar en la captura rápida lo que el usuario escribe en lenguaje natural.</summary>
+    public bool QuickCaptureNaturalLanguageEnabled { get; set; } = true;
+
+    /// <summary>Reconocer fechas y horas («mañana 10h», «el viernes»). También habilita el destino
+    /// «recordatorio».</summary>
+    public bool QuickCaptureParseDates { get; set; } = true;
+
+    /// <summary>Reconocer la prioridad (<c>!alta</c>, <c>!media</c>, <c>!baja</c>).</summary>
+    public bool QuickCaptureParsePriority { get; set; } = true;
+
+    /// <summary>Reconocer etiquetas (<c>#etiqueta</c>).</summary>
+    public bool QuickCaptureParseTags { get; set; } = true;
 
     // ===================== Temas personalizados (importación de temas, Ajustes › Apariencia) =====================
     // Cada tema importado se valida contra Services.ThemeCatalog antes de aceptarse (solo los valores de

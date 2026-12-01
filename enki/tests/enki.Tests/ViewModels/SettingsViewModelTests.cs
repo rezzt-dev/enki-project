@@ -558,7 +558,7 @@ public class SettingsViewModelTests : IDisposable
     {
         var (vm, _, _, vaultSettings) = CreateViewModel();
 
-        Assert.Equal(new[] { "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits" }, vm.DashboardSections.Select(s => s.Key));
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.DashboardSections.Select(s => s.Key));
         Assert.All(vm.DashboardSections, s => Assert.True(s.IsVisible));
         Assert.Empty(vaultSettings.Settings.DashboardSectionOrder);
     }
@@ -658,7 +658,7 @@ public class SettingsViewModelTests : IDisposable
 
         vm.ResetDashboardLayoutCommand.Execute(null);
 
-        Assert.Equal(new[] { "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits" }, vm.DashboardSections.Select(s => s.Key));
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.DashboardSections.Select(s => s.Key));
         Assert.All(vm.DashboardSections, s => Assert.True(s.IsVisible));
         Assert.Empty(vaultSettings.Settings.DashboardHiddenSections!);
     }
@@ -672,7 +672,8 @@ public class SettingsViewModelTests : IDisposable
         vm.ToggleDashboardSectionVisibilityCommand.Execute("Vault");
 
         Assert.NotEqual(initialSummary, vm.DashboardVisibilitySummary);
-        Assert.Contains("7", vm.DashboardVisibilitySummary);
+        Assert.Contains((DashboardLayoutEngine.DefaultSectionOrder.Count - 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            vm.DashboardVisibilitySummary);
     }
 
     [Fact]
@@ -743,5 +744,24 @@ public class SettingsViewModelTests : IDisposable
         var quickAccess = vm.DashboardSections.First(s => s.Key == "QuickAccess");
         Assert.Equal(0, quickAccess.GridRow);
         Assert.Equal(4, quickAccess.GridColumnSpan);
+    }
+
+    [Fact]
+    public void QuickCaptureNaturalLanguage_TogglesPersist_AndKindsKeepTheirValueWhileDisabled()
+    {
+        var (vm, settings, _, _) = CreateViewModel();
+        Assert.True(vm.QuickCaptureNaturalLanguageEnabled);
+        Assert.True(vm.CanChooseQuickCaptureKinds);
+
+        vm.QuickCaptureParseDates = false;
+        vm.QuickCaptureNaturalLanguageEnabled = false;
+
+        Assert.False(vm.CanChooseQuickCaptureKinds);
+        Assert.False(settings.Settings.QuickCaptureNaturalLanguageEnabled);
+        var reloaded = new SettingsService(_storageDirectory);
+        Assert.False(reloaded.Settings.QuickCaptureNaturalLanguageEnabled);
+        Assert.False(reloaded.Settings.QuickCaptureParseDates);
+        Assert.True(reloaded.Settings.QuickCaptureParsePriority);
+        Assert.True(reloaded.Settings.QuickCaptureParseTags);
     }
 }

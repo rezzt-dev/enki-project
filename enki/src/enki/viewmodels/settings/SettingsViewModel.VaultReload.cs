@@ -29,6 +29,8 @@ public sealed partial class SettingsViewModel
         _editorWordWrap = _settingsService.Settings.EditorWordWrap;
         _editorJustifyText = _settingsService.Settings.EditorJustifyParagraphs;
         _editorAutoPairs = _settingsService.Settings.EditorAutoPairs;
+        _editorSnippetsEnabled = _settingsService.Settings.EditorSnippetsEnabled;
+        LoadQuickCapturePreferences();
         _editorRemoteImages = _settingsService.Settings.EditorRemoteImages;
         _vaultWatchExternalChanges = _settingsService.Settings.VaultWatchExternalChanges;
         _vaultAutoReloadExternalChanges = _settingsService.Settings.VaultAutoReloadExternalChanges;
@@ -110,6 +112,7 @@ public sealed partial class SettingsViewModel
         EditorPreferences.WordWrap = _editorWordWrap;
         EditorPreferences.JustifyParagraphs = _editorJustifyText;
         EditorPreferences.AutoPairs = _editorAutoPairs;
+        EditorPreferences.SnippetsEnabled = _editorSnippetsEnabled;
         EditorPreferences.RemoteImages = _editorRemoteImages;
         EditorPreferences.SidePanelVisible = _editorSidePanelVisible;
         EditorPreferences.ToolbarVisible = _settingsService.Settings.EditorToolbarVisible;
@@ -134,6 +137,7 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(EditorWordWrap));
         OnPropertyChanged(nameof(EditorJustifyText));
         OnPropertyChanged(nameof(EditorAutoPairs));
+        OnPropertyChanged(nameof(EditorSnippetsEnabled));
         OnPropertyChanged(nameof(EditorRemoteImages));
         OnPropertyChanged(nameof(VaultWatchExternalChanges));
         OnPropertyChanged(nameof(VaultAutoReloadExternalChanges));
@@ -212,6 +216,7 @@ public sealed partial class SettingsViewModel
         BuildDashboardSections();
         BuildSidebarSections();
         ReloadDailyNoteTemplates();
+        ReloadSnippets();
         ApplyInterfaceFont(_settingsService.Settings.InterfaceFontFamily);
         ApplyCodeFont(_settingsService.Settings.CodeFontFamily);
     }

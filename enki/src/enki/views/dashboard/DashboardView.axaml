@@ -552,6 +552,173 @@
       </Grid>
     </DataTemplate>
 
+
+    <!-- ===================== Elementos fijados (FC-01) =====================
+         La misma lista que encabeza el panel de carpetas de Notas: referencias a notas, tableros, sesiones
+         y vistas guardadas. Una referencia que ya no existe se queda, atenuada, hasta que el usuario la
+         quite: puede volver con la siguiente sincronización. -->
+    <DataTemplate DataType="vm:PinnedSectionViewModel">
+      <Grid RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+
+        <Border Grid.Row="1" Classes="card" Padding="6" Margin="0,16,0,0">
+          <Grid>
+            <ItemsControl ItemsSource="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.Items}"
+                          IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.HasItems, FallbackValue=False}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:PinnedEntryViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Classes.pinned-missing="{Binding IsMissing}">
+                    <Button Classes="dropdown-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.OpenCommand}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+                        <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15"
+                                          Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="3">
+                          <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                          <TextBlock Text="{Binding Detail}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                    <Button Grid.Column="1" Classes="icon-btn" Width="28" Height="28" Margin="4,0,4,0" VerticalAlignment="Center"
+                            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.UnpinCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{loc:Tr Pinned_Unpin}" AutomationProperties.Name="{Binding UnpinAccessibleName}">
+                      <mi:MaterialIcon Kind="PinOffOutline" Width="14" Height="14" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.HasItems, FallbackValue=True}" Spacing="10" Margin="18"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="320">
+              <mi:MaterialIcon Kind="PinOutline" Width="22" Height="22" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Pinned_EmptyState}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- ===================== Redescubrir (FC-02) =====================
+         «Un día como hoy» y una nota al azar que se mantiene todo el día. Las sesiones bloqueadas nunca
+         aportan notas; los filtros (ámbito, etiqueta, antigüedad) viven en el popover de la cabecera. -->
+    <DataTemplate DataType="vm:RediscoverSectionViewModel">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          <Panel Grid.Column="1">
+            <Button x:Name="RediscoverFilterTrigger" Classes="icon-btn" Width="30" Height="30"
+                    Classes.active="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRediscoverFilter}"
+                    Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ToggleRediscoverFilterCommand}"
+                    ToolTip.Tip="{loc:Tr Dashboard_Rediscover_Filters}" AutomationProperties.Name="{loc:Tr Dashboard_Rediscover_Filters}">
+              <mi:MaterialIcon Kind="FilterVariant" Width="15" Height="15" />
+            </Button>
+            <Popup PlacementTarget="{Binding #RediscoverFilterTrigger}" Placement="BottomEdgeAlignedRight" VerticalOffset="4"
+                   IsLightDismissEnabled="True" IsOpen="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverFilterOpen, Mode=TwoWay}">
+              <Border Classes="dropdown-popover" Width="280">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_Filters, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10.5" />
+                  <CheckBox IsChecked="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RediscoverIncludeSessions}">
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_IncludeSessions}" FontSize="12" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_Tag}" Classes="faint" />
+                    <TextBox Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RediscoverTag, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                             PlaceholderText="{loc:Tr Dashboard_Rediscover_TagHint}"
+                             AutomationProperties.Name="{loc:Tr Dashboard_Rediscover_Tag}" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_Age}" Classes="faint" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RediscoverAgeOptions}"
+                              SelectedItem="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SelectedRediscoverAge}"
+                              AutomationProperties.Name="{loc:Tr Dashboard_Rediscover_Age}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="vm:RediscoverAgeOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_FiltersHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                  <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ClearRediscoverFiltersCommand}"
+                          IsEnabled="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRediscoverFilter}">
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_ClearFilters, Converter={StaticResource UpperCaseConverter}}" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Panel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+          <StackPanel Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}">
+              <mi:MaterialIcon Classes="spin" Kind="Loading" Width="16" Height="16" Foreground="{DynamicResource Ink40}" />
+              <TextBlock Text="{loc:Tr Dashboard_Rediscover_Loading}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Un día como hoy -->
+            <StackPanel Spacing="8" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}">
+              <TextBlock Text="{loc:Tr Dashboard_Rediscover_OnThisDay, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+              <ItemsControl ItemsSource="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OnThisDayNotes}" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasOnThisDay}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:RediscoverNoteViewModel">
+                    <Button Classes="dropdown-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRediscoverNoteCommand}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+                        <mi:MaterialIcon Grid.Column="0" Kind="History" Width="14" Height="14" Foreground="{DynamicResource Ink40}"
+                                          Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" FontWeight="Bold"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding Label}" Classes="faint" Margin="10,0,0,0" VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{loc:Tr Dashboard_Rediscover_OnThisDayEmpty}" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                         IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShowOnThisDayEmpty}" />
+            </StackPanel>
+
+            <Rectangle Height="1" Fill="{DynamicResource Ink10}" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}" />
+
+            <!-- Nota al azar -->
+            <StackPanel Spacing="8" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Tr Dashboard_Rediscover_Random, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShuffleRandomNoteCommand}" IsEnabled="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRandomNote}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="ShuffleVariant" Width="14" Height="14" />
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_Another, Converter={StaticResource UpperCaseConverter}}" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <Button Classes="note-card" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRandomNote}"
+                      Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRediscoverNoteCommand}" CommandParameter="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote}"
+                      AutomationProperties.Name="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Title, FallbackValue={x:Null}}">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Title, FallbackValue={x:Null}}" FontSize="14" FontWeight="Bold"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Preview, FallbackValue={x:Null}}" Classes="muted" FontSize="12"
+                             TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Label, FallbackValue={x:Null}}" Classes="faint" />
+                </StackPanel>
+              </Button>
+              <StackPanel Spacing="8" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShowRandomNoteEmpty}">
+                <TextBlock Text="{loc:Tr Dashboard_Rediscover_RandomEmpty}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                <Button Classes="ghost" HorizontalAlignment="Left" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRediscoverFilter}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ClearRediscoverFiltersCommand}">
+                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_ClearFilters, Converter={StaticResource UpperCaseConverter}}" />
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </DataTemplate>
   </UserControl.DataTemplates>
 
   <UserControl.Styles>

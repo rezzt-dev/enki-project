@@ -188,7 +188,8 @@ public sealed partial class DashboardViewModel : ViewModelBase
         ["Sessions"] = "Sessions",
         ["BoardTasks"] = "Kanban",
         ["RecentNotes"] = "Notes",
-        ["Habits"] = "Habits"
+        ["Habits"] = "Habits",
+        ["Rediscover"] = "Notes"
     };
 
     private bool IsSectionAvailable(string key) =>
@@ -325,11 +326,8 @@ public sealed partial class DashboardViewModel : ViewModelBase
     private int _graphLoadGeneration;
 
     /// <summary>Default dashboard section order, used when <see cref="Models.VaultSettings.DashboardSectionOrder"/>
-    /// is empty or missing.</summary>
-    private static readonly string[] DefaultSectionOrder =
-    [
-        "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits"
-    ];
+    /// is empty or missing — the shared catalog in <see cref="DashboardLayoutEngine"/>.</summary>
+    private static IReadOnlyList<string> DefaultSectionOrder => DashboardLayoutEngine.DefaultSectionOrder;
 
     /// <summary>Factory for every known section keyed by its persistence key. Each instance resolves its
     /// localized title so the dashboard and settings share the same display name.</summary>
@@ -374,6 +372,16 @@ public sealed partial class DashboardViewModel : ViewModelBase
         {
             Key = "Habits",
             Title = LocalizationService.Instance["DashboardSection_Habits"]
+        },
+        ["Pinned"] = () => new PinnedSectionViewModel
+        {
+            Key = "Pinned",
+            Title = LocalizationService.Instance["DashboardSection_Pinned"]
+        },
+        ["Rediscover"] = () => new RediscoverSectionViewModel
+        {
+            Key = "Rediscover",
+            Title = LocalizationService.Instance["DashboardSection_Rediscover"]
         }
     };
 
@@ -424,6 +432,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         _navigateToHabits = navigateToHabits;
         IsCalendarEnabled = calendarEnabled;
         ShowScrollbar = showScrollbar;
+        LoadRediscoverFilters();
         _notificationService.NotificationsChanged += OnNotificationsChanged;
 
         // VaultSizeChanged fires from a background thread once VaultService's own async recomputation
@@ -452,6 +461,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     /// un cambio de idioma en tiempo real (i18n Fase 4).</summary>
     public void RefreshLocalizedLabels()
     {
+        RebuildRediscoverAgeOptions();
         OnPropertyChanged(nameof(TodayUnreadChipLabel));
         OnPropertyChanged(nameof(TodayPolarChipLabel));
         OnPropertyChanged(nameof(ActivityPolarSummaryLabel));
@@ -467,6 +477,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     public void Reload()
     {
+        LoadRediscoverFilters();
         VaultPath = _vaultService.VaultPath;
         RefreshVaultSizeLabel();
         var revision = ++_vaultLoadRevision;
@@ -522,7 +533,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     }
 
     private sealed record VaultOverview(string VaultPath, List<NoteFile> RecentNotes,
-        int Sessions, int Notes, int Files);
+        int Sessions, int Notes, int Files, List<NoteFile>? RediscoverPool);
 
     private VaultOverview ReadVaultOverview()
     {
@@ -531,7 +542,8 @@ public sealed partial class DashboardViewModel : ViewModelBase
         var sessions = _sessionService.List();
         return new(root, notes, sessions.Count,
             VaultService.CountNotesRecursive(root) + sessions.Sum(s => s.NoteCount),
-            VaultService.CountFilesRecursive(root) + sessions.Sum(s => VaultService.CountFilesRecursive(s.RootPath)));
+            VaultService.CountFilesRecursive(root) + sessions.Sum(s => VaultService.CountFilesRecursive(s.RootPath)),
+            ReadRediscoverPool());
     }
 
     /// <summary>Los recuentos recorren el vault, por eso se leen fuera de la UI. Una carga sustituida
@@ -557,6 +569,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     private void ApplyVaultOverview(VaultOverview overview)
     {
+        ApplyRediscoverPool(overview.RediscoverPool);
         SessionCount = overview.Sessions;
         TotalNoteCount = overview.Notes;
         TotalFileCount = overview.Files;

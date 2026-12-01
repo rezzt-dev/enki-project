@@ -25,6 +25,7 @@ public sealed partial class MainWindowViewModel
     /// globales.</summary>
     private void RefreshAllLocalizedLabels()
     {
+        Pinned?.RefreshLocalizedLabels();
         Dashboard?.RefreshLocalizedLabels();
         Calendar?.RefreshLocalizedLabels();
         Notes?.RefreshLocalizedLabels();
@@ -144,6 +145,7 @@ public sealed partial class MainWindowViewModel
 
     private void OnSessionsChanged()
     {
+        Pinned?.Reload();
         Notes!.ReloadSessions();
         Files!.ReloadSessions();
         Assistant?.RefreshScope();
@@ -390,6 +392,7 @@ public sealed partial class MainWindowViewModel
         _sessionService.EnsureDefaultSession();
 
         _vaultSettingsService.Reload();
+        Pinned?.Reload();
         Assistant?.ReloadForVault();
         UiZoomScale = _vaultSettingsService.Settings.UiZoomPercent / 100.0;
         QuickCapture.RefreshLocalizedLabels();

@@ -287,7 +287,7 @@ public class DashboardViewModelTests : IDisposable
 
         var keys = h.Dashboard.Sections.Select(s => s.Key).ToList();
 
-        Assert.Equal(["QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits"], keys);
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, keys);
         Assert.All(h.Dashboard.Sections, s => Assert.True(s.IsVisible));
     }
 
@@ -300,7 +300,8 @@ public class DashboardViewModelTests : IDisposable
 
         h.Dashboard.Reload();
 
-        Assert.Equal(["RecentNotes", "BoardTasks", "Today", "QuickAccess", "Vault", "Activity", "Sessions", "Habits"], h.Dashboard.Sections.Select(s => s.Key));
+        Assert.Equal(["RecentNotes", "BoardTasks", "Today", "QuickAccess", "Vault", "Activity", "Sessions", "Habits", "Pinned", "Rediscover"],
+            h.Dashboard.Sections.Select(s => s.Key));
     }
 
     [Fact]
@@ -384,6 +385,61 @@ public class DashboardViewModelTests : IDisposable
         h.Dashboard.Reload();
 
         Assert.Equal("RecentNotes", h.Dashboard.Sections.Select(s => s.Key).First());
-        Assert.Equal(8, h.Dashboard.Sections.Count);
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder.Count, h.Dashboard.Sections.Count);
+    }
+
+    [Fact]
+    public void Rediscover_ShowsOnThisDayAndAStableRandomNote()
+    {
+        var h = CreateViewModel();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var anniversary = today.AddYears(-4).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        h.Vault.CreateNote(anniversary, h.Vault.VaultPath, "# Diario\n");
+        h.Vault.CreateNote("Otra idea", h.Vault.VaultPath, "# Otra idea\n");
+        h.Vault.CreateNote("Tercera", h.Vault.VaultPath, "# Tercera\n");
+
+        h.Dashboard.Reload();
+
+        Assert.False(h.Dashboard.IsRediscoverLoading);
+        Assert.Equal(anniversary, Assert.Single(h.Dashboard.OnThisDayNotes).Note.FileNameWithoutExtension);
+        var first = h.Dashboard.RandomNote?.Note.FullPath;
+        Assert.NotNull(first);
+        h.Dashboard.Reload();
+        Assert.Equal(first, h.Dashboard.RandomNote?.Note.FullPath);
+        h.Dashboard.ShuffleRandomNoteCommand.Execute(null);
+        Assert.NotEqual(first, h.Dashboard.RandomNote?.Note.FullPath);
+    }
+
+    [Fact]
+    public void Rediscover_FiltersArePersistedAndClearable()
+    {
+        var h = CreateViewModel();
+        h.Vault.CreateNote("Sin etiqueta", h.Vault.VaultPath, "# Sin etiqueta\n");
+        h.Dashboard.Reload();
+        Assert.True(h.Dashboard.HasRandomNote);
+
+        h.Dashboard.RediscoverTag = "inexistente";
+
+        Assert.False(h.Dashboard.HasRandomNote);
+        Assert.True(h.Dashboard.ShowRandomNoteEmpty);
+        Assert.True(h.Dashboard.HasRediscoverFilter);
+        Assert.Equal("inexistente", h.VaultSettings.Settings.RediscoverTag);
+
+        h.Dashboard.ClearRediscoverFiltersCommand.Execute(null);
+        Assert.True(h.Dashboard.HasRandomNote);
+        Assert.False(h.Dashboard.HasRediscoverFilter);
+    }
+
+    [Fact]
+    public void Rediscover_HiddenSection_ReadsNothing()
+    {
+        var h = CreateViewModel();
+        h.Vault.CreateNote("Nota", h.Vault.VaultPath, "# Nota\n");
+        h.VaultSettings.Settings.DashboardHiddenSections = ["Rediscover"];
+
+        h.Dashboard.Reload();
+
+        Assert.False(h.Dashboard.HasRandomNote);
+        Assert.DoesNotContain(h.Dashboard.Sections, s => s.Key == "Rediscover");
     }
 }

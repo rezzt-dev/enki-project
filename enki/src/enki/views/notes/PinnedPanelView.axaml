@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:Class="enki.Views.PinnedPanelView"
+             x:DataType="vm:PinnedListViewModel">
+
+  <!-- Accesos fijados (FC-01) al principio del panel de carpetas de Notas, en las dos vistas. Es la misma
+       lista compartida que el bloque del Dashboard; solo se dibuja cuando hay algo fijado, para no restar
+       sitio al árbol a quien no usa la función. Filas con el mismo alto y sangría que las carpetas. -->
+  <StackPanel Spacing="2" IsVisible="{Binding HasItems, FallbackValue=False}" Margin="0,0,0,10">
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,6">
+      <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:Tr Pinned_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
+    </StackPanel>
+    <ItemsControl ItemsSource="{Binding Items}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:PinnedEntryViewModel">
+          <Grid ColumnDefinitions="*,Auto" Classes.pinned-missing="{Binding IsMissing}">
+            <Button Classes="dropdown-item" Padding="12,0" Height="34" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Command="{Binding $parent[UserControl].((vm:PinnedListViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
+                    ToolTip.Tip="{Binding Detail}" AutomationProperties.Name="{Binding Title}">
+              <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+                <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15" Margin="0,0,8,0"
+                                  Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13.5" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+              </Grid>
+            </Button>
+            <Button Grid.Column="1" Classes="icon-btn" Width="22" Height="22" Margin="2,0,4,0" VerticalAlignment="Center"
+                    Command="{Binding $parent[UserControl].((vm:PinnedListViewModel)DataContext).UnpinCommand}" CommandParameter="{Binding}"
+                    ToolTip.Tip="{loc:Tr Pinned_Unpin}" AutomationProperties.Name="{Binding UnpinAccessibleName}">
+              <mi:MaterialIcon Kind="PinOffOutline" Width="13" Height="13" />
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -167,6 +167,7 @@ normalices a un solo idioma.
   `.docs/project-info/aviso-de-version-nueva.md`,
   `.docs/project-info/cambios-externos-en-el-vault.md`, `.docs/project-info/asistente-ia.md`,
   `.docs/project-info/grafo-sesiones-3d.md`, `.docs/project-info/grafo-compatibilidad-nativa.md`,
+  `.docs/project-info/funcionalidades-complementarias-nivel-1.md`,
   `.docs/project-info/sistema-diseno-web.md` —
   documentación específica por módulo/tema; complementa (no reemplaza) el análisis anterior.
 - `.docs/project-info/qa-manual-release-candidate.md` — checklist de qa manual (lector de pantalla,

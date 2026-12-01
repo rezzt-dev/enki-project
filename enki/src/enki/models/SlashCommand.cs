@@ -24,4 +24,8 @@ public sealed class SlashCommand
     public string InsertText => InsertTextKey is null ? InsertTextLiteral : LocalizationService.Instance[InsertTextKey];
 
     public required int CursorOffset { get; init; }
+
+    /// <summary>Si no es null, el comando inserta ese snippet del vault (FC-04) en vez de
+    /// <see cref="InsertText"/>; lo expande el editor con las variables de las plantillas.</summary>
+    public string? SnippetName { get; init; }
 }

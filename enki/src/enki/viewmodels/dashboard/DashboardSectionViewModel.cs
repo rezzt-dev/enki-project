@@ -45,3 +45,5 @@ public sealed partial class SessionsSectionViewModel : DashboardSectionViewModel
 public sealed partial class BoardTasksSectionViewModel : DashboardSectionViewModel;
 public sealed partial class RecentNotesSectionViewModel : DashboardSectionViewModel;
 public sealed partial class HabitsSectionViewModel : DashboardSectionViewModel;
+public sealed partial class PinnedSectionViewModel : DashboardSectionViewModel;
+public sealed partial class RediscoverSectionViewModel : DashboardSectionViewModel;

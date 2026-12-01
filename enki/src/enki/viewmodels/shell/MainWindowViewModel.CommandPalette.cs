@@ -100,6 +100,8 @@ public sealed partial class MainWindowViewModel
                     MaterialIconKind.FileExportOutline, () => Assistant.ExportConversationCommand.Execute(null)));
         }
 
+        AddPinnedCommandPaletteItems(items);
+
         if (KanbanPanelEnabled && Kanban is not null)
             items.Add(new CommandPaletteItem(LocalizationService.Instance["CommandPalette_Action_AddKanbanColumn"], MaterialIconKind.ViewColumnOutline, AddKanbanColumnFromPalette));
 

@@ -29,7 +29,7 @@ public sealed class QuickCaptureViewModelTests : IDisposable
         var vaultSettings = new VaultSettingsService(vault);
         var notifications = new NotificationService(settings, Path.Combine(_root, "notifications"));
         var viewModel = new QuickCaptureViewModel(new QuickCaptureService(vault, kanban), vault, kanban,
-            vaultSettings, notifications);
+            vaultSettings, settings, notifications);
         return (viewModel, vault, kanban, vaultSettings, notifications);
     }
 

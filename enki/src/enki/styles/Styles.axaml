@@ -882,6 +882,13 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
   </Style>
 
+  <!-- ===================== Elementos fijados (FC-01) =====================
+       Una referencia cuyo destino ya no existe se queda en la lista, atenuada, hasta que el usuario la
+       quite: puede volver con la siguiente sincronización del vault. -->
+  <Style Selector="Grid.pinned-missing">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
   <!-- ===================== Tag chip (filtro de etiquetas) =====================
        Mismo lenguaje de inversión que Button.pill / RadioButton.segment: outline
        de 1px en reposo, sólido InkBrush cuando está activado, hover sutil Ink05. -->

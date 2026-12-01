@@ -8,8 +8,10 @@ namespace enki.Models;
 public enum QuickCaptureDestination
 {
     InboxNote,
-    KanbanCard
+    KanbanCard,
+    Reminder
 }
 
 /// <summary>Resultado de una captura ya escrita en su almacén definitivo.</summary>
-public sealed record QuickCaptureResult(QuickCaptureDestination Destination, string Title, string? Path, string? CardId);
+public sealed record QuickCaptureResult(QuickCaptureDestination Destination, string Title, string? Path, string? CardId,
+    string? ReminderId = null);

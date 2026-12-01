@@ -30,6 +30,10 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
     public bool HasResults => Results.Count > 0;
     public bool ShowPrompt => string.IsNullOrWhiteSpace(SearchText) && Results.Count == 0;
 
+    /// <summary>Si una nota está fijada (FC-01). Las fijadas van primero sin consulta y, con consulta,
+    /// desempatan a favor suyo; sin proveedor no se prioriza nada.</summary>
+    public Func<string, bool>? IsPinnedNote { get; set; }
+
     public QuickSwitcherViewModel(VaultService vaultService, NoteSearchService noteSearchService, Action<NoteFile> onOpenNote)
     {
         _vaultService = vaultService;
@@ -113,11 +117,13 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
         SelectedIndex = 0;
 
         var trimmed = SearchText.Trim();
+        var isPinned = IsPinnedNote ?? (_ => false);
         var filtered = string.IsNullOrEmpty(trimmed)
-            ? _vaultService.GetAllNotesAcrossVault().OrderByDescending(n => n.ModifiedUtc)
-            : RankHits(_noteSearchService.Search(trimmed, maxResults: 200), trimmed);
+            ? _vaultService.GetAllNotesAcrossVault().OrderByDescending(n => isPinned(n.FullPath)).ThenByDescending(n => n.ModifiedUtc)
+            : RankHits(_noteSearchService.Search(trimmed, maxResults: 200), trimmed, isPinned);
 
-        foreach (var note in filtered.Take(20)) Results.Add(new QuickSwitcherItemViewModel(note));
+        foreach (var note in filtered.Take(20))
+            Results.Add(new QuickSwitcherItemViewModel(note) { IsPinned = isPinned(note.FullPath) });
 
         if (Results.Count > 0) Results[0].IsSelected = true;
 
@@ -128,10 +134,11 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
     /// <summary>Un acierto de título mantiene el peso difuso original (exacto &gt; empieza por &gt; contiene);
     /// uno de etiqueta o de contenido queda por debajo de cualquiera de ellos, con el contenido último —
     /// Ctrl+P sigue siendo, ante todo, un salto por nombre de nota.</summary>
-    private static IEnumerable<NoteFile> RankHits(IEnumerable<NoteSearchHit> hits, string query) =>
+    private static IEnumerable<NoteFile> RankHits(IEnumerable<NoteSearchHit> hits, string query, Func<string, bool> isPinned) =>
         hits
             .Select(hit => new { hit.Note, Score = ScoreHit(hit, query) })
             .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => isPinned(x.Note.FullPath))
             .ThenByDescending(x => x.Note.ModifiedUtc)
             .Select(x => x.Note);
 

@@ -175,6 +175,7 @@ public sealed partial class NotesViewModel
 
         SyncSimpleTreeSelection();
         UpdateCutAppearance();
+        ApplyPinnedState();
     }
 
     /// <summary>Un nivel del árbol: primero las subcarpetas (recursivamente), después las notas markdown
@@ -526,6 +527,7 @@ public sealed partial class NotesViewModel
 
         foreach (var hit in matches) SimpleSearchResults.Add(new NoteCardViewModel(hit.Note));
         UpdateCutAppearance();
+        ApplyPinnedState();
         OnPropertyChanged(nameof(ShowSimpleSearchEmptyState));
     }
 }

@@ -77,7 +77,7 @@ public sealed class VisibleTextCoverageTests
             }
             : new HashSet<string>
             {
-                "Page {0}", "Halloween", "+{0}", "{0} — {1} · {2}", "Syncthing", "iCloud Drive (macOS / Windows)", "Animations", "AGENDA", "Agenda", "Application", "Audio", "Chat", "Code", "DESCRIPTION", "Danger", "Date", "Description", "Documents", "Horizontal", "Image", "Images", "Info", "KANBAN", "Kanban", "MIN", "Modules", "NOTES", "NOTIFICATIONS", "Navigation", "Notes", "Notifications", "OK", "PDFs", "POLAR · SUPABASE", "Polar", "Permissions", "SA", "SESSIONS", "Saturation", "Sections", "Session", "Sessions", "Surface", "Type", "Version {0}", "Vertical", "Visible", "Volume", "Web", "min", "notes", "{0}", "{0} MIN", "{0} PX", "{0} document", "{0} documents", "{0} min", "{0} note", "{0} notes", "{0} session", "{0} sessions", "{0} h", "{0} {1}", "{0}%", "{0}:00"
+                "Page {0}", "Note", "Halloween", "+{0}", "{0} — {1} · {2}", "Syncthing", "iCloud Drive (macOS / Windows)", "Animations", "AGENDA", "Agenda", "Application", "Audio", "Chat", "Code", "DESCRIPTION", "Danger", "Date", "Description", "Documents", "Horizontal", "Image", "Images", "Info", "KANBAN", "Kanban", "MIN", "Modules", "NOTES", "NOTIFICATIONS", "Navigation", "Notes", "Notifications", "OK", "PDFs", "POLAR · SUPABASE", "Polar", "Permissions", "SA", "SESSIONS", "Saturation", "Sections", "Session", "Sessions", "Surface", "Type", "Version {0}", "Vertical", "Visible", "Volume", "Web", "min", "notes", "{0}", "{0} MIN", "{0} PX", "{0} document", "{0} documents", "{0} min", "{0} note", "{0} notes", "{0} session", "{0} sessions", "{0} h", "{0} {1}", "{0}%", "{0}:00"
             };
         var source = Load("");
         var translation = Load(culture);

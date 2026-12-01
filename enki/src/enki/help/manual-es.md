@@ -48,6 +48,9 @@ herramientas.
 - Formato desde la barra de formato o con atajos: encabezados, negrita, cursiva, tachado, resaltado, citas, listas,
   tareas, enlaces, imágenes, código y separadores.
 - Escribe `/` en el editor para insertar un comando sin recordar la sintaxis Markdown.
+- Snippets: escribe `;nombre` y pulsa espacio o tabulador para sustituirlo por su texto. Se crean y editan en
+  Ajustes › Notas y editor › Snippets (son archivos de `.enki/snippets/` del vault), admiten las variables de las plantillas y
+  no se expanden dentro de código ni de propiedades. También aparecen en el menú `/` al filtrar.
 - Las listas continúan y se renumeran solas; se pueden anidar elementos y mover o duplicar líneas.
 - Pegar una dirección web sobre un texto seleccionado lo convierte en enlace.
 - Junto al editor se consultan el esquema de encabezados, los backlinks, las estadísticas de lectura, las etiquetas, el
@@ -171,6 +174,9 @@ herramientas.
 - La captura rápida guarda una idea como nota en `Inbox/` o como tarjeta de Kanban desde una ventana pequeña. Se abre
   con su atajo, desde la paleta o desde la bandeja del sistema.
 - Si la cierras sin enviar, el borrador se conserva.
+- Entiende fechas, horas, prioridad y etiquetas en español o inglés: «llamar al dentista mañana 10h !alta #salud».
+  Antes de guardar enseña lo entendido; pulsa un elemento para ignorarlo. Con el destino «Recordatorio» crea un
+  recordatorio a esa hora (las 09:00 si no indicas hora).
 - Pegar una dirección web crea una nota limpia con el título, el enlace original y el contenido legible de la página.
 
 ## Exportar, importar y copias de seguridad
@@ -185,6 +191,11 @@ herramientas.
 
 - El Dashboard resume el día: notas recientes, estado de tareas, hábitos, actividad, almacenamiento y accesos rápidos.
 - Qué bloques aparecen, en qué orden y con qué anchura se configura en Ajustes › Dashboard.
+- Fijados: fija notas (menú contextual), tableros (menú de cada tablero), la sesión elegida en Notas (chincheta junto al
+  selector) o una vista guardada (botón «Fijar» del panel de filtros). Aparecen en el Dashboard, al principio del panel
+  de carpetas de Notas, en la paleta y primero en el quick switcher.
+- Redescubrir: notas creadas o editadas un día como hoy en años anteriores y una nota al azar que se mantiene todo el
+  día. Su botón de filtros limita el ámbito, la etiqueta y la antigüedad; la paleta tiene «Abrir una nota al azar».
 
 ## Apariencia y personalización
 

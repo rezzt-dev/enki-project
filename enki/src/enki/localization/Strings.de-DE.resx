@@ -6046,6 +6046,16 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Settings_General_Tray_Title" xml:space="preserve"><value>Taskleiste</value></data>
   <data name="Settings_General_Tray_Description" xml:space="preserve"><value>Halte die Schnellerfassung erreichbar, während das Hauptfenster ausgeblendet ist.</value></data>
   <data name="Settings_General_Tray_KeepRunning" xml:space="preserve"><value>Enki beim Schließen des Hauptfensters in der Taskleiste behalten</value></data>
+  <data name="Settings_General_QuickCapture_Title" xml:space="preserve"><value>Schnellerfassung</value></data>
+  <data name="Settings_General_QuickCapture_Description" xml:space="preserve"><value>Wie Enki liest, was du im Erfassungsfenster und im Posteingang der Titelleiste schreibst.</value></data>
+  <data name="Settings_General_QuickCapture_NaturalLanguage" xml:space="preserve"><value>Natürliche Sprache verstehen</value></data>
+  <data name="Settings_General_QuickCapture_NaturalLanguage_Description" xml:space="preserve"><value>Macht aus „dentist tomorrow 10am !high #health“ Datum, Priorität und Tags, mit einer Vorschau vor dem Speichern. Ausgeschaltet wird jede Idee genau so gespeichert, wie du sie schreibst.</value></data>
+  <data name="Settings_General_QuickCapture_Dates" xml:space="preserve"><value>Datum und Uhrzeit</value></data>
+  <data name="Settings_General_QuickCapture_Dates_Description" xml:space="preserve"><value>„tomorrow“, „on friday“, „march 15“, „10am“. Bietet auch das Ziel „Erinnerung“ an, das ein Datum braucht.</value></data>
+  <data name="Settings_General_QuickCapture_Priority" xml:space="preserve"><value>Priorität</value></data>
+  <data name="Settings_General_QuickCapture_Priority_Description" xml:space="preserve"><value>„!high“, „!medium“, „!low“ oder „!1“, „!2“, „!3“.</value></data>
+  <data name="Settings_General_QuickCapture_Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Settings_General_QuickCapture_Tags_Description" xml:space="preserve"><value>„#tag“ wird der Notiz oder Karte hinzugefügt, statt im Titel zu bleiben.</value></data>
   <data name="Editor_Transclusion_AccessibleName" xml:space="preserve"><value>Eingebettete Notiz: {0}</value></data>
   <data name="Editor_Transclusion_Truncated" xml:space="preserve"><value>Vorschau gekürzt. Öffne die Notiz, um den Rest zu lesen.</value></data>
   <data name="Editor_Transclusion_Broken" xml:space="preserve"><value>Die eingebettete Notiz ist nicht vorhanden.</value></data>
@@ -9043,4 +9053,82 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Nav_Group_Activity" xml:space="preserve"><value>Aktivität</value></data>
   <data name="Nav_Group_Ai" xml:space="preserve"><value>Künstliche Intelligenz</value></data>
   <data name="Nav_Group_Administration" xml:space="preserve"><value>Verwaltung</value></data>
+  <data name="QuickCapture_Destination_Reminder" xml:space="preserve"><value>Erinnerung</value></data>
+  <data name="QuickCapture_Preview_ChipIgnored" xml:space="preserve"><value>{0} (ignoriert)</value></data>
+  <data name="QuickCapture_Preview_ChipApplied" xml:space="preserve"><value>{0} (übernommen)</value></data>
+  <data name="QuickCapture_Preview_ChipTooltip" xml:space="preserve"><value>Klicken, um es zu ignorieren oder wieder zu übernehmen</value></data>
+  <data name="QuickCapture_Preview_Title" xml:space="preserve"><value>Wird als „{0}“ gespeichert</value></data>
+  <data name="QuickCapture_Preview_TimeWithDate" xml:space="preserve"><value>{1} um {0}</value></data>
+  <data name="QuickCapture_Preview_Today" xml:space="preserve"><value>Heute, {0}</value></data>
+  <data name="QuickCapture_Preview_Tomorrow" xml:space="preserve"><value>Morgen, {0}</value></data>
+  <data name="QuickCapture_Reminder_NeedsDate" xml:space="preserve"><value>Eine Erinnerung braucht ein Datum: Schreibe zum Beispiel „tomorrow 10am“ oder „on friday“.</value></data>
+  <data name="QuickCapture_Reminder_DropsDetails" xml:space="preserve"><value>Erinnerungen speichern keine Tags und keine Priorität.</value></data>
+  <data name="Notification_QuickCaptureSaved_Reminder" xml:space="preserve"><value>Die Erinnerung „{0}“ wurde geplant.</value></data>
+  <data name="Pinned_State_Missing" xml:space="preserve"><value>Nicht verfügbar</value></data>
+  <data name="Pinned_State_Locked" xml:space="preserve"><value>Gesperrte Sitzung</value></data>
+  <data name="Pinned_Kind_Note" xml:space="preserve"><value>Notiz</value></data>
+  <data name="Pinned_Kind_KanbanBoard" xml:space="preserve"><value>Kanban-Board</value></data>
+  <data name="Pinned_Kind_Session" xml:space="preserve"><value>Sitzung</value></data>
+  <data name="Pinned_Kind_SavedSearch" xml:space="preserve"><value>Gespeicherte Ansicht</value></data>
+  <data name="Pinned_UnpinNamed" xml:space="preserve"><value>„{0}“ lösen</value></data>
+  <data name="Pinned_Pin" xml:space="preserve"><value>Anheften</value></data>
+  <data name="Pinned_Unpin" xml:space="preserve"><value>Lösen</value></data>
+  <data name="Pinned_Badge" xml:space="preserve"><value>Angeheftet</value></data>
+  <data name="Pinned_Eyebrow" xml:space="preserve"><value>Angeheftet</value></data>
+  <data name="Pinned_ToggleSession" xml:space="preserve"><value>Diese Sitzung anheften oder lösen</value></data>
+  <data name="Notification_PinnedMissing_Title" xml:space="preserve"><value>Angeheftetes Element nicht verfügbar</value></data>
+  <data name="Notification_PinnedMissing_Message" xml:space="preserve"><value>Nicht mehr auffindbar: {0}. Es wurde womöglich außerhalb von Enki verschoben oder gelöscht; löse es, wenn es nicht zurückkommt.</value></data>
+  <data name="Notification_PinnedFull_Title" xml:space="preserve"><value>Angeheftete Liste ist voll</value></data>
+  <data name="Notification_PinnedFull_Message" xml:space="preserve"><value>Du kannst bis zu {0} Elemente anheften. Löse eines, um ein anderes anzuheften.</value></data>
+  <data name="CommandPalette_Action_OpenPinnedFormat" xml:space="preserve"><value>Angeheftetes öffnen: {0}</value></data>
+  <data name="CommandPalette_Action_PinActiveNote" xml:space="preserve"><value>Aktuelle Notiz anheften</value></data>
+  <data name="CommandPalette_Action_UnpinActiveNote" xml:space="preserve"><value>Aktuelle Notiz lösen</value></data>
+  <data name="CommandPalette_Action_OpenRandomNote" xml:space="preserve"><value>Zufällige Notiz öffnen</value></data>
+  <data name="Notification_RandomNoteEmpty_Title" xml:space="preserve"><value>Keine zufällige Notiz</value></data>
+  <data name="Notification_RandomNoteEmpty_Message" xml:space="preserve"><value>Keine Notiz passt zu den Filtern von „Wiederentdecken“.</value></data>
+  <data name="DashboardSection_Pinned" xml:space="preserve"><value>Angeheftet</value></data>
+  <data name="DashboardSection_Pinned_Description" xml:space="preserve"><value>Angeheftete Notizen, Boards, Sitzungen und gespeicherte Ansichten</value></data>
+  <data name="DashboardSection_Rediscover" xml:space="preserve"><value>Wiederentdecken</value></data>
+  <data name="DashboardSection_Rediscover_Description" xml:space="preserve"><value>Heute vor einigen Jahren und eine zufällige Notiz des Tages</value></data>
+  <data name="Dashboard_Pinned_EmptyState" xml:space="preserve"><value>Hefte Notizen, Boards, Sitzungen oder gespeicherte Ansichten über ihr Menü an, um sie hier griffbereit zu haben.</value></data>
+  <data name="Dashboard_Rediscover_Age_Any" xml:space="preserve"><value>Beliebiges Alter</value></data>
+  <data name="Dashboard_Rediscover_Age_Year" xml:space="preserve"><value>Älter als ein Jahr</value></data>
+  <data name="Dashboard_Rediscover_Age_Days" xml:space="preserve"><value>Älter als {0} Tage</value></data>
+  <data name="Dashboard_Rediscover_CreatedYearsAgo_one" xml:space="preserve"><value>Vor {0} Jahr erstellt</value></data>
+  <data name="Dashboard_Rediscover_CreatedYearsAgo_other" xml:space="preserve"><value>Vor {0} Jahren erstellt</value></data>
+  <data name="Dashboard_Rediscover_EditedYearsAgo_one" xml:space="preserve"><value>Vor {0} Jahr bearbeitet</value></data>
+  <data name="Dashboard_Rediscover_EditedYearsAgo_other" xml:space="preserve"><value>Vor {0} Jahren bearbeitet</value></data>
+  <data name="Dashboard_Rediscover_Filters" xml:space="preserve"><value>Filter der Zufallsnotiz</value></data>
+  <data name="Dashboard_Rediscover_IncludeSessions" xml:space="preserve"><value>Entsperrte Sitzungen einbeziehen</value></data>
+  <data name="Dashboard_Rediscover_Tag" xml:space="preserve"><value>Nur mit dem Tag</value></data>
+  <data name="Dashboard_Rediscover_TagHint" xml:space="preserve"><value>z. B. ideen</value></data>
+  <data name="Dashboard_Rediscover_Age" xml:space="preserve"><value>Mindestalter</value></data>
+  <data name="Dashboard_Rediscover_FiltersHint" xml:space="preserve"><value>Gesperrte Sitzungen werden nie einbezogen. Die Notiz des Tages wechselt einmal täglich oder mit „Andere“.</value></data>
+  <data name="Dashboard_Rediscover_ClearFilters" xml:space="preserve"><value>Filter entfernen</value></data>
+  <data name="Dashboard_Rediscover_Loading" xml:space="preserve"><value>Notizen werden gesucht …</value></data>
+  <data name="Dashboard_Rediscover_OnThisDay" xml:space="preserve"><value>An diesem Tag</value></data>
+  <data name="Dashboard_Rediscover_OnThisDayEmpty" xml:space="preserve"><value>In den Vorjahren wurde an diesem Tag keine Notiz erstellt oder bearbeitet.</value></data>
+  <data name="Dashboard_Rediscover_Random" xml:space="preserve"><value>Zufällige Notiz</value></data>
+  <data name="Dashboard_Rediscover_Another" xml:space="preserve"><value>Andere</value></data>
+  <data name="Dashboard_Rediscover_RandomEmpty" xml:space="preserve"><value>Keine Notiz passt zu den Filtern.</value></data>
+  <data name="Settings_Snippets_Title" xml:space="preserve"><value>Textbausteine</value></data>
+  <data name="Settings_Snippets_Description" xml:space="preserve"><value>Tippe eine Abkürzung wie „;gruss“ und drücke Leertaste oder Tab, um sie durch ihren Text zu ersetzen. Jeder Baustein ist eine Markdown-Datei im Ordner .enki/snippets des Vaults und wandert mit ihm.</value></data>
+  <data name="Settings_Snippets_Enabled_Label" xml:space="preserve"><value>Beim Tippen ersetzen</value></data>
+  <data name="Settings_Snippets_Enabled_Description" xml:space="preserve"><value>Nie in Codeblöcken, Inline-Code oder Eigenschaften. Bausteine erscheinen beim Filtern auch im „/“-Menü.</value></data>
+  <data name="Settings_Snippets_NoVault" xml:space="preserve"><value>Öffne einen Vault, um seine Bausteine zu erstellen und zu bearbeiten.</value></data>
+  <data name="Settings_Snippets_New" xml:space="preserve"><value>Neuer Baustein</value></data>
+  <data name="Settings_Snippets_Empty" xml:space="preserve"><value>Dieser Vault hat noch keine Bausteine.</value></data>
+  <data name="Settings_Snippets_Name" xml:space="preserve"><value>Abkürzung</value></data>
+  <data name="Settings_Snippets_NameHint" xml:space="preserve"><value>gruss</value></data>
+  <data name="Settings_Snippets_Content" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="Settings_Snippets_ContentHint" xml:space="preserve"><value>Inhalt, der die Abkürzung ersetzt</value></data>
+  <data name="Settings_Snippets_Save" xml:space="preserve"><value>Baustein speichern</value></data>
+  <data name="Settings_Snippets_Variables" xml:space="preserve"><value>Dieselben Variablen wie Vorlagen: {{date}}, {{time}}, {{datetime}}, {{weekday}}, {{title}} (Titel der Notiz) und {{cursor}}, um den Cursor dort zu platzieren.</value></data>
+  <data name="Settings_Snippets_OpenFolder" xml:space="preserve"><value>Bausteinordner öffnen</value></data>
+  <data name="Settings_Snippets_Error_InvalidName" xml:space="preserve"><value>Die Abkürzung darf nur Buchstaben, Ziffern, Binde- und Unterstriche enthalten (bis zu 40).</value></data>
+  <data name="Settings_Snippets_Error_Duplicate" xml:space="preserve"><value>Es gibt bereits einen Baustein mit dieser Abkürzung.</value></data>
+  <data name="Settings_Snippets_Error_TooLong" xml:space="preserve"><value>Der Inhalt ist zu lang für einen Baustein.</value></data>
+  <data name="Settings_Snippets_Saved" xml:space="preserve"><value>„{0}“ gespeichert.</value></data>
+  <data name="Settings_Snippets_Deleted" xml:space="preserve"><value>„{0}“ gelöscht.</value></data>
+  <data name="Editor_SlashCommand_Snippet_Label" xml:space="preserve"><value>Baustein {0}</value></data>
 </root>

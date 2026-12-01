@@ -261,7 +261,7 @@
                               Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).QuickSwitcher.OpenNoteCommand}"
                               CommandParameter="{Binding .}"
                               AutomationProperties.Name="{Binding Title}">
-                        <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+                        <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
                           <mi:MaterialIcon Grid.Column="0" Kind="NoteTextOutline" Width="16" Height="16"
                                             Margin="0,0,10,0" VerticalAlignment="Center" />
                           <StackPanel Grid.Column="1" Spacing="2">
@@ -269,6 +269,9 @@
                             <TextBlock Text="{Binding Preview}" Classes="faint" FontSize="11"
                                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
                           </StackPanel>
+                          <mi:MaterialIcon Grid.Column="2" Kind="Pin" Width="13" Height="13" Margin="10,0,0,0"
+                                            VerticalAlignment="Center" Foreground="{DynamicResource Ink40}"
+                                            IsVisible="{Binding IsPinned}" ToolTip.Tip="{loc:Tr Pinned_Badge}" />
                         </Grid>
                       </Button>
                     </DataTemplate>
@@ -677,6 +680,8 @@
                   <KeyBinding Gesture="Ctrl+Enter" Command="{Binding SubmitCommand}" />
                 </TextBox.KeyBindings>
               </TextBox>
+
+              <views:QuickCapturePreviewView />
 
               <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Destinations}"
                         SelectedItem="{Binding SelectedDestination}"

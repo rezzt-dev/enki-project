@@ -43,6 +43,10 @@ public sealed partial class VaultService
     /// las proyecciones de otras secciones sin volver a enumerarlas en cada navegación.</summary>
     public event Action? ContentChanged;
 
+    /// <summary>Una nota ha cambiado de ruta al renombrarla o moverla desde Enki (ruta antigua, ruta nueva).
+    /// Lo escuchan las referencias por ruta que no son wikilinks, como los elementos fijados.</summary>
+    public event Action<string, string>? NoteRelocated;
+
     /// <summary>The comparison to use when deciding whether two paths identify the same file or folder on
     /// disk. Windows and macOS' default filesystems are case-insensitive, but Linux (ext4, btrfs, ...) is
     /// case-sensitive — comparing paths with <see cref="StringComparison.OrdinalIgnoreCase"/> unconditionally
@@ -794,6 +798,7 @@ public sealed partial class VaultService
         MoveVersionHistory(oldPath, note.FullPath);
         _noteCache.Invalidate(oldPath);
         _noteCache.Invalidate(note.FullPath);
+        NoteRelocated?.Invoke(oldPath, note.FullPath);
         return note;
     }
 
@@ -1521,6 +1526,7 @@ public sealed partial class VaultService
         _noteCache.Invalidate(oldPath);
         foreach (var (noteFile, _) in notesBeforeRename) _noteCache.Invalidate(noteFile.FullPath);
         InvalidateVaultSizeCache();
+        NoteRelocated?.Invoke(oldPath, newPath);
 
         return note;
     }

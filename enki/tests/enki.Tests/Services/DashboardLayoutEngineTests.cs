@@ -114,4 +114,28 @@ public class DashboardLayoutEngineTests
     [InlineData("Sessions", false)]
     public void IsWideSection_MatchesEachSectionsContentShape(string key, bool expectedWide) =>
         Assert.Equal(expectedWide, DashboardLayoutEngine.IsWideSection(key));
+
+    [Fact]
+    public void Compute_Template_PacksLeftoverCompactSectionsIntoSharedRows()
+    {
+        var keys = DashboardLayoutEngine.DefaultSectionOrder.ToList();
+
+        var slots = DashboardLayoutEngine.Compute(keys, DashboardLayoutEngine.Lateral);
+
+        var row = slots["Habits"].Row;
+        Assert.Equal(new DashboardGridSlot(row, 0, 1, 2), slots["Habits"]);
+        Assert.Equal(new DashboardGridSlot(row, 2, 1, 2), slots["Pinned"]);
+        Assert.Equal(new DashboardGridSlot(row, 4, 1, 2), slots["Rediscover"]);
+    }
+
+    [Fact]
+    public void Compute_Template_SingleLeftoverStillTakesFullRow()
+    {
+        var keys = DashboardLayoutEngine.DefaultSectionOrder.Where(k => k is not ("Pinned" or "Rediscover")).ToList();
+
+        var slots = DashboardLayoutEngine.Compute(keys, DashboardLayoutEngine.Mosaic);
+
+        Assert.Equal(0, slots["Habits"].Column);
+        Assert.Equal(DashboardLayoutEngine.ColumnCount, slots["Habits"].ColumnSpan);
+    }
 }

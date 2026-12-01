@@ -18,6 +18,10 @@ public sealed class VaultSettings
         // versión (o editado a mano) sí puede traer un número mayor, y una rejilla de 40 columnas no la
         // rechazaría nadie más — solo se vería un Dashboard de fichas ilegibles.
         NoteQueries ??= [];
+        PinnedItems ??= [];
+        PinnedItems.RemoveAll(item => item is null || string.IsNullOrWhiteSpace(item.Target));
+        RediscoverTag ??= string.Empty;
+        RediscoverMinAgeDays = System.Math.Max(0, RediscoverMinAgeDays);
         DashboardGridRows = DashboardGridRows < 1
             ? Services.DashboardLayoutEngine.DefaultRows
             : Services.DashboardLayoutEngine.ClampDimension(DashboardGridRows);
@@ -83,6 +87,24 @@ public sealed class VaultSettings
 
     /// <summary>Consultas guardadas del vault. Solo criterios, nunca copias de notas ni resultados.</summary>
     public List<NoteQuery> NoteQueries { get; set; } = [];
+
+    // ===================== Elementos fijados (FC-01) =====================
+
+    /// <summary>Notas, tableros, sesiones y búsquedas guardadas fijadas, en el orden en que se fijaron. Solo
+    /// referencias: ver <see cref="PinnedItem"/>.</summary>
+    public List<PinnedItem> PinnedItems { get; set; } = [];
+
+    // ===================== Un día como hoy y nota al azar (FC-02) =====================
+
+    /// <summary>Incluir en la selección las notas de las sesiones desbloqueadas además de las del vault. Las
+    /// sesiones bloqueadas no se leen nunca.</summary>
+    public bool RediscoverIncludeSessions { get; set; } = true;
+
+    /// <summary>Limitar la nota al azar a las que lleven esta etiqueta. Vacío no filtra.</summary>
+    public string RediscoverTag { get; set; } = string.Empty;
+
+    /// <summary>Antigüedad mínima, en días, de la nota al azar. 0 no filtra.</summary>
+    public int RediscoverMinAgeDays { get; set; }
 
     // ===================== Dashboard configurable (propuesta 27) =====================
 

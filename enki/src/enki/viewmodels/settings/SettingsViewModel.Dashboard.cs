@@ -23,10 +23,7 @@ public sealed partial class SettingsViewModel
 
     /// <summary>Default order of dashboard sections, used when <see cref="Models.VaultSettings.DashboardSectionOrder"/>
     /// is empty or when a reset is requested.</summary>
-    private static readonly string[] DefaultDashboardSectionOrder =
-    [
-        "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits"
-    ];
+    private static IReadOnlyList<string> DefaultDashboardSectionOrder => Services.DashboardLayoutEngine.DefaultSectionOrder;
 
     /// <summary>Icon shown per dashboard section in the Ajustes › Dashboard list and its live preview —
     /// the exact same glyph <see cref="Views.DashboardView"/> renders in that section's own header, so
@@ -40,12 +37,14 @@ public sealed partial class SettingsViewModel
         ["Sessions"] = MaterialIconKind.SitemapOutline,
         ["BoardTasks"] = MaterialIconKind.ViewColumnOutline,
         ["RecentNotes"] = MaterialIconKind.NoteTextOutline,
-        ["Habits"] = MaterialIconKind.ClipboardCheckOutline
+        ["Habits"] = MaterialIconKind.ClipboardCheckOutline,
+        ["Pinned"] = MaterialIconKind.PinOutline,
+        ["Rediscover"] = MaterialIconKind.History
     };
 
     /// <summary>Total number of configurable dashboard sections — the denominator in
     /// <see cref="DashboardVisibilitySummary"/> ("N of 7 visible").</summary>
-    private static int DashboardSectionCount => DefaultDashboardSectionOrder.Length;
+    private static int DashboardSectionCount => DefaultDashboardSectionOrder.Count;
 
     /// <summary>"N of 7 visible" summary shown above the section list — recomputed by
     /// <see cref="RefreshDashboardSummary"/> after every build/reorder/toggle instead of a computed

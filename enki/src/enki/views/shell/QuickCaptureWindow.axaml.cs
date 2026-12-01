@@ -29,7 +29,7 @@ public partial class QuickCaptureWindow : Window
         _subscribedViewModel = viewModel;
         viewModel.CloseRequested += CloseFromViewModel;
         Width = 560 * viewModel.UiZoomScale;
-        Height = 350 * viewModel.UiZoomScale;
+        Height = 430 * viewModel.UiZoomScale;
     }
 
     private void UnsubscribeFromViewModel()

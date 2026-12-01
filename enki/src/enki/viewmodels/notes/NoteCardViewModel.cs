@@ -10,6 +10,10 @@ public sealed partial class NoteCardViewModel : ObservableObject
 {
     [ObservableProperty] private bool _isCut;
 
+    /// <summary>La nota está fijada (FC-01). Lo mantiene <see cref="NotesViewModel.ApplyPinnedState"/> y
+    /// decide qué entrada del menú contextual se ve: fijar o quitar de fijados.</summary>
+    [ObservableProperty] private bool _isPinned;
+
     public NoteFile Note { get; private set; }
 
     public string Title => Note.Title;

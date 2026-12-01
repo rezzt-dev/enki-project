@@ -10,6 +10,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir elementos fijados por vault (`PinnedItemsService`): notas, tableros, sesiones y vistas guardadas se fijan desde su menu y aparecen en el bloque «fijados» del dashboard, al principio del panel de notas, en la paleta y primero en `ctrl+p`; siguen a la nota al renombrarla o moverla y avisan una vez si el destino desaparece
+- añadir el bloque «redescubrir» del dashboard con «un dia como hoy» y una nota al azar estable durante el dia, filtros de ambito, etiqueta y antigüedad, exclusion de sesiones bloqueadas y el comando «abrir una nota al azar»
+- interpretar fecha, hora, prioridad y etiquetas en español e ingles al escribir en la captura rapida (`NaturalLanguageCaptureParser`), con vista previa de chips que se pueden ignorar, aplicarlos a la tarjeta o la nota creada y añadir el destino «recordatorio»
+- añadir en `ajustes > general` la tarjeta `captura rapida` con un interruptor para el lenguaje natural y otro por tipo (fechas y horas, prioridad, etiquetas): lo apagado se guarda tal cual en el titulo, sin vista previa, y sin fechas desaparece el destino «recordatorio» sin perder la preferencia; se guarda por instalacion y se aplica al instante con el popup abierto
+- añadir snippets en `<vault>/.enki/snippets/` que se expanden al escribir `;nombre` con espacio o tabulador, con las variables de las plantillas, fuera de codigo y propiedades, tambien desde el menu `/`, y su tarjeta en `ajustes > notas y editor`
+- añadir `.docs/project-info/funcionalidades-complementarias-nivel-1.md`, textos en los siete recursos de idioma y pruebas `NaturalLanguageCaptureParserTests`, `QuickCaptureDetailsTests`, `QuickCapturePreviewTests`, `PinnedItemsServiceTests`, `PinnedItemsViewModelTests`, `NoteRediscoveryTests`, `SnippetServiceTests` y `EditorSnippetsTests`
+- añadir `.docs/agent-docs/indice-funcionalidades-complementarias.md` con las 32 propuestas ordenadas por complejidad, estimaciones originales, estado contrastado y dependencias
 - añadir `UiAuditCaptureTests`, un arnes de capturas de todas las secciones en tema oscuro y claro y a 980 x 620 que solo actua con `ENKI_UI_AUDIT` y `ENKI_GRAPH_PREVIEW`, y ampliar el seguimiento de `.docs/agent-docs/ui-ux-audit.md` a toda la interfaz
 - conservar entre arranques los filtros y la visualizacion del grafo global de sesiones (busqueda, explorar, grupo conectado, sesiones visibles, etiquetas, nombres de notas, malla, tamaño de nodos y grosor de enlaces) en `AppSettings`, por vault y sin que un reinicio los restablezca; las sesiones nuevas aparecen visibles
 - añadir festivos al calendario para los 27 paises de la union europea, latinoamerica, estados unidos y reino unido, calculados sin red en `services/holidays/` con traslados legales y dias sustitutivos
@@ -154,6 +161,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - pruebas `ModuleProfileCatalogTests` y `HighContrastThemeTests`, guía `.docs/project-info/accesibilidad-y-alto-contraste.md` con el procedimiento de prueba con Orca, NVDA y VoiceOver (aún sin ejecutar) y `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` con la política de firma y notarización.
 
 #### CAMBIOS
+- unificar en `DashboardLayoutEngine.DefaultSectionOrder` la lista de secciones del dashboard y colocar las secciones compactas sin hueco en una plantilla en filas compartidas de hasta tres
+- marcar `FC-01` a `FC-04` como implementadas en `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - traducir `dashboard` como `inicio` en castellano, en la navegacion, el titulo de la pagina y `ajustes`
 - usar la microetiqueta de cada cabecera como grupo de la seccion (`Nav_Group_*`: espacio de trabajo, conocimiento, organizacion, actividad, inteligencia artificial y administracion) en los siete idiomas, en vez de repetir el titulo
 - colocar las acciones de todas las cabeceras en una fila bajo la explicacion, tambien en inicio, kanban, gestion de tareas, habitos, estadisticas, papelera y calendario; en calendario la cabecera ocupa todo el ancho, no desaparece al plegar el panel y la barra muestra el periodo
@@ -333,6 +342,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add per-vault pinned items (`PinnedItemsService`): notes, boards, sessions and saved views are pinned from their menu and show up in the dashboard «pinned» block, at the top of the notes panel, in the palette and first in `ctrl+p`; they follow a renamed or moved note and warn once if the target disappears
+- add the dashboard «rediscover» block with «on this day» and a random note that stays the same all day, scope, tag and age filters, locked sessions excluded and the «open a random note» command
+- parse date, time, priority and tags in spanish and english while typing in quick capture (`NaturalLanguageCaptureParser`), with a preview of chips that can be ignored, apply them to the created card or note and add the «reminder» destination
+- add the `quick capture` card in `settings > general` with a switch for natural language and one per kind (dates and times, priority, tags): anything switched off is saved as typed in the title, with no preview, and without dates the «reminder» destination is hidden while keeping its stored preference; stored per installation and applied instantly with the popup open
+- add snippets in `<vault>/.enki/snippets/` that expand when typing `;name` plus space or tab, with the template variables, outside code and properties, also from the `/` menu, and their card in `settings > notes and editor`
+- add `.docs/project-info/funcionalidades-complementarias-nivel-1.md`, texts in the seven language resources and `NaturalLanguageCaptureParserTests`, `QuickCaptureDetailsTests`, `QuickCapturePreviewTests`, `PinnedItemsServiceTests`, `PinnedItemsViewModelTests`, `NoteRediscoveryTests`, `SnippetServiceTests` and `EditorSnippetsTests`
+- add `.docs/agent-docs/indice-funcionalidades-complementarias.md` with all 32 proposals ordered by complexity, original estimates, verified implementation status and dependencies
 - add `UiAuditCaptureTests`, a capture harness for every section in dark and light themes and at 980 x 620 that only runs with `ENKI_UI_AUDIT` and `ENKI_GRAPH_PREVIEW`, and extend the `.docs/agent-docs/ui-ux-audit.md` log to the whole interface
 - keep the global sessions graph filters and display options (search, explore, connected group, visible sessions, tags, note names, mesh, node size and link thickness) across restarts in `AppSettings`, per vault, so a restart no longer resets them; new sessions appear visible
 - add calendar holidays for the 27 european union countries, latin america, the united states and the united kingdom, computed offline in `services/holidays/` with legal moves and substitute days
@@ -477,6 +493,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - `ModuleProfileCatalogTests` and `HighContrastThemeTests`, the `.docs/project-info/accesibilidad-y-alto-contraste.md` guide with the Orca, NVDA and VoiceOver test procedure (not yet run) and `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` with the signing and notarization policy.
 
 #### CHANGED
+- unify the dashboard section list in `DashboardLayoutEngine.DefaultSectionOrder` and place compact sections without a template slot in shared rows of up to three
+- mark `FC-01` to `FC-04` as implemented in `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - translate `dashboard` as `inicio` in Spanish, in the navigation, the page title and `settings`
 - use each header eyebrow as the section group (`Nav_Group_*`: workspace, knowledge, planning, activity, artificial intelligence and administration) in the seven languages instead of repeating the title
 - place every header's actions in a row below the description, including home, Kanban, task management, habits, statistics, trash and calendar; in calendar the header spans the full width, no longer disappears when the side panel is collapsed and the toolbar shows the period

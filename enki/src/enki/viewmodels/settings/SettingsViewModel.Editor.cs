@@ -214,6 +214,17 @@ public sealed partial class SettingsViewModel
         EditorPreferences.AutoPairs = value;
     }
 
+    /// <summary>Expandir snippets al escribir (FC-04) — ver <see cref="EditorPreferences.SnippetsEnabled"/>.</summary>
+    [ObservableProperty]
+    private bool _editorSnippetsEnabled;
+
+    partial void OnEditorSnippetsEnabledChanged(bool value)
+    {
+        _settingsService.Settings.EditorSnippetsEnabled = value;
+        _settingsService.Save();
+        EditorPreferences.SnippetsEnabled = value;
+    }
+
     partial void OnVaultWatchExternalChangesChanged(bool value)
     {
         _settingsService.Settings.VaultWatchExternalChanges = value;
