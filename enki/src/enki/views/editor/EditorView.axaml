@@ -11,6 +11,7 @@
              xmlns:services="clr-namespace:enki.Services"
              xmlns:views="clr-namespace:enki.Views"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+             Background="{DynamicResource AppBackgroundBrush}"
              x:Class="enki.Views.EditorView"
              x:DataType="vm:EditorViewModel">
   <UserControl.Styles>
@@ -91,7 +92,7 @@
              keystroke while typing a new title, hammering disk I/O and reloading the note grid mid-word.
              "ghost title-edit" layers a rename-specific affordance on top of the chrome-less ghost base
              (§ Styles.axaml) — a hairline underline that only shows on hover/focus. -->
-        <TextBox Classes="ghost title-edit" FontSize="{Binding TitleFontSize}" FontWeight="Bold"
+        <TextBox IsReadOnly="{Binding IsEditorReadOnly}" Classes="ghost title-edit" FontSize="{Binding TitleFontSize}" FontWeight="Bold"
                  LetterSpacing="-0.5"
                  Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                  PlaceholderText="{loc:Tr Editor_Title_Placeholder}" VerticalAlignment="Center"
@@ -197,7 +198,7 @@
         <Grid ColumnDefinitions="Auto,*">
           <mi:MaterialIcon Grid.Column="0" Kind="TagOutline" Width="14" Height="14" Margin="0,0,8,0"
                            Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-          <TextBox Grid.Column="1" Classes="search tag-input"
+          <TextBox IsReadOnly="{Binding IsEditorReadOnly}" Grid.Column="1" Classes="search tag-input"
                    MinWidth="0" VerticalAlignment="Center"
                    Text="{Binding TagsInput, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                    PlaceholderText="{loc:Tr Editor_Tags_Placeholder}"
@@ -264,14 +265,32 @@
              icono: la pestaña ya lleva su propio punto de "sin guardar", y esos ~70px de etiqueta son la
              diferencia entre que la cabecera quepa o no en un panel de editor estrecho. -->
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                    ToolTip.Tip="{Binding SaveStatus}">
+                    ToolTip.Tip="{Binding SaveStatusTooltip}">
           <mi:MaterialIcon Width="14" Height="14" Kind="CheckCircleOutline" Classes="severity-icon success"
                            IsVisible="{Binding ShowSavedIcon}" />
           <mi:MaterialIcon Width="14" Height="14" Kind="CircleMedium" Classes="severity-icon warning"
-                           IsVisible="{Binding !ShowSavedIcon}" />
-          <TextBlock Text="{Binding SaveStatus, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="11"
+                           IsVisible="{Binding ShowPendingIcon}" />
+          <mi:MaterialIcon Width="14" Height="14" Kind="AlertCircleOutline" Foreground="{DynamicResource DangerBrush}"
+                           IsVisible="{Binding HasSaveError}" />
+          <TextBlock x:Name="SaveStatusLabel" Text="{Binding SaveStatus, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="11"
                      VerticalAlignment="Center" IsVisible="{Binding ShowFullViewChrome}" />
         </StackPanel>
+
+        <Button Classes="icon-btn" Command="{Binding SaveNowCommand}"
+                ToolTip.Tip="{loc:Tr Editor_SaveNow}" AutomationProperties.Name="{loc:Tr Editor_SaveNow}">
+          <mi:MaterialIcon Kind="ContentSaveOutline" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-btn" Command="{Binding ToggleSourceModeCommand}" Classes.active="{Binding IsSourceMode}"
+                ToolTip.Tip="{loc:Tr Editor_SourceMode}" AutomationProperties.Name="{loc:Tr Editor_SourceMode}">
+          <mi:MaterialIcon Kind="CodeBraces" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-btn" Command="{Binding ToggleReadingModeCommand}"
+                IsEnabled="{Binding CanToggleReadingMode}" Classes.active="{Binding IsReadingMode}"
+                ToolTip.Tip="{loc:Tr Editor_ReadingMode}" AutomationProperties.Name="{loc:Tr Editor_ReadingMode}">
+          <mi:MaterialIcon Kind="{Binding ReadingModeToggleIcon}" Width="16" Height="16" />
+        </Button>
+        <TextBlock IsVisible="{Binding IsEncodingProtected}" Text="{loc:Tr Editor_EncodingProtected}"
+                   TextWrapping="Wrap" MaxWidth="180" FontSize="11" Foreground="{DynamicResource DangerBrush}" />
 
         <!-- Barra de formato y panel lateral no existen en la vista simplificada de Notas (Ajustes ›
              Editor › Vista del editor), así que sus interruptores desaparecen con ellos en vez de
@@ -346,7 +365,7 @@
     <!-- Formatting toolbar — split into five independently collapsible groups (Fase 4 §"Editor de notas",
          gap 17). Each group's own chevron button stays put whether or not the group is expanded, so it's
          always where the user left it; only the ButtonsPanel underneath collapses/expands. -->
-    <StackPanel x:Name="FormattingToolbar" Grid.Row="1" Orientation="Horizontal" Spacing="2" Margin="0,0,0,16"
+    <WrapPanel IsEnabled="{Binding !IsEditorReadOnly}" x:Name="FormattingToolbar" Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16"
                 HorizontalAlignment="Center" IsVisible="{Binding ShowFormattingToolbar}">
       <StackPanel Orientation="Horizontal" Spacing="2">
         <Button Classes="icon-btn toolbar-group-toggle" Classes.active="{Binding !IsToolbarTextStyleExpanded}" Width="16" Height="26"
@@ -369,6 +388,45 @@
           <Button Classes="icon-btn" Click="OnStrikethroughClick" ToolTip.Tip="{loc:Tr Editor_Toolbar_Strikethrough_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_Strikethrough_Tooltip}">
             <mi:MaterialIcon Kind="FormatStrikethrough" Width="16" Height="16" />
+          </Button>
+          <Button x:Name="TextToolsButton"
+                  Classes="icon-btn"
+                  ToolTip.Tip="{loc:Tr Editor_Content_TextTools}"
+                  AutomationProperties.Name="{loc:Tr Editor_Content_TextTools}">
+            <mi:MaterialIcon Kind="FormatText" Width="16" Height="16" />
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="{loc:Tr Editor_Content_Underline, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Underline}" />
+                <Separator />
+                <MenuItem Header="{loc:Tr Editor_Content_Upper, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Upper}" />
+                <MenuItem Header="{loc:Tr Editor_Content_Lower, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Lower}" />
+                <MenuItem Header="{loc:Tr Editor_Content_Title, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Title}" />
+                <MenuItem Header="{loc:Tr Editor_Content_ClearFormatting, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.ClearFormatting}" />
+                <Separator />
+                <MenuItem Header="{loc:Tr Editor_Content_TextLeft, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextLeft}" />
+                <MenuItem Header="{loc:Tr Editor_Content_TextCenter, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextCenter}" />
+                <MenuItem Header="{loc:Tr Editor_Content_TextRight, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextRight}" />
+                <MenuItem Header="{loc:Tr Editor_Content_TextJustify, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextJustify}" />
+              </MenuFlyout>
+            </Button.Flyout>
           </Button>
           <!-- Resaltado (==texto==): el live preview ya lo pintaba, pero no había forma de escribirlo sin
                saberse la sintaxis de memoria. -->
@@ -401,6 +459,18 @@
           <Button Classes="icon-btn" Click="OnH3Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H3_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_H3_Tooltip}">
             <mi:MaterialIcon Kind="FormatHeader3" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn" Click="OnH4Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H4_Tooltip}"
+                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_H4_Tooltip}">
+            <mi:MaterialIcon Kind="FormatHeader4" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn" Click="OnH5Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H5_Tooltip}"
+                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_H5_Tooltip}">
+            <mi:MaterialIcon Kind="FormatHeader5" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn" Click="OnH6Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H6_Tooltip}"
+                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_H6_Tooltip}">
+            <mi:MaterialIcon Kind="FormatHeader6" Width="16" Height="16" />
           </Button>
           <Button Classes="icon-btn" Click="OnQuoteClick" ToolTip.Tip="{loc:Tr Editor_Toolbar_Quote_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_Quote_Tooltip}">
@@ -464,10 +534,223 @@
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_Image_Tooltip}">
             <mi:MaterialIcon Kind="ImageOutline" Width="16" Height="16" />
           </Button>
-          <Button Classes="icon-btn" Click="OnTableClick" ToolTip.Tip="{loc:Tr Editor_Toolbar_Table_Tooltip}"
-                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_Table_Tooltip}">
-            <mi:MaterialIcon Kind="Table" Width="16" Height="16" />
-          </Button>
+          <Panel>
+            <Button x:Name="ImageToolsButton"
+                    Classes="icon-btn"
+                    ToolTip.Tip="{loc:Tr Editor_Content_ImageTools}"
+                    AutomationProperties.Name="{loc:Tr Editor_Content_ImageTools}"
+                    Click="OnImageToolsClick">
+              <mi:MaterialIcon Kind="ImageSizeSelectLarge" Width="16" Height="16" />
+            </Button>
+            <Popup x:Name="ImageToolsPopup"
+                    PlacementTarget="{Binding #ImageToolsButton}"
+                    Placement="BottomEdgeAlignedLeft"
+                    VerticalOffset="4"
+                    IsLightDismissEnabled="True"
+                    IsOpen="{Binding ContentTools.IsImageOpen, Mode=TwoWay}"
+                    Opened="OnContentToolsOpening"
+                    controls:PopoverKeyboard.CloseOnEscape="True">
+              <Border Classes="dropdown-popover" Width="350" Padding="16">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="eyebrow"
+                          Text="{loc:Tr Editor_Content_ImageTools, Converter={StaticResource UpperCaseConverter}}" />
+                  <TextBlock Text="{loc:Tr Editor_Content_ImageHint}"
+                          TextWrapping="Wrap"
+                          Classes="muted"
+                          IsVisible="{Binding !ContentTools.HasImage}" />
+                  <StackPanel Spacing="8" IsEnabled="{Binding ContentTools.HasImage}">
+                    <TextBlock Text="{loc:Tr Editor_Content_Alt}" Classes="muted" />
+                    <TextBox x:Name="ImageAltInput"
+                            Text="{Binding ContentTools.ImageAlt, Mode=TwoWay}"
+                            IsEnabled="{Binding ContentTools.CanEditAlt}"
+                            AutomationProperties.Name="{loc:Tr Editor_Content_Alt}" />
+                    <TextBlock Text="{loc:Tr Editor_Content_WikiImage}"
+                            IsVisible="{Binding ContentTools.IsWikiImage}"
+                            TextWrapping="Wrap"
+                            Classes="muted" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                      <TextBlock Text="{loc:Tr Editor_Content_Width}" Classes="muted" />
+                      <TextBlock Grid.Column="1" Text="{loc:Tr Editor_Content_Height}" Classes="muted" />
+                      <NumericUpDown Grid.Row="1"
+                              Value="{Binding ContentTools.ImageWidth}"
+                              Minimum="0"
+                              Maximum="8192"
+                              Increment="10"
+                              FormatString="0"
+                              Margin="0,6,6,0"
+                              AutomationProperties.Name="{loc:Tr Editor_Content_Width}" />
+                      <NumericUpDown Grid.Row="1"
+                              Grid.Column="1"
+                              Value="{Binding ContentTools.ImageHeight}"
+                              IsEnabled="{Binding ContentTools.CanSetHeight}"
+                              Minimum="0"
+                              Maximum="8192"
+                              Increment="10"
+                              FormatString="0"
+                              Margin="6,6,0,0"
+                              AutomationProperties.Name="{loc:Tr Editor_Content_Height}" />
+                    </Grid>
+                    <TextBlock Text="{loc:Tr Editor_Content_SizeHint}" Classes="muted" TextWrapping="Wrap" />
+                    <Button Classes="pill pill-compact"
+                            Command="{Binding ContentTools.ExecuteCommand}"
+                            CommandParameter="{x:Static vm:ContentToolAction.ApplyImage}"
+                            Content="{loc:Tr Editor_Content_ApplyImage, Converter={StaticResource UpperCaseConverter}}" />
+                    <Button Classes="pill pill-compact"
+                            Command="{Binding ContentTools.ExecuteCommand}"
+                            CommandParameter="{x:Static vm:ContentToolAction.OriginalImageSize}"
+                            Content="{loc:Tr Editor_Content_OriginalImageSize, Converter={StaticResource UpperCaseConverter}}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding ContentTools.Status}"
+                          IsVisible="{Binding ContentTools.HasStatus}"
+                          Foreground="{DynamicResource DangerBrush}"
+                          TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Panel>
+          <Panel>
+            <Button x:Name="TableToolsButton"
+                    Classes="icon-btn"
+                    ToolTip.Tip="{loc:Tr Editor_Content_TableTools}"
+                    AutomationProperties.Name="{loc:Tr Editor_Content_TableTools}"
+                    Click="OnTableToolsClick">
+              <mi:MaterialIcon Kind="Table" Width="16" Height="16" />
+            </Button>
+            <Popup x:Name="TableToolsPopup"
+                    PlacementTarget="{Binding #TableToolsButton}"
+                    Placement="BottomEdgeAlignedLeft"
+                    VerticalOffset="4"
+                    IsLightDismissEnabled="True"
+                    IsOpen="{Binding ContentTools.IsTableOpen, Mode=TwoWay}"
+                    Opened="OnContentToolsOpening"
+                    controls:PopoverKeyboard.CloseOnEscape="True">
+              <Border Classes="dropdown-popover" Width="390" Padding="16">
+                <ScrollViewer MaxHeight="520" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="eyebrow"
+                            Text="{loc:Tr Editor_Content_TableTools, Converter={StaticResource UpperCaseConverter}}" />
+                    <StackPanel Spacing="12" IsVisible="{Binding !ContentTools.HasTable}">
+                      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="{loc:Tr Editor_Content_Rows}" Classes="muted" />
+                        <TextBlock Grid.Column="1" Text="{loc:Tr Editor_Content_Columns}" Classes="muted" />
+                        <NumericUpDown Grid.Row="1"
+                                Value="{Binding ContentTools.TableRows}"
+                                Minimum="1"
+                                Maximum="50"
+                                Increment="1"
+                                FormatString="0"
+                                Margin="0,6,6,0"
+                                AutomationProperties.Name="{loc:Tr Editor_Content_Rows}" />
+                        <NumericUpDown Grid.Row="1"
+                                Grid.Column="1"
+                                Value="{Binding ContentTools.TableColumns}"
+                                Minimum="1"
+                                Maximum="20"
+                                Increment="1"
+                                FormatString="0"
+                                Margin="6,6,0,0"
+                                AutomationProperties.Name="{loc:Tr Editor_Content_Columns}" />
+                      </Grid>
+                      <Button Classes="pill pill-compact"
+                              Command="{Binding ContentTools.ExecuteCommand}"
+                              CommandParameter="{x:Static vm:ContentToolAction.InsertTable}"
+                              Content="{loc:Tr Editor_Content_InsertTable, Converter={StaticResource UpperCaseConverter}}" />
+                      <Button Classes="pill pill-compact"
+                              Command="{Binding ContentTools.ExecuteCommand}"
+                              CommandParameter="{x:Static vm:ContentToolAction.ConvertToTable}"
+                              Content="{loc:Tr Editor_Content_ConvertToTable, Converter={StaticResource UpperCaseConverter}}"
+                              IsEnabled="{Binding ContentTools.CanConvertSelection}"
+                              ToolTip.Tip="{loc:Tr Editor_Content_TsvHint}" />
+                      <TextBlock Text="{loc:Tr Editor_Content_TableHint}"
+                              TextWrapping="Wrap"
+                              Classes="muted"
+                              IsVisible="{Binding !ContentTools.HasTable}" />
+                    </StackPanel>
+                    <StackPanel Spacing="8" IsVisible="{Binding ContentTools.HasTable}">
+                      <TextBlock Text="{loc:Tr Editor_Content_RowActions, Converter={StaticResource UpperCaseConverter}}"
+                              Classes="eyebrow" />
+                      <WrapPanel>
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowAbove}"
+                                Content="{loc:Tr Editor_Content_TableRowAbove, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowBelow}"
+                                Content="{loc:Tr Editor_Content_TableRowBelow, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowUp}"
+                                Content="{loc:Tr Editor_Content_TableRowUp, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveRowUp}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowDown}"
+                                Content="{loc:Tr Editor_Content_TableRowDown, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveRowDown}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableDeleteRow}"
+                                Content="{loc:Tr Editor_Content_TableDeleteRow, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanDeleteRow}" />
+                      </WrapPanel>
+                      <TextBlock Text="{loc:Tr Editor_Content_ColumnActions, Converter={StaticResource UpperCaseConverter}}"
+                              Classes="eyebrow" />
+                      <WrapPanel>
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnLeft}"
+                                Content="{loc:Tr Editor_Content_TableColumnLeft, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnRight}"
+                                Content="{loc:Tr Editor_Content_TableColumnRight, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnPrevious}"
+                                Content="{loc:Tr Editor_Content_TableColumnPrevious, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveColumnLeft}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnNext}"
+                                Content="{loc:Tr Editor_Content_TableColumnNext, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveColumnRight}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableDeleteColumn}"
+                                Content="{loc:Tr Editor_Content_TableDeleteColumn, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanDeleteColumn}" />
+                      </WrapPanel>
+                      <TextBlock Text="{loc:Tr Editor_Content_ColumnAlignment, Converter={StaticResource UpperCaseConverter}}"
+                              Classes="eyebrow" />
+                      <WrapPanel>
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableAlignLeft}"
+                                Content="{loc:Tr Editor_Content_TableAlignLeft, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableAlignCenter}"
+                                Content="{loc:Tr Editor_Content_TableAlignCenter, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableAlignRight}"
+                                Content="{loc:Tr Editor_Content_TableAlignRight, Converter={StaticResource UpperCaseConverter}}" />
+                      </WrapPanel>
+                      <Button Classes="pill pill-compact"
+                              Command="{Binding ContentTools.ExecuteCommand}"
+                              CommandParameter="{x:Static vm:ContentToolAction.TableFormat}"
+                              Content="{loc:Tr Editor_Content_TableFormat, Converter={StaticResource UpperCaseConverter}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ContentTools.Status}"
+                            IsVisible="{Binding ContentTools.HasStatus}"
+                            TextWrapping="Wrap"
+                            Foreground="{DynamicResource DangerBrush}" />
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Panel>
         </StackPanel>
       </StackPanel>
       <Rectangle Width="1" Height="18" Fill="{DynamicResource Ink10}" Margin="6,0" />
@@ -496,7 +779,7 @@
           </Button>
         </StackPanel>
       </StackPanel>
-    </StackPanel>
+    </WrapPanel>
 
     <!-- Body -->
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
@@ -509,24 +792,32 @@
                   BorderThickness="0,0,0,1"
                   Padding="12,10"
                   IsVisible="{Binding FindReplace.IsOpen}">
-            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*">
               <TextBox Grid.Row="0" Grid.Column="0" x:Name="FindReplaceSearchTextBox"
                        Classes="search"
                        Text="{Binding FindReplace.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                       PlaceholderText="{loc:Tr Editor_FindReplace_SearchPlaceholder}" />
+                       AutomationProperties.Name="{loc:Tr Editor_FindReplace_SearchPlaceholder}"
+                       KeyDown="OnFindPanelKeyDown" PlaceholderText="{loc:Tr Editor_FindReplace_SearchPlaceholder}" />
               <TextBox Grid.Row="1" Grid.Column="0"
                        Classes="search"
                        Text="{Binding FindReplace.ReplaceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                       PlaceholderText="{loc:Tr Editor_FindReplace_ReplacePlaceholder}"
+                       AutomationProperties.Name="{loc:Tr Editor_FindReplace_ReplacePlaceholder}"
+                       IsEnabled="{Binding !IsEditorReadOnly}"
+                       KeyDown="OnFindPanelKeyDown" PlaceholderText="{loc:Tr Editor_FindReplace_ReplacePlaceholder}"
                        IsVisible="{Binding FindReplace.IsReplaceMode}"
                        Margin="0,8,0,0" />
 
-              <StackPanel Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
-                          Orientation="Horizontal" Spacing="6" Margin="12,0,0,0"
+              <WrapPanel Grid.Row="2"
+                          Orientation="Horizontal" Margin="0,8,0,0"
                           VerticalAlignment="Center">
                 <ToggleButton Classes="tag-chip"
                               IsChecked="{Binding FindReplace.MatchCase}"
-                              Content="Aa" />
+                              Content="Aa" ToolTip.Tip="{loc:Tr Editor_FindReplace_MatchCase}"
+                              AutomationProperties.Name="{loc:Tr Editor_FindReplace_MatchCase}" />
+                <ToggleButton Classes="tag-chip" IsChecked="{Binding FindReplace.WholeWord}" Content="{loc:Tr Editor_FindReplace_WholeWord}"
+                              ToolTip.Tip="{loc:Tr Editor_FindReplace_WholeWord}" AutomationProperties.Name="{loc:Tr Editor_FindReplace_WholeWord}" />
+                <ToggleButton Classes="tag-chip" IsChecked="{Binding FindReplace.UseRegex}" Content=".*"
+                              ToolTip.Tip="{loc:Tr Editor_FindReplace_Regex}" AutomationProperties.Name="{loc:Tr Editor_FindReplace_Regex}" />
                 <Button Classes="icon-btn" Command="{Binding FindReplace.FindPreviousCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_PreviousTooltip}"
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_PreviousTooltip}">
                   <mi:MaterialIcon Kind="ChevronUp" Width="16" Height="16" />
@@ -535,12 +826,12 @@
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_NextTooltip}">
                   <mi:MaterialIcon Kind="ChevronDown" Width="16" Height="16" />
                 </Button>
-                <Button Classes="icon-btn" Command="{Binding FindReplace.ReplaceCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceTooltip}"
+                <Button Classes="icon-btn" IsEnabled="{Binding !IsEditorReadOnly}" Command="{Binding FindReplace.ReplaceCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceTooltip}"
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_ReplaceTooltip}"
                         IsVisible="{Binding FindReplace.IsReplaceMode}">
                   <mi:MaterialIcon Kind="PencilOutline" Width="16" Height="16" />
                 </Button>
-                <Button Classes="icon-btn" Command="{Binding FindReplace.ReplaceAllCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceAllTooltip}"
+                <Button Classes="icon-btn" IsEnabled="{Binding !IsEditorReadOnly}" Command="{Binding FindReplace.ReplaceAllCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceAllTooltip}"
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_ReplaceAllTooltip}"
                         IsVisible="{Binding FindReplace.IsReplaceMode}">
                   <mi:MaterialIcon Kind="Autorenew" Width="16" Height="16" />
@@ -549,13 +840,13 @@
                         AutomationProperties.Name="{loc:Tr Common_Close}">
                   <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
                 </Button>
-              </StackPanel>
+              </WrapPanel>
 
-              <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2"
+              <TextBlock Grid.Row="3" TextWrapping="Wrap"
                          Text="{Binding FindReplace.StatusLabel}"
                          Classes="faint" FontSize="10.5"
-                         VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                         Margin="12,8,0,0" />
+                         VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                         Margin="0,8,0,0" />
             </Grid>
           </Border>
 
@@ -580,7 +871,8 @@
                    code block's box is painted that far outside the text column on each side, into the left
                    and right padding, so the code text inside it clears the border on every
                    row - see EditorView.axaml.cs's UpdateCodeBlockBleed(). -->
-              <ae:TextEditor x:Name="Editor"
+              <ae:TextEditor x:Name="Editor" IsReadOnly="{Binding IsEditorReadOnly}"
+                             AutomationProperties.Name="{loc:Tr Settings_EditDocs_Title}"
                              Background="Transparent"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              FontSize="14.5"
@@ -1153,6 +1445,9 @@
             </Button>
             <Button Grid.Column="3" Classes="pill-primary" Command="{Binding KeepMineCommand}">
               <TextBlock Text="{loc:Tr Editor_External_Conflict_KeepMine, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Classes="pill" Command="{Binding SaveMineAsCopyCommand}">
+              <TextBlock Text="{loc:Tr Editor_External_Conflict_SaveCopy}" />
             </Button>
           </Grid>
         </Grid>

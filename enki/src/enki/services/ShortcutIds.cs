@@ -34,6 +34,8 @@ public static class ShortcutIds
     public const string NotesDailyPreviousDay = "notes.dailyPreviousDay";
     public const string NotesDailyNextDay = "notes.dailyNextDay";
 
+    public const string EditorSave = "editor.save";
+    public const string EditorUnderline = "editor.underline";
     public const string EditorBold = "editor.bold";
     public const string EditorItalic = "editor.italic";
     public const string EditorInsertLink = "editor.insertLink";

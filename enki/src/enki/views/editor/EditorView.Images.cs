@@ -79,6 +79,9 @@ public partial class EditorView
     /// es exactamente lo que hacía antes de esta función.</summary>
     private async Task PasteAsync()
     {
+        if (_disposed || Editor.IsReadOnly) return;
+        var originalDocument = Editor.Document;
+        var originalVm = _boundVm;
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is not null)
         {
@@ -106,7 +109,8 @@ public partial class EditorView
             }
         }
 
-        Editor.Paste();
+        if (!_disposed && !Editor.IsReadOnly && ReferenceEquals(originalDocument, Editor.Document)
+            && ReferenceEquals(originalVm, _boundVm)) Editor.Paste();
     }
 
     /// <summary>Devuelve si el pegado se ha resuelto convirtiendo la selección en un enlace Markdown —
@@ -114,10 +118,16 @@ public partial class EditorView
     /// <see cref="Markdown.MarkdownEditing.LinkFromPaste"/>.</summary>
     private async Task<bool> TryPasteLinkAsync(IClipboard clipboard)
     {
-        if (Editor.SelectionLength == 0) return false;
+        if (Editor.IsReadOnly || Editor.SelectionLength == 0) return false;
+        var document = Editor.Document;
+        var vm = _boundVm;
+        var start = Editor.SelectionStart;
+        var length = Editor.SelectionLength;
         using var data = await clipboard.TryGetDataAsync();
         if (data is null || !data.Contains(DataFormat.Text)) return false;
         var text = await data.TryGetTextAsync();
+        if (_disposed || Editor.IsReadOnly || !ReferenceEquals(document, Editor.Document) || !ReferenceEquals(vm, _boundVm)
+            || start != Editor.SelectionStart || length != Editor.SelectionLength) return true;
         return text is not null && TryPasteAsLink(text);
     }
 
@@ -136,7 +146,7 @@ public partial class EditorView
         if (data is null) return false;
 
         var files = await data.TryGetFilesAsync();
-        if (!ReferenceEquals(DataContext, originalVm) || !ReferenceEquals(Editor.Document, originalDocument)) return true;
+        if (_disposed || Editor.IsReadOnly || !ReferenceEquals(DataContext, originalVm) || !ReferenceEquals(Editor.Document, originalDocument)) return true;
         if (files is { Length: > 0 })
         {
             var paths = LocalAttachmentPaths(files);
@@ -151,7 +161,7 @@ public partial class EditorView
 
         var bitmap = await data.TryGetBitmapAsync();
         if (bitmap is null) return false;
-        if (!ReferenceEquals(DataContext, originalVm) || !ReferenceEquals(Editor.Document, originalDocument)) return true;
+        if (_disposed || Editor.IsReadOnly || !ReferenceEquals(DataContext, originalVm) || !ReferenceEquals(Editor.Document, originalDocument)) return true;
 
         if (DataContext is not EditorViewModel vm) return false;
 
@@ -168,14 +178,14 @@ public partial class EditorView
 
     private void OnEditorDragOver(object? sender, DragEventArgs e)
     {
-        if (!CarriesAttachments(e)) return;
+        if (_disposed || Editor.IsReadOnly || !CarriesAttachments(e)) return;
         e.DragEffects = DragDropEffects.Copy;
         e.Handled = true;
     }
 
     private void OnEditorDrop(object? sender, DragEventArgs e)
     {
-        if (!CarriesAttachments(e)) return;
+        if (_disposed || Editor.IsReadOnly || !CarriesAttachments(e)) return;
         e.Handled = true;
 
         var files = e.DataTransfer.TryGetFiles();
@@ -268,14 +278,14 @@ public partial class EditorView
     private async Task PickAndInsertAttachmentsAsync(int offset)
     {
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
-        if (storage is null || DataContext is not EditorViewModel vm) return;
+        if (_disposed || Editor.IsReadOnly || storage is null || DataContext is not EditorViewModel vm) return;
         var document = Editor.Document;
         var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = LocalizationService.Instance["Editor_Attachments_Add"],
             AllowMultiple = true
         });
-        if (!ReferenceEquals(DataContext, vm) || !ReferenceEquals(Editor.Document, document)) return;
+        if (_disposed || Editor.IsReadOnly || vm.IsClosed || !ReferenceEquals(DataContext, vm) || !ReferenceEquals(Editor.Document, document)) return;
         InsertAttachmentReferences(AttachFiles(LocalAttachmentPaths(files)), Math.Clamp(offset, 0, document.TextLength));
         if (vm.IsAttachmentsOpen) vm.RefreshAttachments();
     }

@@ -71,7 +71,11 @@ public sealed partial class EditorViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isDirty;
 
-    partial void OnIsDirtyChanged(bool value) => OnPropertyChanged(nameof(ShowSavedIcon));
+    partial void OnIsDirtyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowSavedIcon));
+        OnPropertyChanged(nameof(ShowPendingIcon));
+    }
 
     [ObservableProperty]
     private string _saveStatus = LocalizationService.Instance["Editor_SaveStatus_Saved"];
@@ -79,7 +83,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// <summary>Backs the save indicator's icon ("indicador de guardado prominente + timestamp") — a
     /// checkmark once <see cref="SaveStatus"/>
     /// carries a real timestamp, a plain dot while <see cref="IsDirty"/> is true.</summary>
-    public bool ShowSavedIcon => !IsDirty;
+    public bool ShowSavedIcon => !IsDirty && !HasSaveError;
 
     [ObservableProperty]
     private string _tagsInput = string.Empty;
@@ -404,6 +408,8 @@ public sealed partial class EditorViewModel : ViewModelBase
         TrackForExternalChanges();
         _lastSavedUtc = note.ModifiedUtc;
         _saveStatus = FormatSaveStatus(_lastSavedUtc);
+        // Una nota que no está en UTF-8 ni UTF-16 se abre en solo lectura: guardarla cambiaría sus bytes.
+        _isEncodingProtected = vaultService.GetNoteEncoding(note.FullPath) == NoteTextEncoding.Legacy;
 
         Outline = new EditorOutlineViewModel(Document);
         Backlinks = new EditorBacklinksViewModel(note, vaultService, onOpenNote ?? (_ => { }), AppendWikiLink, notificationService);
@@ -510,6 +516,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// autoguardado, el historial y los conflictos externos siguen el camino de cualquier otra edición.</summary>
     private void AppendWikiLink(string linkName)
     {
+        if (IsClosed || IsEditorReadOnly) return;
         var text = Document.Text;
         var separator = text.Length == 0 || text.EndsWith("\n\n", StringComparison.Ordinal) ? string.Empty
             : text.EndsWith('\n') ? "\n" : "\n\n";
@@ -531,12 +538,15 @@ public sealed partial class EditorViewModel : ViewModelBase
         ?? _vaultService.GetAllNotesRecursive(_vaultService.VaultPath)
             .Select(n => new NotePickerItemViewModel(n, LocalizationService.Instance["Kanban_NotePicker_VaultWorkspaceLabel"]));
 
+    public EditorContentToolsViewModel ContentTools { get; } = new();
+
     public void OnTextChanged(string currentText)
     {
+        if (IsClosed) return;
         var dirty = currentText != _lastSavedContent;
         IsDirty = dirty;
-        SaveStatus = dirty ? LocalizationService.Instance["Editor_SaveStatus_Unsaved"] : LocalizationService.Instance["Editor_SaveStatus_Saved"];
         _pendingText = currentText;
+        UpdateSaveStatus();
 
         // Backlinks.Refresh rescans the vault, so it rides the same 600ms debounce as autosave instead of
         // running on every keystroke (docs/analisis-proyecto/roadmap.md, Fase 6, análisis §3) — see the
@@ -545,7 +555,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         // Con un conflicto externo sin resolver el autoguardado de esta nota está en pausa: seguir
         // escribiendo es legítimo (el buffer es del usuario), escribirlo a disco por su cuenta no lo es
         // hasta que decida qué versión gana. Ver EditorViewModel.ExternalChanges.cs.
-        if (dirty && !IsAutosavePaused) _saveTimer.Start();
+        if (dirty && !IsAutosavePaused && !IsEncodingProtected) _saveTimer.Start();
     }
 
     /// <summary>Writes immediately, skipping the debounce — called when a change must not be left
@@ -569,8 +579,13 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// pestaña siguiera abierta.</summary>
     public bool Close()
     {
+        if (IsClosed) return true;
         if (!TryPrepareClose()) return false;
+        IsClosed = true;
         _saveTimer.Stop();
+        FindReplace.Dispose();
+        Outline.Dispose();
+        Stats.Dispose();
         CloseAttachments();
         UnsubscribeFromExternalChanges();
         _changeWatcher?.Untrack(Note.FullPath);
@@ -582,7 +597,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     public bool TryPrepareClose()
     {
         FlushPendingSave();
-        return !IsDirty || (IsAutosavePaused && PreserveUnsavedTextOnClose());
+        return !IsDirty || ((IsAutosavePaused || IsEncodingProtected) && PreserveUnsavedTextOnClose());
     }
 
     /// <summary>Writes <paramref name="currentText"/> to disk. On an I/O failure (disco lleno, vault
@@ -593,6 +608,16 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// is restarted so the next automatic tick retries on its own, without requiring another keystroke.</summary>
     public void Save(string currentText)
     {
+        if (IsClosed) return;
+        if (currentText == _lastSavedContent)
+        {
+            IsDirty = false;
+            _pendingText = null;
+            _saveTimer.Stop();
+            ClearSaveFailure();
+            UpdateSaveStatus();
+            return;
+        }
         _pendingText = currentText;
         IsDirty = currentText != _lastSavedContent;
         // Check-before-write, same criterion as FilesViewModel.IsSelectedSessionLocked (docs/version-alfa-3/
@@ -606,6 +631,14 @@ public sealed partial class EditorViewModel : ViewModelBase
             // Hay un conflicto externo esperando decisión: se conserva el texto pendiente y no se toca el
             // disco. El guardado se reanuda solo cuando el usuario resuelve el diálogo.
             _pendingText = currentText;
+            return;
+        }
+
+        // Codificación heredada: el archivo no se reescribe. El texto se conserva pendiente y, si la
+        // pestaña se cierra con cambios, va al historial (TryPrepareClose).
+        if (IsEncodingProtected)
+        {
+            _saveTimer.Stop();
             return;
         }
 
@@ -636,9 +669,10 @@ public sealed partial class EditorViewModel : ViewModelBase
 
         _lastSavedContent = currentText;
         IsDirty = false;
+        ClearSaveFailure();
         RefreshProperties();
         _lastSavedUtc = DateTime.UtcNow;
-        SaveStatus = FormatSaveStatus(_lastSavedUtc);
+        UpdateSaveStatus();
         _onChanged();
     }
 
@@ -655,8 +689,9 @@ public sealed partial class EditorViewModel : ViewModelBase
         Document.Text = content;
         _lastSavedContent = content;
         IsDirty = false;
+        ClearSaveFailure();
         _lastSavedUtc = DateTime.UtcNow;
-        SaveStatus = FormatSaveStatus(_lastSavedUtc);
+        UpdateSaveStatus();
 
         Note = _vaultService.GetNote(Note.FullPath) ?? Note;
         // El contenido de disco es otro: la huella anterior ya no sirve como referencia de "esto lo
@@ -698,15 +733,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// retries on its own, without requiring another keystroke.</summary>
     private void HandleSaveFailure(Exception ex, string currentText)
     {
-        LogService.Error($"No se pudo guardar la nota '{Note.FullPath}'", ex);
-        _notificationService?.PushLocalized(
-            LocalizedTextFormatter.Format("Notification_NoteSaveFailed_Title"),
-            LocalizedTextFormatter.Format("Notification_NoteSaveFailed_Message", Title, VaultFailureReasons.DescribeLocalized(ex)),
-            NotificationSeverity.Error);
-
         _pendingText = currentText;
-        _saveTimer.Stop();
-        _saveTimer.Start();
+        RegisterSaveFailure(ex);
     }
 
     /// <summary>Maps an I/O failure to a translated, user-facing reason — shared by <see cref="Save"/> and
@@ -719,9 +747,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// (<see cref="IsDirty"/>/<see cref="_lastSavedUtc"/>) en vez de perder el timestamp mostrado.</summary>
     public void RefreshLocalizedLabels()
     {
-        SaveStatus = IsDirty
-            ? LocalizationService.Instance["Editor_SaveStatus_Unsaved"]
-            : FormatSaveStatus(_lastSavedUtc);
+        UpdateSaveStatus();
+        OnPropertyChanged(nameof(SaveStatusTooltip));
         Stats.RefreshLocalizedLabels();
         FindReplace.RefreshLocalizedLabels();
         History.RefreshLocalizedLabels();
@@ -742,8 +769,10 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// Si el usuario no cambió nada, se omite la escritura.</summary>
     public void ApplyTagsInput()
     {
+        if (IsClosed || IsEditorReadOnly || IsAutosavePaused) return;
         _saveTimer.Stop();
         if (IsDirty && _pendingText is { } pending) Save(pending);
+        if (IsDirty) return;
         _pendingText = null;
 
         var parsed = TagsInput
@@ -754,10 +783,19 @@ public sealed partial class EditorViewModel : ViewModelBase
 
         if (Note.Tags.SequenceEqual(parsed, StringComparer.Ordinal)) return;
 
-        var newContent = NoteTagHelper.SetTags(Document.Text, parsed);
-        Document.Text = newContent;
-        Note.Tags = parsed;
-        Save(Document.Text);
+        try
+        {
+            var newContent = NoteTagHelper.SetTags(Document.Text, parsed);
+            using (Document.RunUpdate()) Document.Replace(0, Document.TextLength, newContent);
+            Note.Tags = parsed;
+            Save(Document.Text);
+        }
+        catch (FormatException)
+        {
+            _notificationService?.PushLocalized(
+                LocalizedTextFormatter.Format("Notification_NoteSaveFailed_Title"),
+                LocalizedTextFormatter.Format("Editor_Properties_InvalidYaml"), NotificationSeverity.Warning);
+        }
     }
 
     partial void OnTitleChanged(string value)

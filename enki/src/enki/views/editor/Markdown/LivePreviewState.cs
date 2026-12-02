@@ -14,6 +14,8 @@ public sealed class LivePreviewState
 {
     private static readonly List<(int Start, int End)> Empty = new();
 
+    public bool IsSourceMode { get; set; }
+    public bool IsReadingMode { get; set; }
     public int CaretOffset { get; set; }
     /// <summary>Justificación visual suave; el propietario redibuja al cambiar esta preferencia.</summary>
     public bool JustifyParagraphs { get; set; } = true;
@@ -87,8 +89,7 @@ public sealed class LivePreviewState
     /// no highlight. Set by the view whenever the panel is open and its search text/match-case changes, so
     /// <see cref="MarkdownBackgroundRenderer"/> can shade every match, not just the one the native text
     /// selection already marks as "current" (análisis §4.2, Fase 8).</summary>
-    public string? SearchHighlightText { get; set; }
-    public bool SearchHighlightMatchCase { get; set; }
+    public IReadOnlyList<enki.Services.TextMatch> SearchMatches { get; set; } = [];
 
     /// <summary>Qué líneas forman parte de un aviso y de cuál — repuesto en cada reescaneo del documento,
     /// igual que <see cref="Fences"/>, porque tampoco se puede contestar línea a línea (ver
@@ -124,14 +125,16 @@ public sealed class LivePreviewState
 
     /// <summary>En imágenes, el extremo final queda fuera del contenido editable: permite mantener
     /// la vista previa al insertar al final de la nota sin necesitar otra línea.</summary>
-    public bool IsSpanActive(MdSpan span) => span.Kind == MdSpanKind.Image
+    public bool IsSpanActive(MdSpan span) => !IsReadingMode && (span.Kind == MdSpanKind.Image
         ? (CaretOffset >= span.Start && CaretOffset < span.End)
           || Selections.Any(selection => selection.Start < span.End && selection.End > span.Start)
-        : Intersects(span.Start, span.End);
+        : Intersects(span.Start, span.End));
 
     /// <summary>Whether the caret sits inside [start,end] or any selection overlaps [start,end).</summary>
     public bool Intersects(int start, int end)
     {
+        if (IsSourceMode) return true;
+        if (IsReadingMode) return false;
         if (CaretOffset >= start && CaretOffset <= end) return true;
         foreach (var (s, e) in Selections)
         {

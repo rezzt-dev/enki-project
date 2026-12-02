@@ -43,7 +43,7 @@ public static class NoteExportRenderer
 
         var sb = new StringBuilder(body.Length + 4096);
         sb.Append("<!doctype html>\n<html lang=\"").Append(LocalizationService.Instance.CurrentCulture.Name)
-            .Append("\">\n<head>\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n<meta name=\"generator\" content=\"Enki\"/>\n<title>")
+            .Append("\">\n<head>\n<meta charset=\"utf-8\"/>\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'\"/>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n<meta name=\"generator\" content=\"Enki\"/>\n<title>")
             .Append(title).Append("</title>\n<style>\n").Append(Stylesheet).Append("\n</style>\n</head>\n<body>\n<main class=\"page\">\n<header class=\"doc\">\n<h1 class=\"doc-title\">")
             .Append(title).Append("</h1>\n");
 
@@ -507,6 +507,12 @@ public static class NoteExportRenderer
             return;
         }
 
+        // El HTML compartido no carga recursos remotos al abrirse; se requiere un clic consciente.
+        if (Uri.TryCreate(url, UriKind.Absolute, out var remote) && remote.Scheme is "http" or "https")
+        {
+            AppendLink(sb, span, alt);
+            return;
+        }
         var src = TryEmbedLocalImage(url, noteDirectory, vaultRootPath) ?? url;
         sb.Append("<img src=\"").Append(WebUtility.HtmlEncode(src)).Append("\" alt=\"")
             .Append(WebUtility.HtmlEncode(EscapeSequenceRegex.Replace(alt, "$1"))).Append('"');
@@ -560,7 +566,9 @@ public static class NoteExportRenderer
         {
             var info = new FileInfo(path);
             if (!info.Exists || info.Length > MaxEmbeddedImageBytes) return null;
-            return $"data:{mime};base64,{Convert.ToBase64String(File.ReadAllBytes(path))}";
+            var bytes = File.ReadAllBytes(path);
+            if (mime == "image/svg+xml") bytes = SvgSafety.Validate(bytes);
+            return $"data:{mime};base64,{Convert.ToBase64String(bytes)}";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

@@ -63,7 +63,7 @@ public class EditorViewZenModeUiTests : IDisposable
 
         var editor = viewModel.ActiveEditor!;
         var editorHeader = view.GetVisualDescendants().OfType<Grid>().First(g => g.Name == "EditorHeader");
-        var formattingToolbar = view.GetVisualDescendants().OfType<StackPanel>().First(s => s.Name == "FormattingToolbar");
+        var formattingToolbar = view.GetVisualDescendants().OfType<Panel>().First(s => s.Name == "FormattingToolbar");
         var sidePanelHost = view.GetVisualDescendants().OfType<Grid>().First(g => g.Name == "SidePanelHost");
         var tabStrip = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "TabStripBar");
 

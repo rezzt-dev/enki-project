@@ -15,6 +15,8 @@ namespace enki.Services;
 
 public sealed partial class VaultService
 {
+    private readonly object _noteWriteLock = new();
+
     /// <summary>Filename of a session's manifest, duplicated from <see cref="SessionService"/>'s own
     /// constant — <see cref="ResolveEncryptedSessionRoot"/> reads it directly instead of going through
     /// <see cref="SessionService"/>, which itself depends on <see cref="VaultService"/> and would create a
@@ -1041,7 +1043,7 @@ public sealed partial class VaultService
         var encryptedRoot = ResolveEncryptedSessionRoot(path);
         if (encryptedRoot is null)
         {
-            try { return File.ReadAllText(path); }
+            try { return NoteTextCodec.Decode(File.ReadAllBytes(path)).Text; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 LogService.Warning($"No se pudo leer la nota '{path}'", ex);
@@ -1059,7 +1061,7 @@ public sealed partial class VaultService
 
         try
         {
-            return Encoding.UTF8.GetString(_encryptionService.Decrypt(encryptedRoot, raw));
+            return NoteTextCodec.Decode(_encryptionService.Decrypt(encryptedRoot, raw)).Text;
         }
         catch (CryptographicException ex)
         {
@@ -1153,10 +1155,52 @@ public sealed partial class VaultService
     /// in silence.</summary>
     public void WriteContent(NoteFile note, string content)
     {
+        lock (_noteWriteLock) WriteContentCore(note, content);
+    }
+
+    private NoteDiskStamp WriteContentCore(NoteFile note, string content, Action? beforeCommit = null)
+    {
         EnsureVaultAvailable();
+        // Antes que el historial: una nota en una codificación que no se puede reescribir sin pérdida no
+        // debe dejar ni siquiera una instantánea a medias de un guardado que no va a ocurrir.
+        var bytes = NoteTextCodec.Encode(content, GetStoredEncoding(note.FullPath), note.FullPath);
         CaptureAutosaveSnapshotBeforeWrite(note);
-        WriteFileAtomic(note.FullPath, content);
+        var stamp = WriteFileAtomic(note.FullPath, bytes, beforeCommit);
         CacheAfterWrite(note.FullPath, content);
+        return stamp;
+    }
+
+    /// <summary>Codificación con la que está guardada la nota de <paramref name="fullPath"/>: la que se
+    /// conservará al volver a escribirla. Una nota que aún no existe nace en UTF-8 sin BOM. El editor la
+    /// consulta al abrir una pestaña para abrir en solo lectura lo que no podría guardar sin pérdida.</summary>
+    public NoteTextEncoding GetNoteEncoding(string fullPath)
+    {
+        try
+        {
+            return GetStoredEncoding(fullPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
+        {
+            LogService.Warning($"No se pudo comprobar la codificación de '{fullPath}'", ex);
+            return NoteTextEncoding.Utf8;
+        }
+    }
+
+    /// <summary>Lee los bytes en claro de la nota —descifrados si vive en una sesión protegida, porque una
+    /// nota importada a una sesión cifra los bytes originales con su BOM— y detecta su codificación. Los
+    /// fallos de lectura se propagan: en el camino de escritura, «no sé qué hay en disco» no autoriza a
+    /// sobrescribirlo con otra codificación.</summary>
+    private NoteTextEncoding GetStoredEncoding(string fullPath)
+    {
+        if (!File.Exists(fullPath)) return NoteTextEncoding.Utf8;
+        var raw = File.ReadAllBytes(fullPath);
+        var encryptedRoot = ResolveEncryptedSessionRoot(fullPath);
+        if (encryptedRoot is null) return NoteTextCodec.Detect(raw);
+        try { return NoteTextCodec.Detect(_encryptionService.Decrypt(encryptedRoot, raw)); }
+        catch (CryptographicException ex)
+        {
+            throw new IOException($"No se pudo descifrar la nota '{fullPath}'; no se sobrescribe.", ex);
+        }
     }
 
     /// <summary>Snapshots whatever <paramref name="note"/> holds on disk right now — the content this write
@@ -1200,7 +1244,8 @@ public sealed partial class VaultService
         }
 
         var content = initialContent ?? $"# {desiredTitle}\n\n";
-        WriteFileAtomic(path, content);
+        // El renombrado atómico falla si otro proceso ocupa el nombre entre la comprobación y el commit.
+        WriteFileAtomic(path, Encoding.UTF8.GetBytes(content), overwrite: false);
         return CacheAfterWrite(path, content);
     }
 
@@ -1243,7 +1288,7 @@ public sealed partial class VaultService
     /// atomic move and the same "encrypt first if this path falls under a protected session" rule, for
     /// content that isn't text (hoy, las imágenes que <see cref="NoteImageService"/> guarda como adjunto
     /// de una nota).</summary>
-    private void WriteFileAtomic(string path, byte[] plaintext)
+    private NoteDiskStamp WriteFileAtomic(string path, byte[] plaintext, Action? beforeCommit = null, bool overwrite = true)
     {
         var encryptedRoot = ResolveEncryptedSessionRoot(path);
         var bytes = encryptedRoot is null
@@ -1252,13 +1297,16 @@ public sealed partial class VaultService
 
         try
         {
-            DurableFile.WriteAllBytesAtomic(path, bytes);
+            DurableFile.WriteAllBytesAtomic(path, bytes, beforeCommit: beforeCommit, overwrite: overwrite);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LogService.Error($"No se pudo escribir el archivo '{path}'", ex);
             throw;
         }
+        // El hash corresponde a nuestros bytes, incluso si un proceso externo escribe justo después.
+        return new NoteDiskStamp(File.GetLastWriteTimeUtc(path), bytes.LongLength,
+            Convert.ToHexString(SHA256.HashData(bytes)));
     }
 
     public NoteFile ImportFile(string sourcePath, string? folderPath = null)

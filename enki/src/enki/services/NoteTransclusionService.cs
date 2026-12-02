@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using enki.Models;
+using enki.Views.Editor.Markdown;
 
 namespace enki.Services;
 
@@ -105,9 +106,11 @@ public sealed class NoteTransclusionService
     internal static bool TryExtractSection(string markdown, string requestedHeading, out string section)
     {
         var lines = NormalizeLines(markdown);
+        var fences = MarkdownLineParser.ComputeFences(markdown);
         var wanted = NormalizeAnchor(requestedHeading);
         for (var i = 0; i < lines.Length; i++)
         {
+            if (fences.TryGetValue(i + 1, out var fence) && fence.IsCode) continue;
             Match match;
             try { match = HeadingRegex.Match(lines[i]); }
             catch (RegexMatchTimeoutException) { break; }
@@ -117,6 +120,7 @@ public sealed class NoteTransclusionService
             var end = i + 1;
             while (end < lines.Length)
             {
+                if (fences.TryGetValue(end + 1, out var nestedFence) && nestedFence.IsCode) { end++; continue; }
                 Match next;
                 try { next = HeadingRegex.Match(lines[end]); }
                 catch (RegexMatchTimeoutException) { next = Match.Empty; }
@@ -135,8 +139,10 @@ public sealed class NoteTransclusionService
     internal static bool TryExtractBlock(string markdown, string requestedBlockId, out string block)
     {
         var lines = NormalizeLines(markdown);
+        var fences = MarkdownLineParser.ComputeFences(markdown);
         for (var i = 0; i < lines.Length; i++)
         {
+            if (fences.TryGetValue(i + 1, out var fence) && fence.IsCode) continue;
             Match match;
             try { match = BlockIdRegex.Match(lines[i]); }
             catch (RegexMatchTimeoutException) { break; }

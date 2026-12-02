@@ -9,7 +9,7 @@ using enki.Services;
 
 namespace enki.ViewModels;
 
-public sealed partial class EditorStatsViewModel : ObservableObject
+public sealed partial class EditorStatsViewModel : ObservableObject, IDisposable
 {
     private readonly TextDocument _document;
     private readonly string _fullPath;
@@ -61,12 +61,7 @@ public sealed partial class EditorStatsViewModel : ObservableObject
             _refreshTimer.Stop();
             Refresh();
         };
-        document.TextChanged += (_, _) =>
-        {
-            _refreshTimer.Stop();
-            _refreshTimer.Start();
-        };
-
+        document.TextChanged += OnDocumentTextChanged;
         Refresh();
     }
 
@@ -77,6 +72,19 @@ public sealed partial class EditorStatsViewModel : ObservableObject
         OnPropertyChanged(nameof(ReadingTimeLabel));
         OnPropertyChanged(nameof(CreatedLabel));
         OnPropertyChanged(nameof(ModifiedLabel));
+    }
+
+    private void OnDocumentTextChanged(object? sender, EventArgs e)
+    {
+        _refreshTimer.Stop();
+        _refreshTimer.Start();
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer.Stop();
+        _document.TextChanged -= OnDocumentTextChanged;
+        GC.SuppressFinalize(this);
     }
 
     public void Refresh()

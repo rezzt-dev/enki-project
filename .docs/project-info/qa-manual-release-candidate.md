@@ -1,7 +1,7 @@
 # QA manual de release candidate
 
 > **Estado**: checklist activa. Cubre el punto 1.3 de
-> [`roadmap-publicacion-y-mejora-continua.md`](../roadmap-publicacion-y-mejora-continua.md) — "qa manual
+> `roadmap-publicacion-y-mejora-continua.md` (referencia histórica, documento ya no presente) — "qa manual
 > documentada". No es un documento aspiracional: los cuatro bloques de verificación (lector de pantalla,
 > wikilinks/enlaces rotos, reconexión de Polar Realtime, selector de recurrencia) son exactamente las
 > cuatro notas **"Verificación manual pendiente"** que quedaron abiertas al cerrar las Fases 5, 7, 9 y 10
@@ -631,3 +631,29 @@ dos proveedores (uno por CLI y Gemini u Ollama).
 - [ ] Activar solo lectura, apagar la IA y cambiar de vault durante una respuesta: no se aplican llamadas
   pendientes sobre el nuevo estado; la actividad realizada se conserva en el historial.
 - [ ] Revisar el selector, las acciones y las confirmaciones con teclado, lector de pantalla y ambos temas.
+
+## Editor: integridad y modos (ampliación de diciembre de 2026)
+
+Ejecutar sobre un vault desechable. Registrar sistema, backend gráfico, escala e idioma. Referencia:
+[auditoría y límites](editor-auditoria-integridad.md).
+
+- [ ] Abrir notas UTF-8 con/sin BOM, UTF-16 y UTF-32 con BOM en ambos órdenes; alternar fuente/lectura,
+  guardar sin editar y cerrar. Comparar hash y fecha con las copias originales. Editar y verificar codificación.
+- [ ] Abrir una nota heredada y una Unicode mal formada: se ven protegidas; ni formato, ni propiedades,
+  ni sustituciones, ni pegado pueden modificar sus bytes.
+- [ ] En una nota con YAML comentado, listas, claves desconocidas y cuerpo CRLF/LF mixto, editar una
+  etiqueta o propiedad y comprobar que el resto conserva exactamente sus saltos y sangría.
+- [ ] Forzar falta de permisos, volumen desconectado y disco lleno: comprobar error visible, texto
+  pendiente, reintento sin avisos repetidos y cierre bloqueado hasta conservar el trabajo.
+- [ ] Editar desde otro proceso manteniendo la fecha; probar recarga, comparación, copia y cambios
+  externos adicionales mientras el diálogo está abierto. Repetir con un sincronizador real.
+- [ ] Reordenar, abrir, cerrar y restaurar muchas pestañas, incluidas tablas y fórmulas, en X11/Wayland,
+  Windows y macOS. Comprobar selección, desplazamiento y deshacer, también al cambiar de disposición.
+- [ ] Usar H1–H6, listas anidadas, búsqueda regex, sustituciones, deshacer/rehacer y los nuevos comandos
+  con teclado, lector de pantalla y composición IME real.
+- [ ] Revisar tema claro, oscuro y personalizado, ventanas estrechas y escala 100/150/200 %; comprobar
+  que buscador, barra y acciones mantienen foco, contraste y acceso por teclado.
+- [ ] Con imágenes remotas desactivadas, abrir notas y HTML exportado sin solicitudes automáticas.
+  Intentar SVG con DTD, imagen externa, script y CSS remoto: mostrar alternativa segura sin ejecutar ni descargar.
+- [ ] Revisar por separado HTML, PDF, PNG e impresión con tablas largas, Unicode, adjuntos cifrados,
+  fórmulas, diagramas y transclusiones. Anotar diferencias; no dar por hecho que todos exportan lo mismo.

@@ -59,7 +59,7 @@ PNG transparente. No hay navegador, ni proceso externo, ni archivo temporal. Es 
 estado: el llamador decide caché y tiempo límite, porque los dos dependen del ciclo de vida de la vista.
 Tope defensivo de 8.192 caracteres por expresión.
 
-**Diagramas — Mermaid (`MarkdownMermaidCache`).** Mermaid es JavaScript y no tiene equivalente en .NET, así
+**Diagramas — Mermaid (`MarkdownMermaidCache`).** La integración existente de Mermaid usa JavaScript, así
 que se empaqueta el bundle (`assets/js/mermaid.min.js`, MIT, licencia junto al archivo) y lo ejecuta un
 `NativeWebView` **oculto de 1×1 px**, uno por editor, que nunca navega fuera del documento que se le
 inyecta ni recibe entrada. El documento anfitrión se arma una sola vez por proceso: el bundle pesa varios

@@ -10,6 +10,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir pruebas de integridad, busqueda, guardado, svg y herramientas del editor en `enki/tests/`, y ampliar los manuales y el qa de notas
+- añadir herramientas de tabla con creador por dimensiones, conversion de seleccion tabulada, gestion de filas y columnas, alineacion y formato del markdown
+- añadir propiedades de imagen en el editor para cambiar texto alternativo y dimensiones, conservar destino y titulo y restablecer el tamaño original
+- añadir herramientas de texto con subrayado y atajo remapeable, mayusculas/minusculas/iniciales, limpieza de formato y alineacion de bloques, con deshacer en una accion
+- añadir modos de fuente markdown y lectura sobre el mismo documento, guardado explicito remapeable y comandos de encabezado h4-h6 en la barra y el menu `/`
+- añadir busqueda del editor por palabra completa y expresiones regulares, con errores visibles, limites de tiempo y coincidencias compartidas por navegacion, contador y resaltado
+- añadir auditoria del editor en `.docs/project-info/editor-auditoria-integridad.md` y medicion reproducible con notas sinteticas en `scripts/editor-benchmark/`
 - añadir el planificador de capacidad del dia (FC-12) al calendario: balance y avisos de sobrecarga y solapamientos, propuesta local con vista previa y seleccion, y ajustes persistentes de visibilidad, avisos y duracion por defecto; conservar la duracion de Polar al reprogramar
 - añadir busquedas globales guardadas (FC-08) con texto, tipos, estado y vencimiento (`SavedSearch`, `GlobalSearchEngine`): se guardan por vault desde el popup de busqueda, se abren desde la paleta, se fijan y muestran su recuento en vivo, que se puede apagar con `SavedSearchLiveCounts`
 - añadir el informe de salud del vault (FC-07) en `ajustes > mantenimiento` (`VaultHealthService`): enlaces rotos, notas huerfanas, titulos duplicados, notas vacias, adjuntos sin uso y archivos grandes, con umbral por vault, arreglo por lotes confirmado solo a la papelera y exportacion a una nota; no lee sesiones bloqueadas
@@ -166,6 +173,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - pruebas `ModuleProfileCatalogTests` y `HighContrastThemeTests`, guía `.docs/project-info/accesibilidad-y-alto-contraste.md` con el procedimiento de prueba con Orca, NVDA y VoiceOver (aún sin ejecutar) y `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` con la política de firma y notarización.
 
 #### CAMBIOS
+- adaptar la barra y el buscador a ventanas estrechas, recoger inicialmente el panel lateral y conservar seleccion y desplazamiento entre pestañas
 - mover la logica de busqueda de `GlobalSearchViewModel` a `GlobalSearchEngine` para que el popup y los recuentos de las busquedas guardadas coincidan
 - marcar `FC-12` como implementada en `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - unificar en `DashboardLayoutEngine.DefaultSectionOrder` la lista de secciones del dashboard y colocar las secciones compactas sin hueco en una plantilla en filas compartidas de hasta tres
@@ -293,6 +301,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - alinear a la derecha las columnas de cifras que la nota no alinea y resaltar en negrita sobre gris la fila final de total en las tablas del pdf (`DocumentTableRules`), sin cambiar el texto de las celdas ni el png
 
 #### CORREGIDO
+- evitar que una barra escapada en el texto alternativo de una imagen se interprete como tamaño
+- evitar que la transclusion interprete encabezados o identificadores dentro de bloques de codigo y comprobar ciclos, profundidad y sesiones bloqueadas
+- conservar bytes y fecha al guardar notas sin cambios, mantener bom y utf-8/16/32 al editar y proteger de sobrescritura codificaciones desconocidas o mal formadas
+- editar etiquetas y propiedades sin normalizar el resto del yaml ni del cuerpo, y reemplazar texto sin borrar el historial de deshacer
+- reforzar la comprobacion antes del renombrado atomico, serializar escritores de notas, mostrar fallos de guardado sin avisos repetidos y permitir guardar conflictos como copia
+- soltar temporizadores, suscripciones y caches del editor al desmontarlo, reconstruirlos al remontarlo e ignorar operaciones diferidas sobre pestañas cerradas
 - subir el contraste de fechas, contadores, rutas y ayudas con `TextFaintBrush`, derivado del texto secundario (unos 6:1 en oscuro y 4,5:1 en claro frente a 2:1), y el de las cabeceras plegables del calendario
 - hacer desplazable la lista de secciones de la barra lateral y desplazarla hasta la seccion activa: a la altura minima de la ventana `ajustes` quedaba fuera de la vista
 - limpiar el extracto de las tarjetas de nota (`VaultService`): sin espacios antes de la puntuacion, con los guiones de las palabras, con el texto de los enlaces y sin vallas de codigo ni separadores de tabla
@@ -346,9 +360,20 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - corregir los iconos de la lista y del detalle de `recordatorios`, que bajaban fuera de su caja al alinearse con el bloque de texto contiguo: `RemindersView.axaml` desactiva `IconTextAlignment` en ellos y los centra en la caja
 - hacer bien visibles los separadores del editor markdown (`---`) pintandolos con `Ink30` en lugar de `BorderSubtleBrush` (5 % de tinta), en el editor y en las notas incrustadas (`MarkdownStyle.cs`)
 
+#### SEGURIDAD
+- desactivar por defecto las imagenes remotas en configuraciones nuevas y exportarlas como enlaces, con csp contra cargas externas en html y diagramas y contra scripts en html
+- validar svg antes de rasterizar o incrustar, rechazando dtd, contenido activo y referencias externas, y limitar dimensiones y pixeles
+
 ### ENGLISH
 
 #### ADDED
+- add editor integrity, search, saving, svg and content tool tests in `enki/tests/`, and extend note manuals and qa
+- add table tools with a dimension-based builder, tab-separated selection conversion, row and column management, alignment and markdown formatting
+- add editor image properties for alternative text and dimensions, preserving destinations and titles and restoring original display size
+- add text tools with underline and a remappable shortcut, upper/lower/title case, format clearing and block alignment, with single-step undo
+- add markdown source and reading modes sharing one document, remappable explicit saving and h4-h6 heading commands in the toolbar and `/` menu
+- add whole-word and regular-expression editor searches with visible errors, time limits and shared matches for navigation, counts and highlighting
+- add editor audit in `.docs/project-info/editor-auditoria-integridad.md` and reproducible synthetic-note measurements in `scripts/editor-benchmark/`
 - add the day capacity planner (FC-12) to the calendar: workload and overlap warnings, local proposals with preview and selection, and persistent visibility, warning and default-duration settings; preserve Polar duration when rescheduling
 - add saved global searches (FC-08) with text, types, status and due window (`SavedSearch`, `GlobalSearchEngine`): they are saved per vault from the search popup, opened from the palette, pinned and show a live count that can be turned off with `SavedSearchLiveCounts`
 - add the vault health report (FC-07) in `settings > maintenance` (`VaultHealthService`): broken links, orphan notes, duplicate titles, empty notes, unused attachments and large files, with a per-vault threshold, confirmed batch fixes that only move to the trash and export to a note; locked sessions are never read
@@ -505,6 +530,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - `ModuleProfileCatalogTests` and `HighContrastThemeTests`, the `.docs/project-info/accesibilidad-y-alto-contraste.md` guide with the Orca, NVDA and VoiceOver test procedure (not yet run) and `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` with the signing and notarization policy.
 
 #### CHANGED
+- adapt the toolbar and search panel to narrow windows, initially collapse the side panel and preserve selection and scroll positions between tabs
 - move the search logic from `GlobalSearchViewModel` into `GlobalSearchEngine` so the popup and the saved search counts always agree
 - mark `FC-12` as implemented in `.docs/agent-docs/indice-funcionalidades-complementarias.md`
 - unify the dashboard section list in `DashboardLayoutEngine.DefaultSectionOrder` and place compact sections without a template slot in shared rows of up to three
@@ -631,6 +657,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - right-align figure columns the note leaves unaligned and highlight the final total row in bold on grey in pdf tables (`DocumentTableRules`), without changing the cell text or the png
 
 #### FIXED
+- prevent escaped pipes in image alternative text from being interpreted as dimensions
+- prevent transclusion from treating headings or identifiers inside code blocks as targets and verify cycles, depth and locked sessions
+- preserve bytes and timestamps when saving unchanged notes, retain bom and utf-8/16/32 on edits and prevent overwriting unknown or malformed encodings
+- edit tags and properties without normalizing the remaining yaml or body, and replace text without clearing undo history
+- strengthen checks before atomic rename, serialize note writers, show save failures without repeated alerts and allow saving conflicts as copies
+- release editor timers, subscriptions and caches on detach, rebuild them on reattach and ignore deferred operations on closed tabs
 - raise the contrast of dates, counters, paths and hints with `TextFaintBrush`, derived from secondary text (about 6:1 dark and 4.5:1 light instead of 2:1), and of the collapsible calendar headers
 - make the sidebar section list scrollable and scroll it to the active section: at the minimum window height `settings` fell out of view
 - clean the note card excerpt (`VaultService`): no spaces before punctuation, hyphens kept inside words, link text shown and no code fences or table separators
@@ -683,6 +715,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - refresh the assistant read permission and internet access availability when the provider state changes, which was not being notified.
 - fix the icons in the `reminders` list and detail, which dropped out of their box by aligning with the adjacent text block: `RemindersView.axaml` disables `IconTextAlignment` on them and centres them in the box
 - make the editor horizontal rules (`---`) clearly visible by drawing them with `Ink30` instead of `BorderSubtleBrush` (5 % ink), in the editor and in transcluded notes (`MarkdownStyle.cs`)
+
+#### SECURITY
+- disable remote images by default for new configurations and export them as links, with csp blocking scripts or external loads in html and external connections in the diagram engine
+- validate svg before rasterizing or embedding, rejecting dtd, active content and external references, and bound dimensions and pixels
 
 ## [0.2.0] - 2026-09-23
 

@@ -43,6 +43,22 @@ herramientas.
 
 ## Editor Markdown
 
+- Herramientas de tabla: el botón de tabla permite elegir filas y columnas; dentro de una tabla añade, mueve,
+  elimina y alinea filas/columnas. También convierte una selección tabulada sencilla usando su primera fila como encabezado.
+- Propiedades de imagen: el botón junto a insertar imagen cambia el texto alternativo y el tamaño mostrado.
+  Ancho 0 restaura el original; alto 0 mantiene proporciones. El archivo de imagen permanece intacto.
+- Herramientas de texto: subrayado, mayúsculas/minúsculas/iniciales, quitar formato en línea y alineación del bloque.
+  Cada acción conserva deshacer y se guarda como Markdown. Quitar formato mantiene enlaces, imágenes y código cercado.
+
+- La cabecera y la paleta ofrecen Guardar ahora, Fuente Markdown y Vista de lectura. Cambiar de modo no transforma
+  el archivo. Lectura bloquea las modificaciones; fuente muestra todos los marcadores sobre el mismo documento.
+- Buscar y reemplazar admite palabra completa, mayúsculas y expresiones regulares con grupos como `$1`.
+  Un error o una búsqueda demasiado amplia bloquea reemplazos incompletos; reemplazar todo conserva deshacer.
+- Un fallo de guardado mantiene el texto pendiente y muestra el motivo. Ante cambios externos puedes comparar,
+  recargar, conservar tu versión o guardarla como otra nota. Si el guardado falla, la pestaña permanece abierta.
+- Las imágenes remotas empiezan desactivadas en configuraciones nuevas. Actívalas expresamente en Ajustes si quieres
+  descargarlas. El HTML exportado las convierte en enlaces para que abrirlo no contacte con terceros.
+
 - El editor guarda solo (autoguardado) y permite deshacer y rehacer, buscar y reemplazar, números de línea, ajuste de
   línea, ancho de lectura y alineación configurables en Ajustes › Notas y editor.
 - Formato desde la barra de formato o con atajos: encabezados, negrita, cursiva, tachado, resaltado, citas, listas,

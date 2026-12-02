@@ -45,6 +45,13 @@ public sealed partial class VaultService
             var newTags = TagListRewriter.Apply(note.Tags, sourceTags, targetTag);
             var newContent = NoteTagHelper.SetTags(content, newTags);
             if (newContent == content) continue;
+            // Una nota en codificación heredada no se puede reescribir sin pérdida: se deja intacta y se
+            // continúa con las demás en vez de abortar la operación entera.
+            if (GetNoteEncoding(note.FullPath) == NoteTextEncoding.Legacy)
+            {
+                LogService.Warning($"Se omite '{note.FullPath}' al renombrar etiquetas: su codificación no es UTF-8 ni UTF-16");
+                continue;
+            }
 
             CaptureSnapshot(note.Clone(), content, NoteVersionTrigger.PreBulkOperation);
             WriteContentChecked(note, newContent, fresh.Stamp);

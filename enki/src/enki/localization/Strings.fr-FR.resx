@@ -9227,4 +9227,74 @@ Bonne rédaction.</value>
   <data name="Calendar_Capacity_Warnings" xml:space="preserve"><value>Afficher les alertes de surcharge et de chevauchement</value></data>
   <data name="Calendar_Capacity_DefaultMinutes" xml:space="preserve"><value>Durée par défaut (minutes)</value></data>
   <data name="Calendar_Capacity_SettingsHint" xml:space="preserve"><value>Le planificateur ne déplace jamais les tâches automatiquement. Il utilise les heures de travail et cette estimation en l’absence de durée. Le désactiver conserve les dates et durées.</value></data>
+  <data name="Editor_SaveNow" xml:space="preserve"><value>Enregistrer maintenant</value></data>
+  <data name="Editor_ReadingMode" xml:space="preserve"><value>Mode lecture</value></data>
+  <data name="Editor_EncodingProtected" xml:space="preserve"><value>Lecture seule : encodage non pris en charge</value></data>
+  <data name="Editor_SaveStatus_Failed" xml:space="preserve"><value>Échec de l’enregistrement</value></data>
+  <data name="Editor_SaveStatus_FailedTooltip" xml:space="preserve"><value>Non enregistré : {0}</value></data>
+  <data name="Notification_SaveFailed_Reason_UnsupportedEncoding" xml:space="preserve"><value>encodage non pris en charge ; original conservé</value></data>
+  <data name="Notification_SaveFailed_Reason_DiskFull" xml:space="preserve"><value>disque plein</value></data>
+  <data name="Editor_External_Conflict_CopySuffix" xml:space="preserve"><value>copie en conflit</value></data>
+  <data name="Editor_External_Conflict_SaveCopy" xml:space="preserve"><value>Enregistrer ma version dans une copie</value></data>
+  <data name="Notification_NoteConflictSavedCopy_Title" xml:space="preserve"><value>Copie enregistrée</value></data>
+  <data name="Notification_NoteConflictSavedCopy_Message" xml:space="preserve"><value>Votre version de « {0} » a été enregistrée dans « {1} ».</value></data>
+  <data name="Editor_FindReplace_MatchCase" xml:space="preserve"><value>Respecter la casse</value></data>
+  <data name="Editor_FindReplace_WholeWord" xml:space="preserve"><value>Mot entier</value></data>
+  <data name="Editor_FindReplace_Regex" xml:space="preserve"><value>Expression régulière</value></data>
+  <data name="Editor_FindReplace_InvalidPattern" xml:space="preserve"><value>Expression régulière non valide</value></data>
+  <data name="Editor_FindReplace_Timeout" xml:space="preserve"><value>Délai de recherche dépassé</value></data>
+  <data name="Editor_FindReplace_TooManyMatches" xml:space="preserve"><value>Plus de {0} résultats ; affinez la recherche</value></data>
+  <data name="Editor_SourceMode" xml:space="preserve"><value>Source Markdown</value></data>
+  <data name="Editor_Toolbar_H4_Tooltip" xml:space="preserve"><value>Titre 4</value></data>
+  <data name="Editor_SlashCommand_H4_Label" xml:space="preserve"><value>Titre 4</value></data>
+  <data name="Editor_Toolbar_H5_Tooltip" xml:space="preserve"><value>Titre 5</value></data>
+  <data name="Editor_SlashCommand_H5_Label" xml:space="preserve"><value>Titre 5</value></data>
+  <data name="Editor_Toolbar_H6_Tooltip" xml:space="preserve"><value>Titre 6</value></data>
+  <data name="Editor_SlashCommand_H6_Label" xml:space="preserve"><value>Titre 6</value></data>
+  <data name="Editor_Content_TextTools" xml:space="preserve"><value>Outils de texte</value></data>
+  <data name="Editor_Content_Underline" xml:space="preserve"><value>Souligner</value></data>
+  <data name="Editor_Content_Upper" xml:space="preserve"><value>MAJUSCULES</value></data>
+  <data name="Editor_Content_Lower" xml:space="preserve"><value>minuscules</value></data>
+  <data name="Editor_Content_Title" xml:space="preserve"><value>Initiales en majuscules</value></data>
+  <data name="Editor_Content_ClearFormatting" xml:space="preserve"><value>Effacer le format en ligne</value></data>
+  <data name="Editor_Content_TextLeft" xml:space="preserve"><value>Aligner le texte à gauche</value></data>
+  <data name="Editor_Content_TextCenter" xml:space="preserve"><value>Centrer le texte</value></data>
+  <data name="Editor_Content_TextRight" xml:space="preserve"><value>Aligner le texte à droite</value></data>
+  <data name="Editor_Content_TextJustify" xml:space="preserve"><value>Justifier le texte</value></data>
+  <data name="Editor_Content_TableTools" xml:space="preserve"><value>Outils de tableau</value></data>
+  <data name="Editor_Content_Rows" xml:space="preserve"><value>Lignes de données</value></data>
+  <data name="Editor_Content_Columns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="Editor_Content_Column" xml:space="preserve"><value>Colonne</value></data>
+  <data name="Editor_Content_InsertTable" xml:space="preserve"><value>Insérer un tableau</value></data>
+  <data name="Editor_Content_ConvertToTable" xml:space="preserve"><value>Convertir la sélection tabulée</value></data>
+  <data name="Editor_Content_TableHint" xml:space="preserve"><value>Placez le curseur dans un tableau pour modifier ses lignes et colonnes.</value></data>
+  <data name="Editor_Content_RowActions" xml:space="preserve"><value>Lignes</value></data>
+  <data name="Editor_Content_ColumnActions" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="Editor_Content_ColumnAlignment" xml:space="preserve"><value>Alignement de la colonne</value></data>
+  <data name="Editor_Content_TableRowAbove" xml:space="preserve"><value>Insérer au-dessus</value></data>
+  <data name="Editor_Content_TableRowBelow" xml:space="preserve"><value>Insérer au-dessous</value></data>
+  <data name="Editor_Content_TableRowUp" xml:space="preserve"><value>Monter la ligne</value></data>
+  <data name="Editor_Content_TableRowDown" xml:space="preserve"><value>Descendre la ligne</value></data>
+  <data name="Editor_Content_TableDeleteRow" xml:space="preserve"><value>Supprimer la ligne</value></data>
+  <data name="Editor_Content_TableColumnLeft" xml:space="preserve"><value>Insérer à gauche</value></data>
+  <data name="Editor_Content_TableColumnRight" xml:space="preserve"><value>Insérer à droite</value></data>
+  <data name="Editor_Content_TableColumnPrevious" xml:space="preserve"><value>Déplacer la colonne à gauche</value></data>
+  <data name="Editor_Content_TableColumnNext" xml:space="preserve"><value>Déplacer la colonne à droite</value></data>
+  <data name="Editor_Content_TableDeleteColumn" xml:space="preserve"><value>Supprimer la colonne</value></data>
+  <data name="Editor_Content_TableAlignLeft" xml:space="preserve"><value>Gauche</value></data>
+  <data name="Editor_Content_TableAlignCenter" xml:space="preserve"><value>Centrer</value></data>
+  <data name="Editor_Content_TableAlignRight" xml:space="preserve"><value>Droite</value></data>
+  <data name="Editor_Content_TableFormat" xml:space="preserve"><value>Mettre en forme le Markdown du tableau</value></data>
+  <data name="Editor_Content_ImageTools" xml:space="preserve"><value>Propriétés de l’image</value></data>
+  <data name="Editor_Content_ImageHint" xml:space="preserve"><value>Placez le curseur dans une image ou sa syntaxe Markdown.</value></data>
+  <data name="Editor_Content_Alt" xml:space="preserve"><value>Texte alternatif</value></data>
+  <data name="Editor_Content_WikiImage" xml:space="preserve"><value>Le nom du wikilien est conservé ; vous pouvez changer sa taille.</value></data>
+  <data name="Editor_Content_Width" xml:space="preserve"><value>Largeur (px)</value></data>
+  <data name="Editor_Content_Height" xml:space="preserve"><value>Hauteur (px)</value></data>
+  <data name="Editor_Content_SizeHint" xml:space="preserve"><value>Largeur 0 : taille originale. Hauteur 0 : conserver les proportions.</value></data>
+  <data name="Editor_Content_ApplyImage" xml:space="preserve"><value>Appliquer à l’image</value></data>
+  <data name="Editor_Content_OriginalImageSize" xml:space="preserve"><value>Rétablir la taille originale</value></data>
+  <data name="Editor_Content_Changed" xml:space="preserve"><value>La note a changé. Fermez puis rouvrez ces outils.</value></data>
+  <data name="Editor_Content_NoContext" xml:space="preserve"><value>Cette action ne peut pas être appliquée ici. Utilisez un tableau, une image ou une sélection tabulée valide.</value></data>
+  <data name="Editor_Content_TsvHint" xml:space="preserve"><value>Première ligne comme en-tête ; jusqu’à 50 lignes de données et 20 colonnes, sans cellules entre guillemets.</value></data>
 </root>

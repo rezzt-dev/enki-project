@@ -41,7 +41,7 @@ public sealed class MarkdownLivePreviewColorizer : DocumentColorizingTransformer
 
     protected override void ColorizeLine(DocumentLine line)
     {
-        if (line.Length == 0) return;
+        if (_state.IsSourceMode || line.Length == 0) return;
 
         var text = CurrentContext.Document.GetText(line);
         var fence = _state.GetFence(line.LineNumber);

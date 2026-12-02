@@ -188,7 +188,7 @@ public static class EditorPreferences
     /// dibujan siempre; estas otras no, porque abrir la nota implicaría una petición a un servidor de
     /// terceros — que revela la IP del usuario y el momento exacto en que la lee. Por defecto activo,
     /// como en cualquier editor Markdown, pero desactivable de una sola casilla.</summary>
-    private static bool _remoteImages = true;
+    private static bool _remoteImages;
     public static bool RemoteImages
     {
         get => _remoteImages;

@@ -24,7 +24,7 @@ public readonly record struct MdSelection(int Start, int Length)
 /// <c>#&#32;##</c>—, y cualquier cambio que toque varias líneas entra en el historial como una sola
 /// acción deshacible.
 /// </summary>
-public static class MarkdownEditing
+public static partial class MarkdownEditing
 {
     /// <summary>Marcadores en línea que se alternan, de más largo a más corto: el orden importa al
     /// detectar cuál envuelve al cursor, porque <c>**</c> contiene a <c>*</c>.</summary>

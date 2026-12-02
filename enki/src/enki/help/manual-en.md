@@ -242,3 +242,21 @@ Notes are plain Markdown files inside that folder, so you can open, copy or sync
   disk.
 - With the assistant, what you write and what you attach or let it look up is sent to the AI provider you chose. With
   Ollama everything stays on your computer.
+
+## Editor source, reading, saving and search
+
+- Table tools: the table button chooses rows and columns; inside a table it inserts, moves, deletes and aligns
+  rows/columns. It also converts a simple tab-separated selection, using its first row as the header.
+- Image properties: the button next to Insert image changes alternative text and display size.
+  Width 0 restores original sizing; height 0 keeps proportions. The image file is preserved.
+- Text tools: underline, upper/lower/title case, clear inline formatting and block alignment.
+  Every action preserves undo and saves Markdown. Clearing formatting keeps links, images and fenced code.
+
+- The header and command palette offer Save now, Markdown source and Reading view. Modes share one document;
+  switching modes does not transform the file. Reading blocks edits and source displays the literal markers.
+- Find and replace supports whole words, case sensitivity and regular expressions with groups such as `$1`.
+  Invalid or overly broad searches block incomplete replacements. Replace all preserves undo history.
+- A failed save keeps the text pending and displays the reason. External conflicts offer comparison, reload,
+  keeping your version or saving it as another note. A failed save prevents the tab from closing.
+- New configurations disable remote images. Enable them explicitly in Settings to download them. HTML exports
+  turn remote images into links so opening an export does not automatically contact third parties.

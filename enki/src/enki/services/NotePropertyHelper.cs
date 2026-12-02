@@ -46,48 +46,16 @@ public static class NotePropertyHelper
         if (!KeyPattern.IsMatch(key) || key.Equals("tags", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Nombre de propiedad no válido.", nameof(key));
         content ??= string.Empty;
-        var withoutCrLf = content.Replace("\r\n", string.Empty, StringComparison.Ordinal);
-        var usesCrLf = content.Contains("\r\n", StringComparison.Ordinal) &&
-                       !withoutCrLf.Contains('\n') && !withoutCrLf.Contains('\r');
         var normalized = content.Replace("\r\n", "\n").Replace('\r', '\n');
-        var hasBlock = TryFindBlock(normalized, out var start, out var end);
-        if (!hasBlock)
-            return value is null ? content : RestoreNewlines($"---\n{key}: {JsonSerializer.Serialize(value)}\n---\n\n{normalized}", usesCrLf);
-
-        try { Deserializer.Deserialize<object>(normalized[start..end]); }
-        catch (YamlDotNet.Core.YamlException ex)
+        if (TryFindBlock(normalized, out var start, out var end))
         {
-            throw new FormatException("El frontmatter YAML debe repararse antes de editar propiedades.", ex);
+            try { Deserializer.Deserialize<object>(normalized[start..end]); }
+            catch (YamlDotNet.Core.YamlException ex)
+            {
+                throw new FormatException("El frontmatter YAML debe repararse antes de editar propiedades.", ex);
+            }
         }
-        var lines = normalized[start..end].Split('\n').ToList();
-        for (var i = 0; i < lines.Count; i++)
-        {
-            if (!IsKeyLine(lines[i], key)) continue;
-            var last = i + 1;
-            while (last < lines.Count && !IsTopLevelKey(lines[last]) &&
-                   (string.IsNullOrWhiteSpace(lines[last]) || char.IsWhiteSpace(lines[last][0]))) last++;
-            lines.RemoveRange(i, last - i);
-            if (value is not null) lines.Insert(i, $"{key}: {JsonSerializer.Serialize(value)}");
-            return RestoreNewlines(Rebuild(normalized, start, end, lines), usesCrLf);
-        }
-        if (value is null) return content;
-        lines.Add($"{key}: {JsonSerializer.Serialize(value)}");
-        return RestoreNewlines(Rebuild(normalized, start, end, lines), usesCrLf);
-    }
-
-    private static string RestoreNewlines(string content, bool usesCrLf) =>
-        usesCrLf ? content.Replace("\n", "\r\n", StringComparison.Ordinal) : content;
-
-    private static string Rebuild(string content, int start, int end, List<string> lines)
-    {
-        var yaml = string.Join('\n', lines).Trim('\n');
-        var suffix = content[(end + 4)..];
-        if (!string.IsNullOrWhiteSpace(yaml)) return $"---\n{yaml}\n---{suffix}";
-        // Al retirar la última clave se elimina solo el separador del bloque, no los saltos
-        // adicionales que el usuario haya puesto al principio del cuerpo.
-        if (suffix.StartsWith("\n\n", StringComparison.Ordinal)) return suffix[2..];
-        if (suffix.StartsWith('\n')) return suffix[1..];
-        return suffix;
+        return NoteFrontMatterEditor.Set(content, key, value is null ? null : JsonSerializer.Serialize(value));
     }
 
     private static bool TryFindBlock(string content, out int start, out int end)
@@ -99,13 +67,6 @@ public static class NotePropertyHelper
         if (lines < 0 || (lines + 4 < content.Length && content[lines + 4] != '\n')) return false;
         end = lines;
         return true;
-    }
-
-    private static bool IsTopLevelKey(string line) => line.Length > 0 && !char.IsWhiteSpace(line[0]) && line.Contains(':');
-    private static bool IsKeyLine(string line, string key)
-    {
-        if (!IsTopLevelKey(line)) return false;
-        return line[..line.IndexOf(':')].Trim().Equals(key, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string Format(object? value) => value switch

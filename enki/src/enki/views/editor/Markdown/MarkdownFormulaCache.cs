@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using System.Threading;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -22,6 +23,7 @@ internal sealed class MarkdownFormulaEntry
 /// del hilo de interfaz; a los dos segundos se marca fallo y el editor recupera el LaTeX crudo.</summary>
 internal sealed class MarkdownFormulaCache : IDisposable
 {
+    private static readonly SemaphoreSlim RenderSlots = new(2);
     private const int Capacity = 96;
     private static readonly TimeSpan RenderTimeout = TimeSpan.FromSeconds(2);
 
@@ -49,8 +51,21 @@ internal sealed class MarkdownFormulaCache : IDisposable
     private async Task RenderAsync(string key, MarkdownFormulaEntry entry, string latex, bool display,
         double baseFontSize, SKColor color)
     {
-        var render = Task.Run(() => LatexRenderService.RenderPng(
-            latex, display, (float)(baseFontSize * (display ? 1.45 : 1.12)), color));
+        if (!await RenderSlots.WaitAsync(RenderTimeout))
+        {
+            entry.State = MarkdownRenderState.Failed;
+            return;
+        }
+        if (_disposed || !_entries.TryGetValue(key, out var waiting) || !ReferenceEquals(waiting, entry))
+        {
+            RenderSlots.Release();
+            return;
+        }
+        var render = Task.Run(() =>
+        {
+            try { return LatexRenderService.RenderPng(latex, display, (float)(baseFontSize * (display ? 1.45 : 1.12)), color); }
+            finally { RenderSlots.Release(); }
+        });
         var completed = await Task.WhenAny(render, Task.Delay(RenderTimeout)).ConfigureAwait(false);
         var bytes = completed == render ? await render.ConfigureAwait(false) : null;
 

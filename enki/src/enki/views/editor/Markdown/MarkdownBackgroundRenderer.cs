@@ -28,6 +28,11 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
     public void Draw(TextView textView, DrawingContext drawingContext)
     {
         if (textView.Document is null) return;
+        if (_state.IsSourceMode)
+        {
+            if (textView.VisualLinesValid && textView.VisualLines.Count > 0) DrawSearchHighlights(textView, drawingContext);
+            return;
+        }
         var width = textView.Bounds.Width;
         if (width <= 0) return;
 
@@ -273,24 +278,17 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
     /// (same cost class as the fence/blockquote loop above), not the whole document.</summary>
     private void DrawSearchHighlights(TextView textView, DrawingContext drawingContext)
     {
-        var searchText = _state.SearchHighlightText;
-        if (string.IsNullOrEmpty(searchText)) return;
-
-        var comparison = _state.SearchHighlightMatchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var builder = new BackgroundGeometryBuilder { AlignToWholePixels = true, CornerRadius = 2 };
+        if (_state.SearchMatches.Count == 0) return;
+        var builder = new BackgroundGeometryBuilder { AlignToWholePixels = true, CornerRadius = 0 };
         var hasMatch = false;
-
-        foreach (var visualLine in textView.VisualLines)
+        var first = textView.VisualLines[0].FirstDocumentLine.Offset;
+        var last = textView.VisualLines[^1].LastDocumentLine.EndOffset;
+        foreach (var match in _state.SearchMatches)
         {
-            var docLine = visualLine.FirstDocumentLine;
-            var text = textView.Document.GetText(docLine);
-            var index = 0;
-            while ((index = text.IndexOf(searchText, index, comparison)) != -1)
-            {
-                builder.AddSegment(textView, new SimpleSegment(docLine.Offset + index, searchText.Length));
-                hasMatch = true;
-                index += searchText.Length;
-            }
+            if (match.End <= first) continue;
+            if (match.Start > last) break;
+            builder.AddSegment(textView, new SimpleSegment(match.Start, match.Length));
+            hasMatch = true;
         }
 
         if (!hasMatch) return;

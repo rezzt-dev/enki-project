@@ -102,15 +102,20 @@ internal static class ImagePreviewService
     internal static SKBitmap RasterizeSvg(byte[] svgData, int maxWidth, bool allowUpscale)
     {
         using var svg = new SKSvg();
-        using var stream = new MemoryStream(svgData);
+        using var stream = new MemoryStream(SvgSafety.Validate(svgData));
         svg.Load(stream);
         var picture = svg.Picture ?? throw new InvalidOperationException("SVG no contiene un Picture válido.");
+        if (!float.IsFinite(picture.CullRect.Width) || !float.IsFinite(picture.CullRect.Height)
+            || picture.CullRect.Width <= 0 || picture.CullRect.Height <= 0)
+            throw new InvalidDataException("El SVG no tiene dimensiones válidas.");
         var scale = maxWidth / picture.CullRect.Width;
         if (!allowUpscale && scale > 1) scale = 1;
         var width = (int)(picture.CullRect.Width * scale);
         var height = (int)(picture.CullRect.Height * scale);
         if (width <= 0) width = maxWidth;
         if (height <= 0) height = maxWidth;
+        if (width > 8192 || height > 8192 || (long)width * height > 24_000_000)
+            throw new InvalidDataException("El SVG supera el presupuesto de píxeles.");
         var bitmap = new SKBitmap(width, height);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Transparent);

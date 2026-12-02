@@ -9227,4 +9227,74 @@ Happy writing.</value>
   <data name="Calendar_Capacity_Warnings" xml:space="preserve"><value>Show workload and overlap warnings</value></data>
   <data name="Calendar_Capacity_DefaultMinutes" xml:space="preserve"><value>Default duration (minutes)</value></data>
   <data name="Calendar_Capacity_SettingsHint" xml:space="preserve"><value>The planner never moves tasks automatically. Uses working hours and this estimate when no duration is set. Disabling it preserves dates and durations.</value></data>
+  <data name="Editor_SaveNow" xml:space="preserve"><value>Save now</value></data>
+  <data name="Editor_ReadingMode" xml:space="preserve"><value>Reading view</value></data>
+  <data name="Editor_EncodingProtected" xml:space="preserve"><value>Read only: unsupported encoding</value></data>
+  <data name="Editor_SaveStatus_Failed" xml:space="preserve"><value>Save failed</value></data>
+  <data name="Editor_SaveStatus_FailedTooltip" xml:space="preserve"><value>Not saved: {0}</value></data>
+  <data name="Notification_SaveFailed_Reason_UnsupportedEncoding" xml:space="preserve"><value>unsupported encoding; the original is preserved</value></data>
+  <data name="Notification_SaveFailed_Reason_DiskFull" xml:space="preserve"><value>disk is full</value></data>
+  <data name="Editor_External_Conflict_CopySuffix" xml:space="preserve"><value>conflict copy</value></data>
+  <data name="Editor_External_Conflict_SaveCopy" xml:space="preserve"><value>Save mine as a copy</value></data>
+  <data name="Notification_NoteConflictSavedCopy_Title" xml:space="preserve"><value>Copy saved</value></data>
+  <data name="Notification_NoteConflictSavedCopy_Message" xml:space="preserve"><value>Your version of “{0}” was saved in “{1}”.</value></data>
+  <data name="Editor_FindReplace_MatchCase" xml:space="preserve"><value>Match case</value></data>
+  <data name="Editor_FindReplace_WholeWord" xml:space="preserve"><value>Whole word</value></data>
+  <data name="Editor_FindReplace_Regex" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="Editor_FindReplace_InvalidPattern" xml:space="preserve"><value>Invalid regular expression</value></data>
+  <data name="Editor_FindReplace_Timeout" xml:space="preserve"><value>Search timed out</value></data>
+  <data name="Editor_FindReplace_TooManyMatches" xml:space="preserve"><value>More than {0} matches; narrow your search</value></data>
+  <data name="Editor_SourceMode" xml:space="preserve"><value>Markdown source</value></data>
+  <data name="Editor_Toolbar_H4_Tooltip" xml:space="preserve"><value>Heading 4</value></data>
+  <data name="Editor_SlashCommand_H4_Label" xml:space="preserve"><value>Heading 4</value></data>
+  <data name="Editor_Toolbar_H5_Tooltip" xml:space="preserve"><value>Heading 5</value></data>
+  <data name="Editor_SlashCommand_H5_Label" xml:space="preserve"><value>Heading 5</value></data>
+  <data name="Editor_Toolbar_H6_Tooltip" xml:space="preserve"><value>Heading 6</value></data>
+  <data name="Editor_SlashCommand_H6_Label" xml:space="preserve"><value>Heading 6</value></data>
+  <data name="Editor_Content_TextTools" xml:space="preserve"><value>Text tools</value></data>
+  <data name="Editor_Content_Underline" xml:space="preserve"><value>Underline</value></data>
+  <data name="Editor_Content_Upper" xml:space="preserve"><value>UPPERCASE</value></data>
+  <data name="Editor_Content_Lower" xml:space="preserve"><value>lowercase</value></data>
+  <data name="Editor_Content_Title" xml:space="preserve"><value>Title Case</value></data>
+  <data name="Editor_Content_ClearFormatting" xml:space="preserve"><value>Clear inline formatting</value></data>
+  <data name="Editor_Content_TextLeft" xml:space="preserve"><value>Align text left</value></data>
+  <data name="Editor_Content_TextCenter" xml:space="preserve"><value>Center text</value></data>
+  <data name="Editor_Content_TextRight" xml:space="preserve"><value>Align text right</value></data>
+  <data name="Editor_Content_TextJustify" xml:space="preserve"><value>Justify text</value></data>
+  <data name="Editor_Content_TableTools" xml:space="preserve"><value>Table tools</value></data>
+  <data name="Editor_Content_Rows" xml:space="preserve"><value>Data rows</value></data>
+  <data name="Editor_Content_Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="Editor_Content_Column" xml:space="preserve"><value>Column</value></data>
+  <data name="Editor_Content_InsertTable" xml:space="preserve"><value>Insert table</value></data>
+  <data name="Editor_Content_ConvertToTable" xml:space="preserve"><value>Convert tab-separated selection</value></data>
+  <data name="Editor_Content_TableHint" xml:space="preserve"><value>Place the caret inside a table to change its rows and columns.</value></data>
+  <data name="Editor_Content_RowActions" xml:space="preserve"><value>Rows</value></data>
+  <data name="Editor_Content_ColumnActions" xml:space="preserve"><value>Columns</value></data>
+  <data name="Editor_Content_ColumnAlignment" xml:space="preserve"><value>Column alignment</value></data>
+  <data name="Editor_Content_TableRowAbove" xml:space="preserve"><value>Insert above</value></data>
+  <data name="Editor_Content_TableRowBelow" xml:space="preserve"><value>Insert below</value></data>
+  <data name="Editor_Content_TableRowUp" xml:space="preserve"><value>Move row up</value></data>
+  <data name="Editor_Content_TableRowDown" xml:space="preserve"><value>Move row down</value></data>
+  <data name="Editor_Content_TableDeleteRow" xml:space="preserve"><value>Delete row</value></data>
+  <data name="Editor_Content_TableColumnLeft" xml:space="preserve"><value>Insert left</value></data>
+  <data name="Editor_Content_TableColumnRight" xml:space="preserve"><value>Insert right</value></data>
+  <data name="Editor_Content_TableColumnPrevious" xml:space="preserve"><value>Move column left</value></data>
+  <data name="Editor_Content_TableColumnNext" xml:space="preserve"><value>Move column right</value></data>
+  <data name="Editor_Content_TableDeleteColumn" xml:space="preserve"><value>Delete column</value></data>
+  <data name="Editor_Content_TableAlignLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="Editor_Content_TableAlignCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="Editor_Content_TableAlignRight" xml:space="preserve"><value>Right</value></data>
+  <data name="Editor_Content_TableFormat" xml:space="preserve"><value>Format table Markdown</value></data>
+  <data name="Editor_Content_ImageTools" xml:space="preserve"><value>Image properties</value></data>
+  <data name="Editor_Content_ImageHint" xml:space="preserve"><value>Place the caret inside an image or its Markdown syntax.</value></data>
+  <data name="Editor_Content_Alt" xml:space="preserve"><value>Alternative text</value></data>
+  <data name="Editor_Content_WikiImage" xml:space="preserve"><value>The wikilink name is preserved; you can change its size.</value></data>
+  <data name="Editor_Content_Width" xml:space="preserve"><value>Width (px)</value></data>
+  <data name="Editor_Content_Height" xml:space="preserve"><value>Height (px)</value></data>
+  <data name="Editor_Content_SizeHint" xml:space="preserve"><value>Width 0: original size. Height 0: keep aspect ratio.</value></data>
+  <data name="Editor_Content_ApplyImage" xml:space="preserve"><value>Apply to image</value></data>
+  <data name="Editor_Content_OriginalImageSize" xml:space="preserve"><value>Reset original size</value></data>
+  <data name="Editor_Content_Changed" xml:space="preserve"><value>The note changed. Close and reopen these tools.</value></data>
+  <data name="Editor_Content_NoContext" xml:space="preserve"><value>This action cannot be applied here. Use a table, an image or a valid tab-separated selection.</value></data>
+  <data name="Editor_Content_TsvHint" xml:space="preserve"><value>First row becomes the header; up to 50 data rows and 20 columns, without quoted cells.</value></data>
 </root>

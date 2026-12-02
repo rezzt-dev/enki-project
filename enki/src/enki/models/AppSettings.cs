@@ -548,7 +548,7 @@ public sealed class AppSettings
     /// Editor. Las imágenes del propio vault y las <c>data:</c> incrustadas se dibujan siempre; estas
     /// otras convierten abrir una nota en una petición a un servidor de terceros, así que se pueden
     /// apagar. Por defecto activo, como en cualquier editor Markdown.</summary>
-    public bool EditorRemoteImages { get; set; } = true;
+    public bool EditorRemoteImages { get; set; }
 
     /// <summary>Si Enki vigila el vault para enterarse de los cambios que otro programa (Syncthing,
     /// Dropbox, otro editor) haga sobre las notas abiertas — Ajustes › Editor. Apagarlo no deja el

@@ -182,7 +182,7 @@ public class SimpleNotesViewUiTests : IDisposable
         Assert.False(editor.ShowFullViewChrome);
         Assert.Equal(0, editor.SidePanelWidth);
 
-        var toolbar = view.GetVisualDescendants().OfType<StackPanel>().First(s => s.Name == "FormattingToolbar");
+        var toolbar = view.GetVisualDescendants().OfType<Panel>().First(s => s.Name == "FormattingToolbar");
         Assert.False(toolbar.IsVisible);
 
         window.Close();

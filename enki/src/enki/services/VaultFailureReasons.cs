@@ -25,8 +25,18 @@ public static class VaultFailureReasons
             SessionLockedException => "Notification_SessionLocked_Reason",
             UnauthorizedAccessException => "Common_Error_AccessDenied",
             DirectoryNotFoundException => "Notification_SaveFailed_Reason_PathNotFound",
+            UnsupportedNoteEncodingException => "Notification_SaveFailed_Reason_UnsupportedEncoding",
+            IOException io when IsDiskFull(io) => "Notification_SaveFailed_Reason_DiskFull",
             IOException => "Common_Error_IOFailure",
             _ => "Common_Error_Unexpected"
         });
+    }
+
+    /// <summary>Disco lleno: ERROR_DISK_FULL/ERROR_HANDLE_DISK_FULL en Windows; en Linux y macOS .NET
+    /// conserva el errno ENOSPC (28) como HResult de la excepción.</summary>
+    internal static bool IsDiskFull(IOException ex)
+    {
+        var code = ex.HResult & 0xFFFF;
+        return OperatingSystem.IsWindows() ? code is 0x70 or 0x27 : ex.HResult == 28;
     }
 }

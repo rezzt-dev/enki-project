@@ -71,7 +71,12 @@ public sealed partial class MainWindowViewModel
             // NotesViewModel.ToggleZenModeCommand ya es un no-op silencioso (reenvía a ActiveEditor?.),
             // así que este comando simplemente no se ofrece en vez de "funcionar" sin efecto visible.
             if (Notes.ActiveEditor is not null)
+            {
                 items.Add(new CommandPaletteItem(LocalizationService.Instance["CommandPalette_Action_ToggleZenMode"], MaterialIconKind.Fullscreen, () => Notes.ToggleZenModeCommand.Execute(null)));
+                items.Add(new CommandPaletteItem(LocalizationService.Instance["Editor_SaveNow"], MaterialIconKind.ContentSaveOutline, () => Notes.ActiveEditor?.SaveNowCommand.Execute(null)));
+                items.Add(new CommandPaletteItem(LocalizationService.Instance["Editor_SourceMode"], MaterialIconKind.CodeBraces, () => Notes.ActiveEditor?.ToggleSourceModeCommand.Execute(null)));
+                items.Add(new CommandPaletteItem(LocalizationService.Instance["Editor_ReadingMode"], MaterialIconKind.BookOpenPageVariantOutline, () => Notes.ActiveEditor?.ToggleReadingModeCommand.Execute(null)));
+            }
         }
 
         if (AssistantPanelEnabled && Assistant is not null)

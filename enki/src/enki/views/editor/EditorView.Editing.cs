@@ -54,6 +54,7 @@ public partial class EditorView
     /// alguno se ha hecho cargo de la pulsación.</summary>
     private bool HandleFormattingShortcut(KeyEventArgs e)
     {
+        if (ShortcutRegistry.Matches(ShortcutIds.EditorUnderline, e)) { Apply(MarkdownEditing.ToggleUnderline(Editor.Document, CurrentSelection())); return true; }
         if (ShortcutRegistry.Matches(ShortcutIds.EditorBold, e)) { ToggleInline("**"); return true; }
         if (ShortcutRegistry.Matches(ShortcutIds.EditorItalic, e)) { ToggleInline("_"); return true; }
         if (ShortcutRegistry.Matches(ShortcutIds.EditorStrikethrough, e)) { ToggleInline("~~"); return true; }
@@ -140,6 +141,7 @@ public partial class EditorView
 
     private void OnEditorTextInput(object? sender, TextInputEventArgs e)
     {
+        if (_disposed || Editor.IsReadOnly) return;
         // Con un popup abierto (comandos "/", selector de notas) la tecla es para él: filtrar lo que se
         // escribe, no envolver nada.
         if (_boundVm?.SlashCommands.IsOpen == true || _boundVm?.NoteLinkPicker.IsOpen == true) return;

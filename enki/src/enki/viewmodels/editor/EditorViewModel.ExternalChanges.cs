@@ -128,6 +128,7 @@ public sealed partial class EditorViewModel
     /// comprobación previa a guardar: se conserva como pendiente para que no se pierda por el camino.</param>
     public void HandleExternalChange(VaultExternalChange change, string? pendingText = null)
     {
+        if (IsClosed) return;
         if (pendingText is not null)
         {
             _pendingText = pendingText;
@@ -183,6 +184,13 @@ public sealed partial class EditorViewModel
             AdoptDiskStamp(fresh.Stamp);
             _lastSavedContent = fresh.Content;
             IsDirty = false;
+            _pendingText = null;
+            _saveTimer.Stop();
+            ClearSaveFailure();
+            ResolveConflict();
+            RefreshEncodingProtection();
+            _lastSavedUtc = fresh.Note.ModifiedUtc;
+            UpdateSaveStatus();
             return;
         }
 
@@ -378,8 +386,9 @@ public sealed partial class EditorViewModel
         _lastSavedContent = Document.Text;
         _pendingText = null;
         IsDirty = false;
+        ClearSaveFailure();
         _lastSavedUtc = DateTime.UtcNow;
-        SaveStatus = FormatSaveStatus(_lastSavedUtc);
+        UpdateSaveStatus();
 
         IsExternallyDeleted = false;
         IsAutosavePaused = false;
@@ -427,11 +436,13 @@ public sealed partial class EditorViewModel
         Document.Text = fresh.Content;
         _lastSavedContent = fresh.Content;
         IsDirty = false;
+        ClearSaveFailure();
         _lastSavedUtc = DateTime.UtcNow;
-        SaveStatus = FormatSaveStatus(_lastSavedUtc);
+        UpdateSaveStatus();
 
         Note = fresh.Note;
         AdoptDiskStamp(fresh.Stamp);
+        RefreshEncodingProtection();
         TagsInput = string.Join(", ", Note.Tags);
         RefreshWikiLinkScopeNotes();
         Backlinks.Refresh(Note);

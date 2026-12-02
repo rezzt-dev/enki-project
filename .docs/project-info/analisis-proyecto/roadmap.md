@@ -21,6 +21,10 @@ completo (archivo:línea, escenario de fallo, severidad) sin repetirlo aquí.
 
 ---
 
+> Revisión del editor de diciembre de 2026: [integridad, motores, pruebas y límites](../editor-auditoria-integridad.md).
+> Incluye los cambios aplicados y mantiene abiertos rendimiento de notas grandes, conformidad Markdown
+> completa y QA nativa; no sustituye estos pendientes por el resultado de pruebas Headless.
+
 ## Cómo usar este roadmap
 
 Márquese aquí qué fase está en curso o completada según se implemente, para que cualquier sesión nueva

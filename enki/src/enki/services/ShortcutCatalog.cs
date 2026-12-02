@@ -51,6 +51,8 @@ public static class ShortcutCatalog
         // categoría con el resto de atajos del editor en vez de estrenar una propia.
         new(ShortcutIds.NotesDailyPreviousDay, "Ctrl+Alt+Left", "Settings_EditDocs_Title", "Settings_Shortcuts_DailyPreviousDay"),
         new(ShortcutIds.NotesDailyNextDay, "Ctrl+Alt+Right", "Settings_EditDocs_Title", "Settings_Shortcuts_DailyNextDay"),
+        new(ShortcutIds.EditorSave, "Ctrl+S", "Settings_EditDocs_Title", "Editor_SaveNow"),
+        new(ShortcutIds.EditorUnderline, "Ctrl+U", "Settings_EditDocs_Title", "Editor_Content_Underline"),
         new(ShortcutIds.EditorBold, "Ctrl+B", "Settings_EditDocs_Title", "Settings_EditDocs_Bold"),
         new(ShortcutIds.EditorItalic, "Ctrl+I", "Settings_EditDocs_Title", "Settings_EditDocs_Italic"),
         new(ShortcutIds.EditorInsertLink, "Ctrl+K", "Settings_EditDocs_Title", "Settings_EditDocs_InsertLink"),

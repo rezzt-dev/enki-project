@@ -527,6 +527,7 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
 
     public override int GetFirstInterestedOffset(int startOffset)
     {
+        if (_state.IsSourceMode) return -1;
         var line = CurrentContext.Document.GetLineByOffset(startOffset);
         foreach (var zone in GetZones(line.LineNumber))
         {

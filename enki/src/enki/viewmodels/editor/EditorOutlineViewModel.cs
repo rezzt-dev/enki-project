@@ -10,7 +10,7 @@ using enki.Services;
 
 namespace enki.ViewModels;
 
-public sealed partial class EditorOutlineViewModel : ObservableObject
+public sealed partial class EditorOutlineViewModel : ObservableObject, IDisposable
 {
     private readonly TextDocument _document;
 
@@ -41,12 +41,21 @@ public sealed partial class EditorOutlineViewModel : ObservableObject
             _refreshTimer.Stop();
             Refresh();
         };
-        document.TextChanged += (_, _) =>
-        {
-            _refreshTimer.Stop();
-            _refreshTimer.Start();
-        };
+        document.TextChanged += OnDocumentTextChanged;
         Refresh();
+    }
+
+    private void OnDocumentTextChanged(object? sender, EventArgs e)
+    {
+        _refreshTimer.Stop();
+        _refreshTimer.Start();
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer.Stop();
+        _document.TextChanged -= OnDocumentTextChanged;
+        GC.SuppressFinalize(this);
     }
 
     public void Refresh()

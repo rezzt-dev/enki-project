@@ -32,13 +32,13 @@ public partial class EditorView : UserControl, IDisposable
     private readonly LivePreviewState _livePreviewState = new();
     private readonly MarkdownStyle _style;
     private readonly MarkdownLivePreviewColorizer _colorizer;
-    private readonly SpellCheckController _spellCheck;
+    private SpellCheckController _spellCheck;
 
     /// <summary>Quien colorea el interior de los bloques de código. Carga sus gramáticas la primera vez
     /// que hace falta y avisa por <c>Changed</c> cuando ya puede colorear, que es cuando se repinta.</summary>
     private readonly MarkdownCodeHighlighter _codeHighlighter;
-    private readonly MarkdownFormulaCache _formulaCache = new();
-    private readonly MarkdownMermaidCache _mermaidCache;
+    private MarkdownFormulaCache _formulaCache = new();
+    private MarkdownMermaidCache _mermaidCache;
 
     /// <summary>Los botones de copiar de los bloques de código, en su lienzo superpuesto al editor. Se
     /// guarda aunque nadie le pida nada después: es quien escucha al TextView para recolocarlos.</summary>
@@ -60,6 +60,65 @@ public partial class EditorView : UserControl, IDisposable
     /// OnDataContextChanged can still reach the *outgoing* tab (to save its caret/scroll state into it)
     /// after DataContext has already moved on to the new one.</summary>
     private EditorViewModel? _boundVm;
+    private bool _disposed;
+    private bool? _compactLayout;
+
+    private void ApplyResponsiveLayout()
+    {
+        if (_boundVm is not { } vm || Bounds.Width <= 0) return;
+        var compact = Bounds.Width < 1000;
+        TagsBox.IsVisible = vm.ShowFullViewChrome && !compact;
+        SaveStatusLabel.IsVisible = vm.ShowFullViewChrome && !compact;
+        if (_compactLayout != compact)
+        {
+            _compactLayout = compact;
+            vm.IsSidePanelVisible = !compact && EditorPreferences.SidePanelVisible;
+        }
+    }
+
+    private void PostForCurrentEditor(Action action)
+    {
+        var vm = _boundVm;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_disposed && ReferenceEquals(vm, _boundVm)) action();
+        }, DispatcherPriority.Background);
+    }
+
+    private void UnbindEditor()
+    {
+        if (_boundVm is not { } vm) return;
+        vm.Outline.NavigationRequested -= OnOutlineNavigationRequested;
+        vm.CaretNavigationRequested -= OnOutlineNavigationRequested;
+        vm.SlashCommands.CommandSelected -= OnSlashCommandSelected;
+        vm.NoteLinkPicker.NoteSelected -= OnNoteLinkSelected;
+        vm.AttachmentPickerRequested -= OnAttachmentPickerRequested;
+        vm.FindReplace.OperationRequested -= OnFindReplaceOperationRequested;
+        vm.ContentTools.OperationRequested -= OnContentOperationRequested;
+        vm.ContentTools.IsTableOpen = false;
+        vm.ContentTools.IsImageOpen = false;
+        TextToolsButton.Flyout?.Hide();
+        _imageToolText = null;
+        _imageToolDocument = null;
+        vm.PropertyChanged -= OnEditorStateChanged;
+    }
+
+    private void OnEditorStateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(EditorViewModel.IsReadingMode) or nameof(EditorViewModel.IsSourceMode))
+        {
+            var horizontal = Editor.HorizontalOffset;
+            var vertical = Editor.VerticalOffset;
+            OnCaretOrSelectionChanged();
+            PostForCurrentEditor(() =>
+            {
+                Editor.ScrollToHorizontalOffset(horizontal);
+                Editor.ScrollToVerticalOffset(vertical);
+            });
+            Editor.Focus();
+        }
+    }
+
 
     public EditorView()
     {
@@ -190,9 +249,26 @@ public partial class EditorView : UserControl, IDisposable
         Editor.TextChanged += OnEditorTextChanged;
         DataContextChanged += OnDataContextChanged;
         InitializeAttachmentDropTarget();
+        SizeChanged += (_, _) => ApplyResponsiveLayout();
 
         AttachedToVisualTree += (_, _) =>
         {
+            if (_disposed)
+            {
+                _disposed = false;
+                _formulaCache = new MarkdownFormulaCache();
+                _mermaidCache = new MarkdownMermaidCache(MermaidEngineHost);
+                _livePreviewState.Formulas = _formulaCache;
+                _livePreviewState.Mermaid = _mermaidCache;
+                _formulaCache.Changed += OnRenderReady;
+                _mermaidCache.Changed += OnRenderReady;
+                textView.BackgroundRenderers.Remove(_spellCheck);
+                _spellCheck = new SpellCheckController(textView, SpellCheckService.Shared);
+                textView.BackgroundRenderers.Add(_spellCheck);
+                Editor.TextChanged += OnEditorTextChanged;
+                DataContextChanged += OnDataContextChanged;
+                OnDataContextChanged(this, EventArgs.Empty);
+            }
             EditorPreferences.Changed -= OnEditorPreferencesChanged;
             EditorPreferences.Changed += OnEditorPreferencesChanged;
             _mermaidCache.Attach();
@@ -201,15 +277,33 @@ public partial class EditorView : UserControl, IDisposable
         DetachedFromVisualTree += (_, _) => Dispose();
     }
 
+    private void OnRenderReady()
+    {
+        if (_disposed) return;
+        _livePreviewState.SpecialBlockFolding?.Refresh();
+        Editor.TextArea.TextView.InvalidateMeasure();
+        Editor.TextArea.TextView.Redraw();
+    }
+
     /// <summary>Soltar el editor suelta también sus cachés de fórmulas y diagramas, que retienen mapas de
     /// bits y, en Mermaid, un WebView nativo. Se llama al desanclarse del árbol visual porque
     /// <c>NotesView.ApplyLayout</c> construye un <see cref="EditorView"/> nuevo en cada cambio de
     /// disposición y descarta el anterior: nadie más tiene una referencia desde la que liberarlo.</summary>
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
+        CaptureEditorState(_boundVm);
+        UnbindEditor();
+        _boundVm = null;
+        _livePreviewState.TableFolding?.Reset();
+        _livePreviewState.SpecialBlockFolding?.Reset();
+        _codeBlockCopyOverlay.Stop();
         EditorPreferences.Changed -= OnEditorPreferencesChanged;
-        if (_boundVm is { } vm) vm.AttachmentPickerRequested -= OnAttachmentPickerRequested;
+        _fencesTimer.Stop();
         _transclusionRefreshTimer.Stop();
+        Editor.TextChanged -= OnEditorTextChanged;
+        DataContextChanged -= OnDataContextChanged;
         _spellCheck.Dispose();
         _formulaCache.Dispose();
         _mermaidCache.Dispose();
@@ -310,7 +404,8 @@ public partial class EditorView : UserControl, IDisposable
     private void ApplySidePanelVisibility()
     {
         if (_boundVm is not { } vm) return;
-        vm.IsSidePanelVisible = EditorPreferences.SidePanelVisible;
+        vm.IsSidePanelVisible = Bounds.Width >= 1000 && EditorPreferences.SidePanelVisible;
+        ApplyResponsiveLayout();
     }
 
     /// <summary>Same resync as <see cref="ApplySidePanelVisibility"/>, for the formatting toolbar's
@@ -346,6 +441,8 @@ public partial class EditorView : UserControl, IDisposable
     private void OnCaretOrSelectionChanged()
     {
         var textArea = Editor.TextArea;
+        _livePreviewState.IsSourceMode = _boundVm?.IsSourceMode == true;
+        _livePreviewState.IsReadingMode = _boundVm?.IsReadingMode == true;
         _livePreviewState.CaretOffset = textArea.Caret.Offset;
 
         var selections = new List<(int Start, int End)>();
@@ -402,19 +499,33 @@ public partial class EditorView : UserControl, IDisposable
     /// keeps each note's undo/redo history intact and lets us restore exactly where the user left off.</summary>
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (_boundVm is not null)
-        {
-            _boundVm.Outline.NavigationRequested -= OnOutlineNavigationRequested;
-            _boundVm.CaretNavigationRequested -= OnOutlineNavigationRequested;
-            _boundVm.SlashCommands.CommandSelected -= OnSlashCommandSelected;
-            _boundVm.NoteLinkPicker.NoteSelected -= OnNoteLinkSelected;
-            _boundVm.AttachmentPickerRequested -= OnAttachmentPickerRequested;
-            _boundVm.FindReplace.OperationRequested -= OnFindReplaceOperationRequested;
-        }
+        if (_disposed) return;
+        UnbindEditor();
+        TextToolsButton.Flyout?.Hide();
+        _imageToolText = null;
+        _imageToolDocument = null;
         CaptureEditorState(_boundVm);
         _boundVm = DataContext as EditorViewModel;
-        if (_boundVm is not { } vm) return;
+        if (_boundVm is not { } vm)
+        {
+            _fencesTimer.Stop();
+            _transclusionRefreshTimer.Stop();
+            _livePreviewState.TableFolding?.Reset();
+            _livePreviewState.SpecialBlockFolding?.Reset();
+            Editor.Document = new TextDocument();
+            _spellCheck.Attach(Editor.Document);
+            ApplyImageContext(null);
+            _livePreviewState.Transclusions = MarkdownTransclusionContext.Empty;
+            _livePreviewState.SearchMatches = [];
+            RecomputeFences();
+            return;
+        }
 
+        var caret = vm.LastCaretOffset;
+        var selectionStart = vm.LastSelectionStart;
+        var selectionLength = vm.LastSelectionLength;
+        var horizontalOffset = vm.LastHorizontalOffset;
+        var verticalOffset = vm.LastVerticalOffset;
         _suppressTextChanged = true;
         // Los pliegues viven en el árbol de alturas del TextView, que se reconstruye entero al cambiar de
         // documento: hay que deshacerlos sobre el documento saliente, no dejarlos apuntando a él.
@@ -422,7 +533,10 @@ public partial class EditorView : UserControl, IDisposable
         _livePreviewState.SpecialBlockFolding?.Reset();
         Editor.Document = vm.Document;
         _spellCheck.Attach(vm.Document);
-        Editor.CaretOffset = Math.Clamp(vm.LastCaretOffset, 0, vm.Document.TextLength);
+        Editor.CaretOffset = Math.Clamp(caret, 0, vm.Document.TextLength);
+        Editor.Select(Math.Clamp(selectionStart, 0, vm.Document.TextLength),
+            Math.Clamp(selectionLength, 0, vm.Document.TextLength - Math.Clamp(selectionStart, 0, vm.Document.TextLength)));
+        if (selectionLength == 0) Editor.CaretOffset = Math.Clamp(caret, 0, vm.Document.TextLength);
         Editor.FontSize = EditorPreferences.FontSize;
         _colorizer.WikiLinkNotesProvider = () => vm.WikiLinkScopeNotes;
         _livePreviewState.Transclusions = new MarkdownTransclusionContext(
@@ -441,18 +555,25 @@ public partial class EditorView : UserControl, IDisposable
         vm.NoteLinkPicker.NoteSelected += OnNoteLinkSelected;
         vm.AttachmentPickerRequested += OnAttachmentPickerRequested;
         vm.FindReplace.OperationRequested += OnFindReplaceOperationRequested;
+        vm.ContentTools.OperationRequested += OnContentOperationRequested;
+        vm.PropertyChanged += OnEditorStateChanged;
+        RefreshFindStatus(vm.FindReplace.SearchText, vm.FindReplace.MatchCase);
 
         // Deferred: the caret's on-screen position depends on visual lines that don't exist yet for a
         // document that was just swapped in, so scrolling it into view has to wait for the layout pass
         // that ApplyColumnLayout/the document swap above just triggered.
-        Dispatcher.UIThread.Post(() => Editor.TextArea.Caret.BringCaretToView(), DispatcherPriority.Background);
+        PostForCurrentEditor(() =>
+        {
+            Editor.ScrollToHorizontalOffset(horizontalOffset);
+            Editor.ScrollToVerticalOffset(verticalOffset);
+        });
     }
 
     private void OnOutlineNavigationRequested(int offset)
     {
         Editor.CaretOffset = Math.Clamp(offset, 0, Editor.Document.TextLength);
         Editor.Focus();
-        Dispatcher.UIThread.Post(() => Editor.TextArea.Caret.BringCaretToView(), DispatcherPriority.Background);
+        PostForCurrentEditor(() => Editor.TextArea.Caret.BringCaretToView());
     }
 
     private void OpenFindReplace(bool replaceMode)
@@ -464,11 +585,11 @@ public partial class EditorView : UserControl, IDisposable
         // the SearchText debounce (Fase 8) to catch up.
         _boundVm.FindReplace.SearchText = Editor.SelectedText;
         _boundVm.FindReplace.IsOpen = true;
-        Dispatcher.UIThread.Post(() =>
+        PostForCurrentEditor(() =>
         {
             FindReplaceSearchTextBox?.Focus();
             FindReplaceSearchTextBox?.SelectAll();
-        }, DispatcherPriority.Background);
+        });
     }
 
     private void OnFindReplaceOperationRequested(FindReplaceOperation operation, string searchText, string replaceText, bool matchCase)
@@ -495,131 +616,90 @@ public partial class EditorView : UserControl, IDisposable
         }
     }
 
+    private void OnFindPanelKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_boundVm is null) return;
+        if (e.Key == Key.Escape)
+        {
+            _boundVm.FindReplace.CloseCommand.Execute(null);
+            Editor.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) _boundVm.FindReplace.FindPreviousCommand.Execute(null);
+            else _boundVm.FindReplace.FindNextCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private TextSearchResult Search(string query) =>
+        NoteTextSearch.FindAll(Editor.Text ?? string.Empty, query, _boundVm?.FindReplace.Options ?? default);
+
     private void FindNext(string searchText, bool matchCase)
     {
-        if (string.IsNullOrEmpty(searchText)) return;
-        var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var text = Editor.Text ?? string.Empty;
-        var start = Editor.SelectionLength > 0 ? Editor.SelectionStart + 1 : Editor.CaretOffset;
-        if (start >= text.Length) start = 0;
-
-        var index = text.IndexOf(searchText, start, comparison);
-        if (index == -1)
-            index = text.IndexOf(searchText, 0, comparison);
-
-        if (index != -1) SelectMatch(index, searchText.Length);
+        var result = Search(searchText);
+        var index = NoteTextSearch.NextIndex(result.Matches,
+            Editor.SelectionLength > 0 ? Editor.SelectionStart + Editor.SelectionLength : Editor.CaretOffset);
+        if (index >= 0) SelectMatch(result.Matches[index].Start, result.Matches[index].Length);
         RefreshFindStatus(searchText, matchCase);
     }
 
     private void FindPrevious(string searchText, bool matchCase)
     {
-        if (string.IsNullOrEmpty(searchText)) return;
-        var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var text = Editor.Text ?? string.Empty;
-        var start = Editor.SelectionLength > 0
-            ? Editor.SelectionStart - 1
-            : Editor.CaretOffset - 1;
-        if (start < 0) start = text.Length - 1;
-
-        var index = text.LastIndexOf(searchText, start, comparison);
-        if (index == -1 && start < text.Length - 1)
-            index = text.LastIndexOf(searchText, text.Length - 1, comparison);
-
-        if (index != -1) SelectMatch(index, searchText.Length);
+        var result = Search(searchText);
+        var index = NoteTextSearch.PreviousIndex(result.Matches,
+            Editor.SelectionLength > 0 ? Editor.SelectionStart : Editor.CaretOffset);
+        if (index >= 0) SelectMatch(result.Matches[index].Start, result.Matches[index].Length);
         RefreshFindStatus(searchText, matchCase);
     }
 
     private void Replace(string searchText, string replaceText, bool matchCase)
     {
-        if (string.IsNullOrEmpty(searchText) || _boundVm is null) return;
-
-        var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var selected = Editor.Document.GetText(Editor.SelectionStart, Editor.SelectionLength);
-        if (string.Equals(selected, searchText, comparison))
-        {
-            Editor.Document.Replace(Editor.SelectionStart, Editor.SelectionLength, replaceText);
-            _boundVm.OnTextChanged(Editor.Text ?? string.Empty);
-        }
+        if (_boundVm is null || Editor.IsReadOnly) return;
+        var regex = NoteTextSearch.BuildPattern(searchText, _boundVm.FindReplace.Options, out _);
+        if (regex is null) { RefreshFindStatus(searchText, matchCase); return; }
+        var replacement = NoteTextSearch.ReplacementForSelection(Editor.Text ?? string.Empty,
+            Editor.SelectionStart, Editor.SelectionLength, regex, replaceText, _boundVm.FindReplace.UseRegex);
+        if (replacement is not null)
+            Editor.Document.Replace(Editor.SelectionStart, Editor.SelectionLength, replacement);
         FindNext(searchText, matchCase);
     }
 
     private void ReplaceAll(string searchText, string replaceText, bool matchCase)
     {
-        if (string.IsNullOrEmpty(searchText) || _boundVm is null) return;
-
-        var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var text = Editor.Text ?? string.Empty;
-        var count = 0;
-        var sb = new System.Text.StringBuilder();
-        var i = 0;
-        while (i < text.Length)
+        if (_boundVm is null || Editor.IsReadOnly) return;
+        var regex = NoteTextSearch.BuildPattern(searchText, _boundVm.FindReplace.Options, out var error);
+        if (regex is null) { RefreshFindStatus(searchText, matchCase); return; }
+        var plan = NoteTextSearch.PlanReplaceAll(Editor.Text ?? string.Empty, regex, replaceText,
+            _boundVm.FindReplace.UseRegex, out error);
+        if (plan is null)
         {
-            var index = text.IndexOf(searchText, i, comparison);
-            if (index == -1)
-            {
-                sb.Append(text[i..]);
-                break;
-            }
-            sb.Append(text[i..index]);
-            sb.Append(replaceText);
-            i = index + searchText.Length;
-            count++;
+            _boundVm.FindReplace.ReportStatus(0, 0, error, truncated: error == TextSearchError.None);
+            return;
         }
-
-        if (count > 0)
-        {
-            Editor.Document.Text = sb.ToString();
-            _boundVm.OnTextChanged(Editor.Text ?? string.Empty);
-        }
-
-        _boundVm.FindReplace.ReportStatus(0, count);
+        // Sustituciones sobre el documento existente: una acción de deshacer, sin borrar su historial.
+        using (Editor.Document.RunUpdate())
+            for (var i = plan.Count - 1; i >= 0; i--)
+                Editor.Document.Replace(plan[i].Match.Start, plan[i].Match.Length, plan[i].Replacement);
+        RefreshFindStatus(searchText, matchCase);
     }
 
     private void SelectMatch(int index, int length)
     {
-        Editor.SelectionStart = index;
-        Editor.SelectionLength = length;
+        Editor.Select(index, length);
         Editor.Focus();
-        Dispatcher.UIThread.Post(() => Editor.TextArea.Caret.BringCaretToView(), DispatcherPriority.Background);
-    }
-
-    /// <summary>Keeps <see cref="LivePreviewState.SearchHighlightText"/> in sync with whether the
-    /// find/replace panel is actually open — otherwise closing it would leave the last search term's
-    /// matches shaded even though the panel (and its "current match" selection) is gone.</summary>
-    private void UpdateSearchHighlight(string searchText, bool matchCase)
-    {
-        var isOpen = _boundVm?.FindReplace.IsOpen == true;
-        _livePreviewState.SearchHighlightText = isOpen && !string.IsNullOrEmpty(searchText) ? searchText : null;
-        _livePreviewState.SearchHighlightMatchCase = matchCase;
-        Editor.TextArea.TextView.Redraw();
+        PostForCurrentEditor(() => Editor.TextArea.Caret.BringCaretToView());
     }
 
     private void RefreshFindStatus(string searchText, bool matchCase)
     {
         if (_boundVm is null) return;
-        UpdateSearchHighlight(searchText, matchCase);
-        if (string.IsNullOrEmpty(searchText))
-        {
-            _boundVm.FindReplace.ReportStatus(0, 0);
-            return;
-        }
-
-        var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var text = Editor.Text ?? string.Empty;
-        var total = 0;
-        var current = -1;
-        var i = 0;
-        while (i < text.Length)
-        {
-            var index = text.IndexOf(searchText, i, comparison);
-            if (index == -1) break;
-            if (current == -1 && index >= Editor.SelectionStart) current = total;
-            total++;
-            i = index + searchText.Length;
-        }
-
-        if (current == -1 && total > 0) current = 0;
-        _boundVm.FindReplace.ReportStatus(current, total);
+        var result = Search(searchText);
+        _livePreviewState.SearchMatches = _boundVm.FindReplace.IsOpen ? result.Matches : [];
+        Editor.TextArea.TextView.Redraw();
+        var index = NoteTextSearch.NextIndex(result.Matches, Editor.SelectionStart);
+        _boundVm.FindReplace.ReportStatus(Math.Max(0, index), result.Matches.Count, result.Error, result.Truncated);
     }
 
     private void OnSlashCommandSelected(SlashCommand command)
@@ -805,6 +885,10 @@ public partial class EditorView : UserControl, IDisposable
     {
         if (vm is null) return;
         vm.LastCaretOffset = Editor.CaretOffset;
+        vm.LastSelectionStart = Editor.SelectionStart;
+        vm.LastSelectionLength = Editor.SelectionLength;
+        vm.LastHorizontalOffset = Editor.HorizontalOffset;
+        vm.LastVerticalOffset = Editor.VerticalOffset;
     }
 
     /// <summary>Constrains the readable column (<see cref="EditorColumnHost"/>, wrapping the text editor)
@@ -877,9 +961,13 @@ public partial class EditorView : UserControl, IDisposable
 
     private void OnEditorTextChanged(object? sender, EventArgs e)
     {
+        if (_disposed) return;
         _fencesTimer.Stop();
         _fencesTimer.Start();
         if (_suppressTextChanged) return;
+        _livePreviewState.SearchMatches = [];
+        if (_boundVm?.FindReplace.IsOpen == true)
+            _boundVm.FindReplace.ScheduleRefreshStatus();
         if (DataContext is EditorViewModel vm) vm.OnTextChanged(Editor.Text ?? string.Empty);
         UpdateSlashCommands();
         UpdateNoteLinkPicker();
@@ -944,6 +1032,22 @@ public partial class EditorView : UserControl, IDisposable
         {
             e.Handled = true;
             _boundVm.ToggleZenModeCommand.Execute(null);
+            return;
+        }
+
+        if (ShortcutRegistry.Matches(ShortcutIds.EditorSave, e))
+        {
+            _boundVm?.SaveNowCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+        if (Editor.IsReadOnly)
+        {
+            if (ShortcutRegistry.Matches(ShortcutIds.EditorFind, e))
+            {
+                OpenFindReplace(replaceMode: false);
+                e.Handled = true;
+            }
             return;
         }
 
@@ -1314,6 +1418,9 @@ public partial class EditorView : UserControl, IDisposable
     private void OnH1Click(object? sender, RoutedEventArgs e) => ToggleHeading(1);
     private void OnH2Click(object? sender, RoutedEventArgs e) => ToggleHeading(2);
     private void OnH3Click(object? sender, RoutedEventArgs e) => ToggleHeading(3);
+    private void OnH4Click(object? sender, RoutedEventArgs e) => ToggleHeading(4);
+    private void OnH5Click(object? sender, RoutedEventArgs e) => ToggleHeading(5);
+    private void OnH6Click(object? sender, RoutedEventArgs e) => ToggleHeading(6);
     private void OnQuoteClick(object? sender, RoutedEventArgs e) => ToggleQuote();
     private void OnBulletClick(object? sender, RoutedEventArgs e) => ToggleList(MdBlockKind.BulletList);
     private void OnOrderedClick(object? sender, RoutedEventArgs e) => ToggleList(MdBlockKind.OrderedList);
@@ -1333,23 +1440,6 @@ public partial class EditorView : UserControl, IDisposable
     /// rellenara a mano, lo que obligaba a saberse de memoria la ruta del archivo.</summary>
     private void OnImageClick(object? sender, RoutedEventArgs e) => _ = PickAndInsertImagesAsync(Editor.CaretOffset);
     private void OnHorizontalRuleClick(object? sender, RoutedEventArgs e) => InsertAtCaret("\n---\n");
-
-    /// <summary>Botón "insertar tabla" de la barra de formato: escribe la misma plantilla que <c>/tabla</c>
-    /// (encabezados traducidos incluidos) en su propia línea y deja el cursor en la primera celda del
-    /// encabezado, listo para renombrarla.</summary>
-    private void OnTableClick(object? sender, RoutedEventArgs e)
-    {
-        var line = Editor.Document.GetLineByOffset(Editor.CaretOffset);
-        // Una tabla es un bloque: si la línea donde está el cursor ya tiene texto, se empieza en la
-        // siguiente en vez de partirla por la mitad.
-        var start = line.Length == 0 ? line.Offset : line.EndOffset;
-        var prefix = line.Length == 0 ? string.Empty : "\n";
-        var template = LocalizationService.Instance["Editor_SlashCommand_Table_InsertText"];
-
-        Editor.Document.Insert(start, prefix + template + "\n");
-        Editor.CaretOffset = start + prefix.Length + 2;
-        Editor.Focus();
-    }
 
     /// <summary>Toolbar entry point for the note-link picker — inserts an open <c>[[</c> at the caret and
     /// opens the picker right there, same end state <c>/nota</c> and typing <c>[[</c> by hand converge on.</summary>
