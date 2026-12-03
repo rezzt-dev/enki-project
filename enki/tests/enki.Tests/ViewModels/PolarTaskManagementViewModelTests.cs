@@ -249,6 +249,117 @@ public class PolarTaskManagementViewModelTests : IDisposable
         Assert.Equal("Tarea B", row.Task.Title);
     }
 
+    // ===================== Presentación de listas y tareas (ui-ux-audit.md) =====================
+
+    [Fact]
+    public void SummaryLabel_IsTheExplanationWithoutLists_AndCountsWhatIsLeftOtherwise()
+    {
+        var (vm, _, taskService) = CreateViewModel();
+        Assert.Equal(enki.Localization.LocalizationService.Instance["Kanban_TaskMgmt_Subtitle"], vm.SummaryLabel);
+
+        var list = taskService.CreateList("Lista", "ic_list", "#000", isDependencyChain: false);
+        taskService.CreateTask(list, "Vencida", "", 0, DateTime.UtcNow.AddDays(-2), PolarRecurrence.None, 0, []);
+        taskService.SetTaskCompleted(taskService.CreateTask(list, "Hecha", "", 0, null, PolarRecurrence.None, 0, []), true);
+        vm.Reload();
+
+        Assert.Equal(string.Join(" · ",
+            enki.Localization.Plural.Get("Polar_Summary_Lists", 1, 1),
+            enki.Localization.Plural.Get("Polar_Summary_Pending", 1, 1),
+            enki.Localization.Plural.Get("Kanban_Summary_Overdue", 1, 1)), vm.SummaryLabel);
+    }
+
+    [Fact]
+    public void ListBadge_ShowsOnlyPending_CheckWhenDone_AndNothingWhenEmpty()
+    {
+        var (vm, _, taskService) = CreateViewModel();
+        var open = taskService.CreateList("Abierta", "ic_list", "#000", isDependencyChain: false);
+        taskService.CreateTask(open, "Pendiente", "", 0, null, PolarRecurrence.None, 0, []);
+        taskService.SetTaskCompleted(taskService.CreateTask(open, "Hecha", "", 0, null, PolarRecurrence.None, 0, []), true);
+        var done = taskService.CreateList("Terminada", "ic_list", "#000", isDependencyChain: false);
+        taskService.SetTaskCompleted(taskService.CreateTask(done, "Hecha", "", 0, null, PolarRecurrence.None, 0, []), true);
+        taskService.CreateList("Vacía", "ic_list", "#000", isDependencyChain: false);
+        vm.Reload();
+
+        var (openItem, doneItem, emptyItem) = (vm.Lists[0], vm.Lists[1], vm.Lists[2]);
+        Assert.Equal(1.ToString(System.Globalization.CultureInfo.CurrentCulture), openItem.BadgeLabel);
+        Assert.True(openItem.HasPendingBadge);
+        Assert.False(openItem.IsFullyDone);
+        Assert.False(doneItem.HasPendingBadge);
+        Assert.True(doneItem.IsFullyDone);
+        Assert.False(emptyItem.HasPendingBadge);
+        Assert.False(emptyItem.IsFullyDone);
+        Assert.StartsWith("Abierta, ", openItem.AccessibleName, StringComparison.Ordinal);
+        Assert.Equal(enki.Localization.Plural.Get("Polar_List_Progress", 2, 1, 2), openItem.ProgressLabel);
+    }
+
+    [Fact]
+    public void SelectingAListWithOnlyCompletedTasks_ReportsAllDone_NotEmpty()
+    {
+        var (vm, _, taskService) = CreateViewModel();
+        var list = taskService.CreateList("Terminada", "ic_list", "#000", isDependencyChain: false);
+        taskService.SetTaskCompleted(taskService.CreateTask(list, "Hecha", "", 0, null, PolarRecurrence.None, 0, []), true);
+        vm.Reload();
+
+        Assert.True(vm.IsListAllDone);
+        Assert.False(vm.IsTasksEmpty);
+
+        taskService.CreateTask(list, "Nueva", "", 0, null, PolarRecurrence.None, 0, []);
+        vm.Reload();
+        Assert.False(vm.IsListAllDone);
+    }
+
+    [Fact]
+    public void HomeRows_ShowSubtasksInline_WhileListRowsOnlySummarizeThem()
+    {
+        var (vm, _, taskService) = CreateViewModel();
+        var list = taskService.CreateList("Lista", "ic_list", "#000", isDependencyChain: false);
+        var task = taskService.CreateTask(list, "Con subtareas", "", 0, null, PolarRecurrence.None, 0, []);
+        taskService.AddSubtask(task, "Una");
+        vm.Reload();
+
+        var listRow = Assert.Single(vm.PendingTaskRows);
+        Assert.True(listRow.HasSubtaskSummary);
+        Assert.False(listRow.HasInlineSubtasks);
+
+        var homeRow = Assert.Single(Assert.Single(vm.HomeGroups).Tasks);
+        Assert.True(homeRow.HasInlineSubtasks);
+        Assert.False(homeRow.HasSubtaskSummary);
+    }
+
+    [Fact]
+    public void ToggleCompletedLabel_DescribesTheActionForTheCurrentState()
+    {
+        var (vm, _, taskService) = CreateViewModel();
+        var list = taskService.CreateList("Lista", "ic_list", "#000", isDependencyChain: false);
+        taskService.CreateTask(list, "Tarea", "", 0, null, PolarRecurrence.None, 0, []);
+        vm.Reload();
+
+        var row = Assert.Single(vm.PendingTaskRows);
+        Assert.Equal(enki.Localization.LocalizationService.Instance["Polar_TaskDetail_MarkCompleted"], row.ToggleCompletedLabel);
+        vm.ToggleTaskCompletedCommand.Execute(row);
+        Assert.Equal(enki.Localization.LocalizationService.Instance["Activity_MarkPending"],
+            Assert.Single(vm.CompletedTaskRows).ToggleCompletedLabel);
+    }
+
+    [Fact]
+    public void TagFilter_ThatHidesEveryRowInTheView_FlagsNoMatches_AndClearingRestoresThem()
+    {
+        var (vm, _, taskService) = CreateViewModel();
+        var list = taskService.CreateList("Lista", "ic_list", "#000", isDependencyChain: false);
+        taskService.CreateTask(list, "Pendiente", "", 0, null, PolarRecurrence.None, 0, []);
+        // La etiqueta solo vive en una tarea completada: en Inicio (solo pendientes) no casa con nada.
+        taskService.SetTaskCompleted(taskService.CreateTask(list, "Hecha", "", 0, null, PolarRecurrence.None, 0, ["archivo"]), true);
+        vm.Reload();
+        vm.SetViewModeCommand.Execute("Home");
+
+        vm.TagFilter.Items.Single(i => i.Tag == "archivo").ToggleCommand.Execute(null);
+        Assert.True(vm.HasNoTagMatches);
+
+        vm.ClearTagFilterCommand.Execute(null);
+        Assert.False(vm.HasNoTagMatches);
+        Assert.All(vm.HomeGroups.SelectMany(g => g.Tasks), r => Assert.True(r.IsVisible));
+    }
+
     // ===================== Filtro de etiquetas =====================
 
     [Fact]

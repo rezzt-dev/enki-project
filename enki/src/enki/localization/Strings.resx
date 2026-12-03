@@ -1306,13 +1306,13 @@
     <value>DELETE COLUMN</value>
   </data>
   <data name="Kanban_DeleteList_Message" xml:space="preserve">
-    <value>Delete this list? Its tasks and subtasks will also be deleted.</value>
+    <value>Delete this list? It will be moved to the trash along with its tasks and subtasks.</value>
   </data>
   <data name="Kanban_DeleteList_Title" xml:space="preserve">
     <value>DELETE LIST</value>
   </data>
   <data name="Kanban_DeleteTask_Message" xml:space="preserve">
-    <value>Delete this task? This action cannot be undone.</value>
+    <value>Delete this task? It will be moved to the trash along with its subtasks.</value>
   </data>
   <data name="Kanban_DeleteTask_Title" xml:space="preserve">
     <value>DELETE TASK</value>
@@ -1378,7 +1378,7 @@
     <value>CLEAR</value>
   </data>
   <data name="Kanban_Home_EmptyTitle" xml:space="preserve">
-    <value>I have no pending tasks</value>
+    <value>No pending tasks</value>
   </data>
   <data name="Kanban_LinkedNote_RemoveTooltip" xml:space="preserve">
     <value>Remove link</value>
@@ -1611,18 +1611,6 @@
   <data name="Kanban_Stat_HighPriority" xml:space="preserve">
     <value>HIGH PRIORITY</value>
   </data>
-  <data name="Kanban_Stat_Lists" xml:space="preserve">
-    <value>LISTS</value>
-  </data>
-  <data name="Kanban_Stat_Overdue" xml:space="preserve">
-    <value>OVERDUE</value>
-  </data>
-  <data name="Kanban_Stat_Pending" xml:space="preserve">
-    <value>PENDING</value>
-  </data>
-  <data name="Kanban_Stat_TotalTasks" xml:space="preserve">
-    <value>TOTAL TASKS</value>
-  </data>
   <data name="Kanban_Subtask_AddPlaceholder" xml:space="preserve">
     <value>Add subtask…</value>
   </data>
@@ -1657,7 +1645,7 @@
     <value>{0} card</value>
   </data>
   <data name="Kanban_TagFilter_HiddenHint" xml:space="preserve">
-    <value>Tags are hidden. You can show them again from Settings → General → Task Management.</value>
+    <value>Tags are hidden. You can show them again in Settings → Polar account → Task Management.</value>
   </data>
   <data name="Kanban_Tags_PlaceholderExample" xml:space="preserve">
     <value>home, urgent…</value>
@@ -2270,9 +2258,6 @@
   </data>
   <data name="Polar_Sync_NextRetryLabel" xml:space="preserve">
     <value>Retrying {0}</value>
-  </data>
-  <data name="Polar_TaskDetail_Completed" xml:space="preserve">
-    <value>Completed</value>
   </data>
   <data name="Polar_TaskDetail_MarkCompleted" xml:space="preserve">
     <value>Mark completed</value>
@@ -9298,4 +9283,28 @@ Happy writing.</value>
   <data name="Editor_Content_Changed" xml:space="preserve"><value>The note changed. Close and reopen these tools.</value></data>
   <data name="Editor_Content_NoContext" xml:space="preserve"><value>This action cannot be applied here. Use a table, an image or a valid tab-separated selection.</value></data>
   <data name="Editor_Content_TsvHint" xml:space="preserve"><value>First row becomes the header; up to 50 data rows and 20 columns, without quoted cells.</value></data>
+  <data name="Polar_Summary_Lists_one" xml:space="preserve">
+    <value>{0} list</value>
+  </data>
+  <data name="Polar_Summary_Lists_other" xml:space="preserve">
+    <value>{0} lists</value>
+  </data>
+  <data name="Polar_Summary_Pending_one" xml:space="preserve">
+    <value>{0} pending</value>
+  </data>
+  <data name="Polar_Summary_Pending_other" xml:space="preserve">
+    <value>{0} pending</value>
+  </data>
+  <data name="Polar_List_Progress_one" xml:space="preserve">
+    <value>{0} of {1} task pending</value>
+  </data>
+  <data name="Polar_List_Progress_other" xml:space="preserve">
+    <value>{0} of {1} tasks pending</value>
+  </data>
+  <data name="Polar_Tasks_AllDoneTitle" xml:space="preserve">
+    <value>Everything in this list is done</value>
+  </data>
+  <data name="Polar_Tasks_NoTagMatches" xml:space="preserve">
+    <value>No tasks match the selected tags.</value>
+  </data>
 </root>

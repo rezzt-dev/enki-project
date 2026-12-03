@@ -1237,13 +1237,13 @@
     <value>SPALTE LÖSCHEN</value>
   </data>
   <data name="Kanban_DeleteList_Message" xml:space="preserve">
-    <value>Diese Liste löschen? Ihre Aufgaben und Teilaufgaben werden ebenfalls gelöscht.</value>
+    <value>Diese Liste löschen? Sie wird zusammen mit ihren Aufgaben und Teilaufgaben in den Papierkorb verschoben.</value>
   </data>
   <data name="Kanban_DeleteList_Title" xml:space="preserve">
     <value>LISTE LÖSCHEN</value>
   </data>
   <data name="Kanban_DeleteTask_Message" xml:space="preserve">
-    <value>Diese Aufgabe löschen? Diese Aktion kann nicht rückgängig gemacht werden.</value>
+    <value>Diese Aufgabe löschen? Sie wird zusammen mit ihren Teilaufgaben in den Papierkorb verschoben.</value>
   </data>
   <data name="Kanban_DeleteTask_Title" xml:space="preserve">
     <value>AUFGABE LÖSCHEN</value>
@@ -1309,7 +1309,7 @@
     <value>ZURÜCKSETZEN</value>
   </data>
   <data name="Kanban_Home_EmptyTitle" xml:space="preserve">
-    <value>Ich habe keine ausstehenden Aufgaben</value>
+    <value>Keine offenen Aufgaben</value>
   </data>
   <data name="Kanban_LinkedNote_RemoveTooltip" xml:space="preserve">
     <value>Verknüpfung entfernen</value>
@@ -1542,18 +1542,6 @@
   <data name="Kanban_Stat_HighPriority" xml:space="preserve">
     <value>HOHE PRIORITÄT</value>
   </data>
-  <data name="Kanban_Stat_Lists" xml:space="preserve">
-    <value>LISTEN</value>
-  </data>
-  <data name="Kanban_Stat_Overdue" xml:space="preserve">
-    <value>ÜBERFÄLLIG</value>
-  </data>
-  <data name="Kanban_Stat_Pending" xml:space="preserve">
-    <value>AUSSTEHEND</value>
-  </data>
-  <data name="Kanban_Stat_TotalTasks" xml:space="preserve">
-    <value>AUFGABEN INSGESAMT</value>
-  </data>
   <data name="Kanban_Subtask_AddPlaceholder" xml:space="preserve">
     <value>Teilaufgabe hinzufügen…</value>
   </data>
@@ -1588,7 +1576,7 @@
     <value>{0} Karte</value>
   </data>
   <data name="Kanban_TagFilter_HiddenHint" xml:space="preserve">
-    <value>Tags sind ausgeblendet. Du kannst sie in Einstellungen → Allgemein → Aufgabenverwaltung wieder anzeigen.</value>
+    <value>Tags sind ausgeblendet. Du kannst sie unter Einstellungen → Polar-Konto → Aufgabenverwaltung wieder anzeigen.</value>
   </data>
   <data name="Kanban_Tags_PlaceholderExample" xml:space="preserve">
     <value>home, dringend…</value>
@@ -2183,9 +2171,6 @@
   </data>
   <data name="Polar_Sync_NextRetryLabel" xml:space="preserve">
     <value>Nächster Versuch {0}</value>
-  </data>
-  <data name="Polar_TaskDetail_Completed" xml:space="preserve">
-    <value>Erledigt</value>
   </data>
   <data name="Polar_TaskDetail_MarkCompleted" xml:space="preserve">
     <value>Als erledigt markieren</value>
@@ -9297,4 +9282,28 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Editor_Content_Changed" xml:space="preserve"><value>Die Notiz wurde geändert. Schließen und öffnen Sie diese Werkzeuge erneut.</value></data>
   <data name="Editor_Content_NoContext" xml:space="preserve"><value>Diese Aktion ist hier nicht möglich. Verwenden Sie eine Tabelle, ein Bild oder eine gültige tabulatorgetrennte Auswahl.</value></data>
   <data name="Editor_Content_TsvHint" xml:space="preserve"><value>Erste Zeile als Kopfzeile; bis zu 50 Datenzeilen und 20 Spalten, ohne Zellen in Anführungszeichen.</value></data>
+  <data name="Polar_Summary_Lists_one" xml:space="preserve">
+    <value>{0} Liste</value>
+  </data>
+  <data name="Polar_Summary_Lists_other" xml:space="preserve">
+    <value>{0} Listen</value>
+  </data>
+  <data name="Polar_Summary_Pending_one" xml:space="preserve">
+    <value>{0} offen</value>
+  </data>
+  <data name="Polar_Summary_Pending_other" xml:space="preserve">
+    <value>{0} offen</value>
+  </data>
+  <data name="Polar_List_Progress_one" xml:space="preserve">
+    <value>{0} von {1} Aufgabe offen</value>
+  </data>
+  <data name="Polar_List_Progress_other" xml:space="preserve">
+    <value>{0} von {1} Aufgaben offen</value>
+  </data>
+  <data name="Polar_Tasks_AllDoneTitle" xml:space="preserve">
+    <value>In dieser Liste ist alles erledigt</value>
+  </data>
+  <data name="Polar_Tasks_NoTagMatches" xml:space="preserve">
+    <value>Keine Aufgabe passt zu den ausgewählten Tags.</value>
+  </data>
 </root>

@@ -28,7 +28,7 @@ public sealed partial class PolarTaskDetailViewModel : ObservableObject
     public bool Completed => SourceRow.Completed;
     public MaterialIconKind CompletedIcon => Completed ? MaterialIconKind.CheckboxMarkedOutline : MaterialIconKind.CheckboxBlankOutline;
     public string CompletedLabel => Completed
-        ? LocalizationService.Instance["Polar_TaskDetail_Completed"]
+        ? LocalizationService.Instance["Activity_MarkPending"]
         : LocalizationService.Instance["Polar_TaskDetail_MarkCompleted"];
 
     /// <summary>La ficha de detalle sigue abierta al volver de Ajustes y sus etiquetas se calculan al

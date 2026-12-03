@@ -171,6 +171,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - perfiles de uso «solo notas», «planificador» y «todo» (`ModuleProfileCatalog`) en `ajustes > navegación`, con el perfil activo deducido de los interruptores («personalizado» si se ajustan a mano), y selector de perfil en la pantalla de bienvenida al crear un vault nuevo; aplicar un perfil solo cambia indicadores de visibilidad y nunca toca los datos.
 - temas `High Contrast Dark` y `High Contrast Light` en `BuiltInThemeCatalog`, con todo texto, acento y color de estado a 4,5:1 o más sobre cada fondo, y activación automática en el arranque cuando el sistema pide contraste alto y no hay tema elegido.
 - pruebas `ModuleProfileCatalogTests` y `HighContrastThemeTests`, guía `.docs/project-info/accesibilidad-y-alto-contraste.md` con el procedimiento de prueba con Orca, NVDA y VoiceOver (aún sin ejecutar) y `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` con la política de firma y notarización.
+- añadir a la gestion de tareas de polar una linea de estado con listas, pendientes y vencidas, y avisos de «todo hecho en esta lista» y de etiquetas sin coincidencias con opcion de limpiar el filtro
+- añadir a `ModalOverlayHost` un `CancelCommand` opcional que cierra el dialogo con escape, enfoca el primer campo al abrir y devuelve el foco al cerrar; lo adoptan los dialogos de listas y tareas de polar
+- añadir pruebas de listas y tareas de polar en `PolarTaskManagementViewModelTests`, pruebas de interfaz en `PolarTaskListsUiTests` y el arnes de capturas `PolarTaskListsCaptureTests`
 
 #### CAMBIOS
 - adaptar la barra y el buscador a ventanas estrechas, recoger inicialmente el panel lateral y conservar seleccion y desplazamiento entre pestañas
@@ -299,6 +302,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - notas de vigencia en los cuatro análisis previos (`analisis-deficiencias-proyecto.md`, `funcionalidades-pendientes-priorizadas.md`, `roadmap-publicacion-y-mejora-continua.md` y `auditoria-seguridad-y-fallos-criticos.md`) con lo ya resuelto y enlaces a las prioridades vigentes, y estado de ALT-02 a ALT-05 en `new-features/prioridad-alta.md`.
 - mantener unidos los apartados cortos del pdf de una nota: un encabezado con su entrada, tabla, lista, imagen y cierre pasa entero a la hoja siguiente si no cabe, y las tablas cortas no se parten (hasta media hoja, `DocumentPaginator.KeepTogetherMaxFraction`); los largos se siguen partiendo entre lineas o filas
 - alinear a la derecha las columnas de cifras que la nota no alinea y resaltar en negrita sobre gris la fila final de total en las tablas del pdf (`DocumentTableRules`), sin cambiar el texto de las celdas ni el png
+- sustituir la rejilla de cuatro cifras de la gestion de tareas por la linea de estado y mostrar en la barra lateral solo las pendientes de cada lista, un check si esta terminada y nada si esta vacia
+- unificar la fila de tarea de inicio y de listas en una sola plantilla: inicio despliega las subtareas en la fila, listas muestra el resumen, y editar y eliminar aparecen al pasar el raton o enfocar la fila
+- mostrar los nombres de lista con su capitalizacion y menos espaciado, retirar el boton fijo de editar de cada lista y pasar a otra linea los metadatos de la tarea en ventanas estrechas
 
 #### CORREGIDO
 - evitar que una barra escapada en el texto alternativo de una imagen se interprete como tamaño
@@ -359,6 +365,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - refrescar el permiso de consulta y la disponibilidad del acceso a internet del asistente cuando cambia el estado del proveedor, que no se notificaba.
 - corregir los iconos de la lista y del detalle de `recordatorios`, que bajaban fuera de su caja al alinearse con el bloque de texto contiguo: `RemindersView.axaml` desactiva `IconTextAlignment` en ellos y los centra en la caja
 - hacer bien visibles los separadores del editor markdown (`---`) pintandolos con `Ink30` en lugar de `BorderSubtleBrush` (5 % de tinta), en el editor y en las notas incrustadas (`MarkdownStyle.cs`)
+- corregir la ayuda de la casilla de completar, que decia «marcar como completada» tambien en tareas ya completadas, y dar nombre accesible a las filas de lista y de tarea de polar
+- corregir en todos los idiomas los avisos de eliminar lista y tarea para indicar que van a la papelera, la ruta de ajustes de las etiquetas ocultas y el texto vacio de inicio
 
 #### SEGURIDAD
 - desactivar por defecto las imagenes remotas en configuraciones nuevas y exportarlas como enlaces, con csp contra cargas externas en html y diagramas y contra scripts en html
@@ -528,6 +536,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - usage profiles "notes only", "planner" and "everything" (`ModuleProfileCatalog`) in `settings > navigation`, with the active profile derived from the switches ("custom" when adjusted by hand), and a profile picker on the welcome screen when creating a new vault; applying a profile only changes visibility flags and never touches data.
 - `High Contrast Dark` and `High Contrast Light` themes in `BuiltInThemeCatalog`, with every text, accent and status colour at 4.5:1 or better on each background, and automatic activation at startup when the system asks for high contrast and no theme has been chosen.
 - `ModuleProfileCatalogTests` and `HighContrastThemeTests`, the `.docs/project-info/accesibilidad-y-alto-contraste.md` guide with the Orca, NVDA and VoiceOver test procedure (not yet run) and `.docs/project-info/politica-de-firma-y-ci-multiplataforma.md` with the signing and notarization policy.
+- a status line in Polar task management with lists, pending and overdue counts, plus "everything in this list is done" and no-matching-tags notices with an option to clear the filter
+- an optional `CancelCommand` in `ModalOverlayHost` that closes the dialog with escape, focuses the first field on open and restores focus on close; the Polar list and task dialogs adopt it
+- Polar list and task tests in `PolarTaskManagementViewModelTests`, UI tests in `PolarTaskListsUiTests` and the `PolarTaskListsCaptureTests` capture harness
 
 #### CHANGED
 - adapt the toolbar and search panel to narrow windows, initially collapse the side panel and preserve selection and scroll positions between tabs
@@ -655,6 +666,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - validity notes on the four earlier analyses (`analisis-deficiencias-proyecto.md`, `funcionalidades-pendientes-priorizadas.md`, `roadmap-publicacion-y-mejora-continua.md` and `auditoria-seguridad-y-fallos-criticos.md`) listing what is already resolved and linking to the current priorities, and the status of ALT-02 to ALT-05 in `new-features/prioridad-alta.md`.
 - keep short sections of a note pdf together: a heading with its intro, table, list, image and closing text moves whole to the next sheet when it does not fit, and short tables are never split (up to half a sheet, `DocumentPaginator.KeepTogetherMaxFraction`); longer ones still split between lines or rows
 - right-align figure columns the note leaves unaligned and highlight the final total row in bold on grey in pdf tables (`DocumentTableRules`), without changing the cell text or the png
+- replace the four-figure grid in task management with the status line and show only pending tasks per list in the sidebar, a check when it is done and nothing when it is empty
+- unify the home and lists task row in a single template: home expands subtasks in the row, lists shows the summary, and edit and delete appear on hover or when the row is focused
+- show list names with their own capitalisation and tighter spacing, remove each list's permanent edit button and wrap task metadata onto another line in narrow windows
 
 #### FIXED
 - prevent escaped pipes in image alternative text from being interpreted as dimensions
@@ -715,6 +729,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - refresh the assistant read permission and internet access availability when the provider state changes, which was not being notified.
 - fix the icons in the `reminders` list and detail, which dropped out of their box by aligning with the adjacent text block: `RemindersView.axaml` disables `IconTextAlignment` on them and centres them in the box
 - make the editor horizontal rules (`---`) clearly visible by drawing them with `Ink30` instead of `BorderSubtleBrush` (5 % ink), in the editor and in transcluded notes (`MarkdownStyle.cs`)
+- fix the completion checkbox help, which said "mark completed" even on completed tasks, and give accessible names to Polar list and task rows
+- fix the delete list and task prompts in every language to say they move to the trash, the settings path for hidden tags and the home empty text
 
 #### SECURITY
 - disable remote images by default for new configurations and export them as links, with csp blocking scripts or external loads in html and external connections in the diagram engine

@@ -44,6 +44,7 @@ public class LocalizedPropertyRefreshTests
         ["NoteCardViewModel"] = "NotesViewModel.Reload",
         ["NoteVersionItemViewModel"] = "EditorVersionHistoryViewModel.Reload",
         ["NotificationItemViewModel"] = "NotificationsViewModel.Reload y NotificationCenterViewModel.Reload",
+        ["PolarTaskListItemViewModel"] = "PolarTaskManagementViewModel.Reload (rehace Lists entera)",
         ["PolarTaskRowViewModel"] = "PolarTaskManagementViewModel.Reload",
         ["PinnedEntryViewModel"] = "PinnedListViewModel.RefreshLocalizedLabels → Reload",
         ["QuickCapturePreviewChip"] = "QuickCaptureViewModel.RefreshLocalizedLabels → RefreshPreview, y en cada cambio del borrador",

@@ -1237,13 +1237,13 @@
     <value>SUPPRIMER LA COLONNE</value>
   </data>
   <data name="Kanban_DeleteList_Message" xml:space="preserve">
-    <value>Supprimer cette liste ? Ses tâches et sous-tâches seront également supprimées.</value>
+    <value>Supprimer cette liste ? Elle sera déplacée vers la corbeille avec ses tâches et sous-tâches.</value>
   </data>
   <data name="Kanban_DeleteList_Title" xml:space="preserve">
     <value>SUPPRIMER LA LISTE</value>
   </data>
   <data name="Kanban_DeleteTask_Message" xml:space="preserve">
-    <value>Supprimer cette tâche ? Cette action ne peut pas être annulée.</value>
+    <value>Supprimer cette tâche ? Elle sera déplacée vers la corbeille avec ses sous-tâches.</value>
   </data>
   <data name="Kanban_DeleteTask_Title" xml:space="preserve">
     <value>SUPPRIMER LA TÂCHE</value>
@@ -1309,7 +1309,7 @@
     <value>EFFACER</value>
   </data>
   <data name="Kanban_Home_EmptyTitle" xml:space="preserve">
-    <value>Je n'ai aucune tâche en attente</value>
+    <value>Aucune tâche en attente</value>
   </data>
   <data name="Kanban_LinkedNote_RemoveTooltip" xml:space="preserve">
     <value>Supprimer le lien</value>
@@ -1542,18 +1542,6 @@
   <data name="Kanban_Stat_HighPriority" xml:space="preserve">
     <value>HAUTE PRIORITÉ</value>
   </data>
-  <data name="Kanban_Stat_Lists" xml:space="preserve">
-    <value>LISTES</value>
-  </data>
-  <data name="Kanban_Stat_Overdue" xml:space="preserve">
-    <value>EN RETARD</value>
-  </data>
-  <data name="Kanban_Stat_Pending" xml:space="preserve">
-    <value>EN ATTENTE</value>
-  </data>
-  <data name="Kanban_Stat_TotalTasks" xml:space="preserve">
-    <value>TÂCHES TOTALES</value>
-  </data>
   <data name="Kanban_Subtask_AddPlaceholder" xml:space="preserve">
     <value>Ajouter une sous-tâche…</value>
   </data>
@@ -1588,7 +1576,7 @@
     <value>{0} carte</value>
   </data>
   <data name="Kanban_TagFilter_HiddenHint" xml:space="preserve">
-    <value>Les tags sont masqués. Vous pouvez les réafficher dans Paramètres → Général → Gestion des tâches.</value>
+    <value>Les tags sont masqués. Vous pouvez les réafficher dans Paramètres → Compte Polar → Gestion des tâches.</value>
   </data>
   <data name="Kanban_Tags_PlaceholderExample" xml:space="preserve">
     <value>domicile, urgent…</value>
@@ -2183,9 +2171,6 @@
   </data>
   <data name="Polar_Sync_NextRetryLabel" xml:space="preserve">
     <value>Nouvelle tentative {0}</value>
-  </data>
-  <data name="Polar_TaskDetail_Completed" xml:space="preserve">
-    <value>Terminée</value>
   </data>
   <data name="Polar_TaskDetail_MarkCompleted" xml:space="preserve">
     <value>Marquer comme terminée</value>
@@ -9297,4 +9282,28 @@ Bonne rédaction.</value>
   <data name="Editor_Content_Changed" xml:space="preserve"><value>La note a changé. Fermez puis rouvrez ces outils.</value></data>
   <data name="Editor_Content_NoContext" xml:space="preserve"><value>Cette action ne peut pas être appliquée ici. Utilisez un tableau, une image ou une sélection tabulée valide.</value></data>
   <data name="Editor_Content_TsvHint" xml:space="preserve"><value>Première ligne comme en-tête ; jusqu’à 50 lignes de données et 20 colonnes, sans cellules entre guillemets.</value></data>
+  <data name="Polar_Summary_Lists_one" xml:space="preserve">
+    <value>{0} liste</value>
+  </data>
+  <data name="Polar_Summary_Lists_other" xml:space="preserve">
+    <value>{0} listes</value>
+  </data>
+  <data name="Polar_Summary_Pending_one" xml:space="preserve">
+    <value>{0} en attente</value>
+  </data>
+  <data name="Polar_Summary_Pending_other" xml:space="preserve">
+    <value>{0} en attente</value>
+  </data>
+  <data name="Polar_List_Progress_one" xml:space="preserve">
+    <value>En attente : {0} sur {1}</value>
+  </data>
+  <data name="Polar_List_Progress_other" xml:space="preserve">
+    <value>En attente : {0} sur {1}</value>
+  </data>
+  <data name="Polar_Tasks_AllDoneTitle" xml:space="preserve">
+    <value>Tout est terminé dans cette liste</value>
+  </data>
+  <data name="Polar_Tasks_NoTagMatches" xml:space="preserve">
+    <value>Aucune tâche ne correspond aux tags sélectionnés.</value>
+  </data>
 </root>

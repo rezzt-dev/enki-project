@@ -228,6 +228,13 @@
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.5" />
   </Style>
+  <!-- Nombre de una lista de Polar en la barra lateral de la gestión de tareas: es contenido del usuario
+       (minúsculas, puntos, nombres largos), no un rótulo del sistema en mayúsculas. Con el espaciado 1.5 de
+       arriba «main · to do list» ya no cabía en 280 px; aquí se lee como el título de la lista abierta. -->
+  <Style Selector="Button.nav-item TextBlock.polar-list-name">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LetterSpacing" Value="0.2" />
+  </Style>
   <Style Selector="Button.nav-item TextBlock.danger">
     <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
   </Style>
@@ -245,6 +252,11 @@
   </Style>
   <Style Selector="Button.nav-item:pointerover mi|MaterialIcon.danger">
     <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+  </Style>
+  <!-- Check de «lista terminada» en la barra lateral de la gestión de tareas: conserva su verde también
+       en la fila activa, igual que .danger conserva su rojo. -->
+  <Style Selector="Button.nav-item mi|MaterialIcon.success, Button.nav-item.active mi|MaterialIcon.success">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
   </Style>
 
   <!-- Collapsed rail: nav items shrink from a stretched, left-aligned row into a centered square
@@ -2320,6 +2332,14 @@
     <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="Button.kanban-card:focus-within StackPanel.card-actions">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- Filas de tarea de la gestión de tareas de Polar: misma regla que las tarjetas del tablero. Sin
+       ratón, editar y eliminar siguen en el menú contextual de la fila y en el diálogo de detalle. -->
+  <Style Selector="Button.polar-task-row:pointerover StackPanel.card-actions">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.polar-task-row:focus-within StackPanel.card-actions">
     <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="Border.kanban-column:pointerover StackPanel.column-actions">

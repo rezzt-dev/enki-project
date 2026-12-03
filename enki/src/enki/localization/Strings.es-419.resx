@@ -1237,13 +1237,13 @@
     <value>ELIMINAR COLUMNA</value>
   </data>
   <data name="Kanban_DeleteList_Message" xml:space="preserve">
-    <value>¿Eliminar esta lista? Sus tareas y subtareas también se eliminarán.</value>
+    <value>¿Eliminar esta lista? Se moverá a la papelera junto con sus tareas y subtareas.</value>
   </data>
   <data name="Kanban_DeleteList_Title" xml:space="preserve">
     <value>ELIMINAR LISTA</value>
   </data>
   <data name="Kanban_DeleteTask_Message" xml:space="preserve">
-    <value>¿Eliminar esta tarea? Esta acción no se puede deshacer.</value>
+    <value>¿Eliminar esta tarea? Se moverá a la papelera junto con sus subtareas.</value>
   </data>
   <data name="Kanban_DeleteTask_Title" xml:space="preserve">
     <value>ELIMINAR TAREA</value>
@@ -1309,7 +1309,7 @@
     <value>LIMPIAR</value>
   </data>
   <data name="Kanban_Home_EmptyTitle" xml:space="preserve">
-    <value>No tengo tareas pendientes</value>
+    <value>No hay tareas pendientes</value>
   </data>
   <data name="Kanban_LinkedNote_RemoveTooltip" xml:space="preserve">
     <value>Eliminar vínculo</value>
@@ -1542,18 +1542,6 @@
   <data name="Kanban_Stat_HighPriority" xml:space="preserve">
     <value>ALTA PRIORIDAD</value>
   </data>
-  <data name="Kanban_Stat_Lists" xml:space="preserve">
-    <value>LISTAS</value>
-  </data>
-  <data name="Kanban_Stat_Overdue" xml:space="preserve">
-    <value>ATRASADAS</value>
-  </data>
-  <data name="Kanban_Stat_Pending" xml:space="preserve">
-    <value>PENDIENTES</value>
-  </data>
-  <data name="Kanban_Stat_TotalTasks" xml:space="preserve">
-    <value>TAREAS TOTALES</value>
-  </data>
   <data name="Kanban_Subtask_AddPlaceholder" xml:space="preserve">
     <value>Agregar subtarea…</value>
   </data>
@@ -1588,7 +1576,7 @@
     <value>{0} tarjeta</value>
   </data>
   <data name="Kanban_TagFilter_HiddenHint" xml:space="preserve">
-    <value>Las etiquetas están ocultas. Pueden mostrarlas de nuevo desde Configuración → General → Gestión de tareas.</value>
+    <value>Las etiquetas están ocultas. Se pueden mostrar de nuevo desde Configuración → Cuenta Polar → Administración de tareas.</value>
   </data>
   <data name="Kanban_Tags_PlaceholderExample" xml:space="preserve">
     <value>casa, urgente…</value>
@@ -2183,9 +2171,6 @@
   </data>
   <data name="Polar_Sync_NextRetryLabel" xml:space="preserve">
     <value>Reintentando {0}</value>
-  </data>
-  <data name="Polar_TaskDetail_Completed" xml:space="preserve">
-    <value>Completada</value>
   </data>
   <data name="Polar_TaskDetail_MarkCompleted" xml:space="preserve">
     <value>Marcar como completada</value>
@@ -9297,4 +9282,28 @@ Feliz escritura.</value>
   <data name="Editor_Content_Changed" xml:space="preserve"><value>La nota ha cambiado. Cierra y vuelve a abrir estas herramientas.</value></data>
   <data name="Editor_Content_NoContext" xml:space="preserve"><value>La acción no se puede aplicar aquí. Usa una tabla, una imagen o una selección tabulada válida.</value></data>
   <data name="Editor_Content_TsvHint" xml:space="preserve"><value>Primera fila como encabezado; hasta 50 filas de datos y 20 columnas, sin celdas entrecomilladas.</value></data>
+  <data name="Polar_Summary_Lists_one" xml:space="preserve">
+    <value>{0} lista</value>
+  </data>
+  <data name="Polar_Summary_Lists_other" xml:space="preserve">
+    <value>{0} listas</value>
+  </data>
+  <data name="Polar_Summary_Pending_one" xml:space="preserve">
+    <value>{0} pendiente</value>
+  </data>
+  <data name="Polar_Summary_Pending_other" xml:space="preserve">
+    <value>{0} pendientes</value>
+  </data>
+  <data name="Polar_List_Progress_one" xml:space="preserve">
+    <value>{0} de {1} tarea pendiente</value>
+  </data>
+  <data name="Polar_List_Progress_other" xml:space="preserve">
+    <value>{0} de {1} tareas pendientes</value>
+  </data>
+  <data name="Polar_Tasks_AllDoneTitle" xml:space="preserve">
+    <value>Todo hecho en esta lista</value>
+  </data>
+  <data name="Polar_Tasks_NoTagMatches" xml:space="preserve">
+    <value>Ninguna tarea coincide con las etiquetas seleccionadas.</value>
+  </data>
 </root>
