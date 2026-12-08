@@ -17,6 +17,9 @@ public sealed partial class SettingsViewModel
         _useSubtleAnimations = _settingsService.Settings.UseSubtleAnimations;
         MotionService.Apply(_useSubtleAnimations);
         OnPropertyChanged(nameof(UseSubtleAnimations));
+        _useRoundedCorners = ShapeService.Parse(_settingsService.Settings.InterfaceCornerStyle) == CornerStyle.Rounded;
+        ShapeService.Apply(_useRoundedCorners ? CornerStyle.Rounded : CornerStyle.Square);
+        OnPropertyChanged(nameof(UseRoundedCorners));
         _isDarkTheme = _settingsService.Settings.Theme != "Light";
         _isCustomThemeActive = _customThemeService.ActiveThemeId is not null;
         _editorFontSize = _settingsService.Settings.EditorFontSize;

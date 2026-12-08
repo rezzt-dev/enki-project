@@ -21,7 +21,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
       <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Height" Value="34" />
       <Setter Property="Margin" Value="0" />
@@ -452,13 +452,13 @@
             <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Month, Converter={StaticResource UpperCaseConverter}}"
                          IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
                          Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Month}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Week, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+            <RadioButton Classes="segment-detached segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Week, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
                          IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
                          Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Week}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Day, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+            <RadioButton Classes="segment-detached segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Day, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
                          IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Day, Mode=OneWay}"
                          Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Day}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Agenda, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+            <RadioButton Classes="segment-detached segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Agenda, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
                          IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Agenda, Mode=OneWay}"
                          Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Agenda}" />
 
@@ -690,7 +690,7 @@
                                 <TextBlock Text="{loc:Tr ColorPicker_Hex, Converter={StaticResource UpperCaseConverter}}" Classes="muted" FontSize="11" />
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                   <controls:LocalizedColorPicker Color="{Binding ColorDraft, Mode=TwoWay}"
-                                                                 IsAlphaEnabled="False" CornerRadius="0"
+                                                                 IsAlphaEnabled="False" CornerRadius="{DynamicResource RadiusControlS}"
                                                                  AutomationProperties.Name="{loc:Tr ColorPicker_Spectrum}" />
                                   <TextBox Grid.Column="1"
                                            Text="{Binding ColorDraftHex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -1247,13 +1247,13 @@
                      modal en cuanto el idioma activo alarga las etiquetas (el popover está acotado a
                      MaxWidth="420"). -->
                 <WrapPanel>
-                  <RadioButton Classes="segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Kanban, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                  <RadioButton Classes="segment-detached segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Kanban, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
                                IsChecked="{Binding SelectedType, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Kanban, Mode=OneWay}"
                                Command="{Binding SelectTypeCommand}" CommandParameter="Kanban" />
-                  <RadioButton Classes="segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Source_PolarTask, Converter={StaticResource UpperCaseConverter}}" IsVisible="{Binding IsPolarAvailable}" Margin="0,0,8,8"
+                  <RadioButton Classes="segment-detached segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Source_PolarTask, Converter={StaticResource UpperCaseConverter}}" IsVisible="{Binding IsPolarAvailable}" Margin="0,0,8,8"
                                IsChecked="{Binding SelectedType, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=PolarTask, Mode=OneWay}"
                                Command="{Binding SelectTypeCommand}" CommandParameter="PolarTask" />
-                  <RadioButton Classes="segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Reminder, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                  <RadioButton Classes="segment-detached segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Reminder, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
                                IsChecked="{Binding SelectedType, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Reminder, Mode=OneWay}"
                                Command="{Binding SelectTypeCommand}" CommandParameter="Reminder" />
                 </WrapPanel>

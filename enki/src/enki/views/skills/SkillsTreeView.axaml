@@ -480,7 +480,7 @@
           </Button>
         </StackPanel>
       </Grid>
-      <Border Grid.Row="1" BorderBrush="{DynamicResource InkBrush}" BorderThickness="2" IsHitTestVisible="False"
+      <Border CornerRadius="{DynamicResource RadiusControl}" Grid.Row="1" BorderBrush="{DynamicResource InkBrush}" BorderThickness="2" IsHitTestVisible="False"
               IsVisible="{Binding IsGridDropTarget}">
         <Border Background="{DynamicResource AppBackgroundBrush}" Padding="24" VerticalAlignment="Bottom">
           <TextBlock Text="{loc:Tr Skills_DropHint}" TextWrapping="Wrap" TextAlignment="Center" />

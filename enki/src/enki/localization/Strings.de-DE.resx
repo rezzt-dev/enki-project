@@ -6153,6 +6153,10 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Settings_Appearance_Motion_Description" xml:space="preserve"><value>Normal: vollständige Übergänge und dekorative Effekte. Dezent: kurze Übergänge ohne dekorative Bewegungen.</value></data>
   <data name="Settings_Appearance_Motion_Subtle" xml:space="preserve"><value>Dezent</value></data>
   <data name="Settings_Appearance_Motion_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings_Appearance_Shape_Title" xml:space="preserve"><value>Form der Oberfläche</value></data>
+  <data name="Settings_Appearance_Shape_Description" xml:space="preserve"><value>Eckig: das ursprüngliche Design mit scharfen Ecken. Abgerundet: weiche Ecken bei Schaltflächen, Feldern, Karten und Dialogen. Die Farben bleiben unverändert.</value></data>
+  <data name="Settings_Appearance_Shape_Square" xml:space="preserve"><value>Eckig</value></data>
+  <data name="Settings_Appearance_Shape_Rounded" xml:space="preserve"><value>Abgerundet</value></data>
   <data name="Skills_NewSkill" xml:space="preserve"><value>Neuer Skill</value></data>
   <data name="Skills_TemplateBody" xml:space="preserve"><value>Beschreibe das Ziel, die Anweisungen und das Antwortformat dieses Skills.</value></data>
   <data name="Skills_WorkspaceTitle" xml:space="preserve"><value>DEINE KI-BIBLIOTHEK</value></data>

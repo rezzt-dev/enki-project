@@ -271,11 +271,26 @@ public partial class EditorView : UserControl, IDisposable
             }
             EditorPreferences.Changed -= OnEditorPreferencesChanged;
             EditorPreferences.Changed += OnEditorPreferencesChanged;
+            ShapeService.Changed -= OnShapeChanged;
+            ShapeService.Changed += OnShapeChanged;
             _mermaidCache.Attach();
             OnEditorPreferencesChanged();
         };
-        DetachedFromVisualTree += (_, _) => Dispose();
+        DetachedFromVisualTree += (_, _) =>
+        {
+            ShapeService.Changed -= OnShapeChanged;
+            Dispose();
+        };
     }
+
+    /// <summary>Los recuadros de código y las tablas se pintan a mano en la capa de fondo, así que no
+    /// siguen los recursos de radio por sí solos: al cambiar la forma se pide repintarla.</summary>
+    private void OnShapeChanged() => Dispatcher.UIThread.Post(() =>
+    {
+        if (_disposed) return;
+        Editor.TextArea.TextView.InvalidateLayer(AvaloniaEdit.Rendering.KnownLayer.Background);
+        Editor.TextArea.TextView.Redraw();
+    });
 
     private void OnRenderReady()
     {

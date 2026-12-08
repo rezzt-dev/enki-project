@@ -20,7 +20,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
       <Setter Property="Padding" Value="0,0,0,4" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
@@ -1454,7 +1454,7 @@
             <RadioButton Classes="segment" GroupName="KanbanDisplayModeTaskManagementHeader" Content="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).BoardModeLabel, Converter={StaticResource UpperCaseConverter}}" Height="36"
                          IsChecked="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).DisplayMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Board, Mode=OneWay}"
                          Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).SetDisplayModeCommand}" CommandParameter="Board" />
-            <RadioButton Classes="segment" GroupName="KanbanDisplayModeTaskManagementHeader" Content="{loc:Tr Kanban_Board_TabTaskManagement, Converter={StaticResource UpperCaseConverter}}" Margin="8,0,0,0" Height="36"
+            <RadioButton Classes="segment-detached segment" GroupName="KanbanDisplayModeTaskManagementHeader" Content="{loc:Tr Kanban_Board_TabTaskManagement, Converter={StaticResource UpperCaseConverter}}" Margin="8,0,0,0" Height="36"
                          IsChecked="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).DisplayMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=TaskManagement, Mode=OneWay}"
                          Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).SetDisplayModeCommand}" CommandParameter="TaskManagement" />
           </StackPanel>
@@ -1484,7 +1484,7 @@
         <RadioButton Classes="segment" GroupName="TaskManagementViewMode" Content="{loc:Tr Kanban_TaskMgmt_TabHome, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding ViewMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Home, Mode=OneWay}"
                      Command="{Binding SetViewModeCommand}" CommandParameter="Home" />
-        <RadioButton Classes="segment" GroupName="TaskManagementViewMode" Content="{loc:Tr Kanban_TaskMgmt_TabLists, Converter={StaticResource UpperCaseConverter}}" Margin="8,0,0,0"
+        <RadioButton Classes="segment-detached segment" GroupName="TaskManagementViewMode" Content="{loc:Tr Kanban_TaskMgmt_TabLists, Converter={StaticResource UpperCaseConverter}}" Margin="8,0,0,0"
                      IsChecked="{Binding ViewMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Lists, Mode=OneWay}"
                      Command="{Binding SetViewModeCommand}" CommandParameter="Lists" />
       </StackPanel>
@@ -1712,7 +1712,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="vm:PolarIconOptionViewModel">
-                    <RadioButton Classes="segment" GroupName="PolarListIcon" Margin="0,0,8,8"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarListIcon" Margin="0,0,8,8"
                                  IsChecked="{Binding IsSelected, Mode=OneWay}"
                                  Command="{Binding $parent[ItemsControl].((vm:PolarListEditorViewModel)DataContext).SelectIconCommand}"
                                  CommandParameter="{Binding Key}">
@@ -1924,22 +1924,22 @@
                        un StackPanel horizontal mide a sus hijos con ancho infinito, así que el WrapPanel
                        nunca llegaba a envolver y la última opción quedaba cortada fuera del modal. -->
                   <WrapPanel>
-                    <RadioButton Classes="segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                  IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=None, Mode=OneWay}"
                                  Command="{Binding SelectRecurrenceCommand}" CommandParameter="None" />
-                    <RadioButton Classes="segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                  IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Daily, Mode=OneWay}"
                                  Command="{Binding SelectRecurrenceCommand}" CommandParameter="Daily" />
-                    <RadioButton Classes="segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                  IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Weekly, Mode=OneWay}"
                                  Command="{Binding SelectRecurrenceCommand}" CommandParameter="Weekly" />
-                    <RadioButton Classes="segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                  IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Monthly, Mode=OneWay}"
                                  Command="{Binding SelectRecurrenceCommand}" CommandParameter="Monthly" />
-                    <RadioButton Classes="segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                  IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=MonWed, Mode=OneWay}"
                                  Command="{Binding SelectRecurrenceCommand}" CommandParameter="MonWed" />
-                    <RadioButton Classes="segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="PolarTaskRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                  IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=FirstDayMonth, Mode=OneWay}"
                                  Command="{Binding SelectRecurrenceCommand}" CommandParameter="FirstDayMonth" />
                   </WrapPanel>
@@ -2450,25 +2450,25 @@
               <StackPanel Spacing="6">
                 <TextBlock Text="{loc:Tr Kanban_Field_RecurrenceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
                 <WrapPanel IsEnabled="{Binding CanChooseRecurrence}">
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=None, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="None" />
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Daily, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Daily" />
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Weekly, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Weekly" />
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Monthly, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Monthly" />
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=MonWed, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="MonWed" />
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=FirstDayMonth, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="FirstDayMonth" />
-                  <RadioButton Classes="segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Yearly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="KanbanCardRecurrence" Content="{loc:Tr Polar_Recurrence_Yearly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Yearly, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Yearly" />
                 </WrapPanel>

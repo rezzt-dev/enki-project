@@ -51,11 +51,11 @@
                    Margin="16,0,0,0" />
       </Grid>
       <WrapPanel Orientation="Horizontal">
-        <RadioButton Classes="segment" GroupName="NotificationsFilter" Margin="0,0,8,6"
+        <RadioButton Classes="segment-detached segment" GroupName="NotificationsFilter" Margin="0,0,8,6"
                      Content="{loc:Tr Activity_All, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding Filter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=All, Mode=OneWay}"
                      Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:ActivityFilter.All}" />
-        <RadioButton Classes="segment" GroupName="NotificationsFilter" Margin="0,0,8,6"
+        <RadioButton Classes="segment-detached segment" GroupName="NotificationsFilter" Margin="0,0,8,6"
                      Content="{loc:Tr Activity_Unread, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding Filter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Unread, Mode=OneWay}"
                      Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:ActivityFilter.Unread}" />

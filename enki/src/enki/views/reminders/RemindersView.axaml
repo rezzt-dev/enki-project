@@ -23,7 +23,7 @@
       <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     </Style>
     <Style Selector="Border.reminder-row:pointerover, Border.reminder-row:focus-within">
       <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
@@ -32,7 +32,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="7,3" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     </Style>
     <Style Selector="Border.reminder-status.overdue">
       <Setter Property="BorderBrush" Value="{DynamicResource DangerMutedBrush}" />
@@ -125,19 +125,19 @@
                    Margin="16,0,0,0" />
       </Grid>
       <WrapPanel Orientation="Horizontal">
-        <RadioButton Classes="segment" GroupName="RemindersFilter" Margin="0,0,8,6"
+        <RadioButton Classes="segment-detached segment" GroupName="RemindersFilter" Margin="0,0,8,6"
                      Content="{loc:Tr Activity_All, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding Filter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=All, Mode=OneWay}"
                      Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:ActivityFilter.All}" />
-        <RadioButton Classes="segment" GroupName="RemindersFilter" Margin="0,0,8,6"
+        <RadioButton Classes="segment-detached segment" GroupName="RemindersFilter" Margin="0,0,8,6"
                      Content="{loc:Tr Activity_Pending, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding Filter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Pending, Mode=OneWay}"
                      Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:ActivityFilter.Pending}" />
-        <RadioButton Classes="segment" GroupName="RemindersFilter" Margin="0,0,8,6"
+        <RadioButton Classes="segment-detached segment" GroupName="RemindersFilter" Margin="0,0,8,6"
                      Content="{loc:Tr Activity_Overdue, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding Filter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue, Mode=OneWay}"
                      Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:ActivityFilter.Overdue}" />
-        <RadioButton Classes="segment" GroupName="RemindersFilter" Margin="0,0,8,6"
+        <RadioButton Classes="segment-detached segment" GroupName="RemindersFilter" Margin="0,0,8,6"
                      Content="{loc:Tr Activity_Completed, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding Filter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Completed, Mode=OneWay}"
                      Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:ActivityFilter.Completed}" />
@@ -186,7 +186,7 @@
                           Command="{Binding $parent[ItemsControl].((vm:RemindersViewModel)DataContext).OpenDetailCommand}"
                           CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                      <Border Width="36" Height="36" Background="{DynamicResource Ink05}" VerticalAlignment="Top" CornerRadius="0">
+                      <Border Width="36" Height="36" Background="{DynamicResource Ink05}" VerticalAlignment="Top" CornerRadius="{DynamicResource RadiusControlS}">
                         <mi:MaterialIcon Kind="{Binding IconKind}" Width="18" Height="18"
                                          HorizontalAlignment="Center" VerticalAlignment="Center"
                                          views:IconTextAlignment.IsEnabled="False"
@@ -370,7 +370,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:ReminderIconOptionViewModel">
-                      <RadioButton Classes="segment" GroupName="ReminderIcon" Margin="0,0,8,8"
+                      <RadioButton Classes="segment-detached segment" GroupName="ReminderIcon" Margin="0,0,8,8"
                                    IsChecked="{Binding IsSelected, Mode=OneWay}"
                                    Command="{Binding $parent[ItemsControl].((vm:ReminderEditorViewModel)DataContext).SelectIconCommand}"
                                    CommandParameter="{Binding Icon}"
@@ -388,25 +388,25 @@
               <StackPanel Spacing="6">
                 <TextBlock Text="{loc:Tr Reminders_Editor_RecurrenceFieldLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
                 <WrapPanel Orientation="Horizontal">
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_None, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=None, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="None" />
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Daily, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Daily, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Daily" />
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Weekly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Weekly, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Weekly" />
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Monthly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Monthly, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Monthly" />
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_MonWed, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=MonWed, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="MonWed" />
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Kanban_Recurrence_FirstDayMonth, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=FirstDayMonth, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="FirstDayMonth" />
-                  <RadioButton Classes="segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Yearly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
+                  <RadioButton Classes="segment-detached segment" GroupName="ReminderRecurrence" Content="{loc:Tr Polar_Recurrence_Yearly, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,6,6"
                                IsChecked="{Binding Recurrence, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Yearly, Mode=OneWay}"
                                Command="{Binding SelectRecurrenceCommand}" CommandParameter="Yearly" />
                 </WrapPanel>
@@ -440,7 +440,7 @@
         <StackPanel Spacing="20">
 
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <Border Width="44" Height="44" Background="{DynamicResource Ink05}">
+            <Border CornerRadius="{DynamicResource RadiusControlS}" Width="44" Height="44" Background="{DynamicResource Ink05}">
               <mi:MaterialIcon Kind="{Binding IconKind}" Width="20" Height="20" Foreground="{DynamicResource Ink70}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
                                 views:IconTextAlignment.IsEnabled="False" />

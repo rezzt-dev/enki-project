@@ -442,7 +442,7 @@
             </Grid>
 
             <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
-              <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+              <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="Brain" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
@@ -458,7 +458,7 @@
             </StackPanel>
 
             <StackPanel IsVisible="{Binding IsCurrentFolderEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
-              <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+              <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
@@ -468,7 +468,7 @@
             </StackPanel>
 
             <StackPanel IsVisible="{Binding HasNoSearchResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
-              <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+              <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>

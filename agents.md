@@ -129,8 +129,9 @@ tenga la referencia — no inventes un mecanismo de aviso paralelo. ver
 
 ## DISEÑO VISUAL
 
-cero excepciones al sistema de diseño de `.docs/project-info/sistema-diseno-web.md`: `CornerRadius="0"` salvo
-indicadores circulares, reutiliza los estilos de popover/borde ya existentes (`Border.calendar-popover`,
+cero excepciones al sistema de diseño de `.docs/project-info/sistema-diseno-web.md`: nada de `CornerRadius` literal;
+usa los tokens de radio de `styles/Shape.axaml` con `{DynamicResource}` (modo cuadrado por defecto = 0, redondeado opcional;
+ver `.docs/agent-docs/tema-diseno-estilo-enki.md` §5.1), salvo indicadores circulares, reutiliza los estilos de popover/borde ya existentes (`Border.calendar-popover`,
 `Border.dropdown-popover`) en vez de crear estilos nuevos, tipografía space grotesk/jetbrains mono ya
 empaquetadas en `assets/fonts/`.
 

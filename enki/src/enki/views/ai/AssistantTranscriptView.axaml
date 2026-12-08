@@ -184,7 +184,7 @@
               <Panel>
                 <!-- Mensaje del usuario: a la derecha, sobre un fondo sutil, con sus adjuntos. -->
                 <StackPanel IsVisible="{Binding IsUser}" HorizontalAlignment="Right" MaxWidth="640" Spacing="6">
-                  <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
+                  <Border CornerRadius="{DynamicResource RadiusSurface}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                           Padding="16,11" HorizontalAlignment="Right">
                     <SelectableTextBlock Text="{Binding Text}" FontSize="13.5" LineHeight="20" TextWrapping="Wrap"
                                          SelectionBrush="{DynamicResource SelectionBackgroundBrush}" />
@@ -197,7 +197,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate DataType="vm:AiAttachmentChipViewModel">
-                        <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
+                        <Border CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                                 Padding="8,4" Margin="6,0,0,6" ToolTip.Tip="{Binding WorkspaceLabel}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
                             <mi:MaterialIcon Kind="{Binding Icon}" Width="12" Height="12" Foreground="{DynamicResource Ink50}" />
@@ -305,7 +305,7 @@
 
                   <!-- Revisión de cambios por lotes: lo que esta respuesta preparó y aún no se ha escrito. Cada cambio
                        con su diff; se aplican los marcados o se descartan todos. Mientras llega la respuesta solo se ve. -->
-                  <Border Name="ReviewCard" IsVisible="{Binding HasReview}" BorderThickness="1" Padding="16,14"
+                  <Border CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True" Name="ReviewCard" IsVisible="{Binding HasReview}" BorderThickness="1" Padding="16,14"
                           BorderBrush="{DynamicResource Ink30}" Background="{DynamicResource Ink05}">
                     <StackPanel Spacing="12">
                       <Grid ColumnDefinitions="Auto,*,Auto">
@@ -379,7 +379,7 @@
 
                   <!-- Permiso de consulta: la primera vez que el asistente quiere buscar o leer por su cuenta.
                        Dice qué ámbito y qué proveedor; no cambia de pantalla ni abre Ajustes. -->
-                  <Border IsVisible="{Binding HasPendingReadAccess}" BorderThickness="1" Padding="16,14"
+                  <Border CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True" IsVisible="{Binding HasPendingReadAccess}" BorderThickness="1" Padding="16,14"
                           BorderBrush="{DynamicResource Ink30}" Background="{DynamicResource Ink05}">
                     <StackPanel Spacing="12">
                       <StackPanel Orientation="Horizontal" Spacing="10">
@@ -401,7 +401,7 @@
                   </Border>
 
                   <!-- Confirmación de una acción sin vuelta atrás: la respuesta queda parada hasta decidir. -->
-                  <Border IsVisible="{Binding HasPendingApproval}" BorderThickness="1" Padding="16,14"
+                  <Border CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True" IsVisible="{Binding HasPendingApproval}" BorderThickness="1" Padding="16,14"
                           BorderBrush="{DynamicResource DangerBrush}" Background="{DynamicResource Ink05}">
                     <StackPanel Spacing="12">
                       <StackPanel Orientation="Horizontal" Spacing="10">
@@ -506,7 +506,7 @@
     </TextBlock>
 
     <!-- · Error del último turno · -->
-    <Border x:Name="ErrorBox" Grid.Row="2" MaxWidth="860" Padding="14,12" BorderThickness="1"
+    <Border CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True" x:Name="ErrorBox" Grid.Row="2" MaxWidth="860" Padding="14,12" BorderThickness="1"
             BorderBrush="{DynamicResource DangerBrush}" Background="{DynamicResource Ink05}"
             IsVisible="{Binding HasError}">
       <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">

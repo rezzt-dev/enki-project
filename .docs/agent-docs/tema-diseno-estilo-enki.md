@@ -20,9 +20,11 @@ El negro y los grises estructuran la pantalla. La información ocupa el primer p
 
 La sensación general es sobria, densa y ordenada. Las zonas de lectura tienen espacio suficiente para respirar; las barras, árboles, filtros y metadatos concentran información sin competir con el documento o la tarea activa.
 
+El diseño cuadrado descrito en este documento es el **modo por defecto** (`Square`). Existe además un modo opcional **Redondeado** (`Rounded`), que el usuario elige en Ajustes › Apariencia › Forma de la interfaz. La forma es independiente de la paleta: cambiar de paleta no cambia la forma y cambiar la forma no cambia los colores. El modo Cuadrado se mantiene idéntico al diseño original; el Redondeado solo sustituye los radios de esquina por los tokens de la sección 5.1.
+
 Los rasgos que hacen reconocible a Enki son:
 
-- Esquinas rectas en botones, campos, tarjetas, pestañas y paneles.
+- Esquinas rectas en botones, campos, tarjetas, pestañas y paneles (en el modo por defecto).
 - Bordes finos y diferencias discretas de luminosidad para separar superficies.
 - Titulares grandes frente a microetiquetas monoespaciadas y espaciadas.
 - Mayúsculas en numerosos títulos, etiquetas y acciones de interfaz.
@@ -132,7 +134,28 @@ En castellano se conservan las tildes y la letra ñ, también en mayúsculas. El
 
 ### 5.1. Esquinas y contornos
 
-La geometría base es rectangular: `CornerRadius="0"`. Esto incluye las clases llamadas `pill`; su nombre técnico no significa que deban dibujarse como cápsulas redondeadas.
+La geometría base es rectangular: en el modo Cuadrado todos los radios valen 0. Esto incluye las clases llamadas `pill`; su nombre técnico no significa que deban dibujarse como cápsulas redondeadas, ni en el modo Cuadrado ni en el Redondeado.
+
+**Tokens de radio.** Ningún estilo ni vista fija un `CornerRadius` literal: todos leen un token con `{DynamicResource}`. Los tokens se declaran en `Shape.axaml` (con el valor del modo Cuadrado) y `ShapeService` los sobrescribe en `Application.Resources` según la forma elegida, de modo que el cambio llega al instante a ventanas, popups y diálogos abiertos. La escala es deliberadamente baja —base 8, con variaciones de 5 y 12— para que ningún control, por pequeño que sea, acabe con los extremos en forma de círculo; no se admiten otros valores, salvo los radios anidados.
+
+| Token | Modo Cuadrado | Modo Redondeado | Uso |
+| --- | --- | --- | --- |
+| `RadiusNone` | 0 | 0 | Elementos que nunca se redondean. |
+| `RadiusControlS` | 0 | 5 | Controles compactos: `icon-btn`, entradas de menú, chips de etiqueta, pestañas, menús desplegables, iconos de 32 a 76. |
+| `RadiusControl` | 0 | 8 | Botones `pill`, `pill-primary` y `ghost`, campos de texto, selectores desplegables, extremos de un grupo segmentado, filas interactivas, bloques del editor. |
+| `RadiusSurface` | 0 | 8 | `Border.card`, tarjetas de notas, archivos, papelera y Kanban, `dropdown-popover`, `calendar-popover`, menús contextuales, bloques del asistente. |
+| `RadiusSurfaceL` | 0 | 12 | Diálogos modales, compositor del asistente, captura rápida. |
+
+Tokens derivados: reutilizan esos mismos valores en esquinas concretas y nunca introducen un radio nuevo. `RadiusControlSTop` (solo esquinas superiores: pestañas del editor), `RadiusControlStart` y `RadiusControlEnd` (extremos de un grupo segmentado) y `RadiusControlAccentRow` (filas con acento lateral recto). `ShapeService` también sustituye `ControlCornerRadius` y `OverlayCornerRadius` de Fluent en el modo Redondeado para que los controles sin estilo propio (tooltips, desplegables, flyouts) sigan la misma forma; en el modo Cuadrado se retiran y Fluent conserva sus valores de siempre.
+
+**Reglas del modo Redondeado:**
+
+- Las clases `pill` **no son cápsulas**: usan `RadiusControl` (8) y nunca la mitad de la altura. Un elemento cuya altura sea inferior al doble de su radio baja de token o, si es diminuto, usa `RadiusNone`: las pistas de 2 del deslizador, el punto de 12 de la barra de título y las celdas de 11 de los hábitos.
+- Radio anidado: un elemento dentro de un contenedor con relleno usa `max(0, radio exterior − relleno)`; si el resultado cae por debajo de 5 se usa `RadiusControlS` (5). Un `Border` redondeado con hijos que tienen fondo propio activa `ClipToBounds`.
+- Se queda recto, en ambos modos: los bordes de unión entre paneles (franja superior de 44, separadores de paneles redimensionables, borde entre la navegación y el área de trabajo, cabecera del asistente de 48), la ventana principal, el fondo general, el editor a sangre y el raíl del historial plegado de 52; separadores y divisores, el carril de scroll (`ScrollTrackColor`) y las retículas del calendario (`GridSeamBrush`), incluidas sus celdas; los lados que se tocan en un grupo segmentado (solo se redondean los extremos externos); el fondo del grafo y los pinceles `ModalOverlayBrush` y `GrainBrush`.
+- La línea lateral de 3 unidades (`nav-item` activo, citas y transclusiones) es un acento recto en el borde interior: el lado izquierdo no se curva (`RadiusControlAccentRow`).
+- Los círculos que ya lo eran no cambian: puntos de estado, selectores de color (`calendar-layer-color`, 8), insignia «hoy» (11), punto del mini calendario (2), nodos del grafo y logotipo circular. Son los únicos radios literales que admite el código y están cubiertos por una prueba.
+- Foco, hover, pulsación, selección y deshabilitación siguen la curva del control. Los colores, contrastes y la tipografía no cambian con la forma.
 
 Los contornos de tarjetas y popovers son habitualmente de una unidad lógica. Los botones `pill` y `pill-primary` usan un borde de 1,5. Una selección de navegación puede reforzarse mediante una línea lateral de tres unidades.
 
@@ -337,7 +360,7 @@ El CSS de temas es un formato de intercambio de colores: el catálogo reconoce e
 Una pantalla nueva debe poder reconocerse como parte de Enki por su composición incluso antes de leer el título. Para ello:
 
 1. Asignar los colores mediante los recursos semánticos y mantener los valores de Better Dark Dev cuando se reproduzca esta paleta.
-2. Conservar contenedores rectos, bordes finos y separación tonal entre fondo, panel y contenido.
+2. Conservar contenedores rectos (en el modo por defecto), bordes finos y separación tonal entre fondo, panel y contenido.
 3. Usar los estilos tipográficos compartidos y una jerarquía clara entre título, explicación y metadatos.
 4. Elegir el patrón existente de botón, tarjeta, fila, panel o popover que corresponda a la tarea.
 5. Definir reposo, paso del puntero, pulsación, foco, selección, deshabilitación y error cuando sean aplicables.
@@ -346,6 +369,7 @@ Una pantalla nueva debe poder reconocerse como parte de Enki por su composición
 8. Reservar los colores semánticos para su significado y acompañarlos con señales comprensibles.
 9. Utilizar el perfil de movimiento compartido en los componentes que deban animarse.
 10. Verificar la legibilidad de los grises atenuados sobre el fondo real antes de utilizarlos para información necesaria.
+11. Usar siempre los tokens de radio de la sección 5.1 con `{DynamicResource}`; nunca un `CornerRadius` literal en estilos, plantillas ni vistas. Si un elemento se dibuja desde código, enlazarlo a un token (`ShapeService.BindRadius`) o repintarlo al recibir `ShapeService.Changed`.
 
 ## 13. Fuentes dentro del repositorio
 
@@ -356,6 +380,8 @@ Las siguientes referencias permiten contrastar y actualizar esta descripción:
 | [better-dark-dev.css](../resources/better-dark-dev.css) | Las 19 variables y los valores exactos de la paleta descrita. |
 | [Colors.axaml](../../enki/src/enki/styles/Colors.axaml) | Recursos, pinceles, opacidades, fuentes, selección, grano y fondo del grafo. |
 | [Styles.axaml](../../enki/src/enki/styles/Styles.axaml) | Tipografía, geometría y estados de los componentes compartidos. |
+| [Shape.axaml](../../enki/src/enki/styles/Shape.axaml) | Tokens de radio de esquina con los valores del modo Cuadrado. |
+| [ShapeService.cs](../../enki/src/enki/services/ShapeService.cs) | Modo Cuadrado / Redondeado: valores de los tokens, persistencia y aplicación en caliente. |
 | [ControlThemes.axaml](../../enki/src/enki/styles/ControlThemes.axaml) | Integración visual de controles y plantillas. |
 | [SidePanels.axaml](../../enki/src/enki/styles/SidePanels.axaml) | Adaptación del borde y los indicadores al lado del panel. |
 | [App.axaml](../../enki/src/enki/App.axaml) | Carga de estilos, recursos e iconografía. |

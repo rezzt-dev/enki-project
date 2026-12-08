@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ===================================================================
+       Tokens de radio — forma de la interfaz (Cuadrada / Redondeada).
+
+       Estos valores son los del modo Cuadrado, que es el predeterminado: todos valen 0 y el resultado es
+       idéntico al diseño original. ShapeService.Apply sobrescribe cada clave en Application.Resources
+       según la elección del usuario (Ajustes › Apariencia › Forma de la interfaz), igual que
+       ThemeRegistry hace con los colores, así que todo consumidor los lee con {DynamicResource} y el cambio
+       es inmediato, sin reiniciar. Cualquier clave nueva debe añadirse también a ShapeService.Tokens;
+       enki.Tests comprueba que ambas listas coinciden.
+
+       Escala (base 8, variaciones 5 y 12; baja a propósito para que ningún control acabe en cápsula):
+         RadiusNone      0 / 0    nunca se redondea (uniones entre paneles, separadores, retículas)
+         RadiusControlS  0 / 5    controles compactos, entradas de menú, chips, casillas, pestañas
+         RadiusControl   0 / 8    botones, campos, selectores, filas interactivas
+         RadiusSurface   0 / 8    tarjetas, popovers, menús, bloques
+         RadiusSurfaceL  0 / 12   diálogos, tarjetas de estadísticas, contenedores principales
+
+       Los tokens derivados reutilizan esos mismos valores en unas esquinas concretas (nunca introducen
+       un radio nuevo): se usan donde un lado toca a otro elemento y debe quedar recto.
+       ================================================================== -->
+
+  <CornerRadius x:Key="RadiusNone">0</CornerRadius>
+  <CornerRadius x:Key="RadiusControlS">0</CornerRadius>
+  <CornerRadius x:Key="RadiusControl">0</CornerRadius>
+  <CornerRadius x:Key="RadiusSurface">0</CornerRadius>
+  <CornerRadius x:Key="RadiusSurfaceL">0</CornerRadius>
+
+  <!-- Casilla de Fluent sin plantilla propia (CheckBox sin el tema RectangularCheckBox): Cuadrado conserva el 3
+       que Fluent trae de fábrica —así ese modo no cambia ni un píxel— y Redondeado usa la escala S. -->
+  <CornerRadius x:Key="RadiusFluentGlyph">3</CornerRadius>
+
+  <!-- Derivados: solo esquinas superiores (pestaña del editor, extremo de las barras de gráfico). -->
+  <CornerRadius x:Key="RadiusControlSTop">0</CornerRadius>
+  <!-- Derivados: extremos de un grupo segmentado cuyos botones se tocan (RadiusControl en el exterior). -->
+  <CornerRadius x:Key="RadiusControlStart">0</CornerRadius>
+  <CornerRadius x:Key="RadiusControlEnd">0</CornerRadius>
+  <!-- Derivado: fila con acento lateral recto en el borde izquierdo (nav-item activo, fila de carpeta activa). -->
+  <CornerRadius x:Key="RadiusControlAccentRow">0</CornerRadius>
+
+</ResourceDictionary>

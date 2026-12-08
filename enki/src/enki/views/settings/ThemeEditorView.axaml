@@ -74,10 +74,10 @@
                       <Grid RowDefinitions="Auto,*">
                         <TextBlock Grid.Row="0" Text="{Binding DisplayName}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                         <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Bottom">
-                          <Border Grid.Column="0" Width="34" Height="34"
+                          <Border CornerRadius="{DynamicResource RadiusControlS}" Grid.Column="0" Width="34" Height="34"
                                   Background="{Binding Hex, Converter={StaticResource HexColorToBrushConverter}}"
                                   BorderBrush="{DynamicResource Ink20}" BorderThickness="1" Margin="0,0,8,0" />
-                          <controls:LocalizedColorPicker CornerRadius="0" Grid.Column="1" Color="{Binding Color, Mode=TwoWay}"
+                          <controls:LocalizedColorPicker CornerRadius="{DynamicResource RadiusControlS}" Grid.Column="1" Color="{Binding Color, Mode=TwoWay}"
                                        VerticalAlignment="Center" Margin="0,0,8,0" />
                           <TextBox Grid.Column="2" Text="{Binding Hex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                    VerticalAlignment="Center" Classes="search" />

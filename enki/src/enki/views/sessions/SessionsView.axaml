@@ -493,12 +493,12 @@
 
           <Border Classes="card" Padding="14">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-              <Border Grid.Column="0" Width="44" Height="44"
+              <Border CornerRadius="{DynamicResource RadiusControlS}" Grid.Column="0" Width="44" Height="44"
                       Background="{Binding SessionColorHex, Converter={StaticResource HexColorToBrushConverter}}"
                       BorderBrush="{DynamicResource Ink20}" BorderThickness="1" />
               <StackPanel Grid.Column="1" Spacing="8">
                 <controls:LocalizedColorPicker Color="{Binding SessionColorDraft, Mode=TwoWay}"
-                                               CornerRadius="0" HorizontalAlignment="Left" />
+                                               CornerRadius="{DynamicResource RadiusControlS}" HorizontalAlignment="Left" />
                 <TextBox Text="{Binding SessionColorHex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Classes="search" FontFamily="{StaticResource MonoFontFamily}"
                          AutomationProperties.Name="{loc:Tr ColorPicker_Hex}" />

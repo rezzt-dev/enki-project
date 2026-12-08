@@ -28,14 +28,14 @@
       <Setter Property="Background" Value="{DynamicResource Ink05}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     </Style>
 
     <Style Selector="Border.grid-tile">
       <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
       <Setter Property="Cursor" Value="SizeAll" />
       <Setter Property="Transitions">
         <Transitions>
@@ -61,7 +61,7 @@
       <Setter Property="Background" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
       <Setter Property="BorderThickness" Value="1.5" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     </Style>
     <Style Selector="Border.grid-ghost.invalid">
       <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
@@ -106,7 +106,7 @@
     <TextBlock Text="{loc:Tr Settings_Dashboard_Grid_Hint}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
 
     <!-- ===== Lienzo ===== -->
-    <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource Ink10}"
+    <Border CornerRadius="{DynamicResource RadiusSurface}" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource Ink10}"
             BorderThickness="1" Padding="14">
       <Panel Name="CanvasRoot" PointerPressed="Canvas_PointerPressed" MinHeight="120">
 

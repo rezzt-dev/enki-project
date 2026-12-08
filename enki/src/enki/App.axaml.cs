@@ -46,6 +46,7 @@ public partial class App : Application
                 ApplyStoredLanguage(settingsService);
                 ApplyStoredThemeVariant(settingsService);
                 MotionService.Apply(settingsService.Settings.UseSubtleAnimations);
+                ShapeService.Apply(ShapeService.Parse(settingsService.Settings.InterfaceCornerStyle));
                 StartupTrace.Mark("ajustes, idioma y tema");
 
                 var window = new MainWindow(settingsService);

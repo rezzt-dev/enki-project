@@ -199,7 +199,7 @@
           </ContextMenu>
         </Button.ContextMenu>
         <Grid RowDefinitions="*,Auto,Auto">
-          <Border Grid.Row="0" Background="{DynamicResource Ink05}" Margin="0,0,0,10">
+          <Border CornerRadius="{DynamicResource RadiusControl}" ClipToBounds="True" Grid.Row="0" Background="{DynamicResource Ink05}" Margin="0,0,0,10">
             <mi:MaterialIcon Width="44" Height="44" Foreground="{DynamicResource Ink40}"
                              HorizontalAlignment="Center" VerticalAlignment="Center"
                              Kind="{Binding IsParent, Converter={StaticResource ParentFolderIconConverter}}" />
@@ -557,7 +557,7 @@
               <!-- Almacén (o sesión) sin nada todavía: las dos formas de empezar, a un clic. -->
               <StackPanel IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="400" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="FileUploadOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
@@ -582,7 +582,7 @@
 
               <StackPanel IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="380" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
@@ -599,7 +599,7 @@
 
               <StackPanel IsVisible="{Binding ShowSearchEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="420" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
@@ -612,7 +612,7 @@
                    desbloquearla desde Sesiones primero. -->
               <StackPanel IsVisible="{Binding IsSelectedSessionLocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="320" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="LockOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>

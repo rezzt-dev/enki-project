@@ -24,7 +24,7 @@ public sealed class PersonalizationProfileService(
         nameof(AppSettings.Theme), nameof(AppSettings.ActiveCustomThemeId),
         nameof(AppSettings.InterfaceFontFamily), nameof(AppSettings.EditorFontFamily), nameof(AppSettings.CodeFontFamily),
         nameof(AppSettings.EditorFontSize), nameof(AppSettings.EditorColumnWidth), nameof(AppSettings.EditorColumnPosition),
-        nameof(AppSettings.UseSubtleAnimations), nameof(AppSettings.UseCustomTitleBar), nameof(AppSettings.ShowWindowControls),
+        nameof(AppSettings.UseSubtleAnimations), nameof(AppSettings.InterfaceCornerStyle), nameof(AppSettings.UseCustomTitleBar), nameof(AppSettings.ShowWindowControls),
         nameof(AppSettings.SidebarExpanded), nameof(AppSettings.VaultSwitcherEnabled),
         nameof(AppSettings.NotesPanelOnRight), nameof(AppSettings.FilesPanelOnRight),
         nameof(AppSettings.SkillsPanelOnRight), nameof(AppSettings.AssistantPanelOnRight),

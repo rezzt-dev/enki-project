@@ -10,6 +10,11 @@ public sealed class AppSettings
     /// <summary>Reduce los desplazamientos decorativos y acorta las transiciones de interfaz.</summary>
     public bool UseSubtleAnimations { get; set; }
 
+    /// <summary>Forma de las esquinas de la interfaz: <c>"Square"</c> (predeterminada, diseño original) o
+    /// <c>"Rounded"</c>. Texto plano, como <see cref="Theme"/>, porque <see cref="Services.ShapeService.Parse"/>
+    /// ya resuelve cualquier valor desconocido a Square. Independiente de la paleta de colores.</summary>
+    public string InterfaceCornerStyle { get; set; } = "Square";
+
     /// <summary>Acota las preferencias numéricas y migra las claves heredadas de sesión. Lo llama
     /// <see cref="Services.SettingsService"/> tras cada deserialización —carga, cambio de vault e
     /// importación— igual que <see cref="VaultSettings.Normalize"/> hace con las suyas.

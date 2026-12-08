@@ -79,6 +79,20 @@ public sealed partial class SettingsViewModel
         MotionService.Apply(value);
     }
 
+    /// <summary>Ajustes › Apariencia › Forma de la interfaz — <c>true</c> = esquinas redondeadas. Bool en vez
+    /// del enum <see cref="CornerStyle"/> porque el control es un segmento de dos botones, mismo patrón
+    /// que <see cref="UseSubtleAnimations"/>. Se aplica al instante vía <see cref="ShapeService"/>.</summary>
+    [ObservableProperty]
+    private bool _useRoundedCorners;
+
+    partial void OnUseRoundedCornersChanged(bool value)
+    {
+        var style = value ? CornerStyle.Rounded : CornerStyle.Square;
+        _settingsService.Settings.InterfaceCornerStyle = style.ToString();
+        _settingsService.Save();
+        ShapeService.Apply(style);
+    }
+
     [ObservableProperty]
     private bool _isDarkTheme;
 

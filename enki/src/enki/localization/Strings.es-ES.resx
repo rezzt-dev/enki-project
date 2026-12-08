@@ -6153,6 +6153,10 @@ A disfrutar escribiendo.</value>
   <data name="Settings_Appearance_Motion_Description" xml:space="preserve"><value>Normales: transiciones completas y efectos decorativos. Sutiles: transiciones breves sin desplazamientos decorativos.</value></data>
   <data name="Settings_Appearance_Motion_Subtle" xml:space="preserve"><value>Sutiles</value></data>
   <data name="Settings_Appearance_Motion_Normal" xml:space="preserve"><value>Normales</value></data>
+  <data name="Settings_Appearance_Shape_Title" xml:space="preserve"><value>Forma de la interfaz</value></data>
+  <data name="Settings_Appearance_Shape_Description" xml:space="preserve"><value>Cuadrada: el diseño original de esquinas rectas. Redondeada: esquinas suaves en botones, campos, tarjetas y diálogos. Los colores no cambian.</value></data>
+  <data name="Settings_Appearance_Shape_Square" xml:space="preserve"><value>Cuadrada</value></data>
+  <data name="Settings_Appearance_Shape_Rounded" xml:space="preserve"><value>Redondeada</value></data>
   <data name="Skills_NewSkill" xml:space="preserve"><value>Nueva habilidad</value></data>
   <data name="Skills_TemplateBody" xml:space="preserve"><value>Describe el objetivo, las instrucciones y el formato de respuesta de esta habilidad.</value></data>
   <data name="Skills_WorkspaceTitle" xml:space="preserve"><value>TU BIBLIOTECA DE IA</value></data>

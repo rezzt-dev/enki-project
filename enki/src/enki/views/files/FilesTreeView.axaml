@@ -321,7 +321,7 @@
       <StackPanel Grid.Row="1" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380"
                   Margin="24"
                   IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
-        <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+        <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
           <mi:MaterialIcon Kind="FileEyeOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
@@ -572,7 +572,7 @@
          encima de todo —IsHitTestVisible="False" para no interponerse en el propio arrastre—, con el mismo
          lenguaje "borde InkBrush" que Border.files-grid-panel.drag-over en el modo explorador. Se apaga
          cuando el destino es una fila de carpeta concreta, que ya se resalta ella sola. -->
-    <Border Grid.Column="0" Grid.ColumnSpan="3" IsHitTestVisible="False"
+    <Border CornerRadius="{DynamicResource RadiusControl}" Grid.Column="0" Grid.ColumnSpan="3" IsHitTestVisible="False"
             IsVisible="{Binding IsGridDropTarget}"
             BorderBrush="{DynamicResource InkBrush}" BorderThickness="2" />
   </controls:SidePanelGrid>

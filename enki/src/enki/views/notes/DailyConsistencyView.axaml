@@ -29,7 +29,7 @@
       <Setter Property="Height" Value="11" />
       <Setter Property="Margin" Value="1" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -53,7 +53,7 @@
       <Setter Property="Background" Value="{TemplateBinding Background}" />
       <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
       <Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     </Style>
     <Style Selector="Button.day-cell:pointerover /template/ ContentPresenter">
       <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
@@ -68,7 +68,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     </Style>
     <Style Selector="Border.habit-cell.done">
       <Setter Property="Background" Value="{DynamicResource InkBrush}" />

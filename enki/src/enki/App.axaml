@@ -17,6 +17,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://enki/styles/Colors.axaml" />
+                <ResourceInclude Source="avares://enki/styles/Shape.axaml" />
                 <ResourceInclude Source="avares://enki/styles/ControlThemes.axaml" />
             </ResourceDictionary.MergedDictionaries>
             <conv:UpperCaseConverter x:Key="UpperCaseConverter" />

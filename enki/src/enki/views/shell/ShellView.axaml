@@ -39,7 +39,7 @@
          app-background #000 contra sidebar #050505) ese hueco se leía como una costura de píxeles a la
          izquierda en vez de como un panel despegado. -->
     <Border Grid.Column="0" IsVisible="{Binding !IsZenMode}">
-      <Border Width="{Binding SidebarWidth}" CornerRadius="0"
+      <Border Width="{Binding SidebarWidth}" CornerRadius="{DynamicResource RadiusNone}"
               Background="{DynamicResource SidebarBackgroundBrush}">
         <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,1,0">
 
@@ -83,7 +83,7 @@
                       Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="{loc:Tr Shell_ToggleSidebarTooltip}"
                       AutomationProperties.Name="{loc:Tr Shell_ToggleSidebarTooltip}"
                       IsVisible="{Binding IsSidebarExpanded}">
-                <Border Classes="sidebar-toggle-box" Width="32" Height="32" CornerRadius="0"
+                <Border Classes="sidebar-toggle-box" Width="32" Height="32" CornerRadius="{DynamicResource RadiusControlS}"
                         Background="Transparent">
                   <mi:MaterialIcon Kind="{Binding SidebarToggleIcon}" Width="20" Height="20"
                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -104,7 +104,7 @@
                    pixel-exact 32x32 with sharp corners — same box as the logo Border above — instead of
                    trusting FluentTheme's default Button padding/border-thickness to net out to the same
                    size. -->
-              <Border Classes="sidebar-toggle-box" Width="32" Height="32" CornerRadius="0"
+              <Border Classes="sidebar-toggle-box" Width="32" Height="32" CornerRadius="{DynamicResource RadiusControlS}"
                       Background="Transparent">
                 <mi:MaterialIcon Kind="{Binding SidebarToggleIcon}" Width="20" Height="20"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />

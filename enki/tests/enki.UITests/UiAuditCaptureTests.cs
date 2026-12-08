@@ -89,6 +89,9 @@ public sealed class UiAuditCaptureTests : IDisposable
             settings.Settings.Language = "es-ES";
             settings.Settings.Theme = theme == "light" ? "Light" : "Dark";
             settings.Settings.UseSubtleAnimations = true;
+            // ENKI_UI_AUDIT_SHAPE=Rounded captura el modo Redondeado; sin ella, el Cuadrado de siempre.
+            settings.Settings.InterfaceCornerStyle = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_SHAPE") ?? "Square";
+            ShapeService.Apply(ShapeService.Parse(settings.Settings.InterfaceCornerStyle));
             settings.Settings.SkillsPanelEnabled = true;
             settings.Settings.Ai.Enabled = true;
             settings.Settings.VaultPath = Path.Combine(_directory, "vault");
@@ -151,6 +154,7 @@ public sealed class UiAuditCaptureTests : IDisposable
         {
             window?.Close();
             Dispatcher.UIThread.RunJobs();
+            ShapeService.Apply(CornerStyle.Square);
             firstInstance.SetValue(null, previous);
             enki.Localization.LocalizationService.Instance.SetLanguage(previousCulture);
         }

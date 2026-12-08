@@ -207,15 +207,15 @@
                   <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_StatusLabel, Converter={StaticResource UpperCaseConverter}}"
                              Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,10,6" />
                   <WrapPanel Grid.Column="1">
-                    <RadioButton Classes="segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Status_Any, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Any, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Any" />
-                    <RadioButton Classes="segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Status_Open, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Open, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Open" />
-                    <RadioButton Classes="segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Status_Completed, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Completed, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Completed" />
@@ -225,23 +225,23 @@
                   <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_DueLabel, Converter={StaticResource UpperCaseConverter}}"
                              Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,10,6" />
                   <WrapPanel Grid.Column="1">
-                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Due_Any, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Any, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Any" />
-                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Due_Overdue, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Overdue" />
-                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Due_Today, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Today" />
-                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Due_Next7Days, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Next7Days, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Next7Days" />
-                    <RadioButton Classes="segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                    <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Due_NoDate, Converter={StaticResource UpperCaseConverter}}"
                                  IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=NoDate, Mode=OneWay}"
                                  Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="NoDate" />

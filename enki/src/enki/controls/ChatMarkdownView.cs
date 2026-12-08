@@ -227,7 +227,7 @@ public sealed class ChatMarkdownView : StackPanel
                 }
             }
         };
-        var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(0), Child = body };
+        var border = new Border { BorderThickness = new Thickness(1), ClipToBounds = true, Child = body }.WithRadius("RadiusControl");
         Themed(border, Border.BackgroundProperty, "Ink05");
         return Themed(border, Border.BorderBrushProperty, "Ink10");
     }

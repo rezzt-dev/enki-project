@@ -105,7 +105,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
       <Setter Property="Padding" Value="9,0" />
       <Setter Property="Height" Value="28" />
       <Setter Property="Margin" Value="4,0,0,0" />
@@ -192,7 +192,7 @@
       <StackPanel MaxWidth="860" Spacing="10">
 
         <!-- Conversación de antes de separar el historial por vault: se lee, pero se continúa tras asociarla. -->
-        <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,10"
+        <Border CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,10"
                 IsVisible="{Binding IsUnassignedChat}">
           <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
             <mi:MaterialIcon Grid.Column="0" Kind="LinkVariant" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center"
@@ -206,7 +206,7 @@
         </Border>
 
         <!-- El espacio del chat no está disponible (sesión borrada o bloqueada): se dice antes de escribir. -->
-        <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,9"
+        <Border CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,9"
                 IsVisible="{Binding HasScopeWarning}">
           <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Grid.Column="0" Kind="LockOutline" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center"
@@ -229,7 +229,7 @@
         <!-- Un único marco agrupa el borrador, sus adjuntos y las acciones. El foco se señala en todo
              el compositor; la barra reserva siempre espacio para enviar o detener. Pulsar en cualquier hueco
              del marco lleva el foco al cuadro de texto. -->
-        <Border x:Name="ComposerSurface" CornerRadius="0" Cursor="IBeam" PointerPressed="ComposerSurface_PointerPressed">
+        <Border x:Name="ComposerSurface" CornerRadius="{DynamicResource RadiusSurfaceL}" ClipToBounds="True" Cursor="IBeam" PointerPressed="ComposerSurface_PointerPressed">
           <StackPanel>
             <ItemsControl ItemsSource="{Binding PendingAttachments}" IsVisible="{Binding HasPendingAttachments}" Margin="14,12,14,0"
                           Cursor="Arrow">

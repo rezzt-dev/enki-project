@@ -22,7 +22,8 @@
     <LayoutTransformControl.LayoutTransform>
       <ScaleTransform ScaleX="{Binding UiZoomScale}" ScaleY="{Binding UiZoomScale}" />
     </LayoutTransformControl.LayoutTransform>
-  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="0">
+  <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource RadiusSurfaceL}" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" Margin="22">
       <Grid Classes="icon-text-row" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16"
             PointerPressed="Header_PointerPressed">

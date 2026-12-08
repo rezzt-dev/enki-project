@@ -36,7 +36,7 @@
           </ItemsControl>
         </StackPanel>
       </ScrollViewer>
-      <Border Grid.Column="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Background="{DynamicResource AppBackgroundBrush}" Padding="12">
+      <Border CornerRadius="{DynamicResource RadiusSurface}" Grid.Column="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Background="{DynamicResource AppBackgroundBrush}" Padding="12">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
           <TextBlock x:Name="SelectAttachmentHint" Text="{loc:Tr Editor_Attachments_Select}" IsVisible="{Binding !HasAttachmentPreview}" TextWrapping="Wrap" Classes="muted" />
           <Grid IsVisible="{Binding HasAttachmentPreview}" ColumnDefinitions="*,Auto">

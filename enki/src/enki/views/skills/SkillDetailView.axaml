@@ -49,7 +49,7 @@
             </ToggleButton>
             <Border IsVisible="{Binding #PackageFilesToggle.IsChecked}"
                     BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,1,1"
-                    Background="{DynamicResource AppBackgroundAltBrush}" Padding="16" CornerRadius="0">
+                    Background="{DynamicResource AppBackgroundAltBrush}" Padding="16" CornerRadius="{DynamicResource RadiusNone}">
               <StackPanel Spacing="8">
                 <TextBlock Text="{loc:Tr Skills_PackageFiles_Empty}" Classes="faint" FontSize="11.5" TextWrapping="Wrap"
                            IsVisible="{Binding !HasSelectedPackageFiles}" />
@@ -88,7 +88,7 @@
             </ToggleButton>
             <Border x:Name="MetadataContent" IsVisible="{Binding #MetadataToggle.IsChecked}"
                     BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,1,1"
-                    Background="{DynamicResource AppBackgroundAltBrush}" Padding="16" CornerRadius="0">
+                    Background="{DynamicResource AppBackgroundAltBrush}" Padding="16" CornerRadius="{DynamicResource RadiusNone}">
             <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
               <StackPanel DataContext="{Binding SelectedSkill}" x:DataType="vm:SkillViewModel" Spacing="12">
         <StackPanel Spacing="6" IsVisible="{Binding Model.Vibe, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}">
@@ -106,7 +106,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
+                <Border CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                         Padding="8,4" Margin="0,0,6,6">
                   <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Border>
@@ -125,7 +125,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
+                <Border CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                         Padding="8,4" Margin="0,0,6,6">
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <mi:MaterialIcon Kind="WrenchOutline" Width="10" Height="10" Foreground="{DynamicResource Ink40}" />
@@ -147,7 +147,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
+                <Border CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                         Padding="8,4" Margin="0,0,6,6">
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <mi:MaterialIcon Kind="LockOutline" Width="10" Height="10" Foreground="{DynamicResource Ink40}" />

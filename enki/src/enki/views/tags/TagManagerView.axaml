@@ -55,7 +55,7 @@
         </TextBox>
       </Grid>
 
-      <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" CornerRadius="0">
+      <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True">
         <Grid RowDefinitions="Auto,*">
           <Grid Grid.Row="0" ColumnDefinitions="32,*,88,88,88,90" Margin="16,12" IsVisible="{Binding !IsEmpty}">
             <TextBlock Grid.Column="1" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Name, Converter={StaticResource UpperCaseConverter}}" />
@@ -68,7 +68,7 @@
               <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="vm:TagManagerItemViewModel">
-                    <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" CornerRadius="0">
+                    <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" CornerRadius="{DynamicResource RadiusNone}">
                       <Grid ColumnDefinitions="32,*,88,88,88,90" Margin="16,8">
                         <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                   VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />

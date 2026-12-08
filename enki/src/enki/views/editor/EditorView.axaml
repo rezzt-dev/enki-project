@@ -18,7 +18,7 @@
     <Style Selector="Button.linked-card-row">
       <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     </Style>
     <Style Selector="Button.linked-card-row:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource Ink05}" />

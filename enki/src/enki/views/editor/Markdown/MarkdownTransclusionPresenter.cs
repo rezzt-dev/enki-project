@@ -69,12 +69,14 @@ internal static class MarkdownTransclusionPresenter
             Background = style.CodeBlockBackground,
             BorderBrush = result.Status == NoteTransclusionStatus.Resolved ? style.CodeBlockBorder : style.Danger,
             BorderThickness = new Thickness(3, 0, 0, 0),
-            CornerRadius = new CornerRadius(0),
+            // Acento lateral de 3px recto en el borde interior: en modo Redondeado solo se curvan las
+            // esquinas derechas (RadiusControlAccentRow), la izquierda queda recta.
+
             Padding = new Thickness(12, 10),
             Margin = new Thickness(0, 5),
             Width = Math.Max(180, Math.Min(maxWidth, 720)),
             HorizontalAlignment = HorizontalAlignment.Left
-        };
+        }.WithRadius("RadiusControlAccentRow");
         AutomationProperties.SetName(border, string.Format(CultureInfo.CurrentCulture,
             LocalizationService.Instance["Editor_Transclusion_AccessibleName"], title));
 
@@ -181,8 +183,9 @@ internal static class MarkdownTransclusionPresenter
         {
             Child = text,
             Background = style.CodeBlockBackground,
-            Padding = new Thickness(8, 2),
-            CornerRadius = new CornerRadius(0)
+            // Código en línea de ~20px de alto: cualquier token de la escala lo volvería una cápsula, así
+            // que se queda recto en ambos modos (RadiusNone, el valor por defecto de Border).
+            Padding = new Thickness(8, 2)
         };
     }
 

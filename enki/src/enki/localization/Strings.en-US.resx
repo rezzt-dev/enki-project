@@ -6153,6 +6153,10 @@ Happy writing.</value>
   <data name="Settings_Appearance_Motion_Description" xml:space="preserve"><value>Normal: full transitions and decorative effects. Subtle: brief transitions without decorative movement.</value></data>
   <data name="Settings_Appearance_Motion_Subtle" xml:space="preserve"><value>Subtle</value></data>
   <data name="Settings_Appearance_Motion_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings_Appearance_Shape_Title" xml:space="preserve"><value>Interface shape</value></data>
+  <data name="Settings_Appearance_Shape_Description" xml:space="preserve"><value>Square: the original sharp-cornered look. Rounded: soft corners on buttons, fields, cards and dialogs. Colors are not affected.</value></data>
+  <data name="Settings_Appearance_Shape_Square" xml:space="preserve"><value>Square</value></data>
+  <data name="Settings_Appearance_Shape_Rounded" xml:space="preserve"><value>Rounded</value></data>
   <data name="Skills_NewSkill" xml:space="preserve"><value>New skill</value></data>
   <data name="Skills_TemplateBody" xml:space="preserve"><value>Describe the goal, instructions and response format for this skill.</value></data>
   <data name="Skills_WorkspaceTitle" xml:space="preserve"><value>YOUR AI LIBRARY</value></data>

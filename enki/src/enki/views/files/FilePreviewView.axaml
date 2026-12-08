@@ -334,7 +334,7 @@
 
           <StackPanel IsVisible="{Binding IsFaulted}" HorizontalAlignment="Center" VerticalAlignment="Center"
                       Spacing="14" MaxWidth="340" Margin="24">
-            <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+            <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
               <mi:MaterialIcon Kind="FileAlertOutline" Width="36" Height="36"
                                Foreground="{DynamicResource Ink40}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
@@ -380,7 +380,7 @@
       <Panel IsVisible="{Binding ActivePreview.ShowsInfoPanel}">
       <StackPanel DataContext="{Binding ActivePreview}" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="16" MaxWidth="440" Margin="32">
-        <Border Width="104" Height="104" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}"
+        <Border CornerRadius="{DynamicResource RadiusControl}" Width="104" Height="104" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}"
                 BorderThickness="1" HorizontalAlignment="Center">
           <Panel>
             <mi:MaterialIcon Kind="{Binding IconKind}" Width="48" Height="48" Foreground="{DynamicResource Ink40}"

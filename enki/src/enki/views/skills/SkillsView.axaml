@@ -135,7 +135,7 @@
             <TextBlock Text="{loc:Tr SkillInstall_Dialog_Description}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
           </StackPanel>
 
-          <Border IsVisible="{Binding HasWarnings}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12">
+          <Border CornerRadius="{DynamicResource RadiusControl}" IsVisible="{Binding HasWarnings}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12">
             <ItemsControl ItemsSource="{Binding Warnings}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
@@ -151,7 +151,7 @@
           <ItemsControl ItemsSource="{Binding Targets}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SkillInstallTargetRowViewModel">
-                <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
+                <Border CornerRadius="{DynamicResource RadiusControl}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
                   <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                     <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
                       <StackPanel Orientation="Horizontal" Spacing="8">
@@ -240,7 +240,7 @@
             <ItemsControl ItemsSource="{Binding Skills}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SystemSkillRowViewModel">
-                  <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
+                  <Border CornerRadius="{DynamicResource RadiusControl}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                       <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal" Spacing="8">

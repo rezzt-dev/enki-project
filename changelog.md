@@ -10,6 +10,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir el modo de forma «redondeado» en `ajustes > apariencia > forma de la interfaz`, conmutable con el «cuadrado» (predeterminado e idéntico al diseño original), independiente de la paleta y aplicado al instante sin reiniciar
+- añadir tokens de radio en `enki/src/enki/styles/Shape.axaml` y `ShapeService` (`CornerStyle`, persistido en `InterfaceCornerStyle`) con la escala 5 / 8 / 12, y sustituir todo `CornerRadius` literal de estilos, plantillas y vistas por esos tokens
+- añadir `ShapeServiceTests` y `ShapeModeUiTests`, textos en los siete recursos de idioma y la variable `ENKI_UI_AUDIT_SHAPE` en `UiAuditCaptureTests`, y documentar los tokens en `.docs/agent-docs/tema-diseno-estilo-enki.md`
 - añadir pruebas de integridad, busqueda, guardado, svg y herramientas del editor en `enki/tests/`, y ampliar los manuales y el qa de notas
 - añadir herramientas de tabla con creador por dimensiones, conversion de seleccion tabulada, gestion de filas y columnas, alineacion y formato del markdown
 - añadir propiedades de imagen en el editor para cambiar texto alternativo y dimensiones, conservar destino y titulo y restablecer el tamaño original
@@ -375,6 +378,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add a "Rounded" shape mode in `settings > appearance > interface shape`, switchable with "Square" (the default, identical to the original design), independent of the colour palette and applied instantly without a restart
+- add radius tokens in `enki/src/enki/styles/Shape.axaml` and `ShapeService` (`CornerStyle`, stored as `InterfaceCornerStyle`) with a 5 / 8 / 12 scale, and replace every literal `CornerRadius` in styles, templates and views with those tokens
+- add `ShapeServiceTests` and `ShapeModeUiTests`, strings in the seven language resources and the `ENKI_UI_AUDIT_SHAPE` variable in `UiAuditCaptureTests`, and document the tokens in `.docs/agent-docs/tema-diseno-estilo-enki.md`
 - add editor integrity, search, saving, svg and content tool tests in `enki/tests/`, and extend note manuals and qa
 - add table tools with a dimension-based builder, tab-separated selection conversion, row and column management, alignment and markdown formatting
 - add editor image properties for alternative text and dimensions, preserving destinations and titles and restoring original display size

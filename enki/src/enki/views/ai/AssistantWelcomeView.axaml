@@ -85,7 +85,7 @@
     </Grid.RowDefinitions>
 
     <StackPanel x:Name="WelcomeHeader" Grid.Row="0" Spacing="10" VerticalAlignment="Bottom">
-      <Border x:Name="WelcomeMark" Width="44" Height="44" Margin="0,0,0,8" HorizontalAlignment="Center"
+      <Border CornerRadius="{DynamicResource RadiusControlS}" x:Name="WelcomeMark" Width="44" Height="44" Margin="0,0,0,8" HorizontalAlignment="Center"
               BorderBrush="{DynamicResource Ink15}" BorderThickness="1" Background="{DynamicResource Ink05}">
         <mi:MaterialIcon Kind="Creation" Width="20" Height="20" Foreground="{DynamicResource Ink70}" />
       </Border>
