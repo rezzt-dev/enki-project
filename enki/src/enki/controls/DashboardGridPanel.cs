@@ -53,11 +53,30 @@ public sealed class DashboardGridPanel : Panel
     public static readonly StyledProperty<double> RowHeightProperty =
         AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(RowHeight));
 
+    /// <summary>Reparte exactamente el alto disponible entre las filas, en vez de medirlas por contenido y
+    /// crecer hacia abajo. Es el modo del Dashboard real: la rejilla ocupa el alto visible y cada sección
+    /// se adapta a la celda que le toque. El editor de Ajustes lo deja a false. Sin efecto si
+    /// <see cref="RowHeight"/> fija la altura.</summary>
+    public static readonly StyledProperty<bool> FillHeightProperty =
+        AvaloniaProperty.Register<DashboardGridPanel, bool>(nameof(FillHeight));
+
+    /// <summary>Alto visible del ScrollViewer que contiene el panel. Dentro de un ScrollViewer el panel se
+    /// mide con alto infinito y no sabe cuánto se ve; con esto, <see cref="FillHeight"/> rellena ese alto
+    /// si los mínimos de todas las filas caben en él (sin scroll), y si no caben vuelve a medir cada fila
+    /// por su contenido, como siempre, para que el ScrollViewer desplace en vez de aplastar secciones.</summary>
+    public static readonly StyledProperty<double> ViewportHeightProperty =
+        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(ViewportHeight));
+
+    /// <summary>Parte de <see cref="ViewportHeight"/> que no es del panel (márgenes del contenido del
+    /// ScrollViewer): se descuenta para que panel y márgenes sumen exactamente el alto visible.</summary>
+    public static readonly StyledProperty<double> ViewportReserveProperty =
+        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(ViewportReserve));
+
     static DashboardGridPanel()
     {
         AffectsMeasure<DashboardGridPanel>(
             ColumnsProperty, RowsProperty, ColumnSpacingProperty, RowSpacingProperty,
-            MinRowHeightProperty, RowHeightProperty);
+            MinRowHeightProperty, RowHeightProperty, FillHeightProperty, ViewportHeightProperty, ViewportReserveProperty);
 
         // Mover o redimensionar una ficha cambia una adjunta del hijo, no una propiedad del panel: sin
         // esto el panel no se enteraría y la ficha se quedaría donde estaba hasta el siguiente relayout
@@ -102,9 +121,43 @@ public sealed class DashboardGridPanel : Panel
         set => SetValue(RowHeightProperty, value);
     }
 
+    public bool FillHeight
+    {
+        get => GetValue(FillHeightProperty);
+        set => SetValue(FillHeightProperty, value);
+    }
+
+    public double ViewportHeight
+    {
+        get => GetValue(ViewportHeightProperty);
+        set => SetValue(ViewportHeightProperty, value);
+    }
+
+    public double ViewportReserve
+    {
+        get => GetValue(ViewportReserveProperty);
+        set => SetValue(ViewportReserveProperty, value);
+    }
+
+    private const double ProbeHeight = 1_000_000;
+
+    /// <summary>Separación mínima entre filas a la que puede bajar el modo relleno en ventanas bajas.</summary>
+    private const double MinFillRowSpacing = 12;
+
+    private double _fillRowSpacing;
+
+    /// <summary>Separación entre filas en uso: <see cref="RowSpacing"/>, o la estrechada por el modo relleno.</summary>
+    private double EffectiveRowSpacing => _filled ? _fillRowSpacing : RowSpacing;
+
     private double[] _rowHeights = [];
     private double _columnWidth;
     private double _layoutWidth = double.NaN;
+    private double _layoutHeight = double.NaN;
+    private bool _filled;
+    private bool _scrollFallback;
+
+    /// <summary>Si el último reparto rellenó el alto disponible (true) o midió las filas por contenido.</summary>
+    public bool IsFillingHeight => _filled;
 
     /// <summary>Filas que el panel está pintando ahora mismo — <see cref="Rows"/> o las que exijan los
     /// hijos, lo que sea mayor. El editor la usa para saber hasta dónde llega la rejilla al convertir la
@@ -113,13 +166,19 @@ public sealed class DashboardGridPanel : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        ComputeLayout(availableSize.Width, measureChildren: true);
+        // Alto a rellenar: el que nos den o, dentro de un ScrollViewer (alto infinito), el visible. En el
+        // segundo caso se puede volver a la medición por contenido si no cabe (y entonces hay scroll).
+        _scrollFallback = !double.IsFinite(availableSize.Height);
+        var target = _scrollFallback
+            ? (ViewportHeight > 0 ? Math.Max(0, Math.Floor(ViewportHeight - ViewportReserve)) : double.NaN)
+            : availableSize.Height;
+        ComputeLayout(availableSize.Width, target, measureChildren: true);
 
         var height = 0.0;
         for (var i = 0; i < _rowHeights.Length; i++)
             height += _rowHeights[i];
         if (_rowHeights.Length > 1)
-            height += (_rowHeights.Length - 1) * RowSpacing;
+            height += (_rowHeights.Length - 1) * EffectiveRowSpacing;
 
         var cols = Math.Max(1, Columns);
         var width = double.IsFinite(availableSize.Width)
@@ -134,8 +193,11 @@ public sealed class DashboardGridPanel : Panel
         // El alto de cada fila se midió contra el ancho disponible en MeasureOverride; si el arrange
         // llega con otro (el panel se estiró dentro de su contenedor), esas alturas ya no valen y hay
         // que rehacer el reparto — si no, una tarjeta con texto que ajusta a varias líneas se recorta.
+        // En modo relleno lo mismo vale para el alto: las filas se repartieron contra el alto medido.
         if (!double.IsFinite(_layoutWidth) || Math.Abs(_layoutWidth - finalSize.Width) > 0.5)
-            ComputeLayout(finalSize.Width, measureChildren: true);
+            ComputeLayout(finalSize.Width, _filled ? finalSize.Height : double.NaN, measureChildren: true);
+        else if (_filled && Math.Abs(_layoutHeight - finalSize.Height) > 0.5)
+            ComputeLayout(finalSize.Width, finalSize.Height, measureChildren: true);
 
         var cols = Math.Max(1, Columns);
 
@@ -151,7 +213,7 @@ public sealed class DashboardGridPanel : Panel
         for (var i = 0; i < _rowHeights.Length; i++)
             height += _rowHeights[i];
         if (_rowHeights.Length > 1)
-            height += (_rowHeights.Length - 1) * RowSpacing;
+            height += (_rowHeights.Length - 1) * EffectiveRowSpacing;
 
         return new Size(finalSize.Width, Math.Max(finalSize.Height, height));
     }
@@ -163,7 +225,7 @@ public sealed class DashboardGridPanel : Panel
     {
         var cols = Math.Max(1, Columns);
         var colSpacing = ColumnSpacing;
-        var rowSpacing = RowSpacing;
+        var rowSpacing = EffectiveRowSpacing;
 
         var c = Math.Clamp(column, 0, cols - 1);
         var cs = Math.Clamp(columnSpan, 1, cols - c);
@@ -205,7 +267,7 @@ public sealed class DashboardGridPanel : Panel
         var y = 0.0;
         for (var i = 0; i < _rowHeights.Length; i++)
         {
-            var bottom = y + _rowHeights[i] + (i < _rowHeights.Length - 1 ? RowSpacing : 0);
+            var bottom = y + _rowHeights[i] + (i < _rowHeights.Length - 1 ? EffectiveRowSpacing : 0);
             if (point.Y < bottom)
             {
                 row = i;
@@ -219,13 +281,14 @@ public sealed class DashboardGridPanel : Panel
 
     /// <summary>Reparte ancho de columna y alto de fila para un ancho dado. Se llama en la medición y, si
     /// el arrange llega con otro ancho, otra vez allí.</summary>
-    private void ComputeLayout(double availableWidth, bool measureChildren)
+    private void ComputeLayout(double availableWidth, double fillHeight, bool measureChildren)
     {
         var cols = Math.Max(1, Columns);
         var colSpacing = ColumnSpacing;
         var rowSpacing = RowSpacing;
 
         _layoutWidth = availableWidth;
+        _layoutHeight = fillHeight;
         _columnWidth = double.IsFinite(availableWidth)
             ? Math.Max(0, (availableWidth - (cols - 1) * colSpacing) / cols)
             : 0;
@@ -255,6 +318,85 @@ public sealed class DashboardGridPanel : Panel
             }
         }
 
+        var filling = FillHeight && RowHeight <= 0 && double.IsFinite(fillHeight);
+
+        // En modo relleno se mide además el alto mínimo de cada fila: lo que cada sección no sabe encoger
+        // (cabecera, marco de la tarjeta, accesos rápidos) más una fila de cada lista (FitStackPanel en
+        // modo sonda). Se mide con un alto enorme pero finito, no con 0 (Avalonia recortaría el resultado
+        // a 0) ni con infinito (la medición libre de justo después lo daría por ya medido y no repetiría).
+        // Va antes de la medición libre para que DesiredSize quede con el alto natural.
+        double[]? minimums = null;
+        if (filling && measureChildren)
+        {
+            FitStackPanel.MinimumProbe = true;
+            try { minimums = MeasureRowHeights(rowCount, cols, ProbeHeight); }
+            finally { FitStackPanel.MinimumProbe = false; }
+        }
+        var heights = MeasureRowHeights(rowCount, cols, measureChildren ? double.PositiveInfinity : double.NaN);
+
+        var minRowHeight = MinRowHeight;
+        var fixedRowHeight = RowHeight;
+        if (fixedRowHeight > 0)
+        {
+            for (var i = 0; i < heights.Length; i++)
+                heights[i] = fixedRowHeight;
+        }
+        else if (minRowHeight > 0)
+        {
+            for (var i = 0; i < heights.Length; i++)
+                heights[i] = Math.Max(heights[i], minRowHeight);
+        }
+
+        // Separación entre filas: la configurada, salvo que ni los mínimos quepan con ella; entonces se
+        // estrecha hasta MinFillRowSpacing antes de rendirse, que es espacio que no le cuesta contenido a
+        // ninguna sección.
+        var gaps = Math.Max(0, heights.Length - 1);
+        var totalMin = 0.0;
+        if (minimums is not null)
+            foreach (var m in minimums) totalMin += m;
+        _fillRowSpacing = rowSpacing;
+        if (filling && minimums is not null && gaps > 0 && totalMin + gaps * rowSpacing > fillHeight)
+            _fillRowSpacing = Math.Clamp((fillHeight - totalMin) / gaps, Math.Min(rowSpacing, MinFillRowSpacing), rowSpacing);
+        var usable = filling ? Math.Max(0, fillHeight - gaps * _fillRowSpacing) : 0;
+
+        // Dentro de un ScrollViewer, si ni los mínimos caben en lo visible, se renuncia a rellenar: las
+        // filas vuelven a su alto natural y el ScrollViewer desplaza (p. ej. la plantilla Clásica con
+        // todas las secciones apiladas en una ventana baja). Los hijos ya quedaron medidos con alto
+        // infinito en MeasureRowHeights, así que no hay que remedirlos.
+        if (filling && _scrollFallback && minimums is not null && totalMin > usable + 0.5)
+            filling = false;
+
+        _filled = filling;
+        if (filling)
+        {
+            heights = DistributeHeights(heights, minimums ?? heights, usable);
+            _rowHeights = heights;
+
+            // Pasada final con el alto real de cada celda: así las secciones se adaptan a lo que les ha
+            // tocado (listas que muestran menos filas, texto que recorta) en vez de desbordar.
+            if (measureChildren)
+            {
+                foreach (var child in Children)
+                {
+                    if (!child.IsVisible) continue;
+                    var (row, column, rowSpan, columnSpan) = GetPlacement(child, cols);
+                    var cell = GetCellBounds(row, column, rowSpan, columnSpan);
+                    child.Measure(cell.Size);
+                }
+            }
+            return;
+        }
+
+        _rowHeights = heights;
+    }
+
+    /// <summary>Alto de cada fila según lo que pidan sus hijos. Con <paramref name="childHeight"/> NaN no
+    /// vuelve a medir y usa el DesiredSize que ya tengan; si no, mide cada hijo con el ancho de su celda
+    /// y ese alto (infinito para el alto natural, 0 para el mínimo).</summary>
+    private double[] MeasureRowHeights(int rowCount, int cols, double childHeight)
+    {
+        var colSpacing = ColumnSpacing;
+        var rowSpacing = RowSpacing;
         var heights = new double[rowCount];
         var spanning = new List<(Control Child, int Row, int RowSpan)>();
 
@@ -265,8 +407,8 @@ public sealed class DashboardGridPanel : Panel
             var (row, _, rowSpan, columnSpan) = GetPlacement(child, cols);
             var width = columnSpan * _columnWidth + (columnSpan - 1) * colSpacing;
 
-            if (measureChildren)
-                child.Measure(new Size(Math.Max(0, width), double.PositiveInfinity));
+            if (!double.IsNaN(childHeight))
+                child.Measure(new Size(Math.Max(0, width), childHeight));
 
             if (rowSpan <= 1)
                 heights[row] = Math.Max(heights[row], child.DesiredSize.Height);
@@ -293,20 +435,70 @@ public sealed class DashboardGridPanel : Panel
             }
         }
 
-        var minRowHeight = MinRowHeight;
-        var fixedRowHeight = RowHeight;
-        if (fixedRowHeight > 0)
+        return heights;
+    }
+
+    /// <summary>Reparte <paramref name="available"/> entre filas de alto natural <paramref name="desired"/>
+    /// y alto mínimo <paramref name="minimum"/> (lo que no sabe encoger).
+    ///
+    /// - Si cabe todo, cada fila recibe su alto natural más una parte del sobrante proporcional a él, para
+    ///   que la rejilla llene el alto sin huecos.
+    /// - Si no, cada fila recibe primero su mínimo y lo que queda se reparte de forma justa (max-min) entre
+    ///   lo que a cada una le falta: las filas que piden poco lo reciben entero y las grandes —listas, que
+    ///   saben enseñar menos elementos— se reparten el resto a partes iguales.
+    /// - Si ni los mínimos caben, se respetan de arriba abajo: las primeras filas se ven enteras y las que
+    ///   no caben quedan recortadas, en vez de aplastar todas las secciones hasta dejarlas ilegibles.</summary>
+    internal static double[] DistributeHeights(double[] desired, double[] minimum, double available)
+    {
+        var count = desired.Length;
+        var result = new double[count];
+        if (count == 0) return result;
+        available = Math.Max(0, available);
+
+        var mins = new double[count];
+        var wants = new double[count];
+        double totalDesired = 0, totalMin = 0;
+        for (var i = 0; i < count; i++)
         {
-            for (var i = 0; i < heights.Length; i++)
-                heights[i] = fixedRowHeight;
-        }
-        else if (minRowHeight > 0)
-        {
-            for (var i = 0; i < heights.Length; i++)
-                heights[i] = Math.Max(heights[i], minRowHeight);
+            wants[i] = Math.Max(0, desired[i]);
+            mins[i] = Math.Clamp(i < minimum.Length ? minimum[i] : 0, 0, wants[i]);
+            totalDesired += wants[i];
+            totalMin += mins[i];
         }
 
-        _rowHeights = heights;
+        if (totalDesired <= available)
+        {
+            var extra = available - totalDesired;
+            for (var i = 0; i < count; i++)
+                result[i] = totalDesired > 0 ? wants[i] + extra * wants[i] / totalDesired : available / count;
+            return result;
+        }
+
+        if (totalMin > available)
+        {
+            var left = available;
+            for (var i = 0; i < count; i++)
+            {
+                result[i] = Math.Min(mins[i], left);
+                left -= result[i];
+            }
+            return result;
+        }
+
+        var order = new int[count];
+        for (var i = 0; i < count; i++) order[i] = i;
+        Array.Sort(order, (a, b) => (wants[a] - mins[a]).CompareTo(wants[b] - mins[b]));
+
+        var remaining = available - totalMin;
+        for (var k = 0; k < count; k++)
+        {
+            var index = order[k];
+            var share = remaining / (count - k);
+            var grant = Math.Min(wants[index] - mins[index], share);
+            result[index] = mins[index] + grant;
+            remaining -= grant;
+        }
+        return result;
     }
 
     /// <summary>Lee la colocación declarada por un hijo y la recorta a la rejilla. Un valor imposible

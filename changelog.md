@@ -10,6 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `DashboardFitUiTests` y `DashboardGridPanelDistributionTests`, con el ajuste del dashboard sin desplazamiento a varios tamaños de ventana y la vuelta al desplazamiento cuando no cabe, y el panel `FitStackPanel` para las listas
 - añadir el modo de forma «redondeado» en `ajustes > apariencia > forma de la interfaz`, conmutable con el «cuadrado» (predeterminado e idéntico al diseño original), independiente de la paleta y aplicado al instante sin reiniciar
 - añadir tokens de radio en `enki/src/enki/styles/Shape.axaml` y `ShapeService` (`CornerStyle`, persistido en `InterfaceCornerStyle`) con la escala 5 / 8 / 12, y sustituir todo `CornerRadius` literal de estilos, plantillas y vistas por esos tokens
 - añadir `ShapeServiceTests` y `ShapeModeUiTests`, textos en los siete recursos de idioma y la variable `ENKI_UI_AUDIT_SHAPE` en `UiAuditCaptureTests`, y documentar los tokens en `.docs/agent-docs/tema-diseno-estilo-enki.md`
@@ -179,6 +180,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir pruebas de listas y tareas de polar en `PolarTaskManagementViewModelTests`, pruebas de interfaz en `PolarTaskListsUiTests` y el arnes de capturas `PolarTaskListsCaptureTests`
 
 #### CAMBIOS
+- ajustar el dashboard al alto de la ventana: `DashboardGridPanel` (`FillHeight`) reparte el alto visible entre las filas, las listas usan `FitStackPanel` y solo enseñan las filas que caben enteras, y si ni las secciones compactas caben vuelve a medir por contenido y el dashboard se desplaza; la cabecera queda fija
 - adaptar la barra y el buscador a ventanas estrechas, recoger inicialmente el panel lateral y conservar seleccion y desplazamiento entre pestañas
 - mover la logica de busqueda de `GlobalSearchViewModel` a `GlobalSearchEngine` para que el popup y los recuentos de las busquedas guardadas coincidan
 - marcar `FC-12` como implementada en `.docs/agent-docs/indice-funcionalidades-complementarias.md`
@@ -378,6 +380,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `DashboardFitUiTests` and `DashboardGridPanelDistributionTests`, covering the dashboard fit without scrolling at several window sizes and the scrolling fallback when it does not fit, and the `FitStackPanel` panel for lists
 - add a "Rounded" shape mode in `settings > appearance > interface shape`, switchable with "Square" (the default, identical to the original design), independent of the colour palette and applied instantly without a restart
 - add radius tokens in `enki/src/enki/styles/Shape.axaml` and `ShapeService` (`CornerStyle`, stored as `InterfaceCornerStyle`) with a 5 / 8 / 12 scale, and replace every literal `CornerRadius` in styles, templates and views with those tokens
 - add `ShapeServiceTests` and `ShapeModeUiTests`, strings in the seven language resources and the `ENKI_UI_AUDIT_SHAPE` variable in `UiAuditCaptureTests`, and document the tokens in `.docs/agent-docs/tema-diseno-estilo-enki.md`
@@ -547,6 +550,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - Polar list and task tests in `PolarTaskManagementViewModelTests`, UI tests in `PolarTaskListsUiTests` and the `PolarTaskListsCaptureTests` capture harness
 
 #### CHANGED
+- fit the dashboard to the window height: `DashboardGridPanel` (`FillHeight`) shares the visible height between rows, lists use `FitStackPanel` and show only the rows that fit whole, and when even the compact sections do not fit it measures by content again and the dashboard scrolls; the header stays fixed
 - adapt the toolbar and search panel to narrow windows, initially collapse the side panel and preserve selection and scroll positions between tabs
 - move the search logic from `GlobalSearchViewModel` into `GlobalSearchEngine` so the popup and the saved search counts always agree
 - mark `FC-12` as implemented in `.docs/agent-docs/indice-funcionalidades-complementarias.md`
