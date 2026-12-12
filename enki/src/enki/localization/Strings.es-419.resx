@@ -502,6 +502,9 @@
   <data name="Dashboard_RecentNotes_TrashButton" xml:space="preserve">
     <value>Papelera</value>
   </data>
+  <data name="Dashboard_Sessions_EmptyState" xml:space="preserve">
+    <value>Aún no hay notas en ninguna sesión</value>
+  </data>
   <data name="Dashboard_Sessions_GoLabel" xml:space="preserve">
     <value>Ir a sesiones</value>
   </data>
@@ -517,8 +520,26 @@
   <data name="Dashboard_Sessions_GraphSummary_Notes_other" xml:space="preserve">
     <value>{0} notas</value>
   </data>
+  <data name="Dashboard_Sessions_LinkedLabel" xml:space="preserve">
+    <value>CONECTADAS</value>
+  </data>
+  <data name="Dashboard_Sessions_LinkedPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Dashboard_Sessions_LinksLabel" xml:space="preserve">
+    <value>ENLACES</value>
+  </data>
   <data name="Dashboard_Sessions_Loading" xml:space="preserve">
     <value>Cargando…</value>
+  </data>
+  <data name="Dashboard_Sessions_NotesLabel" xml:space="preserve">
+    <value>NOTAS</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_one" xml:space="preserve">
+    <value>{0} nota sin ningún enlace con otra nota</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_other" xml:space="preserve">
+    <value>{0} notas sin ningún enlace con otra nota</value>
   </data>
   <data name="Dashboard_Sessions_Subtitle" xml:space="preserve">
     <value>Grafo visual de cómo se conectan mis notas</value>
@@ -3185,6 +3206,30 @@
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Description" xml:space="preserve">
     <value>Mostrar la barra de desplazamiento en el panel lateral del Dashboard.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Label" xml:space="preserve">
+    <value>Ancho del contenido</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Description" xml:space="preserve">
+    <value>Ancho máximo de la franja centrada que ocupan el encabezado y las secciones del Dashboard.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Narrow" xml:space="preserve">
+    <value>Angosto</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Wide" xml:space="preserve">
+    <value>Amplio</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Full" xml:space="preserve">
+    <value>Completo</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Label" xml:space="preserve">
+    <value>Ajustar las secciones a su contenido</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Description" xml:space="preserve">
+    <value>Si sobra alto, las secciones no se estiran y el bloque se centra con espacio arriba y abajo. Desactivado, las secciones llenan toda la ventana.</value>
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Label" xml:space="preserve">
     <value>Mostrar barra de desplazamiento</value>

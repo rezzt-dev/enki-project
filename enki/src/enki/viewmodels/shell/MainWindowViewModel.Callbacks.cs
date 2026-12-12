@@ -184,6 +184,13 @@ public sealed partial class MainWindowViewModel
 
     private void OnDashboardShowScrollbarModeChanged(bool value) => Dashboard!.ShowScrollbar = value;
 
+    /// <summary>Ajustes › Dashboard: ancho de la franja y ajuste de las secciones a su contenido.</summary>
+    private void ApplyDashboardFrame()
+    {
+        Dashboard!.ContentWidth = _settingsService.Settings.DashboardContentWidth;
+        Dashboard.FitToContent = _settingsService.Settings.DashboardFitToContent;
+    }
+
     private void OnKanbanBoardOrientationChanged(string value)
     {
         if (Enum.TryParse<KanbanBoardOrientation>(value, out var parsed)) Kanban!.BoardOrientation = parsed;
@@ -464,6 +471,7 @@ public sealed partial class MainWindowViewModel
         StatisticsPanelEnabled = settings.StatisticsPanelEnabled;
         AssistantPanelEnabled = settings.Ai.Enabled;
         Dashboard!.ShowScrollbar = settings.DashboardShowScrollbar;
+        ApplyDashboardFrame();
         Dashboard.SetCalendarEnabled(settings.CalendarPanelEnabled);
         OnKanbanBoardOrientationChanged(settings.KanbanBoardOrientation);
         Kanban!.TaskManagement.ShowTagFilter = settings.PolarShowTaskTags;

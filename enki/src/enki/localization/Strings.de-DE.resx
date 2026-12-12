@@ -502,6 +502,9 @@
   <data name="Dashboard_RecentNotes_TrashButton" xml:space="preserve">
     <value>Papierkorb</value>
   </data>
+  <data name="Dashboard_Sessions_EmptyState" xml:space="preserve">
+    <value>Noch keine Notizen in einer Sitzung</value>
+  </data>
   <data name="Dashboard_Sessions_GoLabel" xml:space="preserve">
     <value>Zu Sitzungen</value>
   </data>
@@ -517,8 +520,26 @@
   <data name="Dashboard_Sessions_GraphSummary_Notes_other" xml:space="preserve">
     <value>{0} Notizen</value>
   </data>
+  <data name="Dashboard_Sessions_LinkedLabel" xml:space="preserve">
+    <value>VERKNÜPFT</value>
+  </data>
+  <data name="Dashboard_Sessions_LinkedPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Dashboard_Sessions_LinksLabel" xml:space="preserve">
+    <value>VERKNÜPFUNGEN</value>
+  </data>
   <data name="Dashboard_Sessions_Loading" xml:space="preserve">
     <value>Laden…</value>
+  </data>
+  <data name="Dashboard_Sessions_NotesLabel" xml:space="preserve">
+    <value>NOTIZEN</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_one" xml:space="preserve">
+    <value>{0} Notiz ohne Verknüpfung zu einer anderen Notiz</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_other" xml:space="preserve">
+    <value>{0} Notizen ohne Verknüpfung zu einer anderen Notiz</value>
   </data>
   <data name="Dashboard_Sessions_Subtitle" xml:space="preserve">
     <value>Visueller Graph, wie meine Notizen verbunden sind</value>
@@ -3185,6 +3206,30 @@
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Description" xml:space="preserve">
     <value>Den Scrollbalken im Seitenpanel des Dashboards anzeigen.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Label" xml:space="preserve">
+    <value>Inhaltsbreite</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Description" xml:space="preserve">
+    <value>Maximale Breite des zentrierten Bereichs mit Kopfzeile und Abschnitten des Dashboards.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Narrow" xml:space="preserve">
+    <value>Schmal</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Wide" xml:space="preserve">
+    <value>Breit</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Full" xml:space="preserve">
+    <value>Voll</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Label" xml:space="preserve">
+    <value>Abschnitte an ihren Inhalt anpassen</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Description" xml:space="preserve">
+    <value>Bei überschüssiger Höhe behalten die Abschnitte ihre natürliche Größe und der Block wird mit Abstand oben und unten zentriert. Deaktiviert füllen die Abschnitte das ganze Fenster.</value>
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Label" xml:space="preserve">
     <value>Scrollbalken anzeigen</value>

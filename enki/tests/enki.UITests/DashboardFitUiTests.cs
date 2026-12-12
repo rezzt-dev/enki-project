@@ -77,6 +77,46 @@ public sealed class DashboardFitUiTests : IDisposable
         });
     }
 
+    /// <summary>Con alto de sobra las filas quedan a su alto natural (sin bandas vacías dentro de las
+    /// tarjetas) y el bloque cabecera + rejilla se centra: el aire sobrante queda a partes iguales encima
+    /// y debajo, y la cabecera sigue pegada a las secciones.</summary>
+    [Fact]
+    public void Dashboard_SpareHeight_CentersBlockWithNaturalRows()
+    {
+        Run(1600, 1000, CustomThreeRows, "custom", (scroller, grid) =>
+        {
+            Assert.True(grid.IsNaturalHeight);
+            Assert.True(scroller.Extent.Height <= scroller.Viewport.Height + 1);
+
+            var block = Assert.IsAssignableFrom<Control>(scroller.Content);
+            var above = block.Bounds.Top;
+            var below = scroller.Viewport.Height - block.Bounds.Bottom;
+            Assert.True(above > 0, $"Sin aire encima del bloque ({above:0.#}).");
+            Assert.True(Math.Abs(above - below) <= 1, $"Aire desigual: {above:0.#} arriba y {below:0.#} abajo.");
+
+            var header = block.GetVisualChildren().OfType<Control>().First();
+            var gap = grid.TranslatePoint(new Point(0, 0), block)!.Value.Y - header.Bounds.Bottom;
+            Assert.InRange(gap, 0, 40);
+        });
+    }
+
+    /// <summary>Con "Ajustar las secciones a su contenido" desactivado, las filas vuelven a estirarse
+    /// hasta llenar el alto visible, como antes de existir el ajuste.</summary>
+    [Fact]
+    public void Dashboard_FitToContentOff_StretchesRowsToFillWindow()
+    {
+        Run(1600, 1000, CustomThreeRows, "custom-fill", (scroller, grid) =>
+        {
+            var vm = Assert.IsType<DashboardViewModel>(grid.DataContext);
+            vm.FitToContent = false;
+            scroller.UpdateLayout();
+            Assert.True(grid.IsFillingHeight);
+            Assert.False(grid.IsNaturalHeight);
+            Assert.True(Math.Abs(scroller.Extent.Height - scroller.Viewport.Height) <= 1,
+                $"Contenido de {scroller.Extent.Height:0.#} en un alto visible de {scroller.Viewport.Height:0.#}.");
+        });
+    }
+
     /// <summary>La plantilla Clásica con todas las secciones apiladas no cabe en una ventana baja: el panel
     /// renuncia a rellenar y el ScrollViewer desplaza, sin aplastar ninguna sección.</summary>
     [Fact]

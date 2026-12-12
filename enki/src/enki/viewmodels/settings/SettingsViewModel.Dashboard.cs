@@ -134,6 +134,32 @@ public sealed partial class SettingsViewModel
         _onDashboardShowScrollbarChanged(value);
     }
 
+    /// <summary>Ajustes › Dashboard "Ancho del contenido": "Narrow", "Normal", "Wide" o "Full". Solo
+    /// cambia desde <see cref="SetDashboardContentWidth"/> (segmento de cuatro botones).</summary>
+    [ObservableProperty]
+    private string _dashboardContentWidth = "Normal";
+
+    partial void OnDashboardContentWidthChanged(string value)
+    {
+        _settingsService.Settings.DashboardContentWidth = value;
+        _settingsService.Save();
+        _onDashboardFrameChanged?.Invoke();
+    }
+
+    [RelayCommand]
+    private void SetDashboardContentWidth(string width) => DashboardContentWidth = width;
+
+    /// <summary>Ajustes › Dashboard "Ajustar las secciones a su contenido".</summary>
+    [ObservableProperty]
+    private bool _dashboardFitToContent = true;
+
+    partial void OnDashboardFitToContentChanged(bool value)
+    {
+        _settingsService.Settings.DashboardFitToContent = value;
+        _settingsService.Save();
+        _onDashboardFrameChanged?.Invoke();
+    }
+
     /// <summary>Builds <see cref="DashboardSections"/> from the per-vault settings. Missing sections are
     /// appended in their default order and unknown/stale keys are ignored.</summary>
     private void BuildDashboardSections()

@@ -4317,7 +4317,11 @@
 
             <controls:SettingsSearchOption
                 ResourceKeys="Settings_Nav_Dashboard Settings_General_Dashboard_Title
-                              Settings_General_Dashboard_ShowScrollbar_Label Settings_General_Dashboard_ShowScrollbar_Description">
+                              Settings_General_Dashboard_ShowScrollbar_Label Settings_General_Dashboard_ShowScrollbar_Description
+                              Settings_General_Dashboard_Width_Label Settings_General_Dashboard_Width_Description
+                              Settings_General_Dashboard_Width_Narrow Settings_General_Dashboard_Width_Normal
+                              Settings_General_Dashboard_Width_Wide Settings_General_Dashboard_Width_Full
+                              Settings_General_Dashboard_FitContent_Label Settings_General_Dashboard_FitContent_Description">
               <Border Classes="card" Padding="22">
                 <StackPanel Spacing="14">
                   <StackPanel Orientation="Horizontal" Spacing="9">
@@ -4332,6 +4336,35 @@
                     </StackPanel>
                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding DashboardShowScrollbar}" OnContent="" OffContent="" AutomationProperties.Name="{loc:Tr Settings_General_Dashboard_ShowScrollbar_Label}" />
                   </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                      <TextBlock Text="{loc:Tr Settings_General_Dashboard_FitContent_Label}" FontSize="13" />
+                      <TextBlock Text="{loc:Tr Settings_General_Dashboard_FitContent_Description}"
+                                 Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding DashboardFitToContent}" OnContent="" OffContent="" AutomationProperties.Name="{loc:Tr Settings_General_Dashboard_FitContent_Label}" />
+                  </Grid>
+                  <StackPanel Spacing="10">
+                    <StackPanel Spacing="3">
+                      <TextBlock Text="{loc:Tr Settings_General_Dashboard_Width_Label}" FontSize="13" />
+                      <TextBlock Text="{loc:Tr Settings_General_Dashboard_Width_Description}"
+                                 Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <WrapPanel>
+                      <RadioButton Classes="segment-detached segment" GroupName="DashboardContentWidth" Content="{loc:Tr Settings_General_Dashboard_Width_Narrow, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                                   IsChecked="{Binding DashboardContentWidth, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Narrow, Mode=OneWay}"
+                                   Command="{Binding SetDashboardContentWidthCommand}" CommandParameter="Narrow" />
+                      <RadioButton Classes="segment-detached segment" GroupName="DashboardContentWidth" Content="{loc:Tr Settings_General_Dashboard_Width_Normal, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                                   IsChecked="{Binding DashboardContentWidth, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Normal, Mode=OneWay}"
+                                   Command="{Binding SetDashboardContentWidthCommand}" CommandParameter="Normal" />
+                      <RadioButton Classes="segment-detached segment" GroupName="DashboardContentWidth" Content="{loc:Tr Settings_General_Dashboard_Width_Wide, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                                   IsChecked="{Binding DashboardContentWidth, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Wide, Mode=OneWay}"
+                                   Command="{Binding SetDashboardContentWidthCommand}" CommandParameter="Wide" />
+                      <RadioButton Classes="segment-detached segment" GroupName="DashboardContentWidth" Content="{loc:Tr Settings_General_Dashboard_Width_Full, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                                   IsChecked="{Binding DashboardContentWidth, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Full, Mode=OneWay}"
+                                   Command="{Binding SetDashboardContentWidthCommand}" CommandParameter="Full" />
+                    </WrapPanel>
+                  </StackPanel>
                 </StackPanel>
          </Border>
             </controls:SettingsSearchOption>

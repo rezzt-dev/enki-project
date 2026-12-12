@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `ajustes > general > dashboard > ancho del contenido` (estrecho 1100 px, normal 1200 px, amplio 1320 px o completo), persistido en `DashboardContentWidth` y aplicado al instante a la cabecera y las secciones del dashboard
+- añadir `ajustes > general > dashboard > ajustar las secciones a su contenido` (`DashboardFitToContent`, activado por defecto): con alto de sobra las secciones no se estiran y el bloque se centra con aire arriba y abajo (`CenterNaturalRows`); desactivado, llenan la ventana como antes
+- añadir a la tarjeta `sesiones` del dashboard un resumen con notas, enlaces, porcentaje de notas conectadas con aviso de huerfanas y desglose por sesion con los colores del grafo (`SessionBreakdownItemViewModel`), con estados de carga y vacio
+- añadir textos en los siete recursos de idioma y pruebas en `SettingsViewModelTests` y `DashboardFitUiTests` para los ajustes nuevos, la resolucion del ancho y el reparto centrado a alto natural
 - añadir `DashboardFitUiTests` y `DashboardGridPanelDistributionTests`, con el ajuste del dashboard sin desplazamiento a varios tamaños de ventana y la vuelta al desplazamiento cuando no cabe, y el panel `FitStackPanel` para las listas
 - añadir el modo de forma «redondeado» en `ajustes > apariencia > forma de la interfaz`, conmutable con el «cuadrado» (predeterminado e idéntico al diseño original), independiente de la paleta y aplicado al instante sin reiniciar
 - añadir tokens de radio en `enki/src/enki/styles/Shape.axaml` y `ShapeService` (`CornerStyle`, persistido en `InterfaceCornerStyle`) con la escala 5 / 8 / 12, y sustituir todo `CornerRadius` literal de estilos, plantillas y vistas por esos tokens
@@ -180,6 +184,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir pruebas de listas y tareas de polar en `PolarTaskManagementViewModelTests`, pruebas de interfaz en `PolarTaskListsUiTests` y el arnes de capturas `PolarTaskListsCaptureTests`
 
 #### CAMBIOS
+- incluir `DashboardContentWidth` y `DashboardFitToContent` en `PersonalizationProfileService` para que viajen con el perfil de personalizacion
+- descontar el alto de la cabecera fija del dashboard del alto visible en `DashboardView.axaml.cs` (`ViewportReserve`) al repartir las filas en `DashboardGridPanel`
 - ajustar el dashboard al alto de la ventana: `DashboardGridPanel` (`FillHeight`) reparte el alto visible entre las filas, las listas usan `FitStackPanel` y solo enseñan las filas que caben enteras, y si ni las secciones compactas caben vuelve a medir por contenido y el dashboard se desplaza; la cabecera queda fija
 - adaptar la barra y el buscador a ventanas estrechas, recoger inicialmente el panel lateral y conservar seleccion y desplazamiento entre pestañas
 - mover la logica de busqueda de `GlobalSearchViewModel` a `GlobalSearchEngine` para que el popup y los recuentos de las busquedas guardadas coincidan
@@ -312,6 +318,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - mostrar los nombres de lista con su capitalizacion y menos espaciado, retirar el boton fijo de editar de cada lista y pasar a otra linea los metadatos de la tarea en ventanas estrechas
 
 #### CORREGIDO
+- corregir que la tarjeta `sesiones` del dashboard no creciera para enseñar su lista cuando los datos cargan tarde: `FitStackPanel` invalida la medida hasta `DashboardGridPanel` al cambiar sus hijos
 - evitar que una barra escapada en el texto alternativo de una imagen se interprete como tamaño
 - evitar que la transclusion interprete encabezados o identificadores dentro de bloques de codigo y comprobar ciclos, profundidad y sesiones bloqueadas
 - conservar bytes y fecha al guardar notas sin cambios, mantener bom y utf-8/16/32 al editar y proteger de sobrescritura codificaciones desconocidas o mal formadas
@@ -380,6 +387,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `settings > general > dashboard > content width` (narrow 1100 px, normal 1200 px, wide 1320 px or full), persisted in `DashboardContentWidth` and applied instantly to the dashboard header and sections
+- add `settings > general > dashboard > fit sections to their content` (`DashboardFitToContent`, on by default): with spare height the sections are not stretched and the block is centred with space above and below (`CenterNaturalRows`); off, they fill the window as before
+- add a summary to the dashboard "sessions" card with notes, links, percentage of connected notes with an orphan hint, and a per-session breakdown in the graph colours (`SessionBreakdownItemViewModel`), with loading and empty states
+- add texts in the seven language resources and tests in `SettingsViewModelTests` and `DashboardFitUiTests` for the new settings, width resolution and centred natural-height layout
 - add `DashboardFitUiTests` and `DashboardGridPanelDistributionTests`, covering the dashboard fit without scrolling at several window sizes and the scrolling fallback when it does not fit, and the `FitStackPanel` panel for lists
 - add a "Rounded" shape mode in `settings > appearance > interface shape`, switchable with "Square" (the default, identical to the original design), independent of the colour palette and applied instantly without a restart
 - add radius tokens in `enki/src/enki/styles/Shape.axaml` and `ShapeService` (`CornerStyle`, stored as `InterfaceCornerStyle`) with a 5 / 8 / 12 scale, and replace every literal `CornerRadius` in styles, templates and views with those tokens
@@ -550,6 +561,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - Polar list and task tests in `PolarTaskManagementViewModelTests`, UI tests in `PolarTaskListsUiTests` and the `PolarTaskListsCaptureTests` capture harness
 
 #### CHANGED
+- include `DashboardContentWidth` and `DashboardFitToContent` in `PersonalizationProfileService` so they travel with the personalization profile
+- subtract the fixed dashboard header height from the visible height in `DashboardView.axaml.cs` (`ViewportReserve`) when `DashboardGridPanel` shares the rows out
 - fit the dashboard to the window height: `DashboardGridPanel` (`FillHeight`) shares the visible height between rows, lists use `FitStackPanel` and show only the rows that fit whole, and when even the compact sections do not fit it measures by content again and the dashboard scrolls; the header stays fixed
 - adapt the toolbar and search panel to narrow windows, initially collapse the side panel and preserve selection and scroll positions between tabs
 - move the search logic from `GlobalSearchViewModel` into `GlobalSearchEngine` so the popup and the saved search counts always agree
@@ -681,6 +694,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - show list names with their own capitalisation and tighter spacing, remove each list's permanent edit button and wrap task metadata onto another line in narrow windows
 
 #### FIXED
+- fix the dashboard "sessions" card never growing to show its list when the data loads late: `FitStackPanel` now invalidates the measure up to `DashboardGridPanel` when its children change
 - prevent escaped pipes in image alternative text from being interpreted as dimensions
 - prevent transclusion from treating headings or identifiers inside code blocks as targets and verify cycles, depth and locked sessions
 - preserve bytes and timestamps when saving unchanged notes, retain bom and utf-8/16/32 on edits and prevent overwriting unknown or malformed encodings

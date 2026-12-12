@@ -66,6 +66,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private readonly Action<bool>? _onVaultSwitcherChanged;
     private readonly Action<bool> _onCalendarShowSidebarScrollbarChanged;
     private readonly Action<bool> _onDashboardShowScrollbarChanged;
+    private readonly Action? _onDashboardFrameChanged;
     private readonly Action<string> _onKanbanBoardOrientationChanged;
 
     /// <summary>Single callback covering every sidebar-section visibility toggle (Ajustes › General ›
@@ -201,8 +202,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
         SidePanelLayoutViewModel? sidePanels = null,
         AiWebService? aiWebService = null,
         Action? onPersonalizationImported = null,
-        AiSemanticIndexService? aiSemanticIndex = null)
+        AiSemanticIndexService? aiSemanticIndex = null,
+        Action? onDashboardFrameChanged = null)
     {
+        _onDashboardFrameChanged = onDashboardFrameChanged;
         _onPersonalizationImported = onPersonalizationImported;
         _reminderImportService = reminderService;
         _onExternalImportCompleted = onExternalImportCompleted;
@@ -301,6 +304,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _useCustomTitleBar = settingsService.Settings.UseCustomTitleBar;
         _showWindowControls = settingsService.Settings.ShowWindowControls;
         _dashboardShowScrollbar = settingsService.Settings.DashboardShowScrollbar;
+        _dashboardContentWidth = settingsService.Settings.DashboardContentWidth;
+        _dashboardFitToContent = settingsService.Settings.DashboardFitToContent;
         _kanbanShowTagFilter = settingsService.Settings.KanbanShowTagFilter;
         // KanbanMultipleBoardsEnabled no tiene campo propio: se lee y escribe directo contra los ajustes
         // desde SettingsViewModel.Kanban.cs, para que no haya dos copias de un dato que además puede

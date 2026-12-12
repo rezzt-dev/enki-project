@@ -502,6 +502,9 @@
   <data name="Dashboard_RecentNotes_TrashButton" xml:space="preserve">
     <value>Corbeille</value>
   </data>
+  <data name="Dashboard_Sessions_EmptyState" xml:space="preserve">
+    <value>Aucune note dans les sessions pour l’instant</value>
+  </data>
   <data name="Dashboard_Sessions_GoLabel" xml:space="preserve">
     <value>Aller aux sessions</value>
   </data>
@@ -517,8 +520,26 @@
   <data name="Dashboard_Sessions_GraphSummary_Notes_other" xml:space="preserve">
     <value>{0} notes</value>
   </data>
+  <data name="Dashboard_Sessions_LinkedLabel" xml:space="preserve">
+    <value>CONNECTÉES</value>
+  </data>
+  <data name="Dashboard_Sessions_LinkedPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Dashboard_Sessions_LinksLabel" xml:space="preserve">
+    <value>LIENS</value>
+  </data>
   <data name="Dashboard_Sessions_Loading" xml:space="preserve">
     <value>Chargement…</value>
+  </data>
+  <data name="Dashboard_Sessions_NotesLabel" xml:space="preserve">
+    <value>NOTES</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_one" xml:space="preserve">
+    <value>{0} note sans aucun lien vers une autre note</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_other" xml:space="preserve">
+    <value>{0} notes sans aucun lien vers une autre note</value>
   </data>
   <data name="Dashboard_Sessions_Subtitle" xml:space="preserve">
     <value>Graphique visuel des connexions entre mes notes</value>
@@ -3185,6 +3206,30 @@
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Description" xml:space="preserve">
     <value>Afficher la barre de défilement sur le panneau latéral du tableau de bord.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Label" xml:space="preserve">
+    <value>Largeur du contenu</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Description" xml:space="preserve">
+    <value>Largeur maximale de la bande centrée qui contient l'en-tête et les sections du tableau de bord.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Narrow" xml:space="preserve">
+    <value>Étroite</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Normal" xml:space="preserve">
+    <value>Normale</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Wide" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Full" xml:space="preserve">
+    <value>Complète</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Label" xml:space="preserve">
+    <value>Ajuster les sections à leur contenu</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Description" xml:space="preserve">
+    <value>S'il reste de la hauteur, les sections gardent leur taille naturelle et le bloc est centré avec de l'espace en haut et en bas. Désactivé, les sections remplissent toute la fenêtre.</value>
   </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Label" xml:space="preserve">
     <value>Afficher la barre de défilement</value>

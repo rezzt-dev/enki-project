@@ -166,6 +166,16 @@ public sealed class AppSettings
     /// raíl y el pulgar, el scroll con rueda/teclado sigue funcionando igual.</summary>
     public bool DashboardShowScrollbar { get; set; } = true;
 
+    /// <summary>Ancho máximo de la franja centrada del Dashboard (cabecera y secciones) — Ajustes ›
+    /// Dashboard: "Narrow" (1100 px), "Normal" (1200 px, por defecto), "Wide" (1320 px) o "Full" (sin
+    /// límite). Ver <see cref="ViewModels.DashboardViewModel.ResolveContentMaxWidth"/>.</summary>
+    public string DashboardContentWidth { get; set; } = "Normal";
+
+    /// <summary>Con alto de sobra, el Dashboard deja las secciones a su alto natural y centra el bloque
+    /// con aire arriba y abajo (por defecto); desactivado, las secciones se estiran hasta llenar la
+    /// ventana, como antes de existir el ajuste.</summary>
+    public bool DashboardFitToContent { get; set; } = true;
+
     /// <summary>Muestra la fila de filtro por etiquetas del tablero; ocultarla no borra los filtros
     /// aplicados ni toca las etiquetas de las tarjetas.</summary>
     public bool KanbanShowTagFilter { get; set; } = true;

@@ -35,6 +35,7 @@ public sealed class PersonalizationProfileService(
         nameof(AppSettings.RemindersSidebarEnabled), nameof(AppSettings.NotificationsSidebarEnabled),
         nameof(AppSettings.SidebarMainSectionOrder), nameof(AppSettings.SidebarBottomSectionOrder), nameof(AppSettings.SidebarSectionNames),
         nameof(AppSettings.ShortcutOverrides), nameof(AppSettings.DashboardShowScrollbar), nameof(AppSettings.KanbanBoardOrientation),
+        nameof(AppSettings.DashboardContentWidth), nameof(AppSettings.DashboardFitToContent),
         nameof(AppSettings.NotesViewMode), nameof(AppSettings.NotesSimpleSidebarVisible), nameof(AppSettings.NotesSimpleSidebarWidth),
         nameof(AppSettings.FilesViewMode), nameof(AppSettings.FilesTreeSidebarVisible), nameof(AppSettings.FilesTreeSidebarWidth),
         nameof(AppSettings.SkillsViewMode), nameof(AppSettings.SkillsTreeSidebarVisible), nameof(AppSettings.SkillsTreeSidebarWidth)

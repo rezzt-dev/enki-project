@@ -626,6 +626,7 @@ public sealed partial class MainWindowViewModel
         {
             IsModuleEnabled = IsModuleEnabled
         };
+        ApplyDashboardFrame();
         Sessions = new SessionsViewModel(_vaultService, _sessionService, _notificationService, OpenSessionInNotes, OnSessionsChanged,
             _kanbanService, OpenKanbanCard, Notes.CloseEditorsForLockedSession, StartAssistantChatInSession, _settingsService)
         {
@@ -646,7 +647,8 @@ public sealed partial class MainWindowViewModel
             OnInboxPanelModeChanged, OnVaultSwitcherModeChanged, _updateCheckService, _kanbanService,
             () => { Navigate(AppPage.Kanban); Kanban.DisplayMode = KanbanDisplayMode.Board; Kanban.IsBoardSelectorOpen = true; },
             _reminderService, () => { Notes.Reload(); Kanban.Reload(); }, externalCalendarService,
-            AiCliStatus, _aiChatService, SidePanels, _aiWebService, ApplyVaultPreferences, _aiSemanticIndex);
+            AiCliStatus, _aiChatService, SidePanels, _aiWebService, ApplyVaultPreferences, _aiSemanticIndex,
+            onDashboardFrameChanged: ApplyDashboardFrame);
         // Salud del vault (FC-07): sus notas se abren como desde el selector rápido.
         Settings.VaultHealth.OpenNote = path =>
         {

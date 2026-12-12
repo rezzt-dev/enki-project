@@ -232,6 +232,31 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     partial void OnShowScrollbarChanged(bool value) => OnPropertyChanged(nameof(ScrollBarVisibility));
 
+    /// <summary>Ajustes › Dashboard "Ancho del contenido" ("Narrow", "Normal", "Wide" o "Full"). Alimenta
+    /// <see cref="ContentMaxWidth"/>; lo mantiene vivo <see cref="MainWindowViewModel"/>.</summary>
+    [ObservableProperty]
+    private string _contentWidth = "Normal";
+
+    /// <summary>MaxWidth de la franja centrada (cabecera y rejilla) de DashboardView.</summary>
+    public double ContentMaxWidth => ResolveContentMaxWidth(ContentWidth);
+
+    partial void OnContentWidthChanged(string value) => OnPropertyChanged(nameof(ContentMaxWidth));
+
+    /// <summary>Ajustes › Dashboard "Ajustar las secciones a su contenido": se enlaza a
+    /// <see cref="Controls.DashboardGridPanel.CenterNaturalRows"/>.</summary>
+    [ObservableProperty]
+    private bool _fitToContent = true;
+
+    /// <summary>Ancho en píxeles de cada opción de "Ancho del contenido". Normal (1200) es el ancho de las
+    /// secciones internas de .docs/project-info/sistema-diseno-web.md §3.1; un valor desconocido cae a él.</summary>
+    public static double ResolveContentMaxWidth(string? width) => width switch
+    {
+        "Narrow" => 1100,
+        "Wide" => 1320,
+        "Full" => double.PositiveInfinity,
+        _ => 1200
+    };
+
     [ObservableProperty]
     private bool _isPolarLinked;
 
@@ -249,6 +274,27 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     [ObservableProperty]
     private int _graphEdgeCount;
+
+    /// <summary>Notas del grafo global sin ningún enlace (ni wikilink ni enlace manual) con otra nota.</summary>
+    [ObservableProperty]
+    private int _graphOrphanCount;
+
+    /// <summary>Desglose por sesión de la tarjeta "SESIONES", de más a menos notas; lo recorta a lo que
+    /// cabe el propio panel de la lista (FitStackPanel), así que aquí solo se limita a un máximo razonable.</summary>
+    public ObservableCollection<SessionBreakdownItemViewModel> SessionBreakdown { get; } = [];
+
+    public bool HasGraphNotes => GraphNodeCount > 0;
+
+    /// <summary>Porcentaje de notas con al menos un enlace — 0 con el grafo vacío.</summary>
+    public int GraphLinkedPercent => GraphNodeCount > 0
+        ? (int)Math.Round(100.0 * (GraphNodeCount - GraphOrphanCount) / GraphNodeCount)
+        : 0;
+
+    public string GraphLinkedPercentLabel =>
+        string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Dashboard_Sessions_LinkedPercent"], GraphLinkedPercent);
+
+    public string GraphOrphansHintLabel =>
+        Plural.Get("Dashboard_Sessions_OrphansHint", GraphOrphanCount, GraphOrphanCount);
 
     /// <summary>True mientras <see cref="LoadGraphAsync"/> recorre el vault — la tarjeta "SESIONES" muestra
     /// un spinner en vez de "0 notas · 0 enlaces" para que un vault grande no lea como vacío mientras
@@ -317,7 +363,20 @@ public sealed partial class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(ActivityPolarSummaryLabel));
     }
 
-    partial void OnGraphNodeCountChanged(int value) => OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
+    partial void OnGraphNodeCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
+        OnPropertyChanged(nameof(HasGraphNotes));
+        OnPropertyChanged(nameof(GraphLinkedPercent));
+        OnPropertyChanged(nameof(GraphLinkedPercentLabel));
+    }
+
+    partial void OnGraphOrphanCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(GraphLinkedPercent));
+        OnPropertyChanged(nameof(GraphLinkedPercentLabel));
+        OnPropertyChanged(nameof(GraphOrphansHintLabel));
+    }
 
     partial void OnGraphEdgeCountChanged(int value) => OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
 
@@ -466,6 +525,8 @@ public sealed partial class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(TodayPolarChipLabel));
         OnPropertyChanged(nameof(ActivityPolarSummaryLabel));
         OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
+        OnPropertyChanged(nameof(GraphLinkedPercentLabel));
+        OnPropertyChanged(nameof(GraphOrphansHintLabel));
         OnPropertyChanged(nameof(BoardProgressLabel));
         Reload();
     }
@@ -707,9 +768,38 @@ public sealed partial class DashboardViewModel : ViewModelBase
         var graph = await _sessionService.LoadGlobalGraphAsync();
         if (generation != _graphLoadGeneration) return;
 
+        GraphOrphanCount = graph.Nodes.Count(n => n.ConnectionCount == 0);
         GraphNodeCount = graph.Nodes.Count;
         GraphEdgeCount = graph.Edges.Count;
+        RebuildSessionBreakdown(graph);
         IsGraphLoading = false;
+    }
+
+    private const int MaxSessionBreakdownRows = 8;
+
+    /// <summary>Agrupa los nodos del grafo global por sesión (incluido el grupo de notas sueltas en la raíz
+    /// del vault) con el mismo color que usa el grafo, para que la tarjeta sirva de leyenda de la página.</summary>
+    private void RebuildSessionBreakdown(SessionGraph graph)
+    {
+        SessionBreakdown.Clear();
+        var total = graph.Nodes.Count;
+        if (total == 0) return;
+
+        foreach (var group in graph.Nodes
+                     .GroupBy(n => n.SessionId, StringComparer.OrdinalIgnoreCase)
+                     .Select(g => (First: g.First(), Count: g.Count()))
+                     .OrderByDescending(g => g.Count)
+                     .ThenBy(g => g.First.SessionName, StringComparer.CurrentCultureIgnoreCase)
+                     .Take(MaxSessionBreakdownRows))
+        {
+            SessionBreakdown.Add(new SessionBreakdownItemViewModel
+            {
+                Name = group.First.SessionName,
+                NoteCount = group.Count,
+                SharePercent = 100.0 * group.Count / total,
+                ColorBrush = SessionBreakdownItemViewModel.BrushFor(group.First.SessionId, group.First.SessionColor)
+            });
+        }
     }
 
     /// <summary>Las tarjetas de este panel se crean sin columna alrededor, así que se les dice si vienen de

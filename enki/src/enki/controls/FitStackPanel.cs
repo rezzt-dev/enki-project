@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.VisualTree;
 
 namespace enki.Controls;
 
@@ -65,6 +68,22 @@ public sealed class FitStackPanel : Panel
         }
 
         return new Size(width, height);
+    }
+
+    /// <summary>Una lista que se llena tarde (datos cargados en segundo plano, como el desglose del grafo
+    /// en "SESIONES") se vuelve a medir con el alto que ya le tocó en el último reparto; si era 0 su alto
+    /// deseado sigue siendo 0, no cambia y Avalonia no avisa a los padres, así que la fila de la rejilla
+    /// nunca crecía para enseñarla. Al cambiar los hijos se invalida la medida hasta la rejilla del
+    /// Dashboard para que vuelva a repartir con el contenido nuevo.</summary>
+    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        base.ChildrenChanged(sender, e);
+        foreach (var ancestor in this.GetVisualAncestors())
+        {
+            if (ancestor is not Layoutable layoutable) continue;
+            layoutable.InvalidateMeasure();
+            if (ancestor is DashboardGridPanel) break;
+        }
     }
 
     protected override Size ArrangeOverride(Size finalSize)

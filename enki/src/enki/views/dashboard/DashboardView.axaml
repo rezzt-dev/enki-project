@@ -314,18 +314,80 @@
         <!-- No live WebView here on purpose: an embedded NativeWebView doesn't clip/scroll correctly
              inside this page's ScrollViewer (native "airspace" problem) — the real interactive graph
              stays on the Sesiones page, which hosts its WebView in a fixed, non-scrolling panel. -->
-        <Button Grid.Row="1" Classes="card" Padding="18" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                VerticalContentAlignment="Center" Margin="0,16,0,0"
+        <Button Grid.Row="1" Classes="card" Padding="18" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="0,16,0,0"
+                ToolTip.Tip="{loc:Tr Dashboard_Sessions_Subtitle}"
                 Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToSessionsCommand}">
-          <StackPanel Spacing="10">
-            <mi:MaterialIcon Kind="Sitemap" Width="22" Height="22" Foreground="{DynamicResource Ink40}"
-                              IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading}" />
-            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="22" Height="22" Foreground="{DynamicResource Ink40}"
-                              IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading}" />
-            <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SessionsGraphSummaryLabel}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading}" />
-            <TextBlock Text="{loc:Tr Dashboard_Sessions_Loading}" FontSize="14" FontWeight="Bold" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading}" />
-            <TextBlock Text="{loc:Tr Dashboard_Sessions_Subtitle}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-          </StackPanel>
+          <Panel>
+            <!-- Cargando: el grafo global lee todas las notas del vault, así que puede tardar. -->
+            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading}">
+              <mi:MaterialIcon Classes="spin" Kind="Loading" Width="22" Height="22" Foreground="{DynamicResource Ink40}" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Sessions_Loading}" Classes="muted" FontSize="12" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Vacío: ninguna nota en el grafo. -->
+            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <StackPanel.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!$parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading" />
+                  <Binding Path="!$parent[UserControl].((vm:DashboardViewModel)DataContext).HasGraphNotes" />
+                </MultiBinding>
+              </StackPanel.IsVisible>
+              <mi:MaterialIcon Kind="Sitemap" Width="26" Height="26" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Sessions_EmptyState}" Classes="muted" FontSize="12.5" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Sessions_Subtitle}" Classes="faint" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+
+            <!-- Resumen: cifras del grafo, grado de conexión y desglose por sesión con el mismo color que
+                 los nodos del grafo, para que la tarjeta haga de leyenda de la página Sesiones. La lista va
+                 en la fila "*" con FitStackPanel: solo enseña las sesiones que caben enteras. -->
+            <Grid RowDefinitions="Auto,*">
+              <Grid.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!$parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading" />
+                  <Binding Path="$parent[UserControl].((vm:DashboardViewModel)DataContext).HasGraphNotes" />
+                </MultiBinding>
+              </Grid.IsVisible>
+
+              <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphNodeCount}" FontSize="19" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Dashboard_Sessions_NotesLabel}" Classes="faint" FontSize="10" LetterSpacing="1" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphEdgeCount}" FontSize="19" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Dashboard_Sessions_LinksLabel}" Classes="faint" FontSize="10" LetterSpacing="1" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2" ToolTip.Tip="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphOrphansHintLabel}">
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphLinkedPercentLabel}" FontSize="19" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Dashboard_Sessions_LinkedLabel}" Classes="faint" FontSize="10" LetterSpacing="1" />
+                </StackPanel>
+              </Grid>
+
+              <Border Grid.Row="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
+                <ItemsControl ItemsSource="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SessionBreakdown}" ItemsPanel="{StaticResource FitListPanel}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:SessionBreakdownItemViewModel">
+                      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                        <Ellipse Grid.Row="0" Grid.Column="0" Width="8" Height="8" Fill="{Binding ColorBrush}"
+                                 VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontSize="12.5"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center"
+                                   ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding NoteCountLabel}" Classes="faint" FontSize="10.5"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
+                                     Height="2" MinHeight="2" MinWidth="0" Margin="0,5,0,0"
+                                     Value="{Binding SharePercent}"
+                                     Foreground="{Binding ColorBrush}" Background="{DynamicResource Ink10}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </Grid>
+          </Panel>
         </Button>
       </Grid>
     </DataTemplate>
@@ -761,18 +823,27 @@
     </Style>
   </UserControl.Styles>
 
-  <!-- La cabecera queda fija arriba y la rejilla de secciones ocupa el resto. El DashboardGridPanel
-       (FillHeight) reparte el alto visible del ScrollViewer entre sus filas y cada sección se adapta a su
-       celda (listas con FitStackPanel que solo enseñan las filas que caben enteras), así que normalmente
-       no hay nada que desplazar. Solo si ni el alto mínimo de todas las secciones cabe (muchas secciones
-       apiladas o una ventana muy baja) el panel vuelve a medir por contenido y el ScrollViewer desplaza.
-       ViewportReserve descuenta el Margin vertical del ItemsControl (28 + 30). -->
-  <Grid RowDefinitions="Auto,*">
+  <!-- Cabecera y rejilla de secciones forman un único bloque dentro del ScrollViewer, en una franja
+       centrada cuyo ancho máximo elige Ajustes › Dashboard (ContentMaxWidth: 1200 px por defecto, el
+       ancho de las secciones internas en .docs/project-info/sistema-diseno-web.md §3.1). El DashboardGridPanel (FillHeight) mide el alto
+       visible del ScrollViewer menos lo que no es suyo (ViewportReserve: cabecera, su Margin superior de
+       30 y el Margin vertical del ItemsControl, 28 + 30; lo fija DashboardView.axaml.cs):
+
+       - Si todas las filas caben a su alto natural y el ajuste "Ajustar las secciones a su contenido"
+         está activo (CenterNaturalRows), no se estiran: cada sección queda
+         ajustada a su contenido (el Almacén sin bandas vacías) y el bloque, con VerticalAlignment Center,
+         deja el alto sobrante como aire a partes iguales encima de la cabecera y debajo de la última fila.
+         La cabecera sigue pegada a las secciones.
+       - Si no caben, el panel reparte el alto visible y encoge las listas (FitStackPanel) como siempre.
+       - Si ni los mínimos caben (muchas secciones apiladas o una ventana muy baja), mide por contenido y
+         el ScrollViewer desplaza el bloque entero. -->
+  <ScrollViewer VerticalScrollBarVisibility="{Binding ScrollBarVisibility}">
+    <Grid RowDefinitions="Auto,Auto" VerticalAlignment="Center">
 
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
            acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
            pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
-      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" Margin="36,30,36,0" MaxWidth="1320" HorizontalAlignment="Stretch">
+      <Grid x:Name="HeaderBand" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" Margin="36,30,36,0" MaxWidth="{Binding ContentMaxWidth}" HorizontalAlignment="Stretch">
         <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Workspace, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Dashboard_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -799,12 +870,11 @@
            (GridColumns, de 1 a 12) y las filas salen de dónde haya colocado cada ficha. Ver el propio
            DashboardGridPanel para el resto de motivos (filas medidas por contenido, RowSpan que no
            estira a las vecinas). -->
-      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="{Binding ScrollBarVisibility}">
-      <ItemsControl ItemsSource="{Binding Sections}" Margin="36,28,36,30" MaxWidth="1320" HorizontalAlignment="Stretch">
+      <ItemsControl x:Name="SectionsItems" Grid.Row="1" ItemsSource="{Binding Sections}" Margin="36,28,36,30" MaxWidth="{Binding ContentMaxWidth}" HorizontalAlignment="Stretch">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <controls:DashboardGridPanel Columns="{Binding GridColumns}" ColumnSpacing="24" RowSpacing="28" FillHeight="True"
-                                         ViewportHeight="{Binding $parent[ScrollViewer].Viewport.Height}" ViewportReserve="58" />
+                                         ViewportHeight="{Binding $parent[ScrollViewer].Viewport.Height}" CenterNaturalRows="{Binding FitToContent}" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemContainerTheme>
@@ -821,7 +891,7 @@
           </ControlTheme>
         </ItemsControl.ItemContainerTheme>
       </ItemsControl>
-      </ScrollViewer>
 
-  </Grid>
+    </Grid>
+  </ScrollViewer>
 </UserControl>

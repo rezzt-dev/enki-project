@@ -68,6 +68,35 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void DashboardFrameSettings_PersistAndRestore()
+    {
+        var (vm, settingsService, _, _) = CreateViewModel();
+        Assert.Equal("Normal", vm.DashboardContentWidth);
+        Assert.True(vm.DashboardFitToContent);
+
+        vm.SetDashboardContentWidthCommand.Execute("Wide");
+        vm.DashboardFitToContent = false;
+
+        var reloaded = new SettingsService(_storageDirectory);
+        Assert.Equal("Wide", reloaded.Settings.DashboardContentWidth);
+        Assert.False(reloaded.Settings.DashboardFitToContent);
+        Assert.Equal("Wide", settingsService.Settings.DashboardContentWidth);
+    }
+
+    [Theory]
+    [InlineData("Narrow", 1100)]
+    [InlineData("Normal", 1200)]
+    [InlineData("Wide", 1320)]
+    [InlineData("desconocido", 1200)]
+    [InlineData(null, 1200)]
+    public void DashboardContentWidth_ResolvesToPixels(string? width, double expected) =>
+        Assert.Equal(expected, DashboardViewModel.ResolveContentMaxWidth(width));
+
+    [Fact]
+    public void DashboardContentWidth_FullHasNoLimit() =>
+        Assert.True(double.IsPositiveInfinity(DashboardViewModel.ResolveContentMaxWidth("Full")));
+
+    [Fact]
     public void CalendarCapacitySettings_PersistAndRestoreWithoutResettingPreferences()
     {
         var (vm, _, _, _) = CreateViewModel();

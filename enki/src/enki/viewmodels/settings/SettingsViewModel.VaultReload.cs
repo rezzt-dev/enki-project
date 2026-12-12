@@ -44,6 +44,8 @@ public sealed partial class SettingsViewModel
         _useCustomTitleBar = _settingsService.Settings.UseCustomTitleBar;
         _showWindowControls = _settingsService.Settings.ShowWindowControls;
         _dashboardShowScrollbar = _settingsService.Settings.DashboardShowScrollbar;
+        _dashboardContentWidth = _settingsService.Settings.DashboardContentWidth;
+        _dashboardFitToContent = _settingsService.Settings.DashboardFitToContent;
         _kanbanShowTagFilter = _settingsService.Settings.KanbanShowTagFilter;
         _kanbanShowHighPriorityButton = _settingsService.Settings.KanbanShowHighPriorityButton;
         _kanbanShowOverdueButton = _settingsService.Settings.KanbanShowOverdueButton;
@@ -155,6 +157,8 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(UseCustomTitleBar));
         OnPropertyChanged(nameof(ShowWindowControls));
         OnPropertyChanged(nameof(DashboardShowScrollbar));
+        OnPropertyChanged(nameof(DashboardContentWidth));
+        OnPropertyChanged(nameof(DashboardFitToContent));
         OnPropertyChanged(nameof(KanbanShowTagFilter));
         OnPropertyChanged(nameof(KanbanShowHighPriorityButton));
         OnPropertyChanged(nameof(KanbanShowOverdueButton));

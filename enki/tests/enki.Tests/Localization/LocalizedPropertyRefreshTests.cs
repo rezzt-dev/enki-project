@@ -52,6 +52,7 @@ public class LocalizedPropertyRefreshTests
         ["RecentVaultItemViewModel"] = "VaultSwitcherViewModel.Refresh (también al cambiar de idioma, ver RefreshLocalizedLabels)",
         ["ReminderItemViewModel"] = "ReminderInboxViewModel.Reload",
         ["ReminderListItemViewModel"] = "RemindersViewModel.Reload",
+        ["SessionBreakdownItemViewModel"] = "DashboardViewModel.RefreshLocalizedLabels → Reload → LoadGraphAsync → RebuildSessionBreakdown",
         ["SessionListItemViewModel"] = "SessionsViewModel.Reload",
         ["SessionOptionViewModel"] = "NotesViewModel.ReloadSessions",
         ["SkillFolderCardViewModel"] = "SkillsViewModel.Reload",

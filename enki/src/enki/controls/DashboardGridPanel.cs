@@ -72,11 +72,20 @@ public sealed class DashboardGridPanel : Panel
     public static readonly StyledProperty<double> ViewportReserveProperty =
         AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(ViewportReserve));
 
+    /// <summary>En modo relleno, si todas las filas caben a su alto natural, no las estira: cada sección
+    /// queda ajustada a su contenido (el Almacén sin bandas vacías arriba y abajo) y el panel mide solo
+    /// ese alto, para que su contenedor lo centre en vertical y el sobrante quede como aire encima y
+    /// debajo. Si no caben, el reparto es el de siempre. El Dashboard real lo activa; el editor de
+    /// Ajustes no usa el relleno.</summary>
+    public static readonly StyledProperty<bool> CenterNaturalRowsProperty =
+        AvaloniaProperty.Register<DashboardGridPanel, bool>(nameof(CenterNaturalRows));
+
     static DashboardGridPanel()
     {
         AffectsMeasure<DashboardGridPanel>(
             ColumnsProperty, RowsProperty, ColumnSpacingProperty, RowSpacingProperty,
-            MinRowHeightProperty, RowHeightProperty, FillHeightProperty, ViewportHeightProperty, ViewportReserveProperty);
+            MinRowHeightProperty, RowHeightProperty, FillHeightProperty, ViewportHeightProperty, ViewportReserveProperty,
+            CenterNaturalRowsProperty);
 
         // Mover o redimensionar una ficha cambia una adjunta del hijo, no una propiedad del panel: sin
         // esto el panel no se enteraría y la ficha se quedaría donde estaba hasta el siguiente relayout
@@ -139,6 +148,12 @@ public sealed class DashboardGridPanel : Panel
         set => SetValue(ViewportReserveProperty, value);
     }
 
+    public bool CenterNaturalRows
+    {
+        get => GetValue(CenterNaturalRowsProperty);
+        set => SetValue(CenterNaturalRowsProperty, value);
+    }
+
     private const double ProbeHeight = 1_000_000;
 
     /// <summary>Separación mínima entre filas a la que puede bajar el modo relleno en ventanas bajas.</summary>
@@ -155,6 +170,11 @@ public sealed class DashboardGridPanel : Panel
     private double _layoutHeight = double.NaN;
     private bool _filled;
     private bool _scrollFallback;
+    private bool _natural;
+
+    /// <summary>Si el último reparto en modo relleno dejó las filas a su alto natural
+    /// (<see cref="CenterNaturalRows"/>) en vez de estirarlas o encogerlas.</summary>
+    public bool IsNaturalHeight => _filled && _natural;
 
     /// <summary>Si el último reparto rellenó el alto disponible (true) o midió las filas por contenido.</summary>
     public bool IsFillingHeight => _filled;
@@ -196,7 +216,7 @@ public sealed class DashboardGridPanel : Panel
         // En modo relleno lo mismo vale para el alto: las filas se repartieron contra el alto medido.
         if (!double.IsFinite(_layoutWidth) || Math.Abs(_layoutWidth - finalSize.Width) > 0.5)
             ComputeLayout(finalSize.Width, _filled ? finalSize.Height : double.NaN, measureChildren: true);
-        else if (_filled && Math.Abs(_layoutHeight - finalSize.Height) > 0.5)
+        else if (_filled && !_natural && Math.Abs(_layoutHeight - finalSize.Height) > 0.5)
             ComputeLayout(finalSize.Width, finalSize.Height, measureChildren: true);
 
         var cols = Math.Max(1, Columns);
@@ -367,9 +387,26 @@ public sealed class DashboardGridPanel : Panel
             filling = false;
 
         _filled = filling;
+        _natural = false;
+
+        // Todo cabe a su alto natural: las filas no se estiran y el panel mide solo ese alto; el
+        // sobrante lo deja como aire el contenedor, que centra el bloque, en vez de convertirse en
+        // bandas vacías dentro de cada tarjeta.
+        if (filling && CenterNaturalRows)
+        {
+            var natural = 0.0;
+            foreach (var h in heights) natural += h;
+            if (natural + gaps * rowSpacing <= fillHeight)
+            {
+                _natural = true;
+                _fillRowSpacing = rowSpacing;
+            }
+        }
+
         if (filling)
         {
-            heights = DistributeHeights(heights, minimums ?? heights, usable);
+            if (!_natural)
+                heights = DistributeHeights(heights, minimums ?? heights, usable);
             _rowHeights = heights;
 
             // Pasada final con el alto real de cada celda: así las secciones se adaptan a lo que les ha
