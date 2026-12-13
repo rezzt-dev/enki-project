@@ -47,3 +47,28 @@ public sealed partial class RecentNotesSectionViewModel : DashboardSectionViewMo
 public sealed partial class HabitsSectionViewModel : DashboardSectionViewModel;
 public sealed partial class PinnedSectionViewModel : DashboardSectionViewModel;
 public sealed partial class RediscoverSectionViewModel : DashboardSectionViewModel;
+
+// ===================== Widgets complementarios =====================
+// Dos por sección (ver Services.DashboardLayoutEngine.OptionalSectionOrder). Cada tipo existe solo para que
+// DashboardView elija su plantilla; los datos viven en DashboardViewModel.Widgets.cs.
+
+public sealed partial class QuickCreateSectionViewModel : DashboardSectionViewModel;
+public sealed partial class ModulesSectionViewModel : DashboardSectionViewModel;
+public sealed partial class WeekSectionViewModel : DashboardSectionViewModel;
+public sealed partial class UpcomingSectionViewModel : DashboardSectionViewModel;
+public sealed partial class VaultTagsSectionViewModel : DashboardSectionViewModel;
+public sealed partial class VaultCompositionSectionViewModel : DashboardSectionViewModel;
+public sealed partial class AlertsSectionViewModel : DashboardSectionViewModel;
+public sealed partial class PolarSectionViewModel : DashboardSectionViewModel;
+public sealed partial class GraphHubsSectionViewModel : DashboardSectionViewModel;
+public sealed partial class GraphOrphansSectionViewModel : DashboardSectionViewModel;
+public sealed partial class BoardsSectionViewModel : DashboardSectionViewModel;
+public sealed partial class ThroughputSectionViewModel : DashboardSectionViewModel;
+public sealed partial class DailyNoteSectionViewModel : DashboardSectionViewModel;
+public sealed partial class WritingSectionViewModel : DashboardSectionViewModel;
+public sealed partial class HabitStreaksSectionViewModel : DashboardSectionViewModel;
+public sealed partial class HabitWeekSectionViewModel : DashboardSectionViewModel;
+public sealed partial class SavedSearchesSectionViewModel : DashboardSectionViewModel;
+public sealed partial class SavedViewsSectionViewModel : DashboardSectionViewModel;
+public sealed partial class ForgottenSectionViewModel : DashboardSectionViewModel;
+public sealed partial class DraftsSectionViewModel : DashboardSectionViewModel;

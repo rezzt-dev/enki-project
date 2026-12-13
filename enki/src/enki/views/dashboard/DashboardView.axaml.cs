@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Layout;
 using enki.Controls;
+using enki.ViewModels;
 
 namespace enki.Views;
 
@@ -14,6 +16,24 @@ public partial class DashboardView : UserControl
         InitializeComponent();
         HeaderBand.SizeChanged += (_, _) => UpdateViewportReserve();
         SectionsItems.LayoutUpdated += (_, _) => UpdateViewportReserve();
+    }
+
+    /// <summary>Una sola sección del Dashboard pintada fuera del panel, para la vista previa de widgets de
+    /// Ajustes › Inicio. Es un <see cref="DashboardView"/> de verdad — con sus plantillas de sección, estilos
+    /// y recursos, y con <paramref name="dashboard"/> como contexto para los enlaces
+    /// <c>$parent[UserControl]</c> de las plantillas — en el que la cabecera y la rejilla se sustituyen por
+    /// la sección sola. Así la vista previa no es un dibujo aparte que pueda desfasarse del widget real.</summary>
+    public static DashboardView CreateWidgetPreview(DashboardViewModel dashboard, DashboardSectionViewModel section)
+    {
+        var view = new DashboardView { DataContext = dashboard };
+        view.Content = new ContentControl
+        {
+            Content = section,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            ClipToBounds = true
+        };
+        return view;
     }
 
     /// <summary>La cabecera comparte ScrollViewer con la rejilla, así que DashboardGridPanel debe descontar

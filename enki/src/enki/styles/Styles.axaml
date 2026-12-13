@@ -2180,13 +2180,10 @@
   <Style Selector="NumericUpDown:focus-within">
     <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
   </Style>
-  <Style Selector="NumericUpDown /template/ Button">
-    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Cursor" Value="Hand" />
-  </Style>
-  <Style Selector="NumericUpDown /template/ Button:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Ink10}" />
+  <!-- Spinner propio (ControlThemes.axaml › EnkiButtonSpinner): columna de chevrons apilados con hover
+       plano, en lugar de los botones Fluent en horizontal. -->
+  <Style Selector="NumericUpDown /template/ ButtonSpinner">
+    <Setter Property="Theme" Value="{DynamicResource EnkiButtonSpinner}" />
   </Style>
 
   <!-- ===================== Rejilla "gap de 1px" (§3.2 / §7.5) ===================== -->

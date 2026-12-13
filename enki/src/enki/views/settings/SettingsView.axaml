@@ -44,6 +44,63 @@
       <Setter Property="Opacity" Value="0.55" />
     </Style>
 
+    <!-- Ajustes › Inicio, catálogo de widgets: ficha con el mismo fondo/borde que las filas de la lista
+         activa, para que las dos superficies se lean como un único sistema. -->
+    <Style Selector="Border.dashboard-catalog-card">
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
+          <BrushTransition Property="BorderBrush" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.dashboard-catalog-card:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+    </Style>
+    <!-- Chip pequeño con borde: familia del widget y tamaño por defecto. -->
+    <Style Selector="Border.widget-chip">
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="6,1" />
+    </Style>
+    <!-- Caja del icono de cada ficha del catálogo y de la cabecera de la vista previa. -->
+    <Style Selector="Border.widget-icon-tile">
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+    </Style>
+    <Style Selector="Border.widget-icon-tile > mi|MaterialIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Ink60}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Regla de columnas de la vista previa: las celdas que ocupa el widget, en tinta. -->
+    <Style Selector="Border.preview-cell">
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+    </Style>
+    <Style Selector="Border.preview-cell.on">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <!-- Lienzo de la vista previa: el fondo del panel de inicio, con su rejilla de puntos sugerida por el borde. -->
+    <Style Selector="Border.widget-preview-stage">
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="24" />
+    </Style>
+
     <!-- Ajustes › Dashboard › Organización: la tarjeta de plantilla elegida se distingue con el mismo
          borde InkBrush que el resto de la app usa para "seleccionado" (folder-row.active,
          editor-tab.active) — reutiliza Button.card entero (borde/hover/elevación al pasar el ratón) en
@@ -3998,18 +4055,19 @@
               ResourceKeys="Settings_Nav_Dashboard Settings_Dashboard_SectionList_Title"
               MatchDescendants="True"
               AdditionalText="{Binding DashboardSearchText}">
-            <Grid ColumnDefinitions="9*,28,16*">
+            <!-- Lista activa y vista previa de plantilla apiladas, ambas a todo lo ancho: lado a lado, la
+                 lista no tenía sitio para el título de cada fila junto a sus acciones. -->
+            <StackPanel Spacing="20">
 
-              <!-- ===== Columna izquierda: lista de secciones =====
-                   Ocupa las tres columnas cuando la vista previa de al lado no se muestra (organización
-                   Personalizada), en vez de dejar media página vacía. -->
-              <Border Grid.Column="0" Grid.ColumnSpan="{Binding DashboardSectionListColumnSpan}"
-                      Classes="card" Padding="22" VerticalAlignment="Top">
+              <!-- ===== Columna izquierda: «En tu inicio» =====
+                   Solo lo que está en el panel, en su orden de prioridad (el que usan las plantillas para
+                   repartir los huecos). Lo que no está se añade desde el catálogo de abajo. -->
+              <Border Classes="card" Padding="22">
                 <StackPanel Spacing="16">
                   <Grid ColumnDefinitions="Auto,*,Auto">
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9">
                       <mi:MaterialIcon Kind="ViewDashboardOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
-                      <TextBlock Text="{loc:Tr Settings_Dashboard_SectionList_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Tr Settings_Dashboard_Active_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="{Binding DashboardVisibilitySummary}" Classes="faint" VerticalAlignment="Center" Margin="14,0,0,0" />
                     <Button Grid.Column="2" Classes="ghost" Command="{Binding ResetDashboardLayoutCommand}">
@@ -4017,9 +4075,9 @@
                     </Button>
                   </Grid>
 
-                  <TextBlock Text="{loc:Tr Settings_Dashboard_SectionList_Subtitle}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Tr Settings_Dashboard_Active_Subtitle}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
 
-                  <ItemsControl ItemsSource="{Binding DashboardSections}">
+                  <ItemsControl ItemsSource="{Binding ActiveDashboardSections}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
                         <StackPanel Spacing="8" />
@@ -4028,9 +4086,9 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate DataType="vm:DashboardSectionConfigViewModel">
                         <controls:SettingsSearchOption
-                            ResourceKeys="Settings_Nav_Dashboard Settings_Dashboard_SectionList_Title"
+                            ResourceKeys="Settings_Nav_Dashboard Settings_Dashboard_Active_Title"
                             AdditionalText="{Binding SearchText}">
-                          <Border Classes="dashboard-section-row" Classes.drag-over="{Binding IsDropTarget}" Classes.hidden="{Binding !IsVisible}"
+                          <Border Classes="dashboard-section-row" Classes.drag-over="{Binding IsDropTarget}"
                                   BorderThickness="1"
                                   Padding="12,10"
                                   DragDrop.AllowDrop="True"
@@ -4040,41 +4098,53 @@
                                   DragDrop.Drop="DashboardSectionRow_Drop">
                             <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
                               <Panel Grid.Column="0" Width="18" Margin="0,0,10,0" VerticalAlignment="Center"
-                                     Cursor="SizeAll"
+                                     Cursor="SizeAll" Background="Transparent"
                                      ToolTip.Tip="{loc:Tr Settings_Dashboard_DragHandleTooltip}"
                                      PointerPressed="DashboardSectionHandle_PointerPressed"
                                      PointerMoved="DashboardSectionHandle_PointerMoved">
                                 <mi:MaterialIcon Kind="DragVertical" Width="16" Height="16" Foreground="{DynamicResource Ink40}" />
                               </Panel>
 
-                              <TextBlock Grid.Column="1" Text="{Binding Position, StringFormat={}{0:00}}" Classes="faint"
+                              <TextBlock Grid.Column="1" Text="{Binding VisiblePosition, StringFormat={}{0:00}}" Classes="faint"
                                          Width="20" VerticalAlignment="Center" Margin="0,0,10,0" />
 
                               <mi:MaterialIcon Grid.Column="2" Kind="{Binding Icon}" Width="17" Height="17"
                                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,12,0" />
 
                               <StackPanel Grid.Column="3" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0">
-                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                                   <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
-                                  <Border Background="{DynamicResource Ink10}" Padding="6,2" IsVisible="{Binding !IsVisible}">
-                                    <TextBlock Text="{loc:Tr Settings_Dashboard_Hidden_Label, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" />
-                             </Border>
-                                </StackPanel>
+                                  <!-- Widget complementario: chip con la sección a la que acompaña. -->
+                                  <Border Classes="widget-chip" IsVisible="{Binding IsOptional}"
+                                          ToolTip.Tip="{loc:Tr Settings_Dashboard_WidgetFamily_Tooltip}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                      <mi:MaterialIcon Kind="PuzzleOutline" Width="10" Height="10" Foreground="{DynamicResource Ink40}" />
+                                      <TextBlock Text="{Binding FamilyTitle, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" />
+                                    </StackPanel>
+                                  </Border>
+                                </WrapPanel>
                                 <TextBlock Text="{Binding Description}" Classes="muted" FontSize="11" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                               </StackPanel>
 
-                              <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                              <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,6,0">
                                 <Button Classes="icon-btn" Width="24" Height="24"
-                                        IsEnabled="{Binding !IsFirst}"
-                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).MoveDashboardSectionUpCommand}"
+                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).OpenDashboardWidgetPreviewCommand}"
+                                        CommandParameter="{Binding Key}"
+                                        ToolTip.Tip="{loc:Tr Settings_Dashboard_PreviewWidget_Tooltip}"
+                                        AutomationProperties.Name="{loc:Tr Settings_Dashboard_PreviewWidget_Tooltip}">
+                                  <mi:MaterialIcon Kind="EyeOutline" Width="14" Height="14" />
+                                </Button>
+                                <Button Classes="icon-btn" Width="24" Height="24"
+                                        IsEnabled="{Binding !IsFirstVisible}"
+                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).MoveActiveDashboardSectionUpCommand}"
                                         CommandParameter="{Binding Key}"
                                         ToolTip.Tip="{loc:Tr Settings_Dashboard_MoveUp_Tooltip}"
                                         AutomationProperties.Name="{loc:Tr Settings_Dashboard_MoveUp_Tooltip}">
                                   <mi:MaterialIcon Kind="ChevronUp" Width="14" Height="14" />
                                 </Button>
                                 <Button Classes="icon-btn" Width="24" Height="24"
-                                        IsEnabled="{Binding !IsLast}"
-                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).MoveDashboardSectionDownCommand}"
+                                        IsEnabled="{Binding !IsLastVisible}"
+                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).MoveActiveDashboardSectionDownCommand}"
                                         CommandParameter="{Binding Key}"
                                         ToolTip.Tip="{loc:Tr Settings_Dashboard_MoveDown_Tooltip}"
                                         AutomationProperties.Name="{loc:Tr Settings_Dashboard_MoveDown_Tooltip}">
@@ -4082,26 +4152,27 @@
                                 </Button>
                               </StackPanel>
 
-                              <ToggleSwitch Grid.Column="5"
-                                            IsChecked="{Binding IsVisible, Mode=OneWay}"
-                                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ToggleDashboardSectionVisibilityCommand}"
-                                            CommandParameter="{Binding Key}"
-                                            OnContent="" OffContent=""
-                                            AutomationProperties.Name="{loc:Tr Settings_Dashboard_Visible_Label}" />
+                              <Button Grid.Column="5" Classes="icon-btn" Width="24" Height="24" VerticalAlignment="Center"
+                                      Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ToggleDashboardSectionVisibilityCommand}"
+                                      CommandParameter="{Binding Key}"
+                                      ToolTip.Tip="{loc:Tr Settings_Dashboard_Remove_Tooltip}"
+                                      AutomationProperties.Name="{loc:Tr Settings_Dashboard_Remove_Tooltip}">
+                                <mi:MaterialIcon Kind="Close" Width="14" Height="14" />
+                              </Button>
                             </Grid>
-                      </Border>
+                          </Border>
                         </controls:SettingsSearchOption>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-         </Border>
+              </Border>
 
-              <!-- ===== Columna derecha: vista previa en vivo =====
+              <!-- ===== Debajo: vista previa en vivo de la plantilla =====
                    Solo para las plantillas: en el modo Personalizado la vista previa es el propio editor de
                    rejilla de arriba, que ya enseña la organización real y además deja tocarla — dos lienzos
                    a la vez confundirían sobre cuál manda. -->
-              <Border Grid.Column="2" Classes="card" Padding="0" VerticalAlignment="Top"
+              <Border Classes="card" Padding="0"
                       IsVisible="{Binding IsCustomLayout, Converter={StaticResource BoolNotConverter}}">
                 <StackPanel Spacing="0">
                   <Grid ColumnDefinitions="*,Auto" Margin="22,22,22,16">
@@ -4312,8 +4383,114 @@
                 </StackPanel>
          </Border>
 
-            </Grid>
+            </StackPanel>
           </controls:SettingsSearchOption>
+
+            <!-- ===== Catálogo: lo que se puede añadir al inicio =====
+                 Agrupado por la sección a la que acompaña cada widget (la propia sección, si está oculta,
+                 va primero en su grupo). Cada ficha dice su tamaño por defecto y abre la vista previa con el
+                 widget real antes de añadirlo. -->
+            <controls:SettingsSearchOption
+              ResourceKeys="Settings_Nav_Dashboard Settings_Dashboard_Catalog_Title Settings_Dashboard_Catalog_Subtitle"
+              MatchDescendants="True"
+              AdditionalText="{Binding DashboardSearchText}">
+              <Border Classes="card" Padding="22">
+                <StackPanel Spacing="16">
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9">
+                        <mi:MaterialIcon Kind="PlusBoxMultipleOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
+                        <TextBlock Text="{loc:Tr Settings_Dashboard_Catalog_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding DashboardCatalogSummary}" Classes="faint" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </Grid>
+                    <TextBlock Text="{loc:Tr Settings_Dashboard_Catalog_Subtitle}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !HasDashboardCatalogItems}">
+                    <mi:MaterialIcon Kind="CheckAll" Width="15" Height="15" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Settings_Dashboard_Catalog_Empty}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                  </StackPanel>
+
+                  <ItemsControl ItemsSource="{Binding DashboardCatalogGroups}" IsVisible="{Binding HasDashboardCatalogItems}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="18" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:DashboardCatalogGroupViewModel">
+                        <StackPanel Spacing="10">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <mi:MaterialIcon Kind="{Binding Icon}" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding CountLabel}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <!-- Columnas que se estiran hasta llenar el ancho: con un ancho fijo la ficha
+                                     dejaba hueco a la derecha y los dos botones se salían por su borde. -->
+                                <controls:AdaptiveWrapPanel MinItemWidth="340" MaxColumns="4" ColumnSpacing="10" RowSpacing="10" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate DataType="vm:DashboardSectionConfigViewModel">
+                                <controls:SettingsSearchOption
+                                    ResourceKeys="Settings_Nav_Dashboard Settings_Dashboard_Catalog_Title"
+                                    AdditionalText="{Binding SearchText}">
+                                  <Border Classes="dashboard-catalog-card" Padding="14,12">
+                                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                                      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0" Classes="widget-icon-tile" Margin="0,0,10,0">
+                                          <mi:MaterialIcon Kind="{Binding Icon}" Width="15" Height="15" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                          <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Title}" />
+                                          <TextBlock Text="{loc:Tr Settings_Dashboard_Kind_Widget, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" IsVisible="{Binding IsOptional}" />
+                                          <TextBlock Text="{loc:Tr Settings_Dashboard_Kind_Section, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" IsVisible="{Binding !IsOptional}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Classes="widget-chip" VerticalAlignment="Top" Margin="8,0,0,0"
+                                                ToolTip.Tip="{loc:Tr Settings_Dashboard_DefaultSize_Tooltip}">
+                                          <TextBlock Text="{Binding DefaultSizeLabel}" Classes="faint" FontSize="9.5" />
+                                        </Border>
+                                      </Grid>
+                                      <TextBlock Grid.Row="1" Text="{Binding Description}" Classes="muted" FontSize="11" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" MinHeight="30" />
+                                      <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <Button Grid.Column="0" Classes="ghost" Height="36" Padding="10,0"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).OpenDashboardWidgetPreviewCommand}"
+                                                CommandParameter="{Binding Key}"
+                                                AutomationProperties.Name="{loc:Tr Settings_Dashboard_PreviewWidget_Tooltip}">
+                                          <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <mi:MaterialIcon Kind="EyeOutline" Width="13" Height="13" />
+                                            <TextBlock Text="{loc:Tr Settings_Dashboard_PreviewWidget_Tooltip, Converter={StaticResource UpperCaseConverter}}" TextTrimming="CharacterEllipsis" />
+                                          </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="1" Classes="pill" Height="36" Padding="10,0"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ToggleDashboardSectionVisibilityCommand}"
+                                                CommandParameter="{Binding Key}"
+                                                AutomationProperties.Name="{loc:Tr Settings_Dashboard_Add}">
+                                          <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <mi:MaterialIcon Kind="Plus" Width="13" Height="13" />
+                                            <TextBlock Text="{loc:Tr Settings_Dashboard_Add, Converter={StaticResource UpperCaseConverter}}" TextTrimming="CharacterEllipsis" />
+                                          </StackPanel>
+                                        </Button>
+                                      </Grid>
+                                    </Grid>
+                                  </Border>
+                                </controls:SettingsSearchOption>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </controls:SettingsSearchOption>
 
             <controls:SettingsSearchOption
                 ResourceKeys="Settings_Nav_Dashboard Settings_General_Dashboard_Title
@@ -4411,6 +4588,123 @@
             </Button>
           </Grid>
         </StackPanel>
+      </Border>
+    </controls:ModalOverlayHost>
+
+    <!-- ===================== Vista previa de un widget del inicio =====================
+         El widget real (plantilla de DashboardView con los datos del vault) al tamaño con el que se coloca
+         por defecto y al ancho de contenido por defecto. ‹ › recorre los widgets en el orden de la página
+         y el botón principal lo añade o lo quita del panel sin cerrar la ventana. -->
+    <controls:ModalOverlayHost IsOpen="{Binding IsDashboardWidgetPreviewOpen}" ConstrainContent="True"
+                               CancelCommand="{Binding CloseDashboardWidgetPreviewCommand}">
+      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720" MinWidth="560"
+              DataContext="{Binding DashboardWidgetPreview}" x:DataType="vm:DashboardWidgetPreviewViewModel">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="18">
+
+          <!-- Cabecera: icono, título, familia y posición en el recorrido. -->
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+            <Border Grid.Column="0" Classes="widget-icon-tile" Margin="0,2,14,0" VerticalAlignment="Top">
+              <mi:MaterialIcon Kind="{Binding Config.Icon}" Width="16" Height="16" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="5">
+              <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
+                <TextBlock Text="{Binding Config.Title}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" VerticalAlignment="Center" />
+                <Border Classes="widget-chip" VerticalAlignment="Center" IsVisible="{Binding Config.IsOptional}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <mi:MaterialIcon Kind="PuzzleOutline" Width="10" Height="10" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{Binding Config.FamilyTitle, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" />
+                  </StackPanel>
+                </Border>
+                <Border Background="{DynamicResource Ink10}" Padding="6,2" VerticalAlignment="Center" CornerRadius="{DynamicResource RadiusControlS}"
+                        IsVisible="{Binding IsOnDashboard}">
+                  <TextBlock Text="{loc:Tr Settings_Dashboard_Active_Title, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" />
+                </Border>
+              </WrapPanel>
+              <TextBlock Text="{Binding Config.Description}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top" Margin="14,0,0,0">
+              <Button Classes="icon-btn" Width="28" Height="28"
+                      Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ShowPreviousDashboardWidgetPreviewCommand}"
+                      ToolTip.Tip="{loc:Tr Settings_Dashboard_WidgetPreview_Previous}"
+                      AutomationProperties.Name="{loc:Tr Settings_Dashboard_WidgetPreview_Previous}">
+                <mi:MaterialIcon Kind="ChevronLeft" Width="16" Height="16" />
+              </Button>
+              <TextBlock Text="{Binding PositionLabel}" Classes="faint" FontSize="10.5" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" />
+              <Button Classes="icon-btn" Width="28" Height="28"
+                      Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ShowNextDashboardWidgetPreviewCommand}"
+                      ToolTip.Tip="{loc:Tr Settings_Dashboard_WidgetPreview_Next}"
+                      AutomationProperties.Name="{loc:Tr Settings_Dashboard_WidgetPreview_Next}">
+                <mi:MaterialIcon Kind="ChevronRight" Width="16" Height="16" />
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Cuerpo: tamaño por defecto, regla de columnas y el widget real. Desplazable por si la ventana
+               es baja (ConstrainContent del host). -->
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <TextBlock Grid.Column="0" Text="{Binding SizeDescription}" Classes="muted" FontSize="11.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}" Width="132" VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" ColumnSpacing="3" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:Boolean">
+                      <Border Classes="preview-cell" Classes.on="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+
+              <Border Classes="widget-preview-stage">
+                <Panel>
+                  <views:DashboardWidgetPreviewHost Dashboard="{Binding Dashboard}" Section="{Binding Section}"
+                                                    Width="{Binding PreviewWidth}" MaxHeight="340"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                    IsVisible="{Binding HasSection}" />
+                  <!-- Sin Dashboard enlazado (no debería pasar en la app): la ficha sola, con el hueco a escala. -->
+                  <Border Width="{Binding PreviewWidth}" Height="160" HorizontalAlignment="Left"
+                          BorderBrush="{DynamicResource Ink20}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}"
+                          IsVisible="{Binding !HasSection}">
+                    <mi:MaterialIcon Kind="{Binding Config.Icon}" Width="22" Height="22" Foreground="{DynamicResource Ink30}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </Panel>
+              </Border>
+
+              <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Note}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsAvailable}">
+                <mi:MaterialIcon Kind="AlertCircleOutline" Width="14" Height="14" Foreground="{DynamicResource Ink60}" VerticalAlignment="Top" />
+                <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Unavailable}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" MaxWidth="600" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto">
+            <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
+                    Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CloseDashboardWidgetPreviewCommand}">
+              <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Grid.Column="2" Classes="pill-primary" IsVisible="{Binding !IsOnDashboard}"
+                    Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ToggleDashboardWidgetFromPreviewCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Add, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="pill" IsVisible="{Binding IsOnDashboard}"
+                    Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ToggleDashboardWidgetFromPreviewCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <mi:MaterialIcon Kind="Close" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Remove, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Grid>
       </Border>
     </controls:ModalOverlayHost>
 

@@ -46,7 +46,7 @@ public sealed class PersonalizationProfileService(
         nameof(VaultSettings.DashboardLayoutStyle), nameof(VaultSettings.DashboardCustomLayout),
         nameof(VaultSettings.DashboardGridRows), nameof(VaultSettings.DashboardGridColumns)
     ];
-    public static IReadOnlyList<string> DashboardSections => DashboardLayoutEngine.DefaultSectionOrder;
+    public static IReadOnlyList<string> DashboardSections => DashboardLayoutEngine.AllSectionKeys;
 
     /// <summary>Contenido completo del fichero, sin rutas, sesiones, cuentas ni contenido del vault.</summary>
     public string Export()

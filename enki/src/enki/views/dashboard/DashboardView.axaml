@@ -11,6 +11,12 @@
              x:DataType="vm:DashboardViewModel">
 
   <UserControl.Resources>
+    <ResourceDictionary>
+    <ResourceDictionary.MergedDictionaries>
+      <!-- Plantillas de los widgets complementarios (dos por sección): en su propio archivo para que esta
+           vista siga leyéndose. Ver DashboardWidgets.axaml. -->
+      <ResourceInclude Source="avares://enki/views/dashboard/DashboardWidgets.axaml" />
+    </ResourceDictionary.MergedDictionaries>
 
     <!-- Panel de todas las listas del Dashboard: sin scroll en la página, cada lista enseña solo las
          filas que caben enteras en el alto de su tarjeta (ver controls:FitStackPanel). -->
@@ -99,6 +105,7 @@
         </Grid>
       </Button>
     </DataTemplate>
+    </ResourceDictionary>
   </UserControl.Resources>
 
   <UserControl.DataTemplates>
@@ -112,7 +119,10 @@
            en vez de que la fila entera quedase igualada. La fila "*" se estira para llenar el alto real
            que el Grid del dashboard le asigne, igual que el resto de secciones. -->
       <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="0">
+          <mi:MaterialIcon Kind="ViewGridOutline" Classes="widget-header-icon" />
+          <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        </StackPanel>
 
         <!-- UniformGrid en vez del WrapPanel de tarjetas de ancho fijo (230px) que había: aquel dejaba
              las tarjetas apiñadas a la izquierda con un hueco muerto a la derecha y, al saltar a 2x2,
@@ -121,7 +131,7 @@
              el texto va a una sola línea con recorte en elipsis (no wrap) para que ninguna tarjeta crezca
              en alto. Los hijos invisibles no ocupan celda (UniformGrid los salta), así que al ocultar
              Calendario basta con enlazar Columns a QuickAccessColumns (3) para no dejar el hueco. -->
-        <UniformGrid Grid.Row="1" Margin="0,16,0,0"
+        <controls:SnappedUniformGrid Grid.Row="1" Margin="0,16,0,0"
                      Columns="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).QuickAccessColumns}" ColumnSpacing="10">
 
           <Button Classes="card" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsCalendarEnabled}"
@@ -175,14 +185,17 @@
             </Grid>
           </Button>
 
-        </UniformGrid>
+        </controls:SnappedUniformGrid>
       </Grid>
     </DataTemplate>
 
     <DataTemplate DataType="vm:TodaySectionViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
-          <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="0">
+            <mi:MaterialIcon Kind="CalendarCheckOutline" Classes="widget-header-icon" />
+            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          </StackPanel>
           <Border Grid.Column="1" Classes="graph-chip" Margin="0,0,10,0" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasUnreadNotifications}">
             <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TodayUnreadChipLabel}" Classes="faint" FontSize="10.5" />
           </Border>
@@ -210,32 +223,35 @@
 
     <DataTemplate DataType="vm:VaultSectionViewModel">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="0">
+          <mi:MaterialIcon Kind="Harddisk" Classes="widget-header-icon" />
+          <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        </StackPanel>
         <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
           <controls:FitStackPanel Spacing="10" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Dashboard_Vault_InventoryHint}">
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
               <mi:MaterialIcon Grid.Column="0" Kind="NoteTextOutline" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_NotesLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalNoteCount}" FontSize="19" FontWeight="Bold" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalNoteCount}" FontSize="19" Classes="widget-stat" />
             </Grid>
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
               <mi:MaterialIcon Grid.Column="0" Kind="FileDocumentOutline" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_FilesLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalFileCount}" FontSize="19" FontWeight="Bold" Margin="10,0,0,0" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalFileCount}" FontSize="19" Classes="widget-stat" Margin="10,0,0,0" />
             </Grid>
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
               <mi:MaterialIcon Grid.Column="0" Kind="SitemapOutline" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_SessionsLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SessionCount}" FontSize="19" FontWeight="Bold" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SessionCount}" FontSize="19" Classes="widget-stat" />
             </Grid>
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{loc:Tr Dashboard_Vault_SizeHint}">
               <mi:MaterialIcon Grid.Column="0" Kind="Harddisk" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_SizeLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).VaultSizeLabel}" FontSize="15" FontWeight="Bold" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).VaultSizeLabel}" FontSize="15" Classes="widget-stat" />
             </Grid>
             <Border Height="1" Background="{DynamicResource Ink10}" />
             <Grid ColumnDefinitions="Auto,*">
@@ -251,7 +267,10 @@
 
     <DataTemplate DataType="vm:ActivitySectionViewModel">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="0">
+          <mi:MaterialIcon Kind="BellRingOutline" Classes="widget-header-icon" />
+          <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        </StackPanel>
 
         <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
           <!-- Grid con la lista en la fila "*" (no StackPanel): así la lista recibe el alto que queda en
@@ -302,7 +321,10 @@
     <DataTemplate DataType="vm:SessionsSectionViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-          <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="0">
+            <mi:MaterialIcon Kind="SitemapOutline" Classes="widget-header-icon" />
+            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          </StackPanel>
           <Button Grid.Column="1" Classes="ghost" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToSessionsCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <TextBlock Text="{loc:Tr Dashboard_Sessions_GoLabel, Converter={StaticResource UpperCaseConverter}}" />
@@ -352,15 +374,15 @@
 
               <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
                 <StackPanel Grid.Column="0" Spacing="2">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphNodeCount}" FontSize="19" FontWeight="Bold" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphNodeCount}" FontSize="19" Classes="widget-stat" />
                   <TextBlock Text="{loc:Tr Dashboard_Sessions_NotesLabel}" Classes="faint" FontSize="10" LetterSpacing="1" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="2">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphEdgeCount}" FontSize="19" FontWeight="Bold" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphEdgeCount}" FontSize="19" Classes="widget-stat" />
                   <TextBlock Text="{loc:Tr Dashboard_Sessions_LinksLabel}" Classes="faint" FontSize="10" LetterSpacing="1" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="2" ToolTip.Tip="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphOrphansHintLabel}">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphLinkedPercentLabel}" FontSize="19" FontWeight="Bold" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphLinkedPercentLabel}" FontSize="19" Classes="widget-stat" />
                   <TextBlock Text="{loc:Tr Dashboard_Sessions_LinkedLabel}" Classes="faint" FontSize="10" LetterSpacing="1" />
                 </StackPanel>
               </Grid>
@@ -395,7 +417,10 @@
     <DataTemplate DataType="vm:BoardTasksSectionViewModel">
       <Grid RowDefinitions="Auto,*">
         <StackPanel Grid.Row="0" Spacing="4">
-          <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+          <StackPanel Orientation="Horizontal" Spacing="0">
+            <mi:MaterialIcon Kind="ViewColumnOutline" Classes="widget-header-icon" />
+            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          </StackPanel>
           <TextBlock Text="{loc:Tr Kanban_Multi_VaultScope}" Classes="faint" />
         </StackPanel>
 
@@ -439,8 +464,8 @@
                                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_PendingColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5"
                                  Margin="8,0,0,0" VerticalAlignment="Center" />
-                      <Border Grid.Column="2" Background="{DynamicResource Ink10}" Padding="7,2">
-                        <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).PendingTaskCount}" Classes="faint" FontSize="10.5" />
+                      <Border Grid.Column="2" Classes="count-chip">
+                        <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).PendingTaskCount}" />
                       </Border>
                     </Grid>
 
@@ -464,8 +489,8 @@
                                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_InProgressColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5"
                                  Margin="8,0,0,0" VerticalAlignment="Center" />
-                      <Border Grid.Column="2" Background="{DynamicResource Ink10}" Padding="7,2">
-                        <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).InProgressTaskCount}" Classes="faint" FontSize="10.5" />
+                      <Border Grid.Column="2" Classes="count-chip">
+                        <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).InProgressTaskCount}" />
                       </Border>
                     </Grid>
 
@@ -489,8 +514,8 @@
                                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_DoneColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5"
                                  Margin="8,0,0,0" VerticalAlignment="Center" />
-                      <Border Grid.Column="2" Background="{DynamicResource Ink10}" Padding="7,2">
-                        <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DoneTaskCount}" Classes="faint" FontSize="10.5" />
+                      <Border Grid.Column="2" Classes="count-chip">
+                        <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DoneTaskCount}" />
                       </Border>
                     </Grid>
 
@@ -517,7 +542,10 @@
     <DataTemplate DataType="vm:RecentNotesSectionViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto">
-          <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="0">
+            <mi:MaterialIcon Kind="NoteTextOutline" Classes="widget-header-icon" />
+            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          </StackPanel>
           <Button Grid.Column="2" Classes="ghost" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToTrashCommand}" Margin="0,0,20,0">
             <TextBlock Text="{loc:Tr Dashboard_RecentNotes_TrashButton, Converter={StaticResource UpperCaseConverter}}" />
           </Button>
@@ -582,7 +610,10 @@
     <DataTemplate DataType="vm:HabitsSectionViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-          <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="0">
+            <mi:MaterialIcon Kind="ClipboardCheckOutline" Classes="widget-header-icon" />
+            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          </StackPanel>
           <Button Grid.Column="1" Classes="ghost" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToHabitsCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <TextBlock Text="{loc:Tr Dashboard_Habits_GoLabel, Converter={StaticResource UpperCaseConverter}}" />
@@ -637,7 +668,10 @@
          quite: puede volver con la siguiente sincronización. -->
     <DataTemplate DataType="vm:PinnedSectionViewModel">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="0">
+          <mi:MaterialIcon Kind="PinOutline" Classes="widget-header-icon" />
+          <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+        </StackPanel>
 
         <Border Grid.Row="1" Classes="card" Padding="6" Margin="0,16,0,0">
           <Grid>
@@ -691,7 +725,10 @@
     <DataTemplate DataType="vm:RediscoverSectionViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-          <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="0">
+            <mi:MaterialIcon Kind="History" Classes="widget-header-icon" />
+            <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
+          </StackPanel>
           <Panel Grid.Column="1">
             <Button x:Name="RediscoverFilterTrigger" Classes="icon-btn" Width="30" Height="30"
                     Classes.active="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRediscoverFilter}"
@@ -808,6 +845,70 @@
         </Border>
       </Grid>
     </DataTemplate>
+
+    <!-- ===================== Widgets complementarios =====================
+         Cada tipo de sección elige su plantilla de DashboardWidgets.axaml y se la da con el DashboardViewModel
+         entero como contexto, que es de donde leen todos sus datos. -->
+    <DataTemplate DataType="vm:QuickCreateSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_QuickCreate}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ModulesSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Modules}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:WeekSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Week}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:UpcomingSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Upcoming}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VaultTagsSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_VaultTags}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VaultCompositionSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_VaultComposition}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AlertsSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Alerts}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PolarSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Polar}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:GraphHubsSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_GraphHubs}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:GraphOrphansSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_GraphOrphans}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BoardsSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Boards}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ThroughputSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Throughput}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DailyNoteSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_DailyNote}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:WritingSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Writing}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HabitStreaksSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_HabitStreaks}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HabitWeekSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_HabitWeek}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SavedSearchesSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_SavedSearches}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SavedViewsSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_SavedViews}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ForgottenSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Forgotten}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DraftsSectionViewModel">
+      <ContentControl Classes="dashboard-widget" Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Drafts}" />
+    </DataTemplate>
   </UserControl.DataTemplates>
 
   <UserControl.Styles>
@@ -820,6 +921,262 @@
     </Style>
     <Style Selector="Border.today-time-chip.overdue">
       <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
+    <!-- ===================== Lenguaje común de las tarjetas del panel =====================
+         Monocromo, bordes de 1 px y cifras en la fuente mono (sistema de diseño §1–§3): lo comparten las
+         secciones de siempre y los widgets complementarios para que se lean como un único sistema. -->
+
+    <Style Selector="ContentControl.dashboard-widget">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- Cabecera de tarjeta: icono a la izquierda del título, el mismo glifo que Ajustes › Dashboard. -->
+    <Style Selector="Grid.widget-header">
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="Grid.widget-header > TextBlock.section-title">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style Selector="mi|MaterialIcon.widget-header-icon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Margin" Value="0,0,9,0" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink40}" />
+    </Style>
+    <Style Selector="Grid.widget-header > TextBlock.faint, Grid.widget-header > TextBlock.widget-value">
+      <Setter Property="Margin" Value="12,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxLines" Value="1" />
+    </Style>
+
+    <!-- Cifras: mono y en negrita; la grande es el dato principal de la tarjeta. -->
+    <Style Selector="TextBlock.widget-stat">
+      <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="-0.5" />
+    </Style>
+    <Style Selector="TextBlock.widget-value">
+      <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink70}" />
+    </Style>
+    <Style Selector="TextBlock.widget-day-number">
+      <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink50}" />
+    </Style>
+    <Style Selector="TextBlock.widget-day-number.today, TextBlock.faint.today">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- Barra fina de peso o progreso: pista Ink10 y relleno en tinta tenue (fuerte cuando es progreso). -->
+    <Style Selector="ProgressBar.widget-meter">
+      <Setter Property="Height" Value="2" />
+      <Setter Property="MinHeight" Value="2" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink40}" />
+    </Style>
+    <Style Selector="ProgressBar.widget-meter.strong">
+      <Setter Property="Height" Value="3" />
+      <Setter Property="MinHeight" Value="3" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+
+    <!-- Barras verticales de las gráficas diarias: hoy en tinta plena, el resto atenuado. -->
+    <Style Selector="Border.day-bar">
+      <Setter Property="Background" Value="{DynamicResource Ink30}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlSTop}" />
+    </Style>
+    <Style Selector="Border.day-bar.today">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Border.day-bar-baseline">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource Ink15}" />
+    </Style>
+
+    <!-- Rejilla de líneas de 1 px (§3.2): el marco pinta el fondo que asoma entre celdas sólidas. -->
+    <Style Selector="Border.widget-grid-frame">
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="StackPanel.widget-cell">
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style Selector="Border.widget-grid-frame StackPanel.widget-cell">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="StackPanel.widget-cell > :is(Control)">
+      <Setter Property="Margin" Value="12,0" />
+    </Style>
+    <Style Selector="StackPanel.widget-cell > :is(Control):nth-child(1)">
+      <Setter Property="Margin" Value="12,12,12,0" />
+    </Style>
+    <Style Selector="StackPanel.widget-cell > :is(Control):nth-last-child(1)">
+      <Setter Property="Margin" Value="12,0,12,12" />
+    </Style>
+
+    <!-- Ficha de «Módulos»: celda sólida que invierte a tinta al pasar por encima (§6.2). -->
+    <Style Selector="Button.widget-tile">
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.2" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.widget-tile /template/ ContentPresenter">
+      <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    </Style>
+    <Style Selector="Button.widget-tile:pointerover, Button.widget-tile:focus-visible">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button.widget-tile TextBlock.widget-tile-title">
+      <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
+      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="1.5" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink50}" />
+    </Style>
+    <Style Selector="Button.widget-tile mi|MaterialIcon.widget-tile-icon, Button.widget-tile mi|MaterialIcon.widget-tile-arrow">
+      <Setter Property="Foreground" Value="{DynamicResource Ink40}" />
+    </Style>
+    <Style Selector="Button.widget-tile:pointerover TextBlock, Button.widget-tile:focus-visible TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
+    </Style>
+    <Style Selector="Button.widget-tile:pointerover mi|MaterialIcon, Button.widget-tile:focus-visible mi|MaterialIcon">
+      <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
+    </Style>
+
+    <!-- Acciones de «Crear»: caja de icono que invierte con la tarjeta. -->
+    <Style Selector="Button.widget-action">
+      <Setter Property="Padding" Value="14" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.widget-icon-box">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    </Style>
+    <Style Selector="Border.widget-icon-box mi|MaterialIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Ink70}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.widget-action:pointerover Border.widget-icon-box">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button.widget-action:pointerover Border.widget-icon-box mi|MaterialIcon">
+      <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
+    </Style>
+    <Style Selector="TextBlock.widget-action-title">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="0.5" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxLines" Value="1" />
+    </Style>
+
+    <!-- Estado vacío o de carga dentro de una tarjeta: centrado, icono tenue y texto que ajusta. -->
+    <Style Selector="StackPanel.widget-empty">
+      <Setter Property="Spacing" Value="10" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="MaxWidth" Value="300" />
+      <Setter Property="Margin" Value="0,8" />
+    </Style>
+    <Style Selector="StackPanel.widget-empty > mi|MaterialIcon">
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.widget-empty > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Matriz semanal de hábitos y tira de notas diarias: casilla llena = hecho, borde = pendiente,
+         tenue = no tocaba; hoy lleva un borde más marcado. -->
+    <Style Selector="Border.habit-cell">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    </Style>
+    <Style Selector="Border.habit-cell.na">
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.habit-cell.missed">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink30}" />
+    </Style>
+    <Style Selector="Border.habit-cell.today">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink70}" />
+    </Style>
+    <Style Selector="Border.habit-cell.done">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Border.daily-dot">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    </Style>
+    <Style Selector="Border.daily-dot.today">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink70}" />
+    </Style>
+    <Style Selector="Border.daily-dot.done">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+
+    <!-- Llama de las rachas: encendida si el hábito ya está hecho hoy. -->
+    <Style Selector="mi|MaterialIcon.streak-flame">
+      <Setter Property="Foreground" Value="{DynamicResource Ink30}" />
+    </Style>
+    <Style Selector="mi|MaterialIcon.streak-flame.lit">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+
+    <!-- Chips de recuento de las columnas del tablero y similares: mono, con el radio del sistema. -->
+    <Style Selector="Border.count-chip">
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    </Style>
+    <Style Selector="Border.count-chip > TextBlock">
+      <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink70}" />
     </Style>
   </UserControl.Styles>
 

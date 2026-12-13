@@ -624,7 +624,14 @@ public sealed partial class MainWindowViewModel
             _settingsService.Settings.DashboardShowScrollbar, _vaultSettingsService,
             loadOnCreate: false, loadInBackground: true)
         {
-            IsModuleEnabled = IsModuleEnabled
+            IsModuleEnabled = IsModuleEnabled,
+            // Widgets complementarios del panel: los mismos caminos que la paleta de comandos y los fijados.
+            OpenDailyNoteAction = OpenDailyNoteFromPalette,
+            OpenQuickCaptureAction = OpenQuickCapture,
+            NewHabitAction = () => { Navigate(AppPage.Habits); Habits.NewHabitCommand.Execute(null); },
+            NavigateToPageAction = Navigate,
+            OpenKanbanBoardAction = boardId => { Navigate(AppPage.Kanban); Kanban?.OpenBoardById(boardId); },
+            ApplySavedViewAction = name => { Navigate(AppPage.Notes); Notes?.ApplySavedQuery(name); }
         };
         ApplyDashboardFrame();
         Sessions = new SessionsViewModel(_vaultService, _sessionService, _notificationService, OpenSessionInNotes, OnSessionsChanged,
@@ -649,6 +656,8 @@ public sealed partial class MainWindowViewModel
             _reminderService, () => { Notes.Reload(); Kanban.Reload(); }, externalCalendarService,
             AiCliStatus, _aiChatService, SidePanels, _aiWebService, ApplyVaultPreferences, _aiSemanticIndex,
             onDashboardFrameChanged: ApplyDashboardFrame);
+        // Ajustes › Inicio pinta la vista previa de cada widget con el Dashboard real (plantillas y datos).
+        Settings.DashboardPreviewSource = Dashboard;
         // Salud del vault (FC-07): sus notas se abren como desde el selector rápido.
         Settings.VaultHealth.OpenNote = path =>
         {

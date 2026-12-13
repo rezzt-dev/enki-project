@@ -189,4 +189,93 @@
     </Style>
   </ControlTheme>
 
+  <!-- Botones del spinner de NumericUpDown: celda plana sin el relleno ni el borde Fluent, con un chevron
+       de trazo fino. En hover solo se ilumina la celda y el chevron; en el límite (mínimo o máximo) el
+       ButtonSpinner desactiva el botón y se atenúa. -->
+  <ControlTheme x:Key="EnkiSpinnerRepeatButton" TargetType="RepeatButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink60}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
+        <BrushTransition Property="Foreground" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Opacity" Value="0.3" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+  </ControlTheme>
+
+  <!-- ButtonSpinner (dentro de NumericUpDown): el valor a la izquierda y, a la derecha, una columna estrecha
+       con los dos botones apilados y separada por un hairline. Sustituye a la pareja de botones Fluent
+       en horizontal, cuyo hover pintaba un bloque gris que se salía del lenguaje de inputs de la app. -->
+  <ControlTheme x:Key="EnkiButtonSpinner" TargetType="ButtonSpinner">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors>
+          <Border Name="border"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  MinHeight="{TemplateBinding MinHeight}"
+                  ClipToBounds="True">
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Name="PART_ContentPresenter" Grid.Column="0"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <Grid Name="PART_SpinnerPanel" Grid.Column="1" Width="26" RowDefinitions="*,*"
+                    IsVisible="{TemplateBinding ShowButtonSpinner}">
+                <RepeatButton Name="PART_IncreaseButton" Grid.Row="0" Theme="{StaticResource EnkiSpinnerRepeatButton}">
+                  <Path Data="M0,4 L4,0 L8,4" Width="8" Height="4" StrokeThickness="1.25"
+                        StrokeLineCap="Square" StrokeJoin="Miter" Stretch="None"
+                        Stroke="{Binding $parent[RepeatButton].Foreground}" />
+                </RepeatButton>
+                <RepeatButton Name="PART_DecreaseButton" Grid.Row="1" Theme="{StaticResource EnkiSpinnerRepeatButton}">
+                  <Path Data="M0,0 L4,4 L8,0" Width="8" Height="4" StrokeThickness="1.25"
+                        StrokeLineCap="Square" StrokeJoin="Miter" Stretch="None"
+                        Stroke="{Binding $parent[RepeatButton].Foreground}" />
+                </RepeatButton>
+                <Border Grid.RowSpan="2" Width="1" HorizontalAlignment="Left" IsHitTestVisible="False"
+                        Background="{DynamicResource Ink10}" />
+                <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom" IsHitTestVisible="False"
+                        Background="{DynamicResource Ink10}" />
+              </Grid>
+            </Grid>
+          </Border>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
 </ResourceDictionary>

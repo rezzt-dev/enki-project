@@ -9355,4 +9355,514 @@ A disfrutar escribiendo.</value>
   <data name="Polar_Tasks_NoTagMatches" xml:space="preserve">
     <value>Ninguna tarea coincide con las etiquetas seleccionadas.</value>
   </data>
+  <data name="DashboardSection_QuickCreate" xml:space="preserve">
+    <value>Creación rápida</value>
+  </data>
+  <data name="DashboardSection_QuickCreate_Description" xml:space="preserve">
+    <value>Empezar una nota, la nota diaria de hoy, una captura rápida o un hábito con un clic.</value>
+  </data>
+  <data name="DashboardSection_Modules" xml:space="preserve">
+    <value>Módulos</value>
+  </data>
+  <data name="DashboardSection_Modules_Description" xml:space="preserve">
+    <value>Mosaicos de cada módulo activo con su cifra principal.</value>
+  </data>
+  <data name="DashboardSection_Week" xml:space="preserve">
+    <value>Esta semana</value>
+  </data>
+  <data name="DashboardSection_Week_Description" xml:space="preserve">
+    <value>Franja de siete días con el número de eventos de cada día.</value>
+  </data>
+  <data name="DashboardSection_Upcoming" xml:space="preserve">
+    <value>Próximamente</value>
+  </data>
+  <data name="DashboardSection_Upcoming_Description" xml:space="preserve">
+    <value>Eventos y tareas de las dos próximas semanas, más allá de hoy.</value>
+  </data>
+  <data name="DashboardSection_VaultTags" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="DashboardSection_VaultTags_Description" xml:space="preserve">
+    <value>Etiquetas más usadas y notas que aún no tienen etiqueta.</value>
+  </data>
+  <data name="DashboardSection_VaultComposition" xml:space="preserve">
+    <value>Composición del almacén</value>
+  </data>
+  <data name="DashboardSection_VaultComposition_Description" xml:space="preserve">
+    <value>Proporción de notas, imágenes, PDF, audio, vídeo y código del almacén.</value>
+  </data>
+  <data name="DashboardSection_Alerts" xml:space="preserve">
+    <value>Alertas</value>
+  </data>
+  <data name="DashboardSection_Alerts_Description" xml:space="preserve">
+    <value>Notificaciones de los últimos siete días agrupadas por gravedad.</value>
+  </data>
+  <data name="DashboardSection_Polar" xml:space="preserve">
+    <value>Tareas de Polar</value>
+  </data>
+  <data name="DashboardSection_Polar_Description" xml:space="preserve">
+    <value>Tareas pendientes sincronizadas con Polar.</value>
+  </data>
+  <data name="DashboardSection_GraphHubs" xml:space="preserve">
+    <value>Notas conectadas</value>
+  </data>
+  <data name="DashboardSection_GraphHubs_Description" xml:space="preserve">
+    <value>Notas con más enlaces en el grafo de las sesiones.</value>
+  </data>
+  <data name="DashboardSection_GraphOrphans" xml:space="preserve">
+    <value>Notas huérfanas</value>
+  </data>
+  <data name="DashboardSection_GraphOrphans_Description" xml:space="preserve">
+    <value>Notas sin ningún enlace, listas para conectarlas.</value>
+  </data>
+  <data name="DashboardSection_Boards" xml:space="preserve">
+    <value>Tableros</value>
+  </data>
+  <data name="DashboardSection_Boards_Description" xml:space="preserve">
+    <value>Progreso de cada tablero con tarjetas abiertas, en curso y vencidas.</value>
+  </data>
+  <data name="DashboardSection_Throughput" xml:space="preserve">
+    <value>Tareas completadas</value>
+  </data>
+  <data name="DashboardSection_Throughput_Description" xml:space="preserve">
+    <value>Tarjetas completadas por día durante las dos últimas semanas.</value>
+  </data>
+  <data name="DashboardSection_DailyNote" xml:space="preserve">
+    <value>Nota diaria</value>
+  </data>
+  <data name="DashboardSection_DailyNote_Description" xml:space="preserve">
+    <value>La nota diaria de hoy y los días de la semana en que escribiste una.</value>
+  </data>
+  <data name="DashboardSection_Writing" xml:space="preserve">
+    <value>Escritura</value>
+  </data>
+  <data name="DashboardSection_Writing_Description" xml:space="preserve">
+    <value>Notas editadas por día y palabras del almacén.</value>
+  </data>
+  <data name="DashboardSection_HabitStreaks" xml:space="preserve">
+    <value>Rachas</value>
+  </data>
+  <data name="DashboardSection_HabitStreaks_Description" xml:space="preserve">
+    <value>Racha actual y mejor racha de cada hábito.</value>
+  </data>
+  <data name="DashboardSection_HabitWeek" xml:space="preserve">
+    <value>Semana de hábitos</value>
+  </data>
+  <data name="DashboardSection_HabitWeek_Description" xml:space="preserve">
+    <value>Cuadrícula de siete días con el registro de cada hábito.</value>
+  </data>
+  <data name="DashboardSection_SavedSearches" xml:space="preserve">
+    <value>Búsquedas guardadas</value>
+  </data>
+  <data name="DashboardSection_SavedSearches_Description" xml:space="preserve">
+    <value>Búsquedas fijadas con su número actual de resultados.</value>
+  </data>
+  <data name="DashboardSection_SavedViews" xml:space="preserve">
+    <value>Vistas guardadas</value>
+  </data>
+  <data name="DashboardSection_SavedViews_Description" xml:space="preserve">
+    <value>Filtros de notas guardados en el almacén, listos para aplicar.</value>
+  </data>
+  <data name="DashboardSection_Forgotten" xml:space="preserve">
+    <value>Notas olvidadas</value>
+  </data>
+  <data name="DashboardSection_Forgotten_Description" xml:space="preserve">
+    <value>Las notas que llevan más tiempo sin cambios.</value>
+  </data>
+  <data name="DashboardSection_Drafts" xml:space="preserve">
+    <value>Borradores</value>
+  </data>
+  <data name="DashboardSection_Drafts_Description" xml:space="preserve">
+    <value>Notas breves que aún esperan a desarrollarse.</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewNote" xml:space="preserve">
+    <value>Nueva nota</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewNoteHint" xml:space="preserve">
+    <value>Nota en blanco en el almacén</value>
+  </data>
+  <data name="Dashboard_QuickCreate_DailyNote" xml:space="preserve">
+    <value>Nota diaria</value>
+  </data>
+  <data name="Dashboard_QuickCreate_DailyNoteHint" xml:space="preserve">
+    <value>Abrir o crear la nota de hoy</value>
+  </data>
+  <data name="Dashboard_QuickCreate_QuickCapture" xml:space="preserve">
+    <value>Captura rápida</value>
+  </data>
+  <data name="Dashboard_QuickCreate_QuickCaptureHint" xml:space="preserve">
+    <value>Apuntar una idea sin salir</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewHabit" xml:space="preserve">
+    <value>Nuevo hábito</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewHabitHint" xml:space="preserve">
+    <value>Empezar a seguir una rutina</value>
+  </data>
+  <data name="Dashboard_Modules_Notes" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Dashboard_Modules_Kanban" xml:space="preserve">
+    <value>Kanban</value>
+  </data>
+  <data name="Dashboard_Modules_Sessions" xml:space="preserve">
+    <value>Sesiones</value>
+  </data>
+  <data name="Dashboard_Modules_Habits" xml:space="preserve">
+    <value>Hábitos</value>
+  </data>
+  <data name="Dashboard_Modules_Files" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="Dashboard_Modules_Statistics" xml:space="preserve">
+    <value>Estadísticas</value>
+  </data>
+  <data name="Dashboard_Modules_HabitsDetail" xml:space="preserve">
+    <value>hechos hoy</value>
+  </data>
+  <data name="Dashboard_Modules_StatisticsDetail" xml:space="preserve">
+    <value>tendencias y registros</value>
+  </data>
+  <data name="Dashboard_Modules_NotesDetail_one" xml:space="preserve">
+    <value>nota</value>
+  </data>
+  <data name="Dashboard_Modules_NotesDetail_other" xml:space="preserve">
+    <value>notas</value>
+  </data>
+  <data name="Dashboard_Modules_KanbanDetail_one" xml:space="preserve">
+    <value>tarea activa</value>
+  </data>
+  <data name="Dashboard_Modules_KanbanDetail_other" xml:space="preserve">
+    <value>tareas activas</value>
+  </data>
+  <data name="Dashboard_Modules_SessionsDetail_one" xml:space="preserve">
+    <value>sesión</value>
+  </data>
+  <data name="Dashboard_Modules_SessionsDetail_other" xml:space="preserve">
+    <value>sesiones</value>
+  </data>
+  <data name="Dashboard_Modules_FilesDetail_one" xml:space="preserve">
+    <value>archivo</value>
+  </data>
+  <data name="Dashboard_Modules_FilesDetail_other" xml:space="preserve">
+    <value>archivos</value>
+  </data>
+  <data name="Dashboard_Modules_TagManager" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="Dashboard_Modules_TagManagerDetail_one" xml:space="preserve">
+    <value>etiqueta</value>
+  </data>
+  <data name="Dashboard_Modules_TagManagerDetail_other" xml:space="preserve">
+    <value>etiquetas</value>
+  </data>
+  <data name="Dashboard_Modules_Calendar" xml:space="preserve">
+    <value>Calendario</value>
+  </data>
+  <data name="Dashboard_Modules_CalendarDetail" xml:space="preserve">
+    <value>agenda y eventos</value>
+  </data>
+  <data name="Dashboard_Week_Summary_one" xml:space="preserve">
+    <value>{0} elemento esta semana</value>
+  </data>
+  <data name="Dashboard_Week_Summary_other" xml:space="preserve">
+    <value>{0} elementos esta semana</value>
+  </data>
+  <data name="Dashboard_Week_DayCount_one" xml:space="preserve">
+    <value>{0} elemento</value>
+  </data>
+  <data name="Dashboard_Week_DayCount_other" xml:space="preserve">
+    <value>{0} elementos</value>
+  </data>
+  <data name="Dashboard_Upcoming_EmptyState" xml:space="preserve">
+    <value>Nada programado para las dos próximas semanas.</value>
+  </data>
+  <data name="Dashboard_Upcoming_Open" xml:space="preserve">
+    <value>Abrir calendario</value>
+  </data>
+  <data name="Dashboard_VaultTags_Distinct_one" xml:space="preserve">
+    <value>{0} etiqueta</value>
+  </data>
+  <data name="Dashboard_VaultTags_Distinct_other" xml:space="preserve">
+    <value>{0} etiquetas</value>
+  </data>
+  <data name="Dashboard_VaultTags_Untagged_one" xml:space="preserve">
+    <value>{0} nota sin etiqueta</value>
+  </data>
+  <data name="Dashboard_VaultTags_Untagged_other" xml:space="preserve">
+    <value>{0} notas sin etiqueta</value>
+  </data>
+  <data name="Dashboard_VaultTags_EmptyState" xml:space="preserve">
+    <value>Aún no hay etiquetas. Añade #etiquetas a tus notas.</value>
+  </data>
+  <data name="Dashboard_VaultTags_Manage" xml:space="preserve">
+    <value>Gestionar etiquetas</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Notes" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Images" xml:space="preserve">
+    <value>Imágenes</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Video" xml:space="preserve">
+    <value>Vídeo</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Code" xml:space="preserve">
+    <value>Código</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Other" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="Dashboard_VaultComposition_EmptyState" xml:space="preserve">
+    <value>El almacén aún no tiene archivos.</value>
+  </data>
+  <data name="Dashboard_Alerts_Errors" xml:space="preserve">
+    <value>Errores</value>
+  </data>
+  <data name="Dashboard_Alerts_Warnings" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="Dashboard_Alerts_Successes" xml:space="preserve">
+    <value>Éxitos</value>
+  </data>
+  <data name="Dashboard_Alerts_Infos" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="Dashboard_Alerts_Window" xml:space="preserve">
+    <value>7 días</value>
+  </data>
+  <data name="Dashboard_Alerts_Open" xml:space="preserve">
+    <value>Notificaciones</value>
+  </data>
+  <data name="Dashboard_Alerts_MarkAllRead" xml:space="preserve">
+    <value>Marcar todo como leído</value>
+  </data>
+  <data name="Dashboard_Alerts_Unread_one" xml:space="preserve">
+    <value>{0} sin leer</value>
+  </data>
+  <data name="Dashboard_Alerts_Unread_other" xml:space="preserve">
+    <value>{0} sin leer</value>
+  </data>
+  <data name="Dashboard_Polar_EmptyState" xml:space="preserve">
+    <value>No hay tareas de Polar pendientes.</value>
+  </data>
+  <data name="Dashboard_Polar_NotLinked" xml:space="preserve">
+    <value>Polar aún no está vinculado.</value>
+  </data>
+  <data name="Dashboard_Polar_Link" xml:space="preserve">
+    <value>Vincular Polar</value>
+  </data>
+  <data name="Dashboard_GraphHubs_EmptyState" xml:space="preserve">
+    <value>Aún no hay notas enlazadas.</value>
+  </data>
+  <data name="Dashboard_GraphHubs_Links_one" xml:space="preserve">
+    <value>{0} enlace</value>
+  </data>
+  <data name="Dashboard_GraphHubs_Links_other" xml:space="preserve">
+    <value>{0} enlaces</value>
+  </data>
+  <data name="Dashboard_GraphOrphans_EmptyState" xml:space="preserve">
+    <value>Todas las notas tienen al menos un enlace.</value>
+  </data>
+  <data name="Dashboard_Boards_EmptyState" xml:space="preserve">
+    <value>Aún no hay tableros.</value>
+  </data>
+  <data name="Dashboard_Boards_OpenCount_one" xml:space="preserve">
+    <value>{0} abierta</value>
+  </data>
+  <data name="Dashboard_Boards_OpenCount_other" xml:space="preserve">
+    <value>{0} abiertas</value>
+  </data>
+  <data name="Dashboard_Boards_InProgressCount_one" xml:space="preserve">
+    <value>{0} en curso</value>
+  </data>
+  <data name="Dashboard_Boards_InProgressCount_other" xml:space="preserve">
+    <value>{0} en curso</value>
+  </data>
+  <data name="Dashboard_Boards_OverdueCount_one" xml:space="preserve">
+    <value>{0} vencida</value>
+  </data>
+  <data name="Dashboard_Boards_OverdueCount_other" xml:space="preserve">
+    <value>{0} vencidas</value>
+  </data>
+  <data name="Dashboard_Throughput_EmptyState" xml:space="preserve">
+    <value>Ninguna tarjeta completada en las dos últimas semanas.</value>
+  </data>
+  <data name="Dashboard_Throughput_ThisWeek_one" xml:space="preserve">
+    <value>{0} esta semana</value>
+  </data>
+  <data name="Dashboard_Throughput_ThisWeek_other" xml:space="preserve">
+    <value>{0} esta semana</value>
+  </data>
+  <data name="Dashboard_Throughput_LastWeek_one" xml:space="preserve">
+    <value>{0} la semana anterior</value>
+  </data>
+  <data name="Dashboard_Throughput_LastWeek_other" xml:space="preserve">
+    <value>{0} la semana anterior</value>
+  </data>
+  <data name="Dashboard_Throughput_DayCount_one" xml:space="preserve">
+    <value>{0} tarjeta completada</value>
+  </data>
+  <data name="Dashboard_Throughput_DayCount_other" xml:space="preserve">
+    <value>{0} tarjetas completadas</value>
+  </data>
+  <data name="Dashboard_Trend_Window" xml:space="preserve">
+    <value>14 días</value>
+  </data>
+  <data name="Dashboard_DailyNote_EmptyState" xml:space="preserve">
+    <value>La nota diaria de hoy aún no está escrita.</value>
+  </data>
+  <data name="Dashboard_DailyNote_Write" xml:space="preserve">
+    <value>Escribir la nota de hoy</value>
+  </data>
+  <data name="Dashboard_DailyNote_DayDone" xml:space="preserve">
+    <value>Nota diaria escrita</value>
+  </data>
+  <data name="Dashboard_DailyNote_DayMissing" xml:space="preserve">
+    <value>Sin nota diaria</value>
+  </data>
+  <data name="Dashboard_DailyNote_WeekScore" xml:space="preserve">
+    <value>{0} de {1} días</value>
+  </data>
+  <data name="Dashboard_Writing_EditedThisWeek_one" xml:space="preserve">
+    <value>{0} nota editada esta semana</value>
+  </data>
+  <data name="Dashboard_Writing_EditedThisWeek_other" xml:space="preserve">
+    <value>{0} notas editadas esta semana</value>
+  </data>
+  <data name="Dashboard_Writing_Words_one" xml:space="preserve">
+    <value>{0} palabra en el almacén</value>
+  </data>
+  <data name="Dashboard_Writing_Words_other" xml:space="preserve">
+    <value>{0} palabras en el almacén</value>
+  </data>
+  <data name="Dashboard_Writing_DayCount_one" xml:space="preserve">
+    <value>{0} nota editada</value>
+  </data>
+  <data name="Dashboard_Writing_DayCount_other" xml:space="preserve">
+    <value>{0} notas editadas</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Days_one" xml:space="preserve">
+    <value>{0} día</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Days_other" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Weeks_one" xml:space="preserve">
+    <value>{0} semana</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Weeks_other" xml:space="preserve">
+    <value>{0} semanas</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Best" xml:space="preserve">
+    <value>mejor {0}</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Record" xml:space="preserve">
+    <value>Racha actual frente a la mejor</value>
+  </data>
+  <data name="Dashboard_HabitWeek_Percent" xml:space="preserve">
+    <value>{0} % cumplido</value>
+  </data>
+  <data name="Dashboard_SavedSearches_EmptyState" xml:space="preserve">
+    <value>No hay búsquedas fijadas. Fija una desde el panel de búsqueda.</value>
+  </data>
+  <data name="Dashboard_SavedViews_EmptyState" xml:space="preserve">
+    <value>No hay vistas guardadas. Guarda un filtro desde la lista de notas.</value>
+  </data>
+  <data name="Dashboard_SavedViews_AllNotes" xml:space="preserve">
+    <value>Todas las notas</value>
+  </data>
+  <data name="Dashboard_Forgotten_EmptyState" xml:space="preserve">
+    <value>No hay notas olvidadas: todo se ha tocado hace poco.</value>
+  </data>
+  <data name="Dashboard_Drafts_EmptyState" xml:space="preserve">
+    <value>No hay borradores breves pendientes.</value>
+  </data>
+  <data name="Dashboard_Drafts_Count_one" xml:space="preserve">
+    <value>{0} borrador</value>
+  </data>
+  <data name="Dashboard_Drafts_Count_other" xml:space="preserve">
+    <value>{0} borradores</value>
+  </data>
+  <data name="Dashboard_Drafts_Words_one" xml:space="preserve">
+    <value>{0} palabra</value>
+  </data>
+  <data name="Dashboard_Drafts_Words_other" xml:space="preserve">
+    <value>{0} palabras</value>
+  </data>
+  <data name="Dashboard_Widget_Loading" xml:space="preserve">
+    <value>Cargando…</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetFamily_Tooltip" xml:space="preserve">
+    <value>Widget opcional de esta sección; combínalo con la propia sección</value>
+  </data>
+  <data name="Settings_Dashboard_Active_Title" xml:space="preserve">
+    <value>En tu inicio</value>
+  </data>
+  <data name="Settings_Dashboard_Active_Subtitle" xml:space="preserve">
+    <value>Lo que ves al abrir el inicio, en orden de prioridad. Arrastra una fila o usa las flechas para reordenar; quítala con ✕.</value>
+  </data>
+  <data name="Settings_Dashboard_Remove_Tooltip" xml:space="preserve">
+    <value>Quitar del inicio</value>
+  </data>
+  <data name="Settings_Dashboard_PreviewWidget_Tooltip" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Title" xml:space="preserve">
+    <value>Añadir widgets</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Subtitle" xml:space="preserve">
+    <value>Secciones y widgets que no están en tu inicio, agrupados por la sección a la que acompañan. Abre la vista previa para ver cómo quedan antes de añadirlos.</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Count" xml:space="preserve">
+    <value>{0} disponibles</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Empty" xml:space="preserve">
+    <value>Ya tienes todas las secciones y widgets en tu inicio.</value>
+  </data>
+  <data name="Settings_Dashboard_Kind_Widget" xml:space="preserve">
+    <value>Widget</value>
+  </data>
+  <data name="Settings_Dashboard_Kind_Section" xml:space="preserve">
+    <value>Sección</value>
+  </data>
+  <data name="Settings_Dashboard_DefaultSize_Tooltip" xml:space="preserve">
+    <value>Tamaño por defecto en celdas (columnas × filas)</value>
+  </data>
+  <data name="Settings_Dashboard_Add" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Eyebrow" xml:space="preserve">
+    <value>Vista previa del widget</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Previous" xml:space="preserve">
+    <value>Widget anterior</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Next" xml:space="preserve">
+    <value>Widget siguiente</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Counter" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Size" xml:space="preserve">
+    <value>Tamaño por defecto {0} · ocupa {1} de {2} columnas</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Note" xml:space="preserve">
+    <value>Se muestra con los datos de tu vault, al tamaño con el que se coloca y al ancho de contenido por defecto. Después puedes moverlo y cambiar su tamaño.</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Unavailable" xml:space="preserve">
+    <value>Depende de un módulo desactivado: no aparecerá en el inicio hasta que actives ese módulo.</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Add" xml:space="preserve">
+    <value>Añadir al inicio</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Remove" xml:space="preserve">
+    <value>Quitar del inicio</value>
+  </data>
 </root>

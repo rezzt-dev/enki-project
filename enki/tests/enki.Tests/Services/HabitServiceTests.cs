@@ -151,4 +151,61 @@ public class HabitServiceTests : IDisposable
 
         Assert.Empty(service.Store.Habits);
     }
+
+    private static Habit StreakHabit(HabitFrequency frequency, params DateOnly[] done) => new()
+    {
+        Id = "h", Name = "Leer", Frequency = frequency, CompletedDates = [.. done]
+    };
+
+    [Fact]
+    public void Streak_Daily_CountsConsecutiveDays_AndTodayPendingDoesNotBreakIt()
+    {
+        var today = new DateOnly(2026, 12, 10);
+        // Tramo de tres días terminado ayer (hoy aún sin hacer) y un tramo antiguo de cuatro.
+        var habit = StreakHabit(HabitFrequency.Daily,
+            today.AddDays(-1), today.AddDays(-2), today.AddDays(-3),
+            today.AddDays(-10), today.AddDays(-11), today.AddDays(-12), today.AddDays(-13));
+
+        Assert.Equal((3, 4), HabitService.Streak(habit, today));
+
+        habit.CompletedDates.Add(today);
+        Assert.Equal((4, 4), HabitService.Streak(habit, today));
+    }
+
+    [Fact]
+    public void Streak_Daily_GapBeforeYesterday_ResetsCurrent()
+    {
+        var today = new DateOnly(2026, 12, 10);
+        var habit = StreakHabit(HabitFrequency.Daily, today.AddDays(-2), today.AddDays(-3));
+
+        Assert.Equal((0, 2), HabitService.Streak(habit, today));
+    }
+
+    [Fact]
+    public void Streak_Weekly_CountsWeeksWithAtLeastOneCompletion()
+    {
+        var today = new DateOnly(2026, 12, 10); // jueves; la semana empieza el lunes 7
+        var habit = StreakHabit(HabitFrequency.Weekly,
+            new DateOnly(2026, 12, 2), new DateOnly(2026, 11, 24), new DateOnly(2026, 11, 26));
+
+        // Esta semana aún no se ha hecho, pero las dos anteriores sí: la racha sigue viva.
+        Assert.Equal((2, 2), HabitService.Streak(habit, today));
+    }
+
+    [Fact]
+    public void Streak_SpecificDays_SkipsDaysTheHabitDoesNotApply()
+    {
+        var today = new DateOnly(2026, 12, 10); // jueves
+        var habit = StreakHabit(HabitFrequency.SpecificDays,
+            new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 3), new DateOnly(2026, 12, 1));
+        habit.SpecificDays = [DayOfWeek.Tuesday, DayOfWeek.Thursday];
+
+        Assert.Equal((3, 3), HabitService.Streak(habit, today));
+    }
+
+    [Fact]
+    public void Streak_NoCompletions_IsZero()
+    {
+        Assert.Equal((0, 0), HabitService.Streak(StreakHabit(HabitFrequency.Daily), new DateOnly(2026, 12, 10)));
+    }
 }

@@ -70,6 +70,32 @@ public class DashboardViewModelTests : IDisposable
     }
 
     [Fact]
+    public void ModuleTiles_ShowSixMainModules_WhenAllAreEnabled()
+    {
+        var h = CreateViewModel();
+
+        h.Dashboard.BeginWidgetPreview("Modules");
+        h.Dashboard.Reload();
+
+        Assert.Equal(["Notes", "Kanban", "Sessions", "Habits", "Files", "Statistics"],
+            h.Dashboard.ModuleTiles.Select(t => t.Key));
+    }
+
+    [Fact]
+    public void ModuleTiles_FillWithRelief_WhenAModuleIsDisabled()
+    {
+        var h = CreateViewModel();
+        h.Dashboard.IsModuleEnabled = key => key is not ("Habits" or "Sessions");
+
+        h.Dashboard.BeginWidgetPreview("Modules");
+        h.Dashboard.Reload();
+
+        Assert.Equal(DashboardViewModel.ModuleTileCount, h.Dashboard.ModuleTiles.Count);
+        Assert.Equal(["Notes", "Kanban", "Files", "Statistics", "TagManager", "Calendar"],
+            h.Dashboard.ModuleTiles.Select(t => t.Key));
+    }
+
+    [Fact]
     public void Reload_PopulatesVaultStats_ForFreshVault()
     {
         var h = CreateViewModel();

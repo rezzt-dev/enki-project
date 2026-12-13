@@ -1713,6 +1713,35 @@ public sealed partial class VaultService
         return count;
     }
 
+    /// <summary>Mismo recorrido y mismas exclusiones que <see cref="CountFilesRecursive"/>, pero repartiendo
+    /// los archivos por tipo (<see cref="VaultFile.KindFromPath"/>, la clasificación de la sección Archivos)
+    /// sobre <paramref name="counts"/>, que acumula para poder sumar la raíz y cada sesión en una sola tabla.
+    /// Solo mira nombres: no abre ni lee ningún archivo.</summary>
+    public static void CountFilesByKindRecursive(string root, Dictionary<VaultFileKind, int> counts)
+    {
+        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return;
+
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(root))
+            {
+                if (Path.GetFileName(file).StartsWith('.') ||
+                    file.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) continue;
+                var kind = VaultFile.KindFromPath(file);
+                counts[kind] = counts.GetValueOrDefault(kind) + 1;
+            }
+
+            foreach (var directory in new DirectoryInfo(root).EnumerateDirectories())
+                if (!IsHiddenDirectoryName(directory.Name) &&
+                    !directory.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    CountFilesByKindRecursive(directory.FullName, counts);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Igual que CountFilesRecursive: el siguiente refresco lo vuelve a intentar.
+        }
+    }
+
     /// <summary>Cuántos elementos enseña Archivos al entrar en <paramref name="folderPath"/>: sus subcarpetas
     /// visibles más sus archivos que no son notas. Cuenta entradas del directorio sin leer los metadatos de
     /// ninguna, que es todo lo que necesita el contador de una tarjeta de carpeta; una carpeta que desaparece o

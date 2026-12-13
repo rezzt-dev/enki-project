@@ -10,6 +10,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir veinte widgets complementarios al dashboard, dos por seccion (`DashboardLayoutEngine.OptionalSectionOrder`): creacion rapida, modulos, esta semana, proximamente, etiquetas, composicion del almacen, alertas, tareas de polar, notas conectadas, notas huerfanas, tableros, tareas completadas, nota diaria, escritura, rachas, semana de habitos, busquedas guardadas, vistas guardadas, notas olvidadas y borradores; ocultos hasta activarlos y sujetos al modulo de su seccion
+- añadir en `ajustes > inicio` la lista «en tu inicio», con las secciones visibles en su orden para reordenarlas o quitarlas, y el catalogo «añadir widgets», agrupado por la seccion a la que acompaña cada widget con chip de familia y tamaño por defecto
+- añadir la vista previa de cada widget con su plantilla y los datos reales del vault (`DashboardWidgetPreviewHost`, `DashboardView.CreateWidgetPreview`), su tamaño por defecto y las columnas que ocupa, recorrido con ‹ › y añadir o quitar sin cerrar la ventana
+- añadir `HabitService.Streak` con la racha actual y la mejor en dias o en semanas, y `VaultService.CountFilesByKindRecursive` para la composicion por tipo sin abrir ningun archivo
+- añadir `AdaptiveWrapPanel`, que reparte el ancho del catalogo en columnas iguales sin bajar del minimo de cada ficha
+- añadir textos en los siete recursos de idioma y pruebas en `DashboardLayoutEngineTests`, `HabitServiceTests`, `VaultServiceFilesTests`, `DashboardViewModelTests`, `SettingsViewModelTests`, `DashboardWidgetPreviewUiTests`, `NumericUpDownSpinnerUiTests` y `SnappedUniformGridUiTests`
 - añadir `ajustes > general > dashboard > ancho del contenido` (estrecho 1100 px, normal 1200 px, amplio 1320 px o completo), persistido en `DashboardContentWidth` y aplicado al instante a la cabecera y las secciones del dashboard
 - añadir `ajustes > general > dashboard > ajustar las secciones a su contenido` (`DashboardFitToContent`, activado por defecto): con alto de sobra las secciones no se estiran y el bloque se centra con aire arriba y abajo (`CenterNaturalRows`); desactivado, llenan la ventana como antes
 - añadir a la tarjeta `sesiones` del dashboard un resumen con notas, enlaces, porcentaje de notas conectadas con aviso de huerfanas y desglose por sesion con los colores del grafo (`SessionBreakdownItemViewModel`), con estados de carga y vacio
@@ -184,6 +190,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir pruebas de listas y tareas de polar en `PolarTaskManagementViewModelTests`, pruebas de interfaz en `PolarTaskListsUiTests` y el arnes de capturas `PolarTaskListsCaptureTests`
 
 #### CAMBIOS
+- unificar orden y visibilidad del dashboard, de ajustes y del perfil de personalizacion con `DashboardLayoutEngine.ResolveOrder` e `IsShown`: los widgets nuevos se colocan junto a su seccion, el perfil acepta todas las claves (`AllSectionKeys`) y su resumen no enumera los widgets sin activar
+- leer del disco solo lo que piden los widgets a la vista (`WidgetNeeds`), decidido en el hilo de la interfaz, y reutilizar la lectura de notas entre «redescubrir» y los widgets
+- dar a todas las tarjetas del dashboard una cabecera con el icono de su seccion y unificar cifras y chips de recuento
+- rediseñar el spinner de `NumericUpDown` (`EnkiButtonSpinner`) con dos chevrones apilados en una columna estrecha y hover plano, en lugar de los botones fluent en horizontal
 - incluir `DashboardContentWidth` y `DashboardFitToContent` en `PersonalizationProfileService` para que viajen con el perfil de personalizacion
 - descontar el alto de la cabecera fija del dashboard del alto visible en `DashboardView.axaml.cs` (`ViewportReserve`) al repartir las filas en `DashboardGridPanel`
 - ajustar el dashboard al alto de la ventana: `DashboardGridPanel` (`FillHeight`) reparte el alto visible entre las filas, las listas usan `FitStackPanel` y solo enseñan las filas que caben enteras, y si ni las secciones compactas caben vuelve a medir por contenido y el dashboard se desplaza; la cabecera queda fija
@@ -318,6 +328,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - mostrar los nombres de lista con su capitalizacion y menos espaciado, retirar el boton fijo de editar de cada lista y pasar a otra linea los metadatos de la tarea en ventanas estrechas
 
 #### CORREGIDO
+- corregir que la ultima celda de las rejillas de «accesos rapidos» se comiera el borde derecho de la tarjeta por el redondeo de `UniformGrid`, con `SnappedUniformGrid`
 - corregir que la tarjeta `sesiones` del dashboard no creciera para enseñar su lista cuando los datos cargan tarde: `FitStackPanel` invalida la medida hasta `DashboardGridPanel` al cambiar sus hijos
 - evitar que una barra escapada en el texto alternativo de una imagen se interprete como tamaño
 - evitar que la transclusion interprete encabezados o identificadores dentro de bloques de codigo y comprobar ciclos, profundidad y sesiones bloqueadas
@@ -387,6 +398,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add twenty complementary dashboard widgets, two per section (`DashboardLayoutEngine.OptionalSectionOrder`): quick create, modules, this week, upcoming, tags, vault composition, alerts, Polar tasks, connected notes, orphan notes, boards, completed tasks, daily note, writing, streaks, habit week, saved searches, saved views, forgotten notes and drafts; hidden until enabled and tied to their section's module
+- add to `settings > dashboard` the "on your dashboard" list, with the visible sections in order to reorder or remove them, and the "add widgets" catalogue, grouped by the section each widget accompanies with a family chip and default size
+- add a preview for each widget with its template and the vault's real data (`DashboardWidgetPreviewHost`, `DashboardView.CreateWidgetPreview`), its default size and the columns it spans, ‹ › browsing and add or remove without closing the window
+- add `HabitService.Streak` with the current and best streak in days or weeks, and `VaultService.CountFilesByKindRecursive` for the composition by type without opening any file
+- add `AdaptiveWrapPanel`, which splits the catalogue width into equal columns without going below each card's minimum
+- add texts in the seven language resources and tests in `DashboardLayoutEngineTests`, `HabitServiceTests`, `VaultServiceFilesTests`, `DashboardViewModelTests`, `SettingsViewModelTests`, `DashboardWidgetPreviewUiTests`, `NumericUpDownSpinnerUiTests` and `SnappedUniformGridUiTests`
 - add `settings > general > dashboard > content width` (narrow 1100 px, normal 1200 px, wide 1320 px or full), persisted in `DashboardContentWidth` and applied instantly to the dashboard header and sections
 - add `settings > general > dashboard > fit sections to their content` (`DashboardFitToContent`, on by default): with spare height the sections are not stretched and the block is centred with space above and below (`CenterNaturalRows`); off, they fill the window as before
 - add a summary to the dashboard "sessions" card with notes, links, percentage of connected notes with an orphan hint, and a per-session breakdown in the graph colours (`SessionBreakdownItemViewModel`), with loading and empty states
@@ -561,6 +578,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - Polar list and task tests in `PolarTaskManagementViewModelTests`, UI tests in `PolarTaskListsUiTests` and the `PolarTaskListsCaptureTests` capture harness
 
 #### CHANGED
+- unify dashboard, settings and personalisation profile order and visibility with `DashboardLayoutEngine.ResolveOrder` and `IsShown`: new widgets are placed next to their section, the profile accepts every key (`AllSectionKeys`) and its summary does not list widgets that are not enabled
+- read from disk only what the visible widgets need (`WidgetNeeds`), decided on the UI thread, and reuse the note read between "rediscover" and the widgets
+- give every dashboard card a header with its section icon and unify figures and count chips
+- redesign the `NumericUpDown` spinner (`EnkiButtonSpinner`) with two stacked chevrons in a narrow column and a flat hover, instead of the horizontal Fluent buttons
 - include `DashboardContentWidth` and `DashboardFitToContent` in `PersonalizationProfileService` so they travel with the personalization profile
 - subtract the fixed dashboard header height from the visible height in `DashboardView.axaml.cs` (`ViewportReserve`) when `DashboardGridPanel` shares the rows out
 - fit the dashboard to the window height: `DashboardGridPanel` (`FillHeight`) shares the visible height between rows, lists use `FitStackPanel` and show only the rows that fit whole, and when even the compact sections do not fit it measures by content again and the dashboard scrolls; the header stays fixed
@@ -694,6 +715,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - show list names with their own capitalisation and tighter spacing, remove each list's permanent edit button and wrap task metadata onto another line in narrow windows
 
 #### FIXED
+- fix the last cell of the "quick access" grids eating the card's right border because of `UniformGrid` rounding, with `SnappedUniformGrid`
 - fix the dashboard "sessions" card never growing to show its list when the data loads late: `FitStackPanel` now invalidates the measure up to `DashboardGridPanel` when its children change
 - prevent escaped pipes in image alternative text from being interpreted as dimensions
 - prevent transclusion from treating headings or identifiers inside code blocks as targets and verify cycles, depth and locked sessions

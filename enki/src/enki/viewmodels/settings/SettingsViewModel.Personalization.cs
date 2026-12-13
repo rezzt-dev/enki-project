@@ -110,15 +110,18 @@ public sealed partial class SettingsViewModel
         Line("Settings_Profile_HiddenSummary", string.Join(", ", hidden.Select(SidebarLabel)));
         text.AppendLine();
         Line("Settings_Profile_PanelSummary", loc[$"DashboardLayout_{panel.DashboardLayoutStyle}_Title"], panel.DashboardGridRows, panel.DashboardGridColumns);
-        var order = panel.DashboardSectionOrder.Concat(PersonalizationProfileService.DashboardSections).Distinct().ToArray();
-        var slots = DashboardLayoutEngine.Compute(order.Where(k => !panel.DashboardHiddenSections.Contains(k)).ToArray(), panel.DashboardLayoutStyle,
+        var order = DashboardLayoutEngine.ResolveOrder(panel.DashboardSectionOrder);
+        var shown = order.Where(k => DashboardLayoutEngine.IsShown(k, panel.DashboardSectionOrder, panel.DashboardHiddenSections)).ToArray();
+        var slots = DashboardLayoutEngine.Compute(shown, panel.DashboardLayoutStyle,
             panel.DashboardCustomLayout, panel.DashboardGridRows, panel.DashboardGridColumns);
         foreach (var key in order)
         {
             var title = loc["DashboardSection_" + key];
             if (slots.TryGetValue(key, out var slot))
                 Line("Settings_Profile_TileSummary", title, slot.Row + 1, slot.Column + 1, slot.RowSpan, slot.ColumnSpan);
-            else Line("Settings_Profile_HiddenTile", title);
+            // Un widget complementario sin activar no se enumera: son veinte líneas de «oculto» que no dicen
+            // nada del perfil.
+            else if (!DashboardLayoutEngine.IsOptional(key)) Line("Settings_Profile_HiddenTile", title);
         }
         PersonalizationPreviewText = text.ToString();
         _pendingPersonalizationJson = canonical;

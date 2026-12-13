@@ -18,7 +18,14 @@ public sealed partial class DashboardSectionConfigViewModel : ObservableObject
     /// Dashboard, so a user picks sections by what they contain rather than by name alone.</summary>
     public required string Description { get; init; }
 
-    public string SearchText => Title + " " + Description;
+    public string SearchText => Title + " " + Description + " " + FamilyTitle;
+
+    /// <summary>Widget complementario de otra sección (oculto hasta que se activa).</summary>
+    public bool IsOptional { get; init; }
+
+    /// <summary>Título de la sección a la que pertenece: la propia para una sección de siempre, la que
+    /// complementa para un widget. Se enseña como chip para leer juntos los tres widgets de cada sección.</summary>
+    public string FamilyTitle { get; init; } = string.Empty;
 
     /// <summary>Same glyph the section header uses on the real Dashboard (<see cref="Views.DashboardView"/>),
     /// kept here purely for display — this row never renders anything conditionally on it.</summary>
@@ -26,6 +33,28 @@ public sealed partial class DashboardSectionConfigViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isVisible;
+
+    /// <summary>Columnas que ocupa por defecto al colocarse en una rejilla de
+    /// <see cref="Services.DashboardLayoutEngine.DefaultColumns"/> columnas
+    /// (<see cref="Services.DashboardLayoutEngine.DefaultSpanFor"/>). Lo enseñan la ficha del catálogo y la
+    /// vista previa del widget.</summary>
+    public int DefaultColumnSpan { get; init; } = 1;
+
+    /// <summary>"2 × 1": el tamaño por defecto en celdas, columnas × filas.</summary>
+    public string DefaultSizeLabel => $"{DefaultColumnSpan} × 1";
+
+    // ===================== Lista «En tu inicio» =====================
+    // Mismo papel que Position/IsFirst/IsLast, pero contando solo las secciones visibles: la lista de lo que
+    // está en el panel numera y mueve entre visibles, sin que una sección oculta intermedia se trague un clic.
+
+    [ObservableProperty]
+    private int _visiblePosition;
+
+    [ObservableProperty]
+    private bool _isFirstVisible;
+
+    [ObservableProperty]
+    private bool _isLastVisible;
 
     [ObservableProperty]
     private bool _isDropTarget;

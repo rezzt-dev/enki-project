@@ -39,12 +39,32 @@ public sealed partial class SettingsViewModel
         ["RecentNotes"] = MaterialIconKind.NoteTextOutline,
         ["Habits"] = MaterialIconKind.ClipboardCheckOutline,
         ["Pinned"] = MaterialIconKind.PinOutline,
-        ["Rediscover"] = MaterialIconKind.History
+        ["Rediscover"] = MaterialIconKind.History,
+        ["QuickCreate"] = MaterialIconKind.PlusBoxOutline,
+        ["Modules"] = MaterialIconKind.Apps,
+        ["Week"] = MaterialIconKind.CalendarWeekOutline,
+        ["Upcoming"] = MaterialIconKind.CalendarArrowRight,
+        ["VaultTags"] = MaterialIconKind.TagMultipleOutline,
+        ["VaultComposition"] = MaterialIconKind.ChartDonut,
+        ["Alerts"] = MaterialIconKind.AlertCircleOutline,
+        ["Polar"] = MaterialIconKind.SyncCircle,
+        ["GraphHubs"] = MaterialIconKind.Hub,
+        ["GraphOrphans"] = MaterialIconKind.LinkVariantOff,
+        ["Boards"] = MaterialIconKind.ViewDashboardVariantOutline,
+        ["Throughput"] = MaterialIconKind.ChartBar,
+        ["DailyNote"] = MaterialIconKind.CalendarToday,
+        ["Writing"] = MaterialIconKind.Pencil,
+        ["HabitStreaks"] = MaterialIconKind.Fire,
+        ["HabitWeek"] = MaterialIconKind.TableLarge,
+        ["SavedSearches"] = MaterialIconKind.Magnify,
+        ["SavedViews"] = MaterialIconKind.FilterVariant,
+        ["Forgotten"] = MaterialIconKind.ClockAlertOutline,
+        ["Drafts"] = MaterialIconKind.FileDocumentEditOutline
     };
 
     /// <summary>Total number of configurable dashboard sections — the denominator in
     /// <see cref="DashboardVisibilitySummary"/> ("N of 7 visible").</summary>
-    private static int DashboardSectionCount => DefaultDashboardSectionOrder.Count;
+    private static int DashboardSectionCount => Services.DashboardLayoutEngine.AllSectionKeys.Count;
 
     /// <summary>"N of 7 visible" summary shown above the section list — recomputed by
     /// <see cref="RefreshDashboardSummary"/> after every build/reorder/toggle instead of a computed
@@ -168,13 +188,9 @@ public sealed partial class SettingsViewModel
         var order = settings.DashboardSectionOrder;
         var hidden = settings.DashboardHiddenSections;
 
-        if (order is null || order.Count == 0)
-            order = DefaultDashboardSectionOrder.ToList();
-
-        var result = order
-            .Concat(DefaultDashboardSectionOrder.Except(order))
-            .Where(DefaultDashboardSectionOrder.Contains)
-            .ToList();
+        // Mismo orden y misma regla de visibilidad que el propio Dashboard: los widgets complementarios
+        // aparecen junto a su sección y ocultos hasta que se activan.
+        var result = Services.DashboardLayoutEngine.ResolveOrder(order);
 
         DashboardSections.Clear();
         foreach (var key in result)
@@ -185,7 +201,10 @@ public sealed partial class SettingsViewModel
                 Title = LocalizationService.Instance[$"DashboardSection_{key}"],
                 Description = LocalizationService.Instance[$"DashboardSection_{key}_Description"],
                 Icon = DashboardSectionIcons.TryGetValue(key, out var icon) ? icon : MaterialIconKind.ViewDashboardOutline,
-                IsVisible = hidden is null || !hidden.Contains(key)
+                IsVisible = Services.DashboardLayoutEngine.IsShown(key, order, hidden),
+                IsOptional = Services.DashboardLayoutEngine.IsOptional(key),
+                DefaultColumnSpan = Services.DashboardLayoutEngine.DefaultSpanFor(key, Services.DashboardLayoutEngine.DefaultColumns),
+                FamilyTitle = LocalizationService.Instance[$"DashboardSection_{Services.DashboardLayoutEngine.FamilyOf(key)}"]
             });
         }
 
@@ -228,6 +247,7 @@ public sealed partial class SettingsViewModel
             visible, DashboardSectionCount);
 
         RefreshDashboardGridEditor();
+        RefreshDashboardCatalog();
     }
 
     /// <summary>Persists the current dashboard section order and visibility to the vault settings.</summary>

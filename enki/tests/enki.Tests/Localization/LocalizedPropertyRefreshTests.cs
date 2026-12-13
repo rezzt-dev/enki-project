@@ -37,6 +37,7 @@ public class LocalizedPropertyRefreshTests
         ["CalendarMonthDayViewModel"] = "CalendarViewModel.Rebuild → RebuildMonth",
         ["CalendarHolidayViewModel"] = "CalendarViewModel.Rebuild → BuildHolidayLookup (también CalendarDayHolidayInfo, en el mismo fichero)",
         ["DailyConsistencyDayViewModel"] = "NotesViewModel.ReloadConsistency (también al cambiar de idioma, ver RefreshLocalizedLabels)",
+        ["DashboardDayBarViewModel"] = "DashboardViewModel.RefreshLocalizedLabels → Reload → LoadInMemoryWidgets/ApplyDiskWidgets (agrupa todas las filas de DashboardWidgetItems.cs: tableros, rachas, cuadrícula de hábitos, próximos)",
         ["FileFolderCardViewModel"] = "FilesViewModel.Reload",
         ["HabitItemViewModel"] = "HabitsViewModel.Reload",
         ["HolidayCountryOptionViewModel"] = "SettingsViewModel.RefreshLocalizedLabels → RebuildHolidayCountryGroups (también HolidayCountryGroupViewModel, en el mismo fichero)",

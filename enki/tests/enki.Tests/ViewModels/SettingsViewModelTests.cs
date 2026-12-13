@@ -614,8 +614,12 @@ public class SettingsViewModelTests : IDisposable
     {
         var (vm, _, _, vaultSettings) = CreateViewModel();
 
-        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.DashboardSections.Select(s => s.Key));
-        Assert.All(vm.DashboardSections, s => Assert.True(s.IsVisible));
+        // Las secciones de siempre salen visibles; los widgets complementarios se listan junto a su sección,
+        // pero ocultos hasta que el usuario los active.
+        Assert.Equal(DashboardLayoutEngine.ResolveOrder(null), vm.DashboardSections.Select(s => s.Key));
+        Assert.Equal(DashboardLayoutEngine.AllSectionKeys.Count, vm.DashboardSections.Count);
+        Assert.All(vm.DashboardSections, s => Assert.Equal(!DashboardLayoutEngine.IsOptional(s.Key), s.IsVisible));
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.DashboardSections.Where(s => s.IsVisible).Select(s => s.Key));
         Assert.Empty(vaultSettings.Settings.DashboardSectionOrder);
     }
 
@@ -635,7 +639,8 @@ public class SettingsViewModelTests : IDisposable
     public void ToggleDashboardSectionVisibility_PreventsHidingLastVisibleSection()
     {
         var (vm, _, _, _) = CreateViewModel();
-        foreach (var item in vm.DashboardSections.Skip(1)) vm.ToggleDashboardSectionVisibilityCommand.Execute(item.Key);
+        foreach (var item in vm.DashboardSections.Skip(1).Where(s => s.IsVisible).ToList())
+            vm.ToggleDashboardSectionVisibilityCommand.Execute(item.Key);
         var last = vm.DashboardSections.First();
         Assert.True(last.IsVisible);
 
@@ -673,14 +678,16 @@ public class SettingsViewModelTests : IDisposable
     {
         var (vm, _, _, vaultSettings) = CreateViewModel();
 
+        // La fila siguiente a «QuickAccess» es su primer widget complementario.
+        var next = vm.DashboardSections[1].Key;
         vm.MoveDashboardSectionDownCommand.Execute("QuickAccess");
-        Assert.Equal("Today", vm.DashboardSections[0].Key);
+        Assert.Equal(next, vm.DashboardSections[0].Key);
         Assert.Equal("QuickAccess", vm.DashboardSections[1].Key);
         Assert.Equal(vaultSettings.Settings.DashboardSectionOrder, vm.DashboardSections.Select(s => s.Key).ToList());
 
         vm.MoveDashboardSectionUpCommand.Execute("QuickAccess");
         Assert.Equal("QuickAccess", vm.DashboardSections[0].Key);
-        Assert.Equal("Today", vm.DashboardSections[1].Key);
+        Assert.Equal(next, vm.DashboardSections[1].Key);
     }
 
     [Fact]
@@ -706,6 +713,82 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void ActiveDashboardSections_ListOnlyVisible_AndCatalogGroupsHiddenByFamily()
+    {
+        var (vm, _, _, _) = CreateViewModel();
+
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.ActiveDashboardSections.Select(s => s.Key));
+        Assert.Equal(Enumerable.Range(1, vm.ActiveDashboardSections.Count), vm.ActiveDashboardSections.Select(s => s.VisiblePosition));
+        Assert.True(vm.ActiveDashboardSections[0].IsFirstVisible);
+        Assert.True(vm.ActiveDashboardSections[^1].IsLastVisible);
+
+        // Un grupo por sección de siempre, cada uno con sus dos widgets ocultos.
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.DashboardCatalogGroups.Select(g => g.Key));
+        Assert.All(vm.DashboardCatalogGroups, g => Assert.All(g.Items, i => Assert.Equal(g.Key, DashboardLayoutEngine.FamilyOf(i.Key))));
+        Assert.Equal(DashboardLayoutEngine.OptionalSectionOrder.Count, vm.DashboardCatalogGroups.Sum(g => g.Items.Count));
+
+        // Ocultar una sección de siempre la lleva a la cabeza de su grupo; añadir un widget lo saca del catálogo.
+        vm.ToggleDashboardSectionVisibilityCommand.Execute("Vault");
+        vm.ToggleDashboardSectionVisibilityCommand.Execute("Week");
+        Assert.Equal("Vault", vm.DashboardCatalogGroups.Single(g => g.Key == "Vault").Items[0].Key);
+        Assert.DoesNotContain(vm.DashboardCatalogGroups.SelectMany(g => g.Items), i => i.Key == "Week");
+        Assert.Contains(vm.ActiveDashboardSections, s => s.Key == "Week");
+        Assert.DoesNotContain(vm.ActiveDashboardSections, s => s.Key == "Vault");
+    }
+
+    [Fact]
+    public void MoveActiveDashboardSection_SkipsHiddenRows_AndPersists()
+    {
+        var (vm, _, _, vaultSettings) = CreateViewModel();
+        // Entre «QuickAccess» y «Today» están los dos widgets ocultos de Accesos rápidos.
+        Assert.Equal("Today", vm.ActiveDashboardSections[1].Key);
+
+        vm.MoveActiveDashboardSectionDownCommand.Execute("QuickAccess");
+        Assert.Equal(["Today", "QuickAccess"], vm.ActiveDashboardSections.Take(2).Select(s => s.Key));
+        Assert.Equal(vaultSettings.Settings.DashboardSectionOrder, vm.DashboardSections.Select(s => s.Key).ToList());
+
+        vm.MoveActiveDashboardSectionUpCommand.Execute("QuickAccess");
+        Assert.Equal(["QuickAccess", "Today"], vm.ActiveDashboardSections.Take(2).Select(s => s.Key));
+
+        var order = vm.DashboardSections.Select(s => s.Key).ToList();
+        vm.MoveActiveDashboardSectionUpCommand.Execute("QuickAccess");
+        vm.MoveActiveDashboardSectionDownCommand.Execute(vm.ActiveDashboardSections[^1].Key);
+        Assert.Equal(order, vm.DashboardSections.Select(s => s.Key).ToList());
+    }
+
+    [Fact]
+    public void DashboardWidgetPreview_OpensWithDefaultSize_BrowsesAndTogglesWithoutClosing()
+    {
+        var (vm, _, _, _) = CreateViewModel();
+
+        vm.OpenDashboardWidgetPreviewCommand.Execute("Week");
+        var preview = Assert.IsType<DashboardWidgetPreviewViewModel>(vm.DashboardWidgetPreview);
+        Assert.True(vm.IsDashboardWidgetPreviewOpen);
+        Assert.False(preview.IsOnDashboard);
+        var span = DashboardLayoutEngine.DefaultSpanFor("Week", DashboardLayoutEngine.DefaultColumns);
+        Assert.Equal(span, preview.Cells.Count(c => c));
+        Assert.Equal(DashboardLayoutEngine.DefaultColumns, preview.Cells.Count);
+        Assert.Equal(span * 180 + (span - 1) * 24, preview.PreviewWidth);
+
+        vm.ToggleDashboardWidgetFromPreviewCommand.Execute(null);
+        Assert.Same(preview, vm.DashboardWidgetPreview);
+        Assert.True(preview.IsOnDashboard);
+        Assert.Contains(vm.ActiveDashboardSections, s => s.Key == "Week");
+
+        // ‹ › recorre la página de arriba abajo y da la vuelta.
+        vm.ShowNextDashboardWidgetPreviewCommand.Execute(null);
+        vm.ShowPreviousDashboardWidgetPreviewCommand.Execute(null);
+        Assert.Equal("Week", vm.DashboardWidgetPreview!.Key);
+        vm.OpenDashboardWidgetPreviewCommand.Execute(vm.ActiveDashboardSections[0].Key);
+        vm.ShowPreviousDashboardWidgetPreviewCommand.Execute(null);
+        Assert.Equal(vm.DashboardCatalogGroups.SelectMany(g => g.Items).Last().Key, vm.DashboardWidgetPreview!.Key);
+
+        vm.CloseDashboardWidgetPreviewCommand.Execute(null);
+        Assert.Null(vm.DashboardWidgetPreview);
+        Assert.False(vm.IsDashboardWidgetPreviewOpen);
+    }
+
+    [Fact]
     public void ResetDashboardLayout_RestoresDefaultOrder_AndVisibility()
     {
         var (vm, _, _, vaultSettings) = CreateViewModel();
@@ -714,8 +797,8 @@ public class SettingsViewModelTests : IDisposable
 
         vm.ResetDashboardLayoutCommand.Execute(null);
 
-        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, vm.DashboardSections.Select(s => s.Key));
-        Assert.All(vm.DashboardSections, s => Assert.True(s.IsVisible));
+        Assert.Equal(DashboardLayoutEngine.ResolveOrder(null), vm.DashboardSections.Select(s => s.Key));
+        Assert.All(vm.DashboardSections, s => Assert.Equal(!DashboardLayoutEngine.IsOptional(s.Key), s.IsVisible));
         Assert.Empty(vaultSettings.Settings.DashboardHiddenSections!);
     }
 

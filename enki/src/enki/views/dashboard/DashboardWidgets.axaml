@@ -1,0 +1,847 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+                    xmlns:vm="clr-namespace:enki.ViewModels"
+                    xmlns:controls="clr-namespace:enki.Controls"
+                    xmlns:loc="clr-namespace:enki.Localization">
+
+  <!-- ==========================================================================================
+       Widgets complementarios del Dashboard (dos por sección, Services.DashboardLayoutEngine.
+       OptionalSectionOrder). Cada plantilla recibe el DashboardViewModel entero como contexto (ver
+       DashboardView.axaml, que la envuelve en un ContentControl), así que sus enlaces leen las
+       propiedades del panel directamente; dentro de las plantillas de elemento se sube al UserControl,
+       igual que en las secciones de siempre.
+
+       Anatomía común, la misma que las secciones de siempre: cabecera (icono, título y dato o acción a la
+       derecha) y una tarjeta que ocupa el resto de la celda. Las listas usan FitListPanel para enseñar
+       solo las filas que caben enteras, de modo que el panel siga ajustándose al alto de la ventana.
+       ========================================================================================== -->
+
+  <ItemsPanelTemplate x:Key="WidgetFitPanel">
+    <controls:FitStackPanel />
+  </ItemsPanelTemplate>
+
+  <ItemsPanelTemplate x:Key="WidgetBarsPanel">
+    <UniformGrid Rows="1" />
+  </ItemsPanelTemplate>
+
+  <!-- Columna de una gráfica de barras (semana, ritmo del tablero, ritmo de escritura). El alto de la caja
+       es DashboardDayBarViewModel.MaxBarHeight: la barra crece desde abajo dentro de ella. -->
+  <DataTemplate x:Key="WidgetDayBarTemplate" x:DataType="vm:DashboardDayBarViewModel">
+    <Grid RowDefinitions="Auto,Auto" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+      <Panel Grid.Row="0" Height="52">
+        <Border Classes="day-bar" Classes.today="{Binding IsToday}" Height="{Binding BarHeight}"
+                VerticalAlignment="Bottom" Margin="2,0" />
+        <Border Classes="day-bar-baseline" VerticalAlignment="Bottom" Margin="2,0" />
+      </Panel>
+      <TextBlock Grid.Row="1" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9"
+                 Classes.today="{Binding IsToday}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- Fila clasificada: icono o punto de color, título y detalle, valor a la derecha y barra fina de peso. -->
+  <DataTemplate x:Key="WidgetRankRowTemplate" x:DataType="vm:DashboardRankItemViewModel">
+    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+      <Panel Grid.Row="0" Grid.Column="0" Width="14" Margin="0,0,10,0" VerticalAlignment="Center">
+        <Ellipse Width="8" Height="8" Fill="{Binding ColorBrush}" IsVisible="{Binding HasColor}" />
+        <mi:MaterialIcon Kind="{Binding Icon}" Width="14" Height="14" Foreground="{DynamicResource Ink40}" IsVisible="{Binding !HasColor}" />
+      </Panel>
+      <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Title}" />
+        <TextBlock Text="{Binding Detail}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" IsVisible="{Binding HasDetail}" />
+      </StackPanel>
+      <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Value}" Classes="widget-value" Margin="10,0,0,0" VerticalAlignment="Center" />
+      <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="widget-meter" Minimum="0" Maximum="100"
+                   Value="{Binding Percent}" IsVisible="{Binding HasBar}" Margin="0,6,0,0" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- La misma fila, pulsable: abre la nota (o la página de Sesiones si la nota ya no está). -->
+  <DataTemplate x:Key="WidgetRankButtonTemplate" x:DataType="vm:DashboardRankItemViewModel">
+    <Button Classes="dropdown-item" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRankItemCommand}"
+            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}" Padding="8,6">
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource WidgetRankRowTemplate}" Margin="0,0,0,-10" />
+    </Button>
+  </DataTemplate>
+
+  <!-- ============================== ACCESOS RÁPIDOS · Crear ============================== -->
+  <DataTemplate x:Key="Widget_QuickCreate" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*">
+        <mi:MaterialIcon Grid.Column="0" Kind="PlusBoxOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_QuickCreate, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+      </Grid>
+      <controls:SnappedUniformGrid Grid.Row="1" Columns="2" ColumnSpacing="10" RowSpacing="10" Margin="0,16,0,0">
+        <Button Classes="card widget-action" Command="{Binding NewNoteCommand}" AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_NewNote}">
+          <StackPanel Spacing="10">
+            <Border Classes="widget-icon-box"><mi:MaterialIcon Kind="NotePlusOutline" Width="16" Height="16" /></Border>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_NewNote, Converter={StaticResource UpperCaseConverter}}" Classes="widget-action-title" />
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_NewNoteHint}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="card widget-action" Command="{Binding OpenDailyNoteCommand}" IsVisible="{Binding CanOpenDailyNote}"
+                AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_DailyNote}">
+          <StackPanel Spacing="10">
+            <Border Classes="widget-icon-box"><mi:MaterialIcon Kind="CalendarToday" Width="16" Height="16" /></Border>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_DailyNote, Converter={StaticResource UpperCaseConverter}}" Classes="widget-action-title" />
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_DailyNoteHint}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="card widget-action" Command="{Binding OpenQuickCaptureCommand}" IsVisible="{Binding CanQuickCapture}"
+                AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_QuickCapture}">
+          <StackPanel Spacing="10">
+            <Border Classes="widget-icon-box"><mi:MaterialIcon Kind="LightningBoltOutline" Width="16" Height="16" /></Border>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_QuickCapture, Converter={StaticResource UpperCaseConverter}}" Classes="widget-action-title" />
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_QuickCaptureHint}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button Classes="card widget-action" Command="{Binding NewHabitCommand}" IsVisible="{Binding CanCreateHabit}"
+                AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_NewHabit}">
+          <StackPanel Spacing="10">
+            <Border Classes="widget-icon-box"><mi:MaterialIcon Kind="CheckboxMarkedCirclePlusOutline" Width="16" Height="16" /></Border>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_NewHabit, Converter={StaticResource UpperCaseConverter}}" Classes="widget-action-title" />
+              <TextBlock Text="{loc:Tr Dashboard_QuickCreate_NewHabitHint}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+      </controls:SnappedUniformGrid>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== ACCESOS RÁPIDOS · Módulos ============================== -->
+  <DataTemplate x:Key="Widget_Modules" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*">
+        <mi:MaterialIcon Grid.Column="0" Kind="Apps" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Modules, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+      </Grid>
+      <!-- Rejilla de líneas de 1 px (sistema de diseño §3.2): el fondo asoma entre fichas sólidas. -->
+      <Border Grid.Row="1" Classes="widget-grid-frame" Margin="0,16,0,0" VerticalAlignment="Top">
+        <ItemsControl ItemsSource="{Binding ModuleTiles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <controls:SnappedUniformGrid Columns="3" ColumnSpacing="1" RowSpacing="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DashboardModuleTileViewModel">
+              <Button Classes="widget-tile" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Detail}">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15" HorizontalAlignment="Left" Classes="widget-tile-icon" />
+                    <mi:MaterialIcon Grid.Column="1" Kind="ArrowTopRight" Width="12" Height="12" Classes="widget-tile-arrow" />
+                  </Grid>
+                  <TextBlock Text="{Binding Value}" Classes="widget-stat" FontSize="20" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="widget-tile-title" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== HOY · Semana ============================== -->
+  <DataTemplate x:Key="Widget_Week" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="CalendarWeekOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Week, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding WeekSummaryLabel}" Classes="faint" />
+      </Grid>
+      <Button Grid.Row="1" Classes="card" Padding="18,16" Margin="0,16,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+              Command="{Binding NavigateToCalendarCommand}" AutomationProperties.Name="{loc:Tr DashboardSection_Week}">
+        <ItemsControl ItemsSource="{Binding WeekBars}" ItemsPanel="{StaticResource WidgetBarsPanel}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DashboardDayBarViewModel">
+              <Grid RowDefinitions="Auto,Auto,Auto,Auto" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+                <TextBlock Grid.Row="0" Text="{Binding Count}" Classes="widget-value" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <Panel Grid.Row="1" Height="52">
+                  <Border Classes="day-bar" Classes.today="{Binding IsToday}" Height="{Binding BarHeight}" VerticalAlignment="Bottom" Margin="4,0" />
+                  <Border Classes="day-bar-baseline" VerticalAlignment="Bottom" Margin="4,0" />
+                  <Ellipse Width="5" Height="5" Fill="{DynamicResource DangerBrush}" IsVisible="{Binding HasAlert}"
+                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,2,0" />
+                </Panel>
+                <TextBlock Grid.Row="2" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9"
+                           HorizontalAlignment="Center" Margin="0,8,0,0" />
+                <TextBlock Grid.Row="3" Text="{Binding DayNumber}" Classes="widget-day-number" Classes.today="{Binding IsToday}" HorizontalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Button>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== HOY · Próximamente ============================== -->
+  <DataTemplate x:Key="Widget_Upcoming" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="CalendarArrowRight" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Upcoming, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding NavigateToCalendarCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{loc:Tr Dashboard_Upcoming_Open, Converter={StaticResource UpperCaseConverter}}" />
+            <mi:MaterialIcon Kind="ArrowRightThin" Width="15" Height="15" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,14" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding UpcomingItems}" IsVisible="{Binding HasUpcomingItems}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardUpcomingItemViewModel">
+                <Button Classes="dropdown-item" Padding="8,7" AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToCalendarCommand}">
+                  <Grid ColumnDefinitions="56,Auto,*">
+                    <TextBlock Grid.Column="0" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="widget-value" FontSize="10.5" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Width="2" Margin="0,0,10,0" VerticalAlignment="Stretch"
+                            Background="{Binding LayerColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
+                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <mi:MaterialIcon Kind="{Binding IconKind}" Width="11" Height="11" Foreground="{DynamicResource Ink40}" />
+                        <TextBlock Text="{Binding SourceLabel}" Classes="faint" />
+                        <TextBlock Text="{Binding TimeLabel}" Classes="faint" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding !HasUpcomingItems}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="CalendarBlankOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Upcoming_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== ALMACÉN · Etiquetas ============================== -->
+  <DataTemplate x:Key="Widget_VaultTags" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="TagMultipleOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_VaultTags, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenTagManagerCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{loc:Tr Dashboard_VaultTags_Manage, Converter={StaticResource UpperCaseConverter}}" />
+            <mi:MaterialIcon Kind="ArrowRightThin" Width="15" Height="15" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Grid.Row="0" Text="{Binding TagsSummaryLabel}" Classes="faint" Margin="0,0,0,12" IsVisible="{Binding HasTopTags}" />
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding TopTags}" IsVisible="{Binding HasTopTags}"
+                        ItemTemplate="{StaticResource WidgetRankRowTemplate}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top" />
+          <StackPanel Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsDiskWidgetsLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Widget_Loading}" Classes="muted" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.RowSpan="2" Classes="widget-empty">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasTopTags" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <mi:MaterialIcon Kind="TagOffOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_VaultTags_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== ALMACÉN · Composición ============================== -->
+  <DataTemplate x:Key="Widget_VaultComposition" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="ChartDonut" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_VaultComposition, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding VaultSizeLabel}" Classes="faint" ToolTip.Tip="{loc:Tr Dashboard_Vault_SizeHint}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding FileComposition}" IsVisible="{Binding HasFileComposition}"
+                        ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardRankItemViewModel">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,10">
+                  <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Detail}" Classes="faint" Margin="10,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding Value}" Classes="widget-value" MinWidth="36" TextAlignment="Right" Margin="10,0,0,0" VerticalAlignment="Center" />
+                  <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Classes="widget-meter" Minimum="0" Maximum="100"
+                               Value="{Binding Percent}" Margin="0,6,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding IsDiskWidgetsLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Widget_Loading}" Classes="muted" />
+          </StackPanel>
+          <StackPanel Classes="widget-empty">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasFileComposition" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <mi:MaterialIcon Kind="FolderOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_VaultComposition_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== ACTIVIDAD · Avisos ============================== -->
+  <DataTemplate x:Key="Widget_Alerts" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="AlertCircleOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Alerts, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{loc:Tr Dashboard_Alerts_Window, Converter={StaticResource UpperCaseConverter}}" Classes="faint" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+        <Grid RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
+            <TextBlock Grid.Column="0" Text="{Binding UnreadNotificationCount}" Classes="widget-stat" FontSize="30" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding AlertsUnreadLabel}" Classes="muted" FontSize="12" Margin="12,0,0,0"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Grid>
+          <!-- Cuatro cifras en rejilla de líneas de 1 px; el color solo aparece en los iconos de error y aviso. -->
+          <Border Grid.Row="1" Classes="widget-grid-frame">
+            <controls:SnappedUniformGrid Columns="4" ColumnSpacing="1">
+              <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Errors}">
+                <mi:MaterialIcon Kind="AlertOctagonOutline" Width="13" Height="13" Classes="severity-icon error" HorizontalAlignment="Left" />
+                <TextBlock Text="{Binding AlertErrorCount}" Classes="widget-stat" FontSize="16" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Errors, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Warnings}">
+                <mi:MaterialIcon Kind="AlertOutline" Width="13" Height="13" Classes="severity-icon warning" HorizontalAlignment="Left" />
+                <TextBlock Text="{Binding AlertWarningCount}" Classes="widget-stat" FontSize="16" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Warnings, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Successes}">
+                <mi:MaterialIcon Kind="CheckCircleOutline" Width="13" Height="13" Classes="severity-icon success" HorizontalAlignment="Left" />
+                <TextBlock Text="{Binding AlertSuccessCount}" Classes="widget-stat" FontSize="16" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Successes, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Infos}">
+                <mi:MaterialIcon Kind="InformationOutline" Width="13" Height="13" Classes="severity-icon" HorizontalAlignment="Left" />
+                <TextBlock Text="{Binding AlertInfoCount}" Classes="widget-stat" FontSize="16" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Infos, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </controls:SnappedUniformGrid>
+          </Border>
+          <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="16" Margin="0,14,0,0">
+            <Button Classes="ghost" Command="{Binding OpenNotificationsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Open, Converter={StaticResource UpperCaseConverter}}" />
+                <mi:MaterialIcon Kind="ArrowRightThin" Width="15" Height="15" />
+              </StackPanel>
+            </Button>
+            <Button Classes="ghost" Command="{Binding MarkAllNotificationsReadCommand}" IsEnabled="{Binding HasUnreadNotifications}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="CheckAll" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_MarkAllRead, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== ACTIVIDAD · Polar ============================== -->
+  <DataTemplate x:Key="Widget_Polar" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="SyncCircle" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Polar, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding TodayPolarChipLabel}" Classes="faint" IsVisible="{Binding IsPolarLinked}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,14" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding PolarTasks}" IsVisible="{Binding HasPolarTasks}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardPolarTaskViewModel">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+                  <mi:MaterialIcon Grid.Column="0" Kind="CheckboxBlankOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" />
+                  <Border Grid.Column="2" Classes="today-time-chip" Classes.overdue="{Binding IsOverdue}" IsVisible="{Binding HasDueDate}" Margin="10,0,0,0">
+                    <TextBlock Text="{Binding DueLabel}" Classes="faint" Classes.overdue="{Binding IsOverdue}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding ShowPolarEmpty}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="CheckAll" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Polar_EmptyState}" Classes="muted" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding !IsPolarLinked}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="SyncOff" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Polar_NotLinked}" Classes="muted" />
+            <Button Classes="pill" Command="{Binding OpenSettingsCommand}" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="LinkVariant" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Dashboard_Polar_Link, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== SESIONES · Notas centrales ============================== -->
+  <DataTemplate x:Key="Widget_GraphHubs" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="Hub" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_GraphHubs, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding SessionsGraphSummaryLabel}" Classes="faint" IsVisible="{Binding HasGraphNotes}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding GraphHubs}" IsVisible="{Binding HasGraphHubs}"
+                        ItemTemplate="{StaticResource WidgetRankButtonTemplate}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top" />
+          <StackPanel IsVisible="{Binding IsGraphLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Sessions_Loading}" Classes="muted" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowGraphHubsEmpty}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="Hub" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_GraphHubs_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== SESIONES · Notas sin enlaces ============================== -->
+  <DataTemplate x:Key="Widget_GraphOrphans" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="LinkVariantOff" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_GraphOrphans, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding GraphOrphanCount}" Classes="widget-value" ToolTip.Tip="{Binding GraphOrphansHintLabel}" IsVisible="{Binding HasGraphOrphans}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding GraphOrphans}" IsVisible="{Binding HasGraphOrphans}"
+                        ItemTemplate="{StaticResource WidgetRankButtonTemplate}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top" />
+          <StackPanel IsVisible="{Binding IsGraphLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Sessions_Loading}" Classes="muted" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowGraphOrphansEmpty}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="LinkVariant" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_GraphOrphans_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== TABLERO · Tableros ============================== -->
+  <DataTemplate x:Key="Widget_Boards" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="ViewDashboardVariantOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Boards, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding BoardSummaries.Count}" Classes="widget-value" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding BoardSummaries}" IsVisible="{Binding HasBoardSummaries}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardBoardItemViewModel">
+                <Button Classes="dropdown-item" Padding="8,8" AutomationProperties.Name="{Binding Name}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenBoardCommand}" CommandParameter="{Binding}">
+                  <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ProgressLabel}" Classes="widget-value" Margin="10,0,0,0" />
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Classes="widget-meter strong" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Margin="0,7,0,0" />
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                      <TextBlock Text="{Binding CountsLabel}" Classes="faint" />
+                      <TextBlock Text="{Binding OverdueLabel}" Classes="faint overdue" IsVisible="{Binding HasOverdue}" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding !HasBoardSummaries}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="ViewColumnOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Boards_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== TABLERO · Ritmo ============================== -->
+  <DataTemplate x:Key="Widget_Throughput" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="ChartBar" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Throughput, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{loc:Tr Dashboard_Trend_Window, Converter={StaticResource UpperCaseConverter}}" Classes="faint" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,16" Margin="0,16,0,0">
+        <Grid RowDefinitions="Auto,*" VerticalAlignment="Center">
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,14">
+            <TextBlock Grid.Column="0" Text="{Binding CompletedThisWeek}" Classes="widget-stat" FontSize="30" VerticalAlignment="Center" />
+            <mi:MaterialIcon Grid.Column="1" Kind="{Binding ThroughputTrendIcon}" Width="18" Height="18" Foreground="{DynamicResource Ink60}" Margin="8,0,0,0" />
+            <StackPanel Grid.Column="2" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding ThroughputThisWeekLabel}" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Text="{Binding ThroughputLastWeekLabel}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+          </Grid>
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding ThroughputBars}" ItemsPanel="{StaticResource WidgetBarsPanel}"
+                        ItemTemplate="{StaticResource WidgetDayBarTemplate}" IsVisible="{Binding HasThroughput}" />
+          <StackPanel Grid.Row="1" IsVisible="{Binding !HasThroughput}" Classes="widget-empty">
+            <TextBlock Text="{loc:Tr Dashboard_Throughput_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== NOTAS · Nota diaria ============================== -->
+  <DataTemplate x:Key="Widget_DailyNote" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="CalendarToday" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_DailyNote, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding DailyNotesWeekLabel}" Classes="faint" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+        <Grid RowDefinitions="*,Auto">
+          <Button Grid.Row="0" Classes="note-card" Padding="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                  IsVisible="{Binding HasTodayDailyNote}" Command="{Binding OpenTodayDailyNoteCommand}"
+                  AutomationProperties.Name="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}" FontSize="14" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Text="{Binding TodayDailyNote.Preview, FallbackValue={x:Null}}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" />
+              <TextBlock Text="{Binding TodayDailyNote.WordCountLabel, FallbackValue={x:Null}}" Classes="faint" />
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Row="0" Classes="widget-empty">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasTodayDailyNote" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <mi:MaterialIcon Kind="PencilOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_DailyNote_EmptyState}" Classes="muted" />
+            <Button Classes="pill" Command="{Binding OpenDailyNoteCommand}" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Plus" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Dashboard_DailyNote_Write, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Row="0" IsVisible="{Binding IsDiskWidgetsLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Widget_Loading}" Classes="muted" />
+          </StackPanel>
+          <!-- Tira de los siete últimos días: casilla llena si ese día tiene nota diaria. -->
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding DailyNoteDots}" ItemsPanel="{StaticResource WidgetBarsPanel}" Margin="0,14,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardDailyDotViewModel">
+                <StackPanel Spacing="5" HorizontalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+                  <Border Classes="daily-dot" Classes.done="{Binding HasNote}" Classes.today="{Binding IsToday}" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== NOTAS · Ritmo de escritura ============================== -->
+  <DataTemplate x:Key="Widget_Writing" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="Pencil" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Writing, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{loc:Tr Dashboard_Trend_Window, Converter={StaticResource UpperCaseConverter}}" Classes="faint" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,16" Margin="0,16,0,0">
+        <Grid>
+          <Grid RowDefinitions="Auto,*" VerticalAlignment="Center" IsVisible="{Binding !IsDiskWidgetsLoading}">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
+              <TextBlock Grid.Column="0" Text="{Binding NotesEditedThisWeek}" Classes="widget-stat" FontSize="30" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding WritingWeekLabel}" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{Binding WritingWordsLabel}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              </StackPanel>
+            </Grid>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding WritingBars}" ItemsPanel="{StaticResource WidgetBarsPanel}"
+                          ItemTemplate="{StaticResource WidgetDayBarTemplate}" />
+          </Grid>
+          <StackPanel IsVisible="{Binding IsDiskWidgetsLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Widget_Loading}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== HÁBITOS · Rachas ============================== -->
+  <DataTemplate x:Key="Widget_HabitStreaks" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*">
+        <mi:MaterialIcon Grid.Column="0" Kind="Fire" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_HabitStreaks, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding HabitStreaks}" IsVisible="{Binding HasHabitStreaks}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardHabitStreakViewModel">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+                  <mi:MaterialIcon Grid.Column="0" Kind="Fire" Width="15" Height="15" Classes="streak-flame" Classes.lit="{Binding IsDoneToday}" Margin="0,0,10,0" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <mi:MaterialIcon Kind="TrophyOutline" Width="12" Height="12" Foreground="{DynamicResource Ink60}" IsVisible="{Binding IsRecord}"
+                                     ToolTip.Tip="{loc:Tr Dashboard_HabitStreaks_Record}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="10,0,0,0">
+                    <TextBlock Text="{Binding CurrentLabel}" Classes="widget-value" />
+                    <TextBlock Text="{Binding BestLabel}" Classes="faint" />
+                  </StackPanel>
+                  <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="widget-meter strong" Minimum="0" Maximum="100"
+                               Value="{Binding Percent}" Margin="0,6,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding !HasHabitStreaks}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="FireOff" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Habits_EmptyState}" Classes="muted" />
+            <Button Classes="pill" Command="{Binding NewHabitCommand}" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Plus" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Dashboard_Habits_CreateFirstHabit, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== HÁBITOS · Semana ============================== -->
+  <DataTemplate x:Key="Widget_HabitWeek" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="TableLarge" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_HabitWeek, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding HabitWeekPercentLabel}" Classes="faint" IsVisible="{Binding HasHabitWeekRows}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
+        <Grid>
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding HasHabitWeekRows}" VerticalAlignment="Top">
+            <!-- Cabecera de días alineada con la rejilla de casillas de cada fila. -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,140,40" Margin="0,0,0,10">
+              <ItemsControl Grid.Column="1" ItemsSource="{Binding HabitWeekDayLabels}" ItemsPanel="{StaticResource WidgetBarsPanel}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" HorizontalAlignment="Center" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding HabitWeekRows}" ItemsPanel="{StaticResource WidgetFitPanel}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:DashboardHabitWeekRowViewModel">
+                  <Grid ColumnDefinitions="*,140,40" Margin="0,0,0,10">
+                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding Name}" Margin="0,0,8,0" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}" ItemsPanel="{StaticResource WidgetBarsPanel}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:DashboardHabitCellViewModel">
+                          <Border Classes="habit-cell" Classes.done="{Binding IsDone}" Classes.missed="{Binding IsMissed}"
+                                  Classes.na="{Binding !IsApplicable}" Classes.today="{Binding IsToday}"
+                                  HorizontalAlignment="Center" ToolTip.Tip="{Binding Tooltip}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Column="2" Text="{Binding ScoreLabel}" Classes="widget-value" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+          <StackPanel IsVisible="{Binding !HasHabitWeekRows}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="TableLarge" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Habits_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== FIJADOS · Búsquedas guardadas ============================== -->
+  <DataTemplate x:Key="Widget_SavedSearches" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*">
+        <mi:MaterialIcon Grid.Column="0" Kind="Magnify" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_SavedSearches, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding Pinned.SavedSearches.Items, FallbackValue={x:Null}}"
+                        IsVisible="{Binding Pinned.SavedSearches.HasItems, FallbackValue=False}"
+                        ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:SavedSearchItemViewModel">
+                <Button Classes="dropdown-item" Padding="8,7" AutomationProperties.Name="{Binding Name}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.SavedSearches.ApplyCommand, FallbackValue={x:Null}}"
+                        CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <mi:MaterialIcon Grid.Column="0" Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      <TextBlock Text="{Binding Summary}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
+                      <mi:MaterialIcon Classes="spin" Kind="Loading" Width="12" Height="12" IsVisible="{Binding IsCounting}" />
+                      <TextBlock Text="{Binding CountLabel}" Classes="widget-value" IsVisible="{Binding HasCount}" ToolTip.Tip="{Binding CountAccessibleName}" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding !Pinned.SavedSearches.HasItems, FallbackValue=True}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="MagnifyPlusOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_SavedSearches_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== FIJADOS · Vistas guardadas ============================== -->
+  <DataTemplate x:Key="Widget_SavedViews" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="FilterVariant" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_SavedViews, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding SavedViews.Count}" Classes="widget-value" IsVisible="{Binding HasSavedViews}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding SavedViews}" IsVisible="{Binding HasSavedViews}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardSavedViewViewModel">
+                <Button Classes="dropdown-item" Padding="8,7" AutomationProperties.Name="{Binding Name}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ApplySavedViewCommand}" CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <mi:MaterialIcon Grid.Column="0" Kind="FilterVariant" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      <TextBlock Text="{Binding Summary}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    </StackPanel>
+                    <mi:MaterialIcon Grid.Column="2" Kind="ChevronRight" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="8,0,0,0" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding !HasSavedViews}" Classes="widget-empty">
+            <mi:MaterialIcon Kind="FilterVariantPlus" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_SavedViews_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== REDESCUBRIR · Olvidadas ============================== -->
+  <DataTemplate x:Key="Widget_Forgotten" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*">
+        <mi:MaterialIcon Grid.Column="0" Kind="ClockAlertOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Forgotten, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding ForgottenNotes}" IsVisible="{Binding HasForgottenNotes}"
+                        ItemTemplate="{StaticResource WidgetRankButtonTemplate}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top" />
+          <StackPanel IsVisible="{Binding IsDiskWidgetsLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Widget_Loading}" Classes="muted" />
+          </StackPanel>
+          <StackPanel Classes="widget-empty">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasForgottenNotes" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <mi:MaterialIcon Kind="History" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Forgotten_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- ============================== REDESCUBRIR · Borradores ============================== -->
+  <DataTemplate x:Key="Widget_Drafts" x:DataType="vm:DashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Classes="widget-header" ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="FileDocumentEditOutline" Classes="widget-header-icon" />
+        <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Drafts, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+        <TextBlock Grid.Column="2" Text="{Binding DraftCountLabel}" Classes="faint" IsVisible="{Binding HasDraftNotes}" />
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="18,12" Margin="0,16,0,0">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding DraftNotes}" IsVisible="{Binding HasDraftNotes}"
+                        ItemTemplate="{StaticResource WidgetRankButtonTemplate}" ItemsPanel="{StaticResource WidgetFitPanel}" VerticalAlignment="Top" />
+          <StackPanel IsVisible="{Binding IsDiskWidgetsLoading}" Classes="widget-empty">
+            <mi:MaterialIcon Classes="spin" Kind="Loading" Width="20" Height="20" />
+            <TextBlock Text="{loc:Tr Dashboard_Widget_Loading}" Classes="muted" />
+          </StackPanel>
+          <StackPanel Classes="widget-empty">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasDraftNotes" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <mi:MaterialIcon Kind="FileDocumentCheckOutline" Width="22" Height="22" />
+            <TextBlock Text="{loc:Tr Dashboard_Drafts_EmptyState}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+</ResourceDictionary>

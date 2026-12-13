@@ -43,7 +43,13 @@ public sealed partial class DashboardViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowOnThisDayEmpty))]
     [NotifyPropertyChangedFor(nameof(ShowRandomNoteEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsDiskWidgetsLoading))]
     private bool _isRediscoverLoading = true;
+
+    /// <summary>El primer recorrido de disco del resumen del vault aún no ha terminado: los widgets que
+    /// dependen de él (etiquetas, composición, nota diaria, escritura, olvidadas, borradores) enseñan
+    /// «cargando» en vez de un estado vacío. Es el mismo instante en que termina «Redescubrir».</summary>
+    public bool IsDiskWidgetsLoading => IsRediscoverLoading;
 
     public bool HasOnThisDay => OnThisDayNotes.Count > 0;
     public bool HasRandomNote => RandomNote is not null;
@@ -149,12 +155,14 @@ public sealed partial class DashboardViewModel
     /// <summary>Lee, fuera del hilo de la interfaz, las notas entre las que se elige. Las sesiones
     /// bloqueadas no aportan nada: <see cref="VaultService"/> no puede leerlas. Si el bloque está oculto o
     /// su módulo desactivado no se lee nada.</summary>
-    private List<NoteFile>? ReadRediscoverPool()
+    /// <param name="allNotes">Todas las notas del vault si otro widget ya las ha leído en este recorrido:
+    /// con sesiones incluidas son justo las mismas y no se vuelven a pedir.</param>
+    private List<NoteFile>? ReadRediscoverPool(List<NoteFile>? allNotes = null)
     {
-        if (!IsRediscoverShown()) return null;
         try
         {
             var includeSessions = _vaultSettingsService?.Settings.RediscoverIncludeSessions ?? true;
+            if (includeSessions && allNotes is not null) return allNotes;
             return includeSessions
                 ? _vaultService.GetAllNotesAcrossVault()
                 : _vaultService.GetAllNotesRecursive(_vaultService.VaultPath);
@@ -166,9 +174,7 @@ public sealed partial class DashboardViewModel
         }
     }
 
-    private bool IsRediscoverShown() =>
-        _vaultService.IsVaultConfigured && IsSectionAvailable("Rediscover") &&
-        !(_vaultSettingsService?.Settings.DashboardHiddenSections.Contains("Rediscover") ?? false);
+    private bool IsRediscoverShown() => _vaultService.IsVaultConfigured && IsKeyShown("Rediscover");
 
     private void ApplyRediscoverPool(List<NoteFile>? pool)
     {

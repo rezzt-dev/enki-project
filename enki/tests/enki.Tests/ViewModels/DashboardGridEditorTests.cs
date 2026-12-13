@@ -353,7 +353,7 @@ public class DashboardGridEditorTests : IDisposable
         Assert.Equal(DashboardLayoutEngine.Classic, vm.DashboardLayoutStyle);
         Assert.Equal(DashboardLayoutEngine.Classic, vaultSettings.Settings.DashboardLayoutStyle);
         Assert.False(vm.IsCustomLayout);
-        Assert.All(vm.DashboardSections, s => Assert.True(s.IsVisible));
+        Assert.All(vm.DashboardSections, s => Assert.Equal(!DashboardLayoutEngine.IsOptional(s.Key), s.IsVisible));
 
         // La tarjeta marcada en Organización tiene que seguir a la organización real.
         Assert.Equal(

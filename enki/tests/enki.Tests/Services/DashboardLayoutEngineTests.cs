@@ -138,4 +138,49 @@ public class DashboardLayoutEngineTests
         Assert.Equal(0, slots["Habits"].Column);
         Assert.Equal(DashboardLayoutEngine.ColumnCount, slots["Habits"].ColumnSpan);
     }
+
+    [Fact]
+    public void ResolveOrder_WithoutSavedOrder_PlacesEveryWidgetRightAfterItsSection()
+    {
+        var order = DashboardLayoutEngine.ResolveOrder(null);
+
+        Assert.Equal(DashboardLayoutEngine.AllSectionKeys.OrderBy(k => k), order.OrderBy(k => k));
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, order.Where(k => !DashboardLayoutEngine.IsOptional(k)));
+        foreach (var key in DashboardLayoutEngine.OptionalSectionOrder)
+        {
+            var family = DashboardLayoutEngine.FamilyOf(key);
+            Assert.True(order.IndexOf(key) > order.IndexOf(family), key);
+        }
+        // Cada sección tiene exactamente dos widgets complementarios.
+        Assert.All(DashboardLayoutEngine.DefaultSectionOrder, section =>
+            Assert.Equal(2, DashboardLayoutEngine.OptionalSectionOrder.Count(k => DashboardLayoutEngine.FamilyOf(k) == section)));
+    }
+
+    [Fact]
+    public void ResolveOrder_KeepsSavedOrder_DropsUnknownKeys_AndAppendsMissingOnes()
+    {
+        var saved = new List<string> { "Habits", "Week", "Today", "Desconocida", "Today" };
+
+        var order = DashboardLayoutEngine.ResolveOrder(saved);
+
+        // Lo guardado conserva su orden relativo; los widgets que faltan se intercalan junto a su sección.
+        Assert.Equal(["Habits", "Week", "Today"], order.Where(saved.Contains));
+        Assert.Equal("Habits", order[0]);
+        Assert.True(order.IndexOf("HabitStreaks") < order.IndexOf("Week"));
+        Assert.DoesNotContain("Desconocida", order);
+        Assert.Equal(order.Count, order.Distinct().Count());
+        Assert.Equal(DashboardLayoutEngine.AllSectionKeys.Count, order.Count);
+    }
+
+    [Fact]
+    public void IsShown_CoreSectionsByDefault_WidgetsOnlyWhenSavedAndNotHidden()
+    {
+        Assert.True(DashboardLayoutEngine.IsShown("Today", null, null));
+        Assert.False(DashboardLayoutEngine.IsShown("Today", null, ["Today"]));
+
+        Assert.False(DashboardLayoutEngine.IsShown("Week", null, null));
+        Assert.False(DashboardLayoutEngine.IsShown("Week", ["Today"], null));
+        Assert.True(DashboardLayoutEngine.IsShown("Week", ["Today", "Week"], null));
+        Assert.False(DashboardLayoutEngine.IsShown("Week", ["Today", "Week"], ["Week"]));
+    }
 }
