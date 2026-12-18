@@ -135,6 +135,46 @@ public sealed class AssistantViewUiTests : IDisposable
     }
 
     [Fact]
+    public void Agents_AppearInShelfAndGallery_AndPickingOneShowsItsStarters()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var (view, vm, window, _) = Create(FakeCli(loggedIn: true), (chats, _) =>
+        {
+            chats.Agents.Save(new AiAgent
+            {
+                Name = "Actas de reunión", Description = "Convierte apuntes en actas claras.", Icon = "ClipboardTextOutline",
+                Instructions = "Eres el secretario de la reunión.", Starters = ["Redacta el acta de la reunión adjunta", "Extrae las acciones"]
+            });
+            chats.Agents.Save(new AiAgent { Name = "Planificador semanal", Icon = "CalendarCheckOutline", Instructions = "Planifica." });
+        });
+        try
+        {
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            var text = RenderedText(view);
+            Assert.Contains("Actas de reunión", text, StringComparison.Ordinal);
+            Assert.Contains("Planificador semanal", text, StringComparison.Ordinal);
+            Assert.Contains(vm.WelcomeGreeting.ToUpper(LocalizationService.Instance.CurrentCulture), text, StringComparison.Ordinal);
+            SavePreview(view, "assistant-agents-welcome");
+
+            vm.PickAgentCommand.Execute(vm.AgentItems.First(a => a.Name == "Actas de reunión"));
+            Pump(() =>
+            {
+                window.GetLayoutManager()!.ExecuteLayoutPass();
+                return RenderedText(view).Contains("Extrae las acciones", StringComparison.Ordinal);
+            });
+            text = RenderedText(view);
+            Assert.Contains("Redacta el acta de la reunión adjunta", text, StringComparison.Ordinal);
+            Assert.Contains("Convierte apuntes en actas claras.", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Planificador semanal", RenderedText(Find<AssistantWelcomeView>(view, "Welcome")), StringComparison.Ordinal);
+            SavePreview(view, "assistant-agent-selected");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [Fact]
     public void SelectedChatText_UsesContrastingColors_AndUpdatesWithTheme()
     {
         if (OperatingSystem.IsWindows()) return;

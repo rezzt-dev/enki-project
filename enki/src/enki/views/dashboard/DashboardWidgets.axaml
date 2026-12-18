@@ -122,8 +122,9 @@
         <mi:MaterialIcon Grid.Column="0" Kind="Apps" Classes="widget-header-icon" />
         <TextBlock Grid.Column="1" Text="{loc:Tr DashboardSection_Modules, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
       </Grid>
-      <!-- Rejilla de líneas de 1 px (sistema de diseño §3.2): el fondo asoma entre fichas sólidas. -->
-      <Border Grid.Row="1" Classes="widget-grid-frame" Margin="0,16,0,0" VerticalAlignment="Top">
+      <!-- Rejilla de líneas de 1 px (sistema de diseño §3.2): el fondo asoma entre fichas sólidas. Se estira
+           al alto de la celda para acabar a la misma altura que la tarjeta de su vecina de fila. -->
+      <Border Grid.Row="1" Classes="widget-grid-frame" Margin="0,16,0,0">
         <ItemsControl ItemsSource="{Binding ModuleTiles}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>

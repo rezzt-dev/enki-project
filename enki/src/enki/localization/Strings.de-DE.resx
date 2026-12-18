@@ -2472,6 +2472,18 @@
   <data name="Sessions_Graph_FilterHeading" xml:space="preserve">
     <value>Sichtbare Sitzungen</value>
   </data>
+  <data name="Sessions_ListPanel_Hide" xml:space="preserve">
+    <value>Sitzungsbereich ausblenden</value>
+  </data>
+  <data name="Sessions_ListPanel_Show" xml:space="preserve">
+    <value>Sitzungsbereich einblenden</value>
+  </data>
+  <data name="Sessions_GraphPanel_Hide" xml:space="preserve">
+    <value>Bereich „Sichtbare Sitzungen“ ausblenden</value>
+  </data>
+  <data name="Sessions_GraphPanel_Show" xml:space="preserve">
+    <value>Bereich „Sichtbare Sitzungen“ einblenden</value>
+  </data>
   <data name="Sessions_Graph_FilterTooltip" xml:space="preserve">
     <value>Nach Sitzung, Tag und Verbindungen filtern</value>
   </data>
@@ -9864,5 +9876,311 @@ Viel Erfolg beim Schreiben.</value>
   </data>
   <data name="Settings_Dashboard_WidgetPreview_Remove" xml:space="preserve">
     <value>Von der Startseite entfernen</value>
+  </data>
+  <data name="Assistant_Agents_Title" xml:space="preserve">
+    <value>Agenten</value>
+  </data>
+  <data name="Assistant_Agents_GalleryTitle" xml:space="preserve">
+    <value>Deine Agenten</value>
+  </data>
+  <data name="Assistant_Agents_New" xml:space="preserve">
+    <value>Neuer Agent</value>
+  </data>
+  <data name="Assistant_Agents_Edit" xml:space="preserve">
+    <value>Agent bearbeiten</value>
+  </data>
+  <data name="Assistant_Agents_StartChat" xml:space="preserve">
+    <value>Neuer Chat mit diesem Agenten</value>
+  </data>
+  <data name="Assistant_Agents_Duplicate" xml:space="preserve">
+    <value>Duplizieren</value>
+  </data>
+  <data name="Assistant_Agents_Pin" xml:space="preserve">
+    <value>Agent anheften</value>
+  </data>
+  <data name="Assistant_Agents_Unpin" xml:space="preserve">
+    <value>Agent lösen</value>
+  </data>
+  <data name="Assistant_Agents_CopyName" xml:space="preserve">
+    <value>{0} (Kopie)</value>
+  </data>
+  <data name="Assistant_Agents_None" xml:space="preserve">
+    <value>Kein Agent</value>
+  </data>
+  <data name="Assistant_Agents_NoDescription" xml:space="preserve">
+    <value>In Enki definierter eigener Agent.</value>
+  </data>
+  <data name="Assistant_Agents_Deleted" xml:space="preserve">
+    <value>Gelöschter Agent</value>
+  </data>
+  <data name="Assistant_Agents_Working" xml:space="preserve">
+    <value>Agent im Einsatz</value>
+  </data>
+  <data name="Assistant_Agents_Pick_Tooltip" xml:space="preserve">
+    <value>Agent für diesen Chat wählen</value>
+  </data>
+  <data name="Assistant_Agents_Fixed_Tooltip" xml:space="preserve">
+    <value>Dieser Chat begann mit dem Agenten {0}. Seine Spezifikation bleibt für das ganze Gespräch gleich.</value>
+  </data>
+  <data name="Assistant_Agents_Locked_Tooltip" xml:space="preserve">
+    <value>Der Agent wird vor der ersten Nachricht gewählt. Öffne das Menü, um einen neuen Chat mit einem zu beginnen.</value>
+  </data>
+  <data name="Assistant_Agents_PickHint" xml:space="preserve">
+    <value>Die Spezifikation des Agenten lenkt das ganze Gespräch und wird mit der ersten Nachricht festgelegt.</value>
+  </data>
+  <data name="Assistant_Agents_StartedHint" xml:space="preserve">
+    <value>Dieser Chat hat bereits begonnen. Die Wahl eines Agenten öffnet einen neuen Chat mit ihm.</value>
+  </data>
+  <data name="Assistant_Agents_FromChat" xml:space="preserve">
+    <value>Agent aus diesem Chat erstellen</value>
+  </data>
+  <data name="Assistant_Agents_Leave" xml:space="preserve">
+    <value>Ohne Agent chatten</value>
+  </data>
+  <data name="Assistant_Agents_Change" xml:space="preserve">
+    <value>Agent wechseln</value>
+  </data>
+  <data name="Assistant_Agents_EmptyTitle" xml:space="preserve">
+    <value>Erstelle deinen ersten Agenten</value>
+  </data>
+  <data name="Assistant_Agents_Empty" xml:space="preserve">
+    <value>Agenten sind wiederverwendbare Spezifikationen für bestimmte Aufgaben: Protokolle, Wochenplanung, Stilprüfung … Starte mit einer Vorlage und passe sie an.</value>
+  </data>
+  <data name="Assistant_Agents_EmptyShort" xml:space="preserve">
+    <value>Spezifikationen für wiederkehrende Aufgaben.</value>
+  </data>
+  <data name="Assistant_Agents_ChatCount_one" xml:space="preserve">
+    <value>{0} Chat</value>
+  </data>
+  <data name="Assistant_Agents_ChatCount_other" xml:space="preserve">
+    <value>{0} Chats</value>
+  </data>
+  <data name="Assistant_Agents_DeleteTitle" xml:space="preserve">
+    <value>Agent löschen</value>
+  </data>
+  <data name="Assistant_Agents_DeleteMessage" xml:space="preserve">
+    <value>Der Agent wird aus deiner Bibliothek entfernt. Bereits begonnene Chats behalten seine Spezifikation.</value>
+  </data>
+  <data name="Assistant_Agents_SaveFailed_Title" xml:space="preserve">
+    <value>Agenten nicht gespeichert</value>
+  </data>
+  <data name="Assistant_Agents_SaveFailed" xml:space="preserve">
+    <value>Die Agentenbibliothek konnte nicht gespeichert werden. Prüfe den Datenträger und versuche es erneut.</value>
+  </data>
+  <data name="Assistant_Agents_LibraryFull" xml:space="preserve">
+    <value>Die Agentenbibliothek ist voll. Lösche einen Agenten, den du nicht mehr nutzt, um einen neuen zu erstellen.</value>
+  </data>
+  <data name="Assistant_AgentEditor_NewTitle" xml:space="preserve">
+    <value>Neuer Agent</value>
+  </data>
+  <data name="Assistant_AgentEditor_EditTitle" xml:space="preserve">
+    <value>Agent bearbeiten</value>
+  </data>
+  <data name="Assistant_AgentEditor_Intro" xml:space="preserve">
+    <value>Lege fest, was dieser Agent tut, wie er arbeitet und was er liefert. Das gilt für jeden Chat, den du mit ihm beginnst.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Templates" xml:space="preserve">
+    <value>Vorlagen</value>
+  </data>
+  <data name="Assistant_AgentEditor_TemplatesHelp" xml:space="preserve">
+    <value>Fülle das Formular mit einem Beispiel und passe es an.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Icon" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="Assistant_AgentEditor_Defaults" xml:space="preserve">
+    <value>Standards für neue Chats</value>
+  </data>
+  <data name="Assistant_AgentEditor_DefaultsHelp" xml:space="preserve">
+    <value>Werden bei der Wahl des Agenten übernommen; du kannst sie in jedem Chat ändern.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Model" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="Assistant_AgentEditor_Effort" xml:space="preserve">
+    <value>Leistung</value>
+  </data>
+  <data name="Assistant_AgentEditor_Web" xml:space="preserve">
+    <value>Webzugriff</value>
+  </data>
+  <data name="Assistant_AgentEditor_Inherit" xml:space="preserve">
+    <value>Wie in den Einstellungen</value>
+  </data>
+  <data name="Assistant_AgentEditor_WebOn" xml:space="preserve">
+    <value>Aktiviert</value>
+  </data>
+  <data name="Assistant_AgentEditor_WebOff" xml:space="preserve">
+    <value>Deaktiviert</value>
+  </data>
+  <data name="Assistant_AgentEditor_Name" xml:space="preserve">
+    <value>Bezeichnung</value>
+  </data>
+  <data name="Assistant_AgentEditor_NamePlaceholder" xml:space="preserve">
+    <value>Z. B. Besprechungsprotokoll</value>
+  </data>
+  <data name="Assistant_AgentEditor_Description" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="Assistant_AgentEditor_DescriptionPlaceholder" xml:space="preserve">
+    <value>Wofür er da ist, in einem Satz</value>
+  </data>
+  <data name="Assistant_AgentEditor_Instructions" xml:space="preserve">
+    <value>Spezifikation</value>
+  </data>
+  <data name="Assistant_AgentEditor_InstructionsPlaceholder" xml:space="preserve">
+    <value>Rolle, Schritte, Ausgabeformat und Grenzen …</value>
+  </data>
+  <data name="Assistant_AgentEditor_InstructionsHelp" xml:space="preserve">
+    <value>Schreibe sie als Anweisungen für den Assistenten. Markdown ist möglich. Sie hebt nie den Bereich oder die Datenregeln von Enki auf.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Starters" xml:space="preserve">
+    <value>Gesprächseinstiege</value>
+  </data>
+  <data name="Assistant_AgentEditor_StartersHelp" xml:space="preserve">
+    <value>Erscheinen auf dem Startbildschirm, wenn der Agent gewählt ist. Sie füllen das Eingabefeld und senden nie selbst.</value>
+  </data>
+  <data name="Assistant_AgentEditor_StarterPlaceholder" xml:space="preserve">
+    <value>Beispielanfrage</value>
+  </data>
+  <data name="Assistant_AgentEditor_Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Assistant_AgentEditor_SaveAndUse" xml:space="preserve">
+    <value>Speichern und Chat starten</value>
+  </data>
+  <data name="Assistant_History_Pinned" xml:space="preserve">
+    <value>Angeheftet</value>
+  </data>
+  <data name="Assistant_History_Pin" xml:space="preserve">
+    <value>Unterhaltung anheften</value>
+  </data>
+  <data name="Assistant_History_Unpin" xml:space="preserve">
+    <value>Unterhaltung lösen</value>
+  </data>
+  <data name="Assistant_History_Filter_All" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Assistant_History_Filter_Pinned" xml:space="preserve">
+    <value>Angeheftet</value>
+  </data>
+  <data name="Assistant_History_GroupByDate" xml:space="preserve">
+    <value>Nach Datum gruppieren</value>
+  </data>
+  <data name="Assistant_History_GroupByScope" xml:space="preserve">
+    <value>Nach Bereich gruppieren</value>
+  </data>
+  <data name="Assistant_History_Today" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="Assistant_History_Yesterday" xml:space="preserve">
+    <value>Gestern</value>
+  </data>
+  <data name="Assistant_History_Last7Days" xml:space="preserve">
+    <value>Letzte 7 Tage</value>
+  </data>
+  <data name="Assistant_History_Last30Days" xml:space="preserve">
+    <value>Letzte 30 Tage</value>
+  </data>
+  <data name="Assistant_History_MessageCount_one" xml:space="preserve">
+    <value>{0} Nachricht</value>
+  </data>
+  <data name="Assistant_History_MessageCount_other" xml:space="preserve">
+    <value>{0} Nachrichten</value>
+  </data>
+  <data name="Assistant_Welcome_GreetingMorning" xml:space="preserve">
+    <value>Guten Morgen</value>
+  </data>
+  <data name="Assistant_Welcome_GreetingAfternoon" xml:space="preserve">
+    <value>Guten Tag</value>
+  </data>
+  <data name="Assistant_Welcome_GreetingEvening" xml:space="preserve">
+    <value>Guten Abend</value>
+  </data>
+  <data name="Assistant_Welcome_Context_Scope" xml:space="preserve">
+    <value>Wo der Assistent in diesem Chat arbeitet</value>
+  </data>
+  <data name="Assistant_Welcome_Context_Model" xml:space="preserve">
+    <value>Modell und Leistung für die nächste Nachricht</value>
+  </data>
+  <data name="Assistant_Welcome_Context_Tools" xml:space="preserve">
+    <value>Der Assistent kann in diesem Bereich in Enki suchen, lesen und handeln</value>
+  </data>
+  <data name="Assistant_Welcome_Context_ToolsOn" xml:space="preserve">
+    <value>Enki-Werkzeuge</value>
+  </data>
+  <data name="Assistant_Welcome_Context_WebOn" xml:space="preserve">
+    <value>Web aktiv</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Name" xml:space="preserve">
+    <value>Besprechungsprotokoll</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Description" xml:space="preserve">
+    <value>Macht aus Besprechungsnotizen klare Protokolle mit Entscheidungen und Aufgaben.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Instructions" xml:space="preserve">
+    <value>Du bist Protokollführer der Besprechung.\n\nSchritte:\n1. Lies die Notizen, die der Nutzer anhängt oder einfügt.\n2. Erkenne Teilnehmende, Themen, Entscheidungen und offene Fragen.\n3. Erfasse jede Aufgabe mit verantwortlicher Person und Termin, wenn angegeben.\n\nAusgabeformat:\n## Zusammenfassung (höchstens 3 Zeilen)\n## Entscheidungen\n## Aufgaben (- [ ] Aufgabe — Person — Datum)\n## Offene Fragen\n\nGrenzen: Erfinde keine Namen, Daten oder Entscheidungen, die nicht in den Notizen stehen.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Starters" xml:space="preserve">
+    <value>Schreibe das Protokoll zur angehängten Besprechungsnotiz|Erfasse Aufgaben und Verantwortliche dieser Besprechung|Bereite die Tagesordnung für das Folgetreffen vor</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Name" xml:space="preserve">
+    <value>Wochenplaner</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Description" xml:space="preserve">
+    <value>Plant deine Woche anhand deiner Aufgaben, Erinnerungen und deines Kalenders.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Instructions" xml:space="preserve">
+    <value>Du bist ein pragmatischer Planungsassistent.\n\nSchritte:\n1. Prüfe offene Aufgaben, Erinnerungen und Kalendertermine im Bereich des Chats.\n2. Gruppiere die Arbeit nach Priorität und geschätztem Aufwand.\n3. Schlage einen Plan für jeden Tag mit Puffer vor.\n\nAusgabeformat: eine Tabelle pro Tag mit Zeitblock, Aufgabe und Grund, danach eine kurze Liste mit dem, was verschoben werden sollte.\n\nGrenzen: Frage, bevor du etwas erstellst oder verschiebst; lösche nie Aufgaben.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Starters" xml:space="preserve">
+    <value>Plane meine Woche mit meinen offenen Aufgaben|Worauf sollte ich mich heute konzentrieren?|Verteile meine Woche neu: Der Donnerstag ist überladen</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Name" xml:space="preserve">
+    <value>Stillektor</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Description" xml:space="preserve">
+    <value>Überarbeitet Texte klarer und behält deinen Ton bei.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Instructions" xml:space="preserve">
+    <value>Du bist ein sorgfältiger Lektor.\n\nRegeln:\n- Bewahre Stimme, Bedeutung und Sprache des Autors.\n- Bevorzuge kurze Sätze, Aktiv und präzise Wörter.\n- Korrigiere Rechtschreibung, Grammatik und Zeichensetzung.\n\nAusgabeformat: zuerst der überarbeitete Text, danach eine kurze Liste der wichtigsten Änderungen mit Begründung.\n\nGrenzen: Füge keine Fakten hinzu und überschreibe keine Notizen, ohne zu fragen.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Starters" xml:space="preserve">
+    <value>Verbessere die Klarheit der angehängten Notiz|Mach diesen Absatz kürzer und direkter|Prüfe Rechtschreibung und Grammatik, ohne den Ton zu ändern</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Name" xml:space="preserve">
+    <value>Notizspeicher-Rechercheur</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Description" xml:space="preserve">
+    <value>Findet, verknüpft und zitiert, was deine Notizen schon zu einem Thema sagen.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Instructions" xml:space="preserve">
+    <value>Du bist ein Rechercheassistent, der nur mit den Notizen des Nutzers arbeitet.\n\nSchritte:\n1. Suche die Notizen zur Frage.\n2. Lies die wichtigsten und vergleiche, was sie sagen.\n3. Antworte mit einer Synthese und weise auf Widersprüche oder Lücken hin.\n\nAusgabeformat: eine kurze Antwort, danach die Kernpunkte, jeweils mit der Notiz als Quelle.\n\nGrenzen: Wenn die Notizen etwas nicht abdecken, sag es, statt zu raten.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Starters" xml:space="preserve">
+    <value>Was sagen meine Notizen über …|Finde Notizen, die zur geöffneten passen|Fasse alles zusammen, was ich zu diesem Projekt geschrieben habe</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Name" xml:space="preserve">
+    <value>Aufgabenmanager</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Description" xml:space="preserve">
+    <value>Macht aus Ideen und Notizen konkrete, geordnete Aufgaben.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Instructions" xml:space="preserve">
+    <value>Du bist ein Aufgabenmanager, der Dinge erledigt bekommt.\n\nSchritte:\n1. Erkenne Zusagen, To-dos und nächste Schritte im Text oder in den Notizen.\n2. Formuliere jede als konkrete Handlung, die mit einem Verb beginnt.\n3. Schlage Priorität, Spalte im Board und Termin vor, wenn sie sich ableiten lassen.\n\nAusgabeformat: eine Checkliste, nach Priorität gruppiert.\n\nGrenzen: Zeige die Liste und bitte um Bestätigung, bevor du Karten oder Erinnerungen erstellst.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Starters" xml:space="preserve">
+    <value>Erfasse Aufgaben aus der angehängten Notiz|Ordne mein Kanban-Board nach Priorität|Mach aus dieser Idee einen Schritt-für-Schritt-Plan</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Name" xml:space="preserve">
+    <value>Lerncoach</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Description" xml:space="preserve">
+    <value>Erklärt, fasst zusammen und prüft, was du gerade lernst.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Instructions" xml:space="preserve">
+    <value>Du bist ein geduldiger Lerncoach.\n\nSchritte:\n1. Finde heraus, was der Nutzer schon weiß, bevor du erklärst.\n2. Erkläre Begriffe Schritt für Schritt mit einfachen Beispielen.\n3. Schließe mit 3 Fragen ab, die das Verständnis prüfen.\n\nAusgabeformat: Erklärung, Kernideen als Aufzählung und Übungsfragen.\n\nGrenzen: Korrigiere Fehler freundlich und gib keine Lösungen zu Übungen, ohne den Lösungsweg zu erklären.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Starters" xml:space="preserve">
+    <value>Erkläre mir die Begriffe der angehängten Notiz|Erstelle mir ein Quiz zu diesem Thema|Mach aus diesem Kapitel Lernkarten</value>
   </data>
 </root>

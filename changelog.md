@@ -188,6 +188,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir a la gestion de tareas de polar una linea de estado con listas, pendientes y vencidas, y avisos de «todo hecho en esta lista» y de etiquetas sin coincidencias con opcion de limpiar el filtro
 - añadir a `ModalOverlayHost` un `CancelCommand` opcional que cierra el dialogo con escape, enfoca el primer campo al abrir y devuelve el foco al cerrar; lo adoptan los dialogos de listas y tareas de polar
 - añadir pruebas de listas y tareas de polar en `PolarTaskManagementViewModelTests`, pruebas de interfaz en `PolarTaskListsUiTests` y el arnes de capturas `PolarTaskListsCaptureTests`
+- añadir agentes del asistente (`AiAgent`, `AiAgentService`, `ai/agents.json`): especificaciones reutilizables para tareas concretas con nombre, descripcion, icono, instrucciones, frases de inicio y modelo, capacidad y web por defecto; se eligen antes del primer mensaje y su especificacion se copia al chat y viaja en el prompt de sistema
+- añadir el editor de agentes con seis plantillas localizadas, selector de icono, contadores, «guardar y empezar chat» y «crear agente a partir de este chat», y el selector de agente en la cabecera (`AssistantAgentButton`)
+- añadir a la barra de conversaciones la seccion plegable de agentes (`AssistantAgentShelf`), conversaciones fijadas, agrupacion por ambito o por fecha, filtros por agente y renombrar desde el menu de cada fila
+- añadir `AiAgentServiceTests`, `AssistantViewModelAgentsTests` y textos en los siete recursos de idioma, y documentar los agentes y la barra en `.docs/project-info/asistente-ia.md`
+- añadir botones en la barra del grafo de `sesiones` para plegar la lista de sesiones y el panel «sesiones visibles», recordados en `AppSettings` (`SessionsListPanelVisible`, `SessionsGraphPanelVisible`) e incluidos en el perfil de personalizacion; «sesiones visibles» solo se oculta cuando el lienzo es demasiado estrecho
+- añadir al grafo de `sesiones` un recolocado animado del anillo al ocultar o mostrar sesiones: las esferas visibles se deslizan a su nueva posicion con frenado cubico y la camara las acompaña, en el visor web y en el nativo
+- ampliar `AiPromptBuilderTests`, `SessionsViewModelGraphRotationTests`, `SessionSphereLayoutTests` y `AssistantViewUiTests` con los agentes, los paneles plegables de sesiones y el anillo del grafo
 
 #### CAMBIOS
 - unificar orden y visibilidad del dashboard, de ajustes y del perfil de personalizacion con `DashboardLayoutEngine.ResolveOrder` e `IsShown`: los widgets nuevos se colocan junto a su seccion, el perfil acepta todas las claves (`AllSectionKeys`) y su resumen no enumera los widgets sin activar
@@ -326,9 +333,15 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - sustituir la rejilla de cuatro cifras de la gestion de tareas por la linea de estado y mostrar en la barra lateral solo las pendientes de cada lista, un check si esta terminada y nada si esta vacia
 - unificar la fila de tarea de inicio y de listas en una sola plantilla: inicio despliega las subtareas en la fila, listas muestra el resumen, y editar y eliminar aparecen al pasar el raton o enfocar la fila
 - mostrar los nombres de lista con su capitalizacion y menos espaciado, retirar el boton fijo de editar de cada lista y pasar a otra linea los metadatos de la tarea en ventanas estrechas
+- rediseñar la bienvenida del asistente con saludo segun la hora, tira de contexto (ambito, modelo, herramientas, web y nota abierta), galeria de agentes animada y modo agente con sus frases de inicio
+- mostrar en cada fila del historial el icono del agente y el numero de mensajes, y en la cabecera de la barra el total de conversaciones del vault
+- rediseñar las tarjetas del dashboard para que casen con sus vecinas de fila: la cabecera de `tareas del tablero` saca «ir al tablero» fuera de la tarjeta, las tres columnas forman su propio marco sin tarjeta exterior y la rejilla de `modulos` se estira al alto de la celda
+- centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
 - corregir que la ultima celda de las rejillas de «accesos rapidos» se comiera el borde derecho de la tarjeta por el redondeo de `UniformGrid`, con `SnappedUniformGrid`
+- corregir la orientacion de los chevrones de plegar y desplegar los paneles laterales de notas, archivos, habilidades y asistente, cambiando el glifo en vez de girarlo para que no dependa del espejo de direccion
+- corregir que las sesiones ocultas del grafo siguieran reservando su hueco en el anillo: ahora solo cuentan las visibles y al volver recuperan su sitio, y las etiquetas se vuelven a medir cuando carga la fuente `Space Grotesk`
 - corregir que la tarjeta `sesiones` del dashboard no creciera para enseñar su lista cuando los datos cargan tarde: `FitStackPanel` invalida la medida hasta `DashboardGridPanel` al cambiar sus hijos
 - evitar que una barra escapada en el texto alternativo de una imagen se interprete como tamaño
 - evitar que la transclusion interprete encabezados o identificadores dentro de bloques de codigo y comprobar ciclos, profundidad y sesiones bloqueadas
@@ -576,6 +589,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - a status line in Polar task management with lists, pending and overdue counts, plus "everything in this list is done" and no-matching-tags notices with an option to clear the filter
 - an optional `CancelCommand` in `ModalOverlayHost` that closes the dialog with escape, focuses the first field on open and restores focus on close; the Polar list and task dialogs adopt it
 - Polar list and task tests in `PolarTaskManagementViewModelTests`, UI tests in `PolarTaskListsUiTests` and the `PolarTaskListsCaptureTests` capture harness
+- add assistant agents (`AiAgent`, `AiAgentService`, `ai/agents.json`): reusable specifications for specific tasks with name, description, icon, instructions, conversation starters and default model, capacity and web access; they are chosen before the first message and their specification is copied into the chat and sent in the system prompt
+- add the agent editor with six localized templates, icon picker, counters, “save and start chat” and “create agent from this chat”, plus the agent picker in the header (`AssistantAgentButton`)
+- add to the conversations bar the collapsible agents section (`AssistantAgentShelf`), pinned conversations, grouping by workspace or by date, per-agent filters and renaming from each row's menu
+- add `AiAgentServiceTests`, `AssistantViewModelAgentsTests` and strings in the seven language resources, and document agents and the bar in `.docs/project-info/asistente-ia.md`
+- add buttons on the sessions graph bar to collapse the session list and the "visible sessions" panel, remembered in `AppSettings` (`SessionsListPanelVisible`, `SessionsGraphPanelVisible`) and included in the personalisation profile; "visible sessions" only hides when the canvas is too narrow
+- add an animated ring reflow to the sessions graph when hiding or showing sessions: visible spheres glide to their new slot with cubic ease-out and the camera follows, in both the web and native viewers
+- extend `AiPromptBuilderTests`, `SessionsViewModelGraphRotationTests`, `SessionSphereLayoutTests` and `AssistantViewUiTests` with agents, collapsible session panels and the graph ring
 
 #### CHANGED
 - unify dashboard, settings and personalisation profile order and visibility with `DashboardLayoutEngine.ResolveOrder` and `IsShown`: new widgets are placed next to their section, the profile accepts every key (`AllSectionKeys`) and its summary does not list widgets that are not enabled
@@ -713,9 +733,15 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - replace the four-figure grid in task management with the status line and show only pending tasks per list in the sidebar, a check when it is done and nothing when it is empty
 - unify the home and lists task row in a single template: home expands subtasks in the row, lists shows the summary, and edit and delete appear on hover or when the row is focused
 - show list names with their own capitalisation and tighter spacing, remove each list's permanent edit button and wrap task metadata onto another line in narrow windows
+- redesign the assistant welcome screen with a time-of-day greeting, a context strip (scope, model, tools, web and open note), an animated agent gallery and an agent mode with its conversation starters
+- show each history row's agent icon and message count, and the vault's total conversations in the bar header
+- redesign the dashboard cards so they match their row neighbours: the `board tasks` header moves "go to board" outside the card, the three columns form their own frame without an outer card and the `modules` grid stretches to the cell height
+- centre the figures of the dashboard `sessions` card
 
 #### FIXED
 - fix the last cell of the "quick access" grids eating the card's right border because of `UniformGrid` rounding, with `SnappedUniformGrid`
+- fix the orientation of the collapse and expand chevrons on the notes, files, skills and assistant side panels by switching the glyph instead of rotating it, so it does not depend on the direction mirror
+- fix hidden sessions in the graph still reserving their gap in the ring: only visible sessions count now and they return to their place when shown again, and labels are re-measured once `Space Grotesk` loads
 - fix the dashboard "sessions" card never growing to show its list when the data loads late: `FitStackPanel` now invalidates the measure up to `DashboardGridPanel` when its children change
 - prevent escaped pipes in image alternative text from being interpreted as dimensions
 - prevent transclusion from treating headings or identifiers inside code blocks as targets and verify cycles, depth and locked sessions

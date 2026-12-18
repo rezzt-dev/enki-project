@@ -69,6 +69,24 @@ public sealed class AiChatSession
     /// edite o se borre después.</summary>
     public string? SkillInstructions { get; set; }
 
+    /// <summary>Agente (<see cref="AiAgent.Id"/>) con el que se empezó el chat, si lo hay. Solo identifica el
+    /// origen —para filtrar el historial y volver a abrir el agente—: lo que viaja al modelo es
+    /// <see cref="AgentInstructions"/>, copiado al crear el chat por el mismo motivo que
+    /// <see cref="SkillInstructions"/>.</summary>
+    public string? AgentId { get; set; }
+
+    /// <summary>Nombre visible del agente al empezar el chat; se conserva aunque el agente se renombre o se borre.</summary>
+    public string? AgentName { get; set; }
+
+    /// <summary>Icono del agente al empezar el chat (ver <see cref="AiAgent.IconCatalog"/>).</summary>
+    public string? AgentIcon { get; set; }
+
+    /// <summary>Especificación del agente copiada al crear el chat.</summary>
+    public string? AgentInstructions { get; set; }
+
+    /// <summary>Fijada por el usuario: aparece arriba del historial, antes que el resto.</summary>
+    public bool IsPinned { get; set; }
+
     /// <summary>Identificador (<see cref="Session.Id"/>) de la sesión del vault en la que se abrió el chat, o
     /// <see langword="null"/> para un chat del vault —el caso por defecto—. Fija el ámbito por defecto de
     /// las herramientas del asistente (ver <see cref="Services.AiAccessScope"/>) y no cambia durante la
@@ -169,6 +187,10 @@ public sealed class AiChatDraft
 
     public string? SkillInstructions { get; set; }
 
+    /// <summary>Agente elegido para un chat que aún no se ha empezado; al restaurarlo se vuelve a leer de la
+    /// biblioteca, así que un agente borrado entretanto simplemente desaparece del borrador.</summary>
+    public string? AgentId { get; set; }
+
     /// <summary>Capacidad elegida para un chat que aún no se ha empezado.</summary>
     public string? Effort { get; set; }
 
@@ -177,7 +199,7 @@ public sealed class AiChatDraft
     public string? Context { get; set; }
 
     public bool IsEmpty => string.IsNullOrWhiteSpace(Text) && Attachments.Count == 0 && SkillName is null && Effort is null
-        && string.IsNullOrWhiteSpace(Context);
+        && AgentId is null && string.IsNullOrWhiteSpace(Context);
 }
 
 public sealed class AiDraftAttachment

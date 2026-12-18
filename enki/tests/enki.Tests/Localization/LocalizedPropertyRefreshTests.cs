@@ -33,6 +33,7 @@ public class LocalizedPropertyRefreshTests
     /// exactamente lo que el test existe para impedir: verificar primero que el padre la recrea.</summary>
     private static readonly Dictionary<string, string> RecreatedByParent = new()
     {
+        ["AiAgentItemViewModel"] = "AssistantViewModel.RefreshLocalizedLabels → RebuildSessionList → RebuildAgentList (también AiAgentTemplate, que OpenAgentEditor vuelve a crear cada vez que se abre el editor, y AiAgentIconOption, en el mismo fichero)",
         ["AiAttachmentPickerItemViewModel"] = "AssistantViewModel.CollectPickerItems, cada vez que se abre el selector de adjuntos",
         ["CalendarMonthDayViewModel"] = "CalendarViewModel.Rebuild → RebuildMonth",
         ["CalendarHolidayViewModel"] = "CalendarViewModel.Rebuild → BuildHolidayLookup (también CalendarDayHolidayInfo, en el mismo fichero)",

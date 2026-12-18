@@ -555,6 +555,10 @@ public sealed partial class AssistantViewModel
                 Effort = SelectedEffort,
                 SkillName = DraftSkillName,
                 SkillInstructions = DraftSkillInstructions,
+                AgentId = DraftAgent?.Id,
+                AgentName = DraftAgent?.Name,
+                AgentIcon = DraftAgent?.Icon,
+                AgentInstructions = DraftAgent?.Instructions,
                 SessionId = _draftSessionId,
                 SessionName = _scopeSession?.Name ?? _draftSessionName,
                 FullVaultAccess = _draftFullAccess,
@@ -711,7 +715,8 @@ public sealed partial class AssistantViewModel
         }
 
         var systemPrompt = AiPromptBuilder.BuildSystemPrompt(LocalizationService.Instance.CurrentCulture.EnglishName,
-            session.SkillName, session.SkillInstructions, vaultTools: vaultTools);
+            session.SkillName, session.SkillInstructions, vaultTools: vaultTools,
+            agentName: session.AgentName, agentInstructions: session.AgentInstructions);
         var model = string.IsNullOrWhiteSpace(session.Model) ? null : session.Model;
         ClaudeTurnResult? result = null;
         // Lo que el usuario revirtió desde la última respuesta: el modelo aún lo da por hecho.

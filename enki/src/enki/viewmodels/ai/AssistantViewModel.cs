@@ -124,6 +124,7 @@ public sealed partial class AssistantViewModel : ViewModelBase
         _cli.ProviderChanged += providerChanged;
         Action chatsChanged = () => _dispatch(() => { if (!_isRetired) OnChatsChanged(); });
         Action personaChanged = () => _dispatch(() => { if (!_isRetired) RefreshPersona(); });
+        Action agentsChanged = () => _dispatch(() => { if (!_isRetired) RebuildAgentList(); });
         Action settingsChanged = () => _dispatch(() =>
         {
             if (_isRetired) return;
@@ -132,6 +133,7 @@ public sealed partial class AssistantViewModel : ViewModelBase
         });
         _chats.ChatsChanged += chatsChanged;
         _chats.Persona.PersonaChanged += personaChanged;
+        _chats.Agents.AgentsChanged += agentsChanged;
         _settingsService.SettingsChanged += settingsChanged;
         _releaseSubscriptions = () =>
         {
@@ -140,11 +142,14 @@ public sealed partial class AssistantViewModel : ViewModelBase
             _cli.ProviderChanged -= providerChanged;
             _chats.ChatsChanged -= chatsChanged;
             _chats.Persona.PersonaChanged -= personaChanged;
+            _chats.Agents.AgentsChanged -= agentsChanged;
             _settingsService.SettingsChanged -= settingsChanged;
         };
 
         Messages.CollectionChanged += (_, _) => RefreshConversationState();
         PendingAttachments.CollectionChanged += (_, _) => RefreshComposerState();
+        _isAgentShelfCollapsed = _settingsService.Settings.Ai.AgentShelfCollapsed;
+        _historyGroupByDate = _settingsService.Settings.Ai.HistoryGroupByDate;
         RefreshVaultIdentity();
         RebuildSessionList();
         RefreshScope();
@@ -305,27 +310,26 @@ public sealed partial class AssistantViewModel : ViewModelBase
             || s.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase)
             || (s.SessionId is { } id && ScopeNameFor(id, s.SessionName).Contains(query, StringComparison.CurrentCultureIgnoreCase))
             || (s.SkillName?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
+            || (s.AgentName?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
             || s.Messages.Any(m => m.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase));
 
+        var vaultSessions = _chats.Sessions.Where(BelongsToVault).ToList();
+        RebuildHistoryFilters(vaultSessions);
         Sessions.Clear();
-        foreach (var session in _chats.Sessions.Where(BelongsToVault).Concat(_chats.UnassignedSessions).Where(Matches))
+        foreach (var session in vaultSessions.Where(MatchesHistoryFilter)
+                     .Concat(_historyFilterKey == FilterAll ? _chats.UnassignedSessions : []).Where(Matches))
             Sessions.Add(new AiChatSessionItemViewModel(session) { IsActive = session == _activeSession });
         RefreshSessionActivity();
 
         ChatGroups.Clear();
-        foreach (var group in Sessions.Where(item => !item.IsUnassigned).GroupBy(item => item.Session.SessionId)
-                     .OrderBy(group => group.Key is null ? 0 : 1))
-        {
-            var title = group.Key is null
-                ? LocalizationService.Instance["Assistant_Scope_Vault"]
-                : ScopeNameFor(group.Key, group.First().Session.SessionName);
-            ChatGroups.Add(new AiChatGroupViewModel(title, group.ToList()));
-        }
+        foreach (var group in BuildHistoryGroups(Sessions.Where(item => !item.IsUnassigned).ToList()))
+            ChatGroups.Add(group);
         if (Sessions.Where(item => item.IsUnassigned).ToList() is { Count: > 0 } unassigned)
             ChatGroups.Add(new AiChatGroupViewModel(LocalizationService.Instance["Assistant_History_Unassigned"], unassigned,
-                IsUnassigned: true));
+                IsUnassigned: true, Icon: Material.Icons.MaterialIconKind.LinkVariantOff));
         OnPropertyChanged(nameof(HasAnySessions));
         OnPropertyChanged(nameof(HasNoSearchMatches));
+        RebuildAgentList();
     }
 
     private void OnChatsChanged()
@@ -363,6 +367,9 @@ public sealed partial class AssistantViewModel : ViewModelBase
         Messages.Clear();
         DraftSkillName = null;
         DraftSkillInstructions = null;
+        _restoringDraft = true;
+        DraftAgent = null;
+        _restoringDraft = false;
         _draftChatContext = null;
         _restoringDraft = true;
         DraftText = string.Empty;
@@ -658,6 +665,7 @@ public sealed partial class AssistantViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanPickSkill));
         OnPropertyChanged(nameof(CanChangeWorkspace));
         RefreshPersona();
+        RefreshAgentState();
         RefreshUsage();
     }
 
@@ -668,6 +676,9 @@ public sealed partial class AssistantViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowWelcome));
         OnPropertyChanged(nameof(ShowTranscript));
         OnPropertyChanged(nameof(CanPickSkill));
+        OnPropertyChanged(nameof(CanPickAgent));
+        OnPropertyChanged(nameof(AgentButtonTooltip));
+        OnPropertyChanged(nameof(CanCreateAgentFromChat));
         OnPropertyChanged(nameof(CanChangeWorkspace));
     }
 
@@ -737,6 +748,8 @@ public sealed partial class AssistantViewModel : ViewModelBase
         foreach (var message in Messages) message.RefreshLocalizedLabels();
         OnPropertyChanged(nameof(EffortLabel));
         OnPropertyChanged(nameof(EffortSummary));
+        OnPropertyChanged(nameof(AgentEditorTitle));
+        OnPropertyChanged(nameof(HistoryGroupingTooltip));
         RebuildSessionList();
         if (_lastFailure is { } failure) ShowFailure(failure);
     }

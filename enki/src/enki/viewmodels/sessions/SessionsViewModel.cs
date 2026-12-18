@@ -303,6 +303,8 @@ public sealed partial class SessionsViewModel : ViewModelBase
         // Sin preferencia guardada, el perfil de movimiento sutil decide el estado inicial.
         _isGraphRotationEnabled = settingsService?.Settings.SessionsGraphRotationEnabled
             ?? !(settingsService?.Settings.UseSubtleAnimations ?? MotionService.UseSubtleAnimations);
+        _isSessionsListPanelVisible = settingsService?.Settings.SessionsListPanelVisible ?? true;
+        _isGraphSessionPanelVisible = settingsService?.Settings.SessionsGraphPanelVisible ?? true;
         RestoreGraphViewState();
         _vaultService = vaultService;
         _sessionService = sessionService;
@@ -324,6 +326,8 @@ public sealed partial class SessionsViewModel : ViewModelBase
         OnPropertyChanged(nameof(SessionsCountLabel));
         OnPropertyChanged(nameof(GraphSummaryLabel));
         OnPropertyChanged(nameof(GraphRotationTooltip));
+        OnPropertyChanged(nameof(SessionsListPanelTooltip));
+        OnPropertyChanged(nameof(GraphSessionPanelTooltip));
         var explorationIndex = GraphExplorationIndex;
         _updatingGraphFilters = true;
         try

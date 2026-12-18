@@ -272,6 +272,51 @@ sin tener que repetirle en cada mensaje quién es el usuario o qué se busca.
   el perfil de personalización portable, y vaciar el historial no la borra. El texto se envía al proveedor
   elegido en cada mensaje, y así lo indica Ajustes.
 
+## Agentes: especificaciones para tareas concretas
+
+Un agente (`AiAgent`) es una especificación reutilizable para un tipo de tarea —actas de reunión, planificación
+semanal, revisión de estilo…—: nombre, descripción, icono, instrucciones (rol, pasos, formato de salida y
+límites), hasta cuatro frases de inicio y, opcionalmente, el modelo, la capacidad y el acceso a la web con los
+que nacen sus chats. Complementa a la personalidad: la personalidad dice quién es el usuario y cómo quiere que
+se le hable; el agente dice qué trabajo concreto hay que hacer en ese chat.
+
+- **Persistencia.** `AiAgentService` (expuesto como `AiChatService.Agents`) guarda la biblioteca en
+  `ai/agents.json`, en la misma carpeta privada que el historial y la personalidad, con el mismo contrato:
+  cada cambio se guarda al momento y, si el disco falla, la biblioteca en memoria vuelve a su estado anterior.
+  Tope de 60 agentes (`AiAgentService.MaxAgents`); `Normalize` sanea un archivo editado a mano (icono fuera de
+  `AiAgent.IconCatalog`, capacidad desconocida, frases repetidas o vacías). Vaciar el historial no los borra.
+- **Elegir.** Antes del primer mensaje, desde el selector de la cabecera (`AssistantAgentButton`), la galería de
+  la bienvenida o la sección «agentes» de la barra de conversaciones (`AssistantAgentShelf`). Elegirlo aplica
+  sus valores por defecto al chat que se va a empezar y la bienvenida pasa a enseñar su icono, su descripción y
+  sus frases de inicio, que rellenan el compositor sin enviar. En un chat ya empezado, elegir un agente abre un
+  chat nuevo con él. El agente elegido de un chat sin empezar viaja en su borrador (`AiChatDraft.AgentId`).
+- **Prompt de sistema.** Al crear el chat se copian `AgentId`, `AgentName`, `AgentIcon` y `AgentInstructions`
+  a `AiChatSession`, igual que la skill: el prompt de sistema de una conversación no cambia aunque el agente se
+  edite o se borre después. `AiPromptBuilder.BuildSystemPrompt` añade una sección `## Agent: <nombre>` antes de
+  la de la skill, con la advertencia de que nunca pasa por encima de las reglas de Enki, del ámbito ni de las
+  reglas sobre datos.
+- **Editor.** Modal compartido por la sección y el panel (`AssistantDialogs`): seis plantillas localizadas
+  (`AiAgentTemplate`), selector de icono, contadores de longitud, valores por defecto («como en Ajustes»,
+  activado o desactivado para la web) y «guardar y empezar chat». «Crear agente a partir de este chat» parte
+  del título, la skill, el contexto del chat y su primer mensaje. Fijar, duplicar y borrar están en el menú
+  contextual de cada agente; borrar pide confirmación.
+
+## Barra de conversaciones
+
+- **Fijadas.** `AiChatSession.IsPinned` sube una conversación al grupo «fijadas», arriba del todo, desde el
+  botón de la fila o su menú contextual, que también permite renombrarla sin abrirla antes.
+- **Agrupación.** Por ámbito (vault y cada sesión, como antes) o por fecha (hoy, ayer, últimos 7 días, últimos
+  30 días y, después, por mes), conmutable desde la cabecera y recordado en `AiSettings.HistoryGroupByDate`.
+- **Filtros.** Chips de «todas», «fijadas» (solo si hay alguna) y uno por cada agente con chats en el vault
+  abierto, con su recuento; buscar también encuentra por nombre de agente. Un filtro que se queda vacío vuelve
+  a «todas».
+- **Filas.** El icono es el del agente con el que se empezó el chat; el subtítulo enseña la fecha relativa y el
+  agente, la skill o el número de mensajes. La cabecera enseña el total de conversaciones del vault y la
+  sección de agentes se pliega (`AiSettings.AgentShelfCollapsed`).
+- **Bienvenida.** En la sección, saludo según la hora, una tira de contexto (ámbito, modelo y capacidad,
+  herramientas, web y un acceso para adjuntar la nota abierta) y la galería de agentes con entrada animada
+  (`MotionReveal`), que respeta las animaciones reducidas. El panel lateral conserva la bienvenida compacta.
+
 ## Arquitectura
 
 ```

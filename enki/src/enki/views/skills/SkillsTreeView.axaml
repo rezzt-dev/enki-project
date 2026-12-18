@@ -168,7 +168,7 @@
                     Command="{Binding ToggleTreeSidebarCommand}"
                     ToolTip.Tip="{loc:Tr Skills_Tree_HideSidebar_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Skills_Tree_HideSidebar_Tooltip}">
-              <mi:MaterialIcon Classes="panel-chevron" Kind="ChevronDoubleLeft" Width="17" Height="17" />
+              <mi:MaterialIcon Classes="panel-chevron panel-collapse" Width="17" Height="17" />
             </Button>
           </Grid>
         </Border>
@@ -307,7 +307,7 @@
                   Command="{Binding ToggleTreeSidebarCommand}"
                   ToolTip.Tip="{loc:Tr Skills_Tree_ShowSidebar_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Skills_Tree_ShowSidebar_Tooltip}">
-            <mi:MaterialIcon Classes="panel-chevron" Kind="ChevronDoubleRight" Width="17" Height="17" />
+            <mi:MaterialIcon Classes="panel-chevron panel-expand" Width="17" Height="17" />
           </Button>
         </Border>
 

@@ -128,6 +128,13 @@ public sealed class AiSettings
     /// después con el botón del globo del compositor.</summary>
     public bool WebAccessForNewChats { get; set; }
 
+    /// <summary>La barra de conversaciones agrupa por fecha (hoy, ayer, esta semana…) en vez de por ámbito (vault y
+    /// cada sesión). Las conversaciones fijadas van siempre arriba.</summary>
+    public bool HistoryGroupByDate { get; set; }
+
+    /// <summary>La sección de agentes de la barra de conversaciones está plegada.</summary>
+    public bool AgentShelfCollapsed { get; set; }
+
     /// <summary>Buscador con el que el asistente busca en internet. La clave de Brave Search, si se usa, vive
     /// en el almacén seguro (<see cref="Services.AiApiKeyStore"/>), nunca aquí.</summary>
     public AiWebSearchEngine WebSearchEngine { get; set; }

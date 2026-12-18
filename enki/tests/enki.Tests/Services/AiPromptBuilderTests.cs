@@ -21,6 +21,19 @@ public class AiPromptBuilderTests
     }
 
     [Fact]
+    public void SystemPrompt_WithAgent_AddsItsSpecificationBeforeTheSkill()
+    {
+        var prompt = AiPromptBuilder.BuildSystemPrompt("Spanish", "Redactor", "Frases cortas.",
+            agentName: " Actas ", agentInstructions: "  Eres el secretario de la reunión.  ");
+
+        var agentIndex = prompt.IndexOf("## Agent: Actas", StringComparison.Ordinal);
+        Assert.True(agentIndex > 0);
+        Assert.Contains("Eres el secretario de la reunión.", prompt);
+        Assert.True(agentIndex < prompt.IndexOf("## Skill: Redactor", StringComparison.Ordinal));
+        Assert.DoesNotContain("## Agent", AiPromptBuilder.BuildSystemPrompt("Spanish", null, null, agentName: "Actas", agentInstructions: " "));
+    }
+
+    [Fact]
     public void SystemPrompt_WithoutSkill_HasNoSkillSection()
     {
         Assert.DoesNotContain("## Skill", AiPromptBuilder.BuildSystemPrompt("English", null, null));

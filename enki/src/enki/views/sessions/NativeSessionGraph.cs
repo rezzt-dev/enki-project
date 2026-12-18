@@ -25,12 +25,22 @@ internal sealed class NativeSessionGraph : Control
     private const double Silhouette = 1.12;
     private const double DragThreshold = 4;
     private const double FrameInterval = 1000 / 30.0;
+    /// <summary>El recolocado del anillo se pinta a 60 Hz para que el deslizamiento sea fluido; la rotación
+    /// ambiental sola se queda en 30 Hz.</summary>
+    private const double TransitionFrameInterval = 1000 / 60.0;
+    private const int TextCacheLimit = 2048;
     /// <summary>Malla decorativa: visible como trama de la esfera, siempre por debajo de los enlaces reales.</summary>
     private const double MeshOpacity = 0.24;
+    /// <summary>Duración del recolocado del anillo al ocultar o mostrar sesiones: breve y con frenado suave.</summary>
+    private const double RingTransitionMs = 480;
 
     private sealed class SphereState(SessionSphere sphere)
     {
         public SessionSphere Sphere { get; set; } = sphere;
+        /// <summary>Centro pintado: coincide con <see cref="SessionSphere.Center"/> salvo durante el recolocado
+        /// del anillo, en el que avanza desde <see cref="From"/> hasta él.</summary>
+        public Point Center { get; set; } = sphere.Center;
+        public Point From { get; set; } = sphere.Center;
         public double Yaw { get; set; } = sphere.Phase;
         public double Pitch { get; set; } = SessionSphereParameters.AxisTilt;
         public bool Dragging { get; set; }
@@ -51,6 +61,12 @@ internal sealed class NativeSessionGraph : Control
     private readonly Dictionary<string, SphereState> _spheres = new(StringComparer.Ordinal);
     private IReadOnlyList<(string From, string To)> _mesh = [];
     private readonly Dictionary<(string Color, int Bucket, bool Dim), IBrush> _nodeBrushes = new();
+    // Índices y datos derivados de la escena, calculados una vez por SetGraph y no en cada fotograma.
+    private readonly Dictionary<string, int> _indexOf = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, SessionGraphNode> _firstNodeOf = new(StringComparer.Ordinal);
+    // Maquetar texto es lo más caro del fotograma: cada etiqueta se maqueta una vez y se reutiliza.
+    private readonly Dictionary<(string Text, IBrush Brush, double Size, double MaxWidth, FontFamily Font), FormattedText> _texts = new();
+    private (Color Color, IBrush Brush)? _inkBrush;
 
     // Proyección del último fotograma, en arrays paralelos indexados como _order.
     private string[] _ids = [];
@@ -84,6 +100,10 @@ internal sealed class NativeSessionGraph : Control
     private IPointer? _pointer;
     private bool _frameRequested;
     private TimeSpan? _lastFrame;
+    // Recolocado animado del anillo (y del encuadre, si el usuario no ha movido la cámara mientras tanto).
+    private readonly System.Diagnostics.Stopwatch _transitionClock = new();
+    private bool _transitioning;
+    private (double Scale, Point Camera)? _cameraFrom, _cameraTo;
 
     public event Action<string>? NodeClicked;
     public event Action<string>? NodeDoubleClicked;
@@ -98,13 +118,14 @@ internal sealed class NativeSessionGraph : Control
     internal Point NodeScreenPosition(string id)
     {
         EnsureProjection();
-        var index = Array.IndexOf(_ids, id);
+        var index = _indexOf[id];
         return new Point(_px[index], _py[index]);
     }
 
     internal SphereOrientation OrientationOf(string sessionId) => _spheres[sessionId].Orientation;
     internal Point3 LocalPosition(string id) => _local[id];
-    internal Point SphereScreenCenter(string sessionId) => ToScreen(_spheres[sessionId].Sphere.Center);
+    internal Point SphereScreenCenter(string sessionId) => ToScreen(_spheres[sessionId].Center);
+    internal bool IsRingTransitioning => _transitioning;
 
     public NativeSessionGraph() : this(new SessionSphereLayout()) { }
 
@@ -150,25 +171,88 @@ internal sealed class NativeSessionGraph : Control
             _neighbors[edge.FromGlobalId].Add(edge.ToGlobalId);
             _neighbors[edge.ToGlobalId].Add(edge.FromGlobalId);
         }
+        var wasVisible = _spheres.Keys.ToHashSet(StringComparer.Ordinal);
         _spheres.Clear();
+        var moved = false;
         foreach (var (sessionId, sphere) in scene.Spheres)
         {
             if (_sphereStates.TryGetValue(sessionId, out var state)) state.Sphere = sphere;
             else _sphereStates[sessionId] = state = new SphereState(sphere);
             _spheres[sessionId] = state;
+            // Solo se desliza la esfera que ya estaba a la vista; la que reaparece entra directamente en su sitio.
+            if (!reset && wasVisible.Contains(sessionId) && state.Center != sphere.Center)
+            {
+                state.From = state.Center;
+                moved = true;
+            }
+            else state.From = state.Center = sphere.Center;
         }
+        var setChanged = !wasVisible.SetEquals(_spheres.Keys);
         _mesh = scene.Mesh;
         if (_pending is not null && !_nodes.ContainsKey(_pending)) _pending = null;
         _ids = _nodes.Keys.ToArray();
+        _indexOf.Clear();
+        for (var i = 0; i < _ids.Length; i++) _indexOf[_ids[i]] = i;
+        _firstNodeOf.Clear();
+        foreach (var node in _nodes.Values) _firstNodeOf.TryAdd(node.SessionId, node);
         _px = new double[_ids.Length];
         _py = new double[_ids.Length];
         _pr = new double[_ids.Length];
         _pd = new double[_ids.Length];
         _order = new int[_ids.Length];
         _needsFit |= reset;
+        if (!reset && (moved || setChanged) && wasVisible.Count > 0) BeginRingTransition();
+        else if (reset && _transitioning) EndRingTransition();
         InvalidateScene();
         RequestFrame();
     }
+
+    /// <summary>Arranca el recolocado: cada esfera parte de donde se ve ahora y la cámara, del encuadre actual
+    /// hacia el que abarca el nuevo anillo, así ocultar o mostrar sesiones nunca deja huecos ni saltos.</summary>
+    private void BeginRingTransition()
+    {
+        foreach (var state in _spheres.Values) state.From = state.Center;
+        _cameraFrom = (_scale, _camera);
+        _cameraTo = _needsFit ? null : FitTarget();
+        _transitioning = true;
+        _transitionClock.Reset();
+    }
+
+    private void EndRingTransition()
+    {
+        foreach (var state in _spheres.Values) state.From = state.Center = state.Sphere.Center;
+        if (_cameraTo is { } target) (_scale, _camera) = target;
+        _cameraFrom = _cameraTo = null;
+        _transitioning = false;
+        _transitionClock.Reset();
+    }
+
+    /// <summary>Avanza el recolocado con frenado cúbico; devuelve si sigue en curso.</summary>
+    internal bool AdvanceRingTransition(double elapsedMs)
+    {
+        if (!_transitioning) return false;
+        var t = Math.Clamp(elapsedMs / RingTransitionMs, 0, 1);
+        if (t >= 1)
+        {
+            EndRingTransition();
+            InvalidateScene();
+            return false;
+        }
+        var e = 1 - Math.Pow(1 - t, 3);
+        foreach (var state in _spheres.Values)
+            state.Center = new Point(state.From.X + (state.Sphere.Center.X - state.From.X) * e,
+                state.From.Y + (state.Sphere.Center.Y - state.From.Y) * e);
+        if (_cameraFrom is { } from && _cameraTo is { } to)
+        {
+            _scale = from.Scale * Math.Pow(to.Scale / from.Scale, e);
+            _camera = new Point(from.Camera.X + (to.Camera.X - from.Camera.X) * e, from.Camera.Y + (to.Camera.Y - from.Camera.Y) * e);
+        }
+        InvalidateScene();
+        return true;
+    }
+
+    /// <summary>La cámara deja de seguir el recolocado en cuanto el usuario la mueve.</summary>
+    private void ReleaseCameraTransition() => _cameraFrom = _cameraTo = null;
 
     public void SetDisplay(bool mesh, bool labels, double nodeSize, double linkThickness)
     {
@@ -195,6 +279,7 @@ internal sealed class NativeSessionGraph : Control
 
     public void MoveCamera(string action)
     {
+        ReleaseCameraTransition();
         if (action == "fit") _needsFit = true;
         else
         {
@@ -249,7 +334,7 @@ internal sealed class NativeSessionGraph : Control
     // se pide ningún fotograma y el visor solo se repinta por interacción.
     private void RequestFrame()
     {
-        if (_frameRequested || !_rotationEnabled || _spheres.Count == 0 || !IsEffectivelyVisible) return;
+        if (_frameRequested || !(_rotationEnabled || _transitioning) || _spheres.Count == 0 || !IsEffectivelyVisible) return;
         if (TopLevel.GetTopLevel(this) is not { } topLevel) return;
         _frameRequested = true;
         topLevel.RequestAnimationFrame(OnFrame);
@@ -258,12 +343,13 @@ internal sealed class NativeSessionGraph : Control
     private void OnFrame(TimeSpan time)
     {
         _frameRequested = false;
-        if (!_rotationEnabled || TopLevel.GetTopLevel(this) is null || !IsEffectivelyVisible)
+        if (_transitioning && (TopLevel.GetTopLevel(this) is null || !IsEffectivelyVisible)) EndRingTransition();
+        if (!(_rotationEnabled || _transitioning) || TopLevel.GetTopLevel(this) is null || !IsEffectivelyVisible)
         {
             _lastFrame = null;
             return;
         }
-        if (_lastFrame is { } last && (time - last).TotalMilliseconds < FrameInterval - 1)
+        if (_lastFrame is { } last && (time - last).TotalMilliseconds < (_transitioning ? TransitionFrameInterval : FrameInterval) - 1)
         {
             RequestFrame();
             return;
@@ -271,6 +357,10 @@ internal sealed class NativeSessionGraph : Control
         // El salto se acota tras una pausa (ventana oculta, fotograma largo) para no girar de golpe.
         var seconds = _lastFrame is { } previous ? Math.Min(0.1, (time - previous).TotalSeconds) : 0;
         _lastFrame = time;
+        // El reloj arranca en el primer fotograma pintado, no en SetGraph: así el trabajo de filtrar y
+        // reconstruir la escena no se come el principio del movimiento ni lo hace empezar con un salto.
+        if (_transitioning && !_transitionClock.IsRunning) _transitionClock.Start();
+        AdvanceRingTransition(_transitionClock.Elapsed.TotalMilliseconds);
         AdvanceRotation(seconds);
         RequestFrame();
     }
@@ -300,7 +390,7 @@ internal sealed class NativeSessionGraph : Control
             var id = _ids[i];
             var state = _spheres[_nodes[id].SessionId];
             var (offset, depth, perspective) = SessionSphereProjection.Project(_local[id], state.Sphere.Radius, state.Orientation);
-            var center = ToScreen(state.Sphere.Center);
+            var center = ToScreen(state.Center);
             _px[i] = center.X + offset.X * _scale;
             _py[i] = center.Y + offset.Y * _scale;
             _pd[i] = depth;
@@ -359,8 +449,7 @@ internal sealed class NativeSessionGraph : Control
         context.FillRectangle(Brush("GraphBackdropBloomBrush", Brushes.Transparent), rect);
 
         var ink = ColorOf("InkBrush", Colors.White);
-        var index = new Dictionary<string, int>(_ids.Length, StringComparer.Ordinal);
-        for (var i = 0; i < _ids.Length; i++) index[_ids[i]] = i;
+        var index = _indexOf;
         var hovering = _hovered is not null;
 
         // Las aristas se agrupan por profundidad media y estilo: una geometría por grupo en vez de una línea suelta.
@@ -436,6 +525,17 @@ internal sealed class NativeSessionGraph : Control
         }
     }
 
+    /// <summary>Texto de una línea ya maquetado, reutilizado entre fotogramas mientras no cambien su contenido,
+    /// pincel, fuente o ancho máximo.</summary>
+    private FormattedText Text(string value, IBrush brush, FontFamily font, double maxWidth)
+    {
+        var key = (value, brush, 11d, maxWidth, font);
+        if (_texts.TryGetValue(key, out var cached)) return cached;
+        if (_texts.Count >= TextCacheLimit) _texts.Clear();
+        return _texts[key] = new FormattedText(value, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            new Typeface(font), 11, brush) { MaxTextWidth = maxWidth, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+    }
+
     private static string ColorToCss(Color color) => $"rgba({color.R},{color.G},{color.B},1.00)";
 
     /// <summary>Contorno circular discreto de la esfera señalada; la sesión seleccionada en la lista no lleva contorno.</summary>
@@ -447,7 +547,7 @@ internal sealed class NativeSessionGraph : Control
             if (!hovered) continue;
             var radius = state.Sphere.Radius * _scale * Silhouette + 6;
             context.DrawEllipse(null, new ImmutablePen(new ImmutableSolidColorBrush(ink, 0.14), 1),
-                ToScreen(state.Sphere.Center), radius, radius);
+                ToScreen(state.Center), radius, radius);
         }
     }
 
@@ -459,7 +559,8 @@ internal sealed class NativeSessionGraph : Control
         var nodeBounds = new Rect[_ids.Length];
         for (var i = 0; i < _ids.Length; i++)
             nodeBounds[i] = new Rect(_px[i] - _pr[i] - 3, _py[i] - _pr[i] - 3, _pr[i] * 2 + 6, _pr[i] * 2 + 6);
-        var inkBrush = new ImmutableSolidColorBrush(ink, 0.9);
+        if (_inkBrush is not { } cachedInk || cachedInk.Color != ink) _inkBrush = cachedInk = (ink, new ImmutableSolidColorBrush(ink, 0.9));
+        var inkBrush = cachedInk.Brush;
 
         // Reserva primero la ficha enfocada para que ninguna etiqueta la tape.
         FormattedText? detail = null;
@@ -487,20 +588,15 @@ internal sealed class NativeSessionGraph : Control
 
         // Nombres de sesión fijos: se colocan desde el centro y el radio de la esfera, nunca desde sus notas en
         // movimiento, así que no giran con ella.
-        var firstNodes = _nodes.Values.GroupBy(n => n.SessionId, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var firstNodes = _firstNodeOf;
         foreach (var (sessionId, state) in _spheres.OrderBy(s => s.Key, StringComparer.Ordinal))
         {
             if (Bounds.Width < 40) break;
             if (!firstNodes.TryGetValue(sessionId, out var first)) continue;
             var strong = sessionId == _selectedSession || sessionId == _hoveredSphere;
-            var text = new FormattedText(first.SessionName, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface(font), 11, strong ? inkBrush : Brush("Ink70", Brushes.Gray))
-            {
-                MaxTextWidth = Math.Max(1, Math.Min(180, Bounds.Width - 28)),
-                MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis
-            };
-            var center = ToScreen(state.Sphere.Center);
+            var text = Text(first.SessionName, strong ? inkBrush : Brush("Ink70", Brushes.Gray), font,
+                Math.Max(1, Math.Min(180, Bounds.Width - 28)));
+            var center = ToScreen(state.Center);
             var extent = state.Sphere.Radius * _scale * Silhouette;
             var size = new Size(text.Width + 16, text.Height + 6);
             var left = Math.Clamp(center.X - size.Width / 2, 8, Math.Max(8, Bounds.Width - size.Width - 8));
@@ -521,16 +617,14 @@ internal sealed class NativeSessionGraph : Control
         if (_showLabels && (_hovered is not null || _scale >= 0.9))
         {
             var candidates = _hovered is { } focus
-                ? _neighbors[focus].Select(id => Array.IndexOf(_ids, id))
+                ? _neighbors[focus].Select(id => _indexOf[id])
                 : _order.Where(i => _pd[i] > 0.2);
             var drawn = 0;
             foreach (var i in candidates.OrderByDescending(i => _neighbors[_ids[i]].Count).ThenByDescending(i => _pd[i]))
             {
                 if (drawn >= 60) break;
                 var node = _nodes[_ids[i]];
-                var title = new FormattedText(node.Title, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                    new Typeface(font), 11, Brush("Ink70", Brushes.Gray))
-                    { MaxTextWidth = 160, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+                var title = Text(node.Title, Brush("Ink70", Brushes.Gray), font, 160);
                 var label = new Rect(new Point(_px[i] + _pr[i] + 6, _py[i] - title.Height / 2), new Size(title.Width, title.Height));
                 if (!rect.Contains(label) || occupied.Any(r => r.Intersects(label.Inflate(3))) || nodeBounds.Any(r => r.Intersects(label))) continue;
                 occupied.Add(label);
@@ -555,14 +649,20 @@ internal sealed class NativeSessionGraph : Control
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         _needsFit = false;
         _projectionDirty = true;
-        if (_spheres.Count == 0) return;
+        if (FitTarget() is { } target) (_scale, _camera) = target;
+    }
+
+    /// <summary>Encuadre que abarca el anillo final (centros de destino, no los pintados durante el recolocado).</summary>
+    private (double Scale, Point Camera)? FitTarget()
+    {
+        if (Bounds.Width <= 0 || Bounds.Height <= 0 || _spheres.Count == 0) return null;
         var minX = _spheres.Values.Min(s => s.Sphere.Center.X - s.Sphere.Radius * Silhouette);
         var maxX = _spheres.Values.Max(s => s.Sphere.Center.X + s.Sphere.Radius * Silhouette);
         var minY = _spheres.Values.Min(s => s.Sphere.Center.Y - s.Sphere.Radius * Silhouette - 40);
         var maxY = _spheres.Values.Max(s => s.Sphere.Center.Y + s.Sphere.Radius * Silhouette + 12);
-        _scale = Math.Clamp(Math.Min(Math.Max(1, Bounds.Width - 96) / Math.Max(1, maxX - minX),
-            Math.Max(1, Bounds.Height - 96) / Math.Max(1, maxY - minY)), 0.03, 2.5);
-        _camera = new Point((minX + maxX) / 2, (minY + maxY) / 2);
+        return (Math.Clamp(Math.Min(Math.Max(1, Bounds.Width - 96) / Math.Max(1, maxX - minX),
+            Math.Max(1, Bounds.Height - 96) / Math.Max(1, maxY - minY)), 0.03, 2.5),
+            new Point((minX + maxX) / 2, (minY + maxY) / 2));
     }
 
     private Point ToScreen(Point world) =>
@@ -602,7 +702,7 @@ internal sealed class NativeSessionGraph : Control
         var closest = double.PositiveInfinity;
         foreach (var (sessionId, state) in _spheres)
         {
-            var distance = Math.Sqrt(DistanceSquared(ToScreen(state.Sphere.Center), point));
+            var distance = Math.Sqrt(DistanceSquared(ToScreen(state.Center), point));
             if (distance > state.Sphere.Radius * _scale * Silhouette + 6 || distance >= closest) continue;
             closest = distance;
             hit = sessionId;
@@ -654,6 +754,7 @@ internal sealed class NativeSessionGraph : Control
                             -SessionSphereParameters.MaxPitch, SessionSphereParameters.MaxPitch);
                         break;
                     default:
+                        ReleaseCameraTransition();
                         _camera -= delta / _scale;
                         break;
                 }
@@ -674,7 +775,7 @@ internal sealed class NativeSessionGraph : Control
     private void MoveNode(string id, Point point)
     {
         var state = _spheres[_nodes[id].SessionId];
-        var offset = (point - ToScreen(state.Sphere.Center)) / _scale;
+        var offset = (point - ToScreen(state.Center)) / _scale;
         var local = SessionSphereProjection.FromScreenOffset(offset, _pressedDepth, state.Sphere.Radius, state.Orientation);
         _local[id] = _layout.Move(state.Sphere.SessionId, id, local);
     }
@@ -739,6 +840,7 @@ internal sealed class NativeSessionGraph : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down) ReleaseCameraTransition();
         switch (e.Key)
         {
             case Key.Add: case Key.OemPlus: MoveCamera("in"); break;
@@ -757,6 +859,7 @@ internal sealed class NativeSessionGraph : Control
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
+        ReleaseCameraTransition();
         if (_needsFit) Fit();
         var point = e.GetPosition(this);
         var world = ToWorld(point);

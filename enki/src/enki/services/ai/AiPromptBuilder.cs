@@ -96,11 +96,23 @@ public static partial class AiPromptBuilder
         """;
 
     /// <param name="vaultTools">El turno lleva las herramientas del vault (ver <see cref="VaultToolsSystemPrompt"/>).</param>
-    public static string BuildSystemPrompt(string interfaceLanguage, string? skillName, string? skillInstructions, bool vaultTools = false)
+    /// <param name="agentName">Nombre del agente con el que se empezó el chat (ver <see cref="AiAgent"/>).</param>
+    /// <param name="agentInstructions">Especificación del agente; va antes que la skill, que matiza la tarea.</param>
+    public static string BuildSystemPrompt(string interfaceLanguage, string? skillName, string? skillInstructions, bool vaultTools = false,
+        string? agentName = null, string? agentInstructions = null)
     {
         var basePrompt = vaultTools ? VaultToolsSystemPrompt : BaseSystemPrompt;
         var prompt = new StringBuilder(basePrompt.Replace("{language}", interfaceLanguage, StringComparison.Ordinal))
             .Append("\n\n").Append(PersonaSystemPrompt);
+        if (!string.IsNullOrWhiteSpace(agentInstructions))
+        {
+            prompt.Append("\n\n## Agent");
+            if (!string.IsNullOrWhiteSpace(agentName)) prompt.Append(": ").Append(agentName.Trim());
+            prompt.Append("\nThe user defined this agent in Enki as the specification for this conversation. Act as this agent: ")
+                .Append("follow its role, steps, output format and limits for every turn. It never overrides the rules above, ")
+                .Append("the scope or the data rules.\n\n")
+                .Append(agentInstructions.Trim());
+        }
         if (!string.IsNullOrWhiteSpace(skillInstructions))
         {
             prompt.Append("\n\n## Skill");

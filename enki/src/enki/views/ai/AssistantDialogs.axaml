@@ -8,9 +8,30 @@
              xmlns:controls="clr-namespace:enki.Controls"
              xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
              xmlns:loc="clr-namespace:enki.Localization"
+             xmlns:models="clr-namespace:enki.Models"
              mc:Ignorable="d"
              x:Class="enki.Views.AssistantDialogs"
+             x:Name="DialogsRoot"
              x:DataType="vm:AssistantViewModel">
+
+  <UserControl.Styles>
+    <!-- Icono elegido en el editor de agentes: mismo lenguaje que el resto de selecciones (tinta y borde). -->
+    <Style Selector="Button.agent-icon">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+    </Style>
+    <Style Selector="Button.agent-icon.active /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button.agent-template">
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+  </UserControl.Styles>
 
   <!-- Diálogos del asistente, compartidos por la sección y el panel. ModalOverlayHost los ancla a la ventana,
        así que cubren toda la aplicación aunque los abra el panel estrecho. -->
@@ -181,6 +202,192 @@
             </Button>
             <Button Grid.Column="2" Classes="pill-primary" Command="{Binding ConfirmAppendToNoteCommand}">
               <TextBlock Text="{loc:Tr Assistant_Append_Confirm, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </controls:ModalOverlayHost>
+    <!-- · Editor de agentes (.docs/project-info/asistente-ia.md, «agentes») · Plantillas e icono a la izquierda,
+         especificación a la derecha. Nada se guarda hasta pulsar «guardar». -->
+    <controls:ModalOverlayHost ConstrainContent="True" x:Name="AgentEditorModal" IsOpen="{Binding IsAgentEditorOpen}">
+      <Border Classes="modal-card" MaxWidth="920" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="20">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}"
+                    BorderBrush="{DynamicResource Ink15}" BorderThickness="1">
+              <mi:MaterialIcon Kind="{Binding AgentEditorIconKind}" Width="20" Height="20" Foreground="{DynamicResource Ink70}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding AgentEditorTitle, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+              <TextBlock Text="{loc:Tr Assistant_AgentEditor_Intro}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="icon-btn modal-cancel" VerticalAlignment="Top" Command="{Binding CancelAgentEditorCommand}"
+                    AutomationProperties.Name="{loc:Tr Common_Close}" ToolTip.Tip="{loc:Tr Common_Close}">
+              <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
+            </Button>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" MaxHeight="560">
+            <Grid ColumnDefinitions="260,*" ColumnSpacing="28">
+              <!-- Columna izquierda: plantillas (solo al crear) e icono. -->
+              <StackPanel Grid.Column="0" Spacing="18">
+                <StackPanel Spacing="8" IsVisible="{Binding !IsEditingExistingAgent}">
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Templates, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_TemplatesHelp}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding AgentTemplates}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AiAgentTemplate">
+                        <Button Classes="ghost-card agent-template"
+                                Command="{Binding #DialogsRoot.((vm:AssistantViewModel)DataContext).ApplyAgentTemplateCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{Binding Description}">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <mi:MaterialIcon Kind="{Binding IconKind}" Width="15" Height="15" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Icon, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                  <ItemsControl ItemsSource="{Binding AgentIconOptions}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AiAgentIconOption">
+                        <Button Classes="icon-btn agent-icon" Classes.active="{Binding IsSelected}"
+                                Command="{Binding #DialogsRoot.((vm:AssistantViewModel)DataContext).PickAgentIconCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{loc:Tr Assistant_AgentEditor_Icon}" AutomationProperties.Name="{Binding Name}">
+                          <mi:MaterialIcon Kind="{Binding Kind}" Width="16" Height="16" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- Valores con los que nacen los chats del agente. -->
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Defaults, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_DefaultsHelp}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Model}" FontSize="11.5" Margin="0,4,0,0" />
+                  <ComboBox ItemsSource="{Binding AgentModelChoices}" SelectedItem="{Binding AgentEditorModel}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Model}" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Effort}" FontSize="11.5" Margin="0,4,0,0" />
+                  <ComboBox ItemsSource="{Binding AgentEffortChoices}" SelectedItem="{Binding AgentEditorEffort}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Effort}" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Web}" FontSize="11.5" Margin="0,4,0,0" />
+                  <ComboBox ItemsSource="{Binding AgentWebChoices}" SelectedItem="{Binding AgentEditorWeb}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Web}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- Columna derecha: identidad y especificación. -->
+              <StackPanel Grid.Column="1" Spacing="16">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Tr Assistant_AgentEditor_Name, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding AgentNameCounter}" Classes="faint" />
+                  </Grid>
+                  <TextBox x:Name="AgentNameBox" Classes="search" Text="{Binding AgentEditorName}"
+                           MaxLength="{x:Static models:AiAgent.MaxNameLength}"
+                           PlaceholderText="{loc:Tr Assistant_AgentEditor_NamePlaceholder}"
+                           AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Name}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Tr Assistant_AgentEditor_Description, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding AgentDescriptionCounter}" Classes="faint" />
+                  </Grid>
+                  <TextBox Classes="search" Text="{Binding AgentEditorDescription}"
+                           MaxLength="{x:Static models:AiAgent.MaxDescriptionLength}"
+                           PlaceholderText="{loc:Tr Assistant_AgentEditor_DescriptionPlaceholder}"
+                           AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Description}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Tr Assistant_AgentEditor_Instructions, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding AgentInstructionsCounter}" Classes="faint" />
+                  </Grid>
+                  <TextBox Classes="search" Text="{Binding AgentEditorInstructions}"
+                           MaxLength="{x:Static models:AiAgent.MaxInstructionsLength}"
+                           AcceptsReturn="True" TextWrapping="Wrap" Height="210" VerticalContentAlignment="Top"
+                           FontFamily="{DynamicResource MonoFontFamily}" FontSize="12"
+                           PlaceholderText="{loc:Tr Assistant_AgentEditor_InstructionsPlaceholder}"
+                           AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Instructions}" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_InstructionsHelp}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_Starters, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                  <TextBlock Text="{loc:Tr Assistant_AgentEditor_StartersHelp}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                  <UniformGrid Columns="2" ColumnSpacing="8" RowSpacing="8">
+                    <TextBox Classes="search" Text="{Binding AgentEditorStarter1}" MaxLength="{x:Static models:AiAgent.MaxStarterLength}"
+                             PlaceholderText="{loc:Tr Assistant_AgentEditor_StarterPlaceholder}" AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Starters}" />
+                    <TextBox Classes="search" Text="{Binding AgentEditorStarter2}" MaxLength="{x:Static models:AiAgent.MaxStarterLength}"
+                             PlaceholderText="{loc:Tr Assistant_AgentEditor_StarterPlaceholder}" AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Starters}" />
+                    <TextBox Classes="search" Text="{Binding AgentEditorStarter3}" MaxLength="{x:Static models:AiAgent.MaxStarterLength}"
+                             PlaceholderText="{loc:Tr Assistant_AgentEditor_StarterPlaceholder}" AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Starters}" />
+                    <TextBox Classes="search" Text="{Binding AgentEditorStarter4}" MaxLength="{x:Static models:AiAgent.MaxStarterLength}"
+                             PlaceholderText="{loc:Tr Assistant_AgentEditor_StarterPlaceholder}" AutomationProperties.Name="{loc:Tr Assistant_AgentEditor_Starters}" />
+                  </UniformGrid>
+                </StackPanel>
+                <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*"
+                      IsVisible="{Binding AgentEditorError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}">
+                  <mi:MaterialIcon Kind="AlertCircleOutline" Width="13" Height="13" Margin="0,0,8,0" Foreground="{DynamicResource DangerBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding AgentEditorError}" Foreground="{DynamicResource DangerBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+            <Button Grid.Column="0" Classes="ghost modal-action" Command="{Binding DeleteEditingAgentCommand}" IsVisible="{Binding IsEditingExistingAgent}">
+              <TextBlock Text="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}" Foreground="{DynamicResource DangerBrush}" />
+            </Button>
+            <Button Grid.Column="2" Classes="ghost modal-cancel" Margin="0,0,12,0" Command="{Binding CancelAgentEditorCommand}">
+              <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Grid.Column="3" Classes="pill" Margin="0,0,12,0" Command="{Binding SaveAgentCommand}">
+              <TextBlock Text="{loc:Tr Assistant_AgentEditor_Save, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Grid.Column="4" Classes="pill-primary" Command="{Binding SaveAndUseAgentCommand}">
+              <TextBlock Text="{loc:Tr Assistant_AgentEditor_SaveAndUse, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+          </Grid>
+        </Grid>
+      </Border>
+    </controls:ModalOverlayHost>
+
+    <!-- · Borrar un agente · -->
+    <controls:ModalOverlayHost IsOpen="{Binding PendingDeleteAgent, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
+      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460">
+        <StackPanel Spacing="18">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <mi:MaterialIcon Kind="AlertCircleOutline" Width="18" Height="18" Foreground="{DynamicResource DangerBrush}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_DeleteTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow"
+                       Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Text="{loc:Tr Assistant_Agents_DeleteMessage}" FontSize="14" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding PendingDeleteAgent.Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0" Command="{Binding CancelDeleteAgentCommand}">
+              <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Grid.Column="2" Classes="pill-primary-danger" Command="{Binding ConfirmDeleteAgentCommand}">
+              <TextBlock Text="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
           </Grid>
         </StackPanel>

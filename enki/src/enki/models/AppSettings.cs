@@ -364,6 +364,12 @@ public sealed class AppSettings
     public double SessionsGraphNodeSize { get; set; } = 1;
     public double SessionsGraphLinkThickness { get; set; } = 1;
 
+    /// <summary>Si los paneles laterales de Sesiones (lista de sesiones a la izquierda y «Sesiones visibles» a
+    /// la derecha del grafo) están desplegados. Estado de ventana: se guarda al pulsar sus botones de la barra
+    /// del grafo para que la página reabra tal como se dejó.</summary>
+    public bool SessionsListPanelVisible { get; set; } = true;
+    public bool SessionsGraphPanelVisible { get; set; } = true;
+
     /// <summary>Estado de despliegue de cada bloque lateral del calendario, conservado entre arranques.</summary>
     public bool CalendarMiniCalendarExpanded { get; set; } = true;
     public bool CalendarLayersExpanded { get; set; }

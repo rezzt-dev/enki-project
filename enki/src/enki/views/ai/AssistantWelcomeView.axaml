@@ -8,6 +8,7 @@
              xmlns:loc="clr-namespace:enki.Localization"
              mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="640"
              x:Class="enki.Views.AssistantWelcomeView"
+             x:Name="WelcomeRoot"
              x:DataType="vm:AssistantViewModel">
 
   <!-- Bienvenida de un chat vacío, compartida por el panel lateral (dentro de AssistantTranscriptView, con el
@@ -47,6 +48,66 @@
       <Setter Property="IsVisible" Value="False" />
     </Style>
 
+
+    <!-- · Chips de contexto · Estáticos (Border) o accionables (Button), con la misma forma. -->
+    <Style Selector="Border.welcome-chip">
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="Button.welcome-chip-action">
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="Border.welcome-chip TextBlock, Button.welcome-chip-action TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.welcome-chip mi|MaterialIcon, Button.welcome-chip-action mi|MaterialIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Ink50}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.welcome-chip-action">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+    </Style>
+    <Style Selector="Button.welcome-chip-action:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+
+    <!-- · Tarjeta de agente: eleva al pasar, como las tarjetas navegables del resto de Enki. -->
+    <Style Selector="Button.agent-card">
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="MinHeight" Value="112" />
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.agent-card:pointerover">
+      <Setter Property="RenderTransform" Value="{DynamicResource MotionSmallLift}" />
+    </Style>
+
+    <!-- La galería y el contexto son de la sección; el panel lateral se queda compacto. -->
+    <Style Selector="Panel#AgentGalleryHost">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="WrapPanel#ContextStrip">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock#WelcomeGreeting">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <!-- · Sección: bloque centrado, con el compositor en medio · -->
     <Style Selector="views|AssistantWelcomeView.hero Grid#WelcomeLayout">
       <Setter Property="MaxWidth" Value="760" />
@@ -69,6 +130,19 @@
     <Style Selector="views|AssistantWelcomeView.hero StackPanel#WelcomeFooter">
       <Setter Property="Margin" Value="0,20,0,0" />
     </Style>
+    <Style Selector="views|AssistantWelcomeView.hero WrapPanel#ContextStrip">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="views|AssistantWelcomeView.hero Panel#AgentGalleryHost">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="views|AssistantWelcomeView.hero TextBlock#WelcomeGreeting">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="views|AssistantWelcomeView.hero UniformGrid#StarterGrid">
+      <Setter Property="Columns" Value="2" />
+    </Style>
     <Style Selector="views|AssistantWelcomeView.hero UniformGrid#SuggestionGrid">
       <Setter Property="Columns" Value="2" />
     </Style>
@@ -77,7 +151,8 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid x:Name="WelcomeLayout" VerticalAlignment="Center">
+  <Grid x:Name="WelcomeLayout" VerticalAlignment="Center"
+        views:MotionReveal.Revision="{Binding WelcomeRevision}">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" SharedSizeGroup="WelcomeBalance" />
       <RowDefinition Height="Auto" />
@@ -85,22 +160,109 @@
     </Grid.RowDefinitions>
 
     <StackPanel x:Name="WelcomeHeader" Grid.Row="0" Spacing="10" VerticalAlignment="Bottom">
-      <Border CornerRadius="{DynamicResource RadiusControlS}" x:Name="WelcomeMark" Width="44" Height="44" Margin="0,0,0,8" HorizontalAlignment="Center"
+      <!-- Marca: la de Enki o, con un agente elegido, su icono. -->
+      <Border CornerRadius="{DynamicResource RadiusControlS}" x:Name="WelcomeMark" Width="48" Height="48" Margin="0,0,0,8" HorizontalAlignment="Center"
               BorderBrush="{DynamicResource Ink15}" BorderThickness="1" Background="{DynamicResource Ink05}">
-        <mi:MaterialIcon Kind="Creation" Width="20" Height="20" Foreground="{DynamicResource Ink70}" />
+        <Panel>
+          <mi:MaterialIcon Kind="Creation" Width="22" Height="22" Foreground="{DynamicResource Ink70}" IsVisible="{Binding ShowGenericWelcome}" />
+          <mi:MaterialIcon Kind="{Binding ActiveAgentIcon}" Width="22" Height="22" Foreground="{DynamicResource Ink70}" IsVisible="{Binding HasActiveAgent}" />
+        </Panel>
       </Border>
-      <TextBlock x:Name="WelcomeEyebrow" Text="{loc:Tr Assistant_Welcome_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-      <TextBlock Text="{Binding WelcomeTitle}" Classes="page-title" TextWrapping="Wrap" />
-      <TextBlock Text="{loc:Tr Assistant_Welcome_Message}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
-                 IsVisible="{Binding !VaultToolsAvailable}" />
-      <TextBlock Text="{loc:Tr Assistant_Welcome_MessageTools}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
-                 IsVisible="{Binding VaultToolsAvailable}" />
+      <!-- Rótulo: «asistente» en el panel y un saludo según la hora en la sección. -->
+      <Panel IsVisible="{Binding ShowGenericWelcome}">
+        <TextBlock x:Name="WelcomeEyebrow" Text="{loc:Tr Assistant_Welcome_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock x:Name="WelcomeGreeting" Text="{Binding WelcomeGreeting, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+      </Panel>
+      <TextBlock x:Name="AgentEyebrow" Text="{loc:Tr Assistant_Agents_Working, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow"
+                 IsVisible="{Binding HasActiveAgent}" />
+
+      <!-- Sin agente: saludo de Enki. -->
+      <TextBlock Text="{Binding WelcomeTitle}" Classes="page-title" TextWrapping="Wrap" IsVisible="{Binding ShowGenericWelcome}" />
+      <StackPanel IsVisible="{Binding ShowGenericWelcome}">
+        <TextBlock Text="{loc:Tr Assistant_Welcome_Message}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
+                   IsVisible="{Binding !VaultToolsAvailable}" />
+        <TextBlock Text="{loc:Tr Assistant_Welcome_MessageTools}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
+                   IsVisible="{Binding VaultToolsAvailable}" />
+      </StackPanel>
+
+      <!-- Con agente: quién va a trabajar y para qué. -->
+      <TextBlock Text="{Binding ActiveAgentName}" Classes="page-title" TextWrapping="Wrap" IsVisible="{Binding HasActiveAgent}" />
+      <TextBlock Text="{Binding ActiveAgentDescription}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
+                 IsVisible="{Binding HasActiveAgent}" />
+
+      <!-- Contexto vivo: dónde trabaja, con qué modelo y qué puede usar. Solo informa; se cambia en la cabecera. -->
+      <WrapPanel x:Name="ContextStrip" ItemSpacing="6" LineSpacing="6" Margin="0,8,0,0">
+        <Border Classes="welcome-chip" ToolTip.Tip="{loc:Tr Assistant_Welcome_Context_Scope}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Kind="{Binding ScopeIcon}" Width="12" Height="12" />
+            <TextBlock Text="{Binding ScopeLabel}" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Classes="welcome-chip" ToolTip.Tip="{loc:Tr Assistant_Welcome_Context_Model}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Kind="Brain" Width="12" Height="12" />
+            <TextBlock Text="{Binding SelectedModel.Label, FallbackValue=''}" MaxWidth="160" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="·" Opacity="0.5" />
+            <TextBlock Text="{Binding EffortSummary}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="welcome-chip" IsVisible="{Binding VaultToolsAvailable}" ToolTip.Tip="{loc:Tr Assistant_Welcome_Context_Tools}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Kind="ShapeOutline" Width="12" Height="12" />
+            <TextBlock Text="{loc:Tr Assistant_Welcome_Context_ToolsOn}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="welcome-chip" IsVisible="{Binding WebAccessEnabled}" ToolTip.Tip="{Binding WebAccessTooltip}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Kind="Web" Width="12" Height="12" />
+            <TextBlock Text="{loc:Tr Assistant_Welcome_Context_WebOn}" />
+          </StackPanel>
+        </Border>
+        <!-- La nota abierta en Documentos: un clic la adjunta. -->
+        <Button Classes="welcome-chip-action" Command="{Binding AttachActiveNoteCommand}" IsVisible="{Binding CanAttachActiveNote}"
+                ToolTip.Tip="{Binding ActiveNoteLabel}" AutomationProperties.Name="{Binding ActiveNoteLabel}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Kind="Plus" Width="12" Height="12" />
+            <TextBlock Text="{Binding ActiveNoteLabel}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Button>
+      </WrapPanel>
     </StackPanel>
 
     <Decorator x:Name="ComposerSlot" Grid.Row="1" />
 
     <StackPanel x:Name="WelcomeFooter" Grid.Row="2" Spacing="20" VerticalAlignment="Top">
-      <UniformGrid x:Name="SuggestionGrid" ColumnSpacing="10" RowSpacing="10">
+      <!-- Con agente: sus frases de inicio y la salida a un chat sin agente. -->
+      <StackPanel Spacing="10" IsVisible="{Binding HasActiveAgent}">
+        <ItemsControl ItemsSource="{Binding ActiveAgentStarters}" IsVisible="{Binding HasActiveAgentStarters}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid x:Name="StarterGrid" Columns="1" ColumnSpacing="10" RowSpacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
+                      Command="{Binding #WelcomeRoot.((vm:AssistantViewModel)DataContext).UseAgentStarterCommand}" CommandParameter="{Binding}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <mi:MaterialIcon Kind="ArrowTopRight" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel ItemSpacing="8" HorizontalAlignment="Center">
+          <Button Classes="ghost" Command="{Binding ClearAgentCommand}" IsVisible="{Binding CanPickAgent}">
+            <TextBlock Text="{loc:Tr Assistant_Agents_Leave, Converter={StaticResource UpperCaseConverter}}" />
+          </Button>
+          <Button Classes="ghost" Command="{Binding ToggleAgentPickerCommand}" IsVisible="{Binding CanPickAgent}">
+            <TextBlock Text="{loc:Tr Assistant_Agents_Change, Converter={StaticResource UpperCaseConverter}}" />
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+
+      <UniformGrid x:Name="SuggestionGrid" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding ShowGenericWelcome}">
         <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
                 Command="{Binding UseSuggestionCommand}" CommandParameter="Assistant_Suggestion_SummarizeNote">
           <Grid ColumnDefinitions="Auto,*">
@@ -164,6 +326,64 @@
           </Grid>
         </Button>
       </UniformGrid>
+
+      <!-- Galería de agentes (solo en la sección): los fijados primero y una tarjeta para crear otro. -->
+      <Panel x:Name="AgentGalleryHost">
+      <StackPanel Spacing="10" IsVisible="{Binding ShowGenericWelcome}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:Tr Assistant_Agents_GalleryTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="ghost" Command="{Binding NewAgentCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <mi:MaterialIcon Kind="Plus" Width="12" Height="12" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Assistant_Agents_New, Converter={StaticResource UpperCaseConverter}}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding FeaturedAgents}" IsVisible="{Binding HasAgents}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="3" ColumnSpacing="10" RowSpacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AiAgentItemViewModel">
+              <Button Classes="ghost-card agent-card" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                      Command="{Binding #WelcomeRoot.((vm:AssistantViewModel)DataContext).StartChatWithAgentCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="28" Height="28" CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}"
+                            BorderBrush="{DynamicResource Ink10}" BorderThickness="1">
+                      <mi:MaterialIcon Kind="{Binding IconKind}" Width="14" Height="14" Foreground="{DynamicResource Ink70}" />
+                    </Border>
+                    <mi:MaterialIcon Grid.Column="2" Kind="PinOutline" Width="12" Height="12" VerticalAlignment="Top"
+                                     Foreground="{DynamicResource Ink40}" IsVisible="{Binding IsPinned}" />
+                  </Grid>
+                  <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding Description}" Classes="faint" FontSize="11" TextWrapping="Wrap" MaxLines="2"
+                             TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDescription}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- Sin agentes todavía: qué son y cómo empezar. -->
+        <Button Classes="ghost-card" Padding="16,14" HorizontalContentAlignment="Stretch" Command="{Binding NewAgentCommand}"
+                IsVisible="{Binding HasNoAgents}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <mi:MaterialIcon Kind="AccountGroupOutline" Width="20" Height="20" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="{loc:Tr Assistant_Agents_EmptyTitle}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="{loc:Tr Assistant_Agents_Empty}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" />
+            </StackPanel>
+            <mi:MaterialIcon Grid.Column="2" Kind="ArrowRight" Width="16" Height="16" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+      </StackPanel>
+      </Panel>
+
       <!-- Rejilla y no StackPanel horizontal: este da ancho infinito al texto, que no llegaba a partirse en el
            ancho del panel. -->
       <Grid Classes="icon-text-row" x:Name="PrivacyNote" ColumnDefinitions="Auto,*">

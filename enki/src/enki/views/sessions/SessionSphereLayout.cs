@@ -61,7 +61,7 @@ internal sealed class SessionSphereLayout
             if (previous is not null && nodes.All(n => previous.Local.ContainsKey(n.GlobalId))) continue;
             _volumes[sessionId] = CreateVolume(sessionId, nodes, intraEdges.GetValueOrDefault(sessionId) ?? [], previous);
         }
-        Place();
+        Place(groups.Keys);
 
         var local = new Dictionary<string, Point3>(StringComparer.Ordinal);
         var spheres = new Dictionary<string, SessionSphere>(StringComparer.Ordinal);
@@ -95,7 +95,7 @@ internal sealed class SessionSphereLayout
     /// <summary>Radio de la esfera de <paramref name="sessionId"/>; sirve para normalizar lo que se guarda.</summary>
     public double RadiusOf(string sessionId) => _volumes.TryGetValue(sessionId, out var volume) ? volume.Radius : 0;
 
-    /// <summary>Olvida las sesiones que ya no existen para que no reserven hueco en el anillo. Solo debe
+    /// <summary>Olvida la forma de las sesiones que ya no existen. Solo debe
     /// llamarse con el conjunto completo de sesiones (sin filtros), nunca con un subconjunto visible.</summary>
     public void Retain(IReadOnlySet<string> sessionIds)
     {
@@ -155,10 +155,12 @@ internal sealed class SessionSphereLayout
 
     /// <summary>Anillo de esferas, como el visor anterior: cada sesión reserva un sector proporcional a su
     /// envolvente (radio + etiqueta + separación) y una búsqueda binaria del radio del anillo impide solapes
-    /// aunque una sesión sea mucho mayor que las demás. Solo se recalcula si cambian las sesiones o sus radios.</summary>
-    private void Place()
+    /// aunque una sesión sea mucho mayor que las demás. Solo cuentan las sesiones visibles: ocultar una cierra
+    /// su hueco y mostrarla lo vuelve a abrir. Solo se recalcula si cambian esas sesiones o sus radios.</summary>
+    private void Place(IEnumerable<string> visible)
     {
-        var ordered = _volumes.OrderBy(v => v.Key, StringComparer.Ordinal).ToArray();
+        var ordered = visible.Select(id => new KeyValuePair<string, Volume>(id, _volumes[id]))
+            .OrderBy(v => v.Key, StringComparer.Ordinal).ToArray();
         var key = string.Join('|', ordered.Select(v => v.Key + ":" + v.Value.Radius.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
         if (key == _placementKey) return;
         _placementKey = key;

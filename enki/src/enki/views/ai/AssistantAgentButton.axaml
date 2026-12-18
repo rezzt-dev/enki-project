@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             mc:Ignorable="d"
+             x:Class="enki.Views.AssistantAgentButton"
+             x:Name="Root"
+             x:DataType="vm:AssistantViewModel">
+
+  <!-- Agente del chat (.docs/project-info/asistente-ia.md, «agentes»): antes del primer mensaje abre la
+       biblioteca para elegir uno; en un chat empezado enseña con qué agente se empezó y desde el menú se puede
+       empezar otro chat con cualquier agente. -->
+  <Panel>
+    <Button x:Name="AgentTrigger" Classes="date-picker-trigger ai-trigger" Classes.open="{Binding IsAgentPickerOpen}" HorizontalAlignment="Left"
+            VerticalAlignment="Center" Padding="10,7" MaxWidth="240"
+            Command="{Binding ToggleAgentPickerCommand}"
+            ToolTip.Tip="{Binding AgentButtonTooltip}" AutomationProperties.Name="{Binding AgentButtonTooltip}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Grid.Column="0" Kind="{Binding ActiveAgentIcon}" Width="13" Height="13" Margin="0,0,8,0"
+                         Foreground="{DynamicResource Ink70}" VerticalAlignment="Center" IsVisible="{Binding HasActiveAgent}" />
+        <mi:MaterialIcon Grid.Column="0" Kind="AccountGroupOutline" Width="13" Height="13" Margin="0,0,8,0"
+                         Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" IsVisible="{Binding !HasActiveAgent}" />
+        <TextBlock Grid.Column="1" Text="{Binding AgentButtonLabel}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <mi:MaterialIcon Grid.Column="2" Kind="ChevronDown" Width="12" Height="12" Margin="8,0,0,0"
+                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
+      </Grid>
+    </Button>
+
+    <Popup PlacementTarget="{Binding #AgentTrigger}" Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
+           IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #AgentTrigger}"
+           controls:PopoverKeyboard.CloseOnEscape="True"
+           controls:PopoverViewport.Constrain="True"
+           controls:SharedPopover.IsOpen="{Binding IsAgentPickerOpen, Mode=TwoWay}">
+      <Border Classes="dropdown-popover ai-popover" Width="360" MaxHeight="560">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{loc:Tr Assistant_Agents_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_PickHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding CanPickAgent}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_StartedHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding !CanPickAgent}" />
+          </StackPanel>
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="2">
+              <!-- Sin agente: solo antes de empezar y si hay uno elegido. -->
+              <Button Classes="dropdown-item" Command="{Binding ClearAgentCommand}">
+                <Button.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="CanPickAgent" />
+                    <Binding Path="HasActiveAgent" />
+                  </MultiBinding>
+                </Button.IsVisible>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <mi:MaterialIcon Kind="Close" Width="14" Height="14" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_None}" FontSize="12.5" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <ItemsControl ItemsSource="{Binding AgentItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AiAgentItemViewModel">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Classes="dropdown-item" Classes.active="{Binding IsSelected}" HorizontalContentAlignment="Stretch"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).PickAgentCommand}" CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                          <mi:MaterialIcon Kind="{Binding IconKind}" Width="15" Height="15" Foreground="{DynamicResource Ink70}" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1" Spacing="1">
+                            <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Description}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1"
+                                       IsVisible="{Binding HasDescription}" />
+                          </StackPanel>
+                          <mi:MaterialIcon Grid.Column="2" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
+                                           IsVisible="{Binding IsSelected}" />
+                        </Grid>
+                      </Button>
+                      <Button Grid.Column="1" Classes="icon-btn" Width="28" Height="28" VerticalAlignment="Center"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).EditAgentCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{loc:Tr Assistant_Agents_Edit}" AutomationProperties.Name="{loc:Tr Assistant_Agents_Edit}">
+                        <mi:MaterialIcon Kind="PencilOutline" Width="13" Height="13" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{loc:Tr Assistant_Agents_Empty}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="4,6"
+                         IsVisible="{Binding HasNoAgents}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="2" Spacing="6">
+            <Rectangle Classes="section-rule" />
+            <Button Classes="dropdown-item" Command="{Binding NewAgentCommand}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <mi:MaterialIcon Kind="Plus" Width="14" Height="14" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_New}" FontSize="12.5" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="dropdown-item" Command="{Binding NewAgentFromChatCommand}" IsVisible="{Binding CanCreateAgentFromChat}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <mi:MaterialIcon Kind="ContentCopy" Width="14" Height="14" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_FromChat}" FontSize="12.5" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Popup>
+  </Panel>
+</UserControl>

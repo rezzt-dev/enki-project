@@ -76,10 +76,13 @@
       </Grid>
 
 
-      <Grid Grid.Row="2" ColumnDefinitions="260,*" Margin="24,0,24,24">
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="24,0,24,24">
 
         <!-- ===================== Panel de sesiones ===================== -->
-        <Border Grid.Column="0" BorderBrush="{DynamicResource Ink10}" BorderThickness="1,1,0,1"
+        <!-- Plegable desde la barra del grafo: oculto, su columna Auto desaparece y el lienzo ocupa todo el
+             ancho con su propio borde completo, sin franjas ni costuras sobrantes. -->
+        <Border Grid.Column="0" x:Name="SessionListPanel" Width="260" IsVisible="{Binding IsSessionsListPanelVisible}"
+                BorderBrush="{DynamicResource Ink10}" BorderThickness="1,1,0,1"
                 Background="{DynamicResource AppBackgroundAltBrush}" Padding="10,12">
           <Grid RowDefinitions="*,Auto">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -225,12 +228,20 @@
               </StackPanel>
             </Grid>
 
-            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Top" Margin="16,12">
-              <Border Grid.Column="0" Classes="graph-chip" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0"
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Top" Margin="16,12">
+              <!-- Mostrar u ocultar el panel de sesiones de la izquierda: icono en tinta plena mientras está
+                   desplegado (estado activo de los botones fantasma) y el texto describe la acción siguiente. -->
+              <Button x:Name="SessionListPanelToggle" Classes="icon-btn" Classes.active="{Binding IsSessionsListPanelVisible}"
+                      VerticalAlignment="Center" Margin="0,0,10,0"
+                      Command="{Binding ToggleSessionsListPanelCommand}" ToolTip.Tip="{Binding SessionsListPanelTooltip}"
+                      AutomationProperties.Name="{Binding SessionsListPanelTooltip}">
+                <mi:MaterialIcon Kind="DockLeft" Width="16" Height="16" />
+              </Button>
+              <Border Grid.Column="1" Classes="graph-chip" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0"
                       ToolTip.Tip="{Binding GraphSummaryLabel}">
                 <TextBlock Text="{Binding GraphSummaryLabel}" Classes="muted" FontSize="10.5" TextTrimming="CharacterEllipsis" />
               </Border>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
                 <Button Classes="icon-btn" Command="{Binding RefreshGraphCommand}" ToolTip.Tip="{loc:Tr Sessions_RefreshGraphTooltip}"
                         AutomationProperties.Name="{loc:Tr Sessions_RefreshGraphTooltip}">
                   <mi:MaterialIcon Kind="Autorenew" Width="16" Height="16" />
@@ -243,12 +254,21 @@
                     <TextBlock Text="{loc:Tr Sessions_Graph_FilterButton, Converter={StaticResource UpperCaseConverter}}" />
                   </StackPanel>
                 </Button>
+                <!-- Pareja del botón de la izquierda para «Sesiones visibles». La vista lo oculta junto con el
+                     panel cuando el lienzo es estrecho: entonces esos filtros solo viven en Filtrar. -->
+                <Button x:Name="GraphSessionPanelToggle" Classes="icon-btn" Classes.active="{Binding IsGraphSessionPanelVisible}"
+                        VerticalAlignment="Center"
+                        Command="{Binding ToggleGraphSessionPanelCommand}" ToolTip.Tip="{Binding GraphSessionPanelTooltip}"
+                        AutomationProperties.Name="{Binding GraphSessionPanelTooltip}">
+                  <mi:MaterialIcon Kind="DockRight" Width="16" Height="16" />
+                </Button>
               </StackPanel>
             </Grid>
 
 
 
-            <!-- Panel de sesiones fuera del lienzo; en ventanas estrechas siguen en Filtrar. -->
+            <!-- Panel de sesiones fuera del lienzo; plegable con su botón de la barra y, en ventanas
+                 estrechas, siempre oculto (sus filtros siguen en Filtrar). Visibilidad en el code-behind. -->
             <Border x:Name="GraphSessionPanel" Grid.Column="1" Grid.RowSpan="3" Width="260"
                     BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,0,0"
                     Background="{DynamicResource AppBackgroundAltBrush}" Padding="16">

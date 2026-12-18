@@ -148,7 +148,11 @@ public class SessionSphereLayoutTests
         var subset = new SessionGraph { Nodes = graph.Nodes.Where(n => n.SessionId != "session-1" && n.RelativePath != "3.md").ToList() };
         var filtered = layout.Build(subset);
         foreach (var (id, point) in filtered.Local) Assert.Equal(full.Local[id], point);
-        foreach (var (id, sphere) in filtered.Spheres) Assert.Equal(full.Spheres[id], sphere);
+        foreach (var (id, sphere) in filtered.Spheres)
+        {
+            Assert.Equal(full.Spheres[id].Radius, sphere.Radius);
+            Assert.Equal(full.Spheres[id].Phase, sphere.Phase);
+        }
 
         graph.Edges.Clear();
         var relinked = layout.Build(graph);
@@ -227,15 +231,20 @@ public class SessionSphereLayoutTests
     }
 
     [Fact]
-    public void RemovedSessions_StopReservingSpace_OnlyWhenRetained()
+    public void HiddenSessions_CloseTheirGap_AndReturnToTheirPlace()
     {
         var layout = new SessionSphereLayout();
         var graph = CreateGraph(3, 30);
         var before = layout.Build(graph);
         var reduced = new SessionGraph { Nodes = graph.Nodes.Where(n => n.SessionId != "session-2").ToList() };
-        Assert.Equal(before.Spheres["session-0"], layout.Build(reduced).Spheres["session-0"]);
-        layout.Retain(new HashSet<string> { "session-0", "session-1" });
-        Assert.NotEqual(before.Spheres["session-0"].Center, layout.Build(reduced).Spheres["session-0"].Center);
+        var hidden = layout.Build(reduced);
+        Assert.NotEqual(before.Spheres["session-0"].Center, hidden.Spheres["session-0"].Center);
+        // Dos esferas restantes quedan enfrentadas: el anillo se recentra sin dejar el hueco de la oculta.
+        var a = hidden.Spheres["session-0"].Center;
+        var b = hidden.Spheres["session-1"].Center;
+        Assert.True(Math.Abs(a.X + b.X) < 1e-3 && Math.Abs(a.Y + b.Y) < 1e-3, $"{a} y {b} no están enfrentadas");
+        var shown = layout.Build(graph);
+        foreach (var (id, sphere) in before.Spheres) Assert.Equal(sphere, shown.Spheres[id]);
     }
 
     [Fact]

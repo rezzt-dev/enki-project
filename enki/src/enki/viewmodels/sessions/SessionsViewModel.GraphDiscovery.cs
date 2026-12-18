@@ -93,6 +93,42 @@ public sealed partial class SessionsViewModel
 
     public bool HasExplicitGraphRotationPreference => _settingsService?.Settings.SessionsGraphRotationEnabled is not null;
 
+    /// <summary>Panel izquierdo con la lista de sesiones y sus tarjetas enlazadas. Se inicializa en el
+    /// constructor desde <see cref="AppSettings.SessionsListPanelVisible"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SessionsListPanelTooltip))]
+    private bool _isSessionsListPanelVisible = true;
+
+    /// <summary>Panel «Sesiones visibles» a la derecha del grafo. Es la preferencia del usuario: la vista lo
+    /// oculta además mientras el lienzo es demasiado estrecho, y entonces sus filtros siguen en Filtrar.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GraphSessionPanelTooltip))]
+    private bool _isGraphSessionPanelVisible = true;
+
+    public string SessionsListPanelTooltip => LocalizationService.Instance[IsSessionsListPanelVisible
+        ? "Sessions_ListPanel_Hide" : "Sessions_ListPanel_Show"];
+
+    public string GraphSessionPanelTooltip => LocalizationService.Instance[IsGraphSessionPanelVisible
+        ? "Sessions_GraphPanel_Hide" : "Sessions_GraphPanel_Show"];
+
+    [RelayCommand]
+    private void ToggleSessionsListPanel()
+    {
+        IsSessionsListPanelVisible = !IsSessionsListPanelVisible;
+        if (_settingsService is null) return;
+        _settingsService.Settings.SessionsListPanelVisible = IsSessionsListPanelVisible;
+        _settingsService.Save();
+    }
+
+    [RelayCommand]
+    private void ToggleGraphSessionPanel()
+    {
+        IsGraphSessionPanelVisible = !IsGraphSessionPanelVisible;
+        if (_settingsService is null) return;
+        _settingsService.Settings.SessionsGraphPanelVisible = IsGraphSessionPanelVisible;
+        _settingsService.Save();
+    }
+
     /// <summary>Clic sobre una esfera: selecciona su sesión en la lista, como un clic en su fila. El grupo de
     /// notas de la raíz del vault no tiene fila y no cambia la selección.</summary>
     public void SelectGraphSession(string sessionId)

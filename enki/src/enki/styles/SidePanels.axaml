@@ -4,8 +4,16 @@
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
   <Style Selector="Border.panel-frame"><Setter Property="BorderThickness" Value="1,1,0,1" /></Style>
   <Style Selector="Border.panel-seam"><Setter Property="HorizontalAlignment" Value="Right" /></Style>
-  <Style Selector="controls|SidePanelGrid.panel-right mi|MaterialIcon.panel-chevron">
-    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  <!-- Chevrones de ocultar/mostrar el panel: apuntan hacia el borde por el que se oculta el panel.
+       Se cambia el glifo (Kind) en vez de girarlo para que el icono no dependa de transformaciones ni
+       del espejo de FlowDirection que aplica SidePanelGrid. -->
+  <Style Selector="mi|MaterialIcon.panel-collapse"><Setter Property="Kind" Value="ChevronDoubleLeft" /></Style>
+  <Style Selector="mi|MaterialIcon.panel-expand"><Setter Property="Kind" Value="ChevronDoubleRight" /></Style>
+  <Style Selector="controls|SidePanelGrid.panel-right mi|MaterialIcon.panel-collapse">
+    <Setter Property="Kind" Value="ChevronDoubleRight" />
+  </Style>
+  <Style Selector="controls|SidePanelGrid.panel-right mi|MaterialIcon.panel-expand">
+    <Setter Property="Kind" Value="ChevronDoubleLeft" />
   </Style>
   <Style Selector="controls|SidePanelGrid.panel-right Border.panel-frame">
     <Setter Property="BorderThickness" Value="0,1,1,1" />

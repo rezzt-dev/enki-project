@@ -15,7 +15,7 @@
        folder-row agrupadas en «Vault», una entrada por sesión y, al final, las conversaciones antiguas sin
        vault asignado. Cada fila dice además si su respuesta está en curso o esperando una decisión. Lo usan la
        columna de la sección y el desplegable del panel. -->
-  <Grid RowDefinitions="Auto,*">
+  <Grid RowDefinitions="Auto,Auto,*">
     <TextBox Grid.Row="0" Classes="search" Margin="10,10,11,6" Height="34"
              Text="{Binding SessionSearchText}" IsVisible="{Binding HasAnySessions}"
              PlaceholderText="{loc:Tr Assistant_History_SearchPlaceholder}"
@@ -32,15 +32,42 @@
       </TextBox.InnerRightContent>
     </TextBox>
 
-    <Grid Grid.Row="1">
+    <!-- Filtros: todas, fijadas y uno por agente con chats en este vault. -->
+    <ItemsControl Grid.Row="1" ItemsSource="{Binding HistoryFilters}" Margin="10,0,11,4" IsVisible="{Binding HasHistoryFilters}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="6" LineSpacing="6" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="vm:AiHistoryFilterViewModel">
+          <ToggleButton Classes="tag-chip toolbar-chip" Padding="8,4" IsChecked="{Binding IsActive, Mode=OneWay}"
+                        Command="{Binding #Root.((vm:AssistantViewModel)DataContext).SelectHistoryFilterCommand}" CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <mi:MaterialIcon Kind="{Binding Icon}" Width="11" Height="11" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Label}" FontSize="10.5" MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CountLabel}" FontSize="10" Opacity="0.6" VerticalAlignment="Center" />
+            </StackPanel>
+          </ToggleButton>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Grid Grid.Row="2">
       <ScrollViewer Padding="0,0,1,10">
         <!-- Cambiar de conversación conserva el turno y las decisiones pendientes en su chat de origen. -->
         <ItemsControl ItemsSource="{Binding ChatGroups}" Margin="8,0,9,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:AiChatGroupViewModel">
               <StackPanel Spacing="4">
-                <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10" Margin="10,14,8,4"
-                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,14,10,4">
+                  <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="11" Height="11" Margin="0,0,7,0"
+                                   Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" IsVisible="{Binding HasIcon}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
+                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding CountLabel}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+                </Grid>
                 <TextBlock Text="{loc:Tr Assistant_History_Unassigned_Hint}" Classes="faint" FontSize="10.5" TextWrapping="Wrap"
                            Margin="10,0,8,4" IsVisible="{Binding IsUnassigned}" />
                 <ItemsControl ItemsSource="{Binding Chats}">
@@ -55,6 +82,21 @@
                               PointerPressed="SessionRow_PointerPressed">
                         <Border.ContextMenu>
                           <ContextMenu>
+                            <MenuItem Header="{Binding PinLabel, Converter={StaticResource UpperCaseConverter}}"
+                                      IsVisible="{Binding !IsUnassigned}"
+                                      Command="{Binding #Root.((vm:AssistantViewModel)DataContext).TogglePinSessionCommand}"
+                                      CommandParameter="{Binding}">
+                              <MenuItem.Icon>
+                                <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Tr Assistant_Rename_Tooltip, Converter={StaticResource UpperCaseConverter}}"
+                                      Command="{Binding #Root.((vm:AssistantViewModel)DataContext).RenameSessionCommand}"
+                                      CommandParameter="{Binding}">
+                              <MenuItem.Icon>
+                                <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" />
+                              </MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{loc:Tr Assistant_Unassigned_Assign, Converter={StaticResource UpperCaseConverter}}"
                                       IsVisible="{Binding IsUnassigned}"
                                       Command="{Binding #Root.((vm:AssistantViewModel)DataContext).AssignSessionToVaultCommand}"
@@ -72,9 +114,9 @@
                             </MenuItem>
                           </ContextMenu>
                         </Border.ContextMenu>
-                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Height="48">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Height="48">
                           <Panel Grid.Column="0" Width="15" Margin="0,0,10,0" VerticalAlignment="Center">
-                            <mi:MaterialIcon Kind="MessageTextOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}"
+                            <mi:MaterialIcon Kind="{Binding IconKind}" Width="15" Height="15" Foreground="{DynamicResource Ink40}"
                                              IsVisible="{Binding !HasStatus}" />
                             <controls:LoadingSpinner Width="14" Height="14" Foreground="{DynamicResource Ink50}"
                                              IsVisible="{Binding IsRunning}" ToolTip.Tip="{Binding StatusLabel}" />
@@ -87,6 +129,16 @@
                                        IsVisible="{Binding !HasStatus}" />
                           </StackPanel>
                           <Button Grid.Column="2" Classes="icon-btn row-action" Width="28" Height="28"
+                                  IsVisible="{Binding !IsUnassigned}"
+                                  Command="{Binding #Root.((vm:AssistantViewModel)DataContext).TogglePinSessionCommand}"
+                                  CommandParameter="{Binding}"
+                                  ToolTip.Tip="{Binding PinLabel}" AutomationProperties.Name="{Binding PinLabel}">
+                            <Panel>
+                              <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" IsVisible="{Binding !IsPinned}" />
+                              <mi:MaterialIcon Kind="PinOffOutline" Width="14" Height="14" IsVisible="{Binding IsPinned}" />
+                            </Panel>
+                          </Button>
+                          <Button Grid.Column="3" Classes="icon-btn row-action" Width="28" Height="28"
                                   IsVisible="{Binding IsUnassigned}"
                                   Command="{Binding #Root.((vm:AssistantViewModel)DataContext).AssignSessionToVaultCommand}"
                                   CommandParameter="{Binding}"
@@ -94,7 +146,7 @@
                                   AutomationProperties.Name="{loc:Tr Assistant_Unassigned_Assign}">
                             <mi:MaterialIcon Kind="LinkVariant" Width="14" Height="14" />
                           </Button>
-                          <Button Grid.Column="3" Classes="icon-btn row-action icon-btn-danger" Width="28" Height="28"
+                          <Button Grid.Column="4" Classes="icon-btn row-action icon-btn-danger" Width="28" Height="28"
                                   Command="{Binding #Root.((vm:AssistantViewModel)DataContext).RequestDeleteSessionCommand}"
                                   CommandParameter="{Binding}" IsVisible="{Binding !IsRunning}"
                                   ToolTip.Tip="{loc:Tr Assistant_History_Delete_Tooltip}"

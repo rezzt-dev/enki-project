@@ -131,6 +131,9 @@ public static class SessionGraphRenderer
                   const DEPTH_BUCKETS = 4;
                   const MESH_ALPHA = 0.3;
                   const APPEAR_MS = 420;
+                  // Hiding or showing sessions re-flows the ring: spheres already on screen glide to their new
+                  // slot (cubic ease-out) and the camera follows, so no gap is ever left behind.
+                  const RING_MS = 480;
                   const DRAG_THRESHOLD_PX = 6;
                   const DOUBLE_CLICK_MS = 450;   // generous: event delivery can lag on the software WebView
                   const HOVER_THROTTLE_MS = 32;
@@ -174,7 +177,12 @@ public static class SessionGraphRenderer
                   // A lost 2D context (GPU reset, memory pressure) only invalidates cached bitmaps.
                   canvas.addEventListener('contextrestored', function () { sprites.clear(); invalidate(); });
                   if (document.fonts && document.fonts.load) {
-                    document.fonts.load("700 16px 'Space Grotesk'").then(function () { invalidate(); }, function () {});
+                    document.fonts.load("700 16px 'Space Grotesk'").then(function () {
+                      // Widths measured with the fallback font are stale once the real one arrives.
+                      spheres.forEach(function (s) { s.labelWidth = undefined; });
+                      nodes.forEach(function (n) { n.labelWidth = undefined; });
+                      invalidate();
+                    }, function () {});
                   }
 
                   // ===================== Colour & sphere impostors =====================
@@ -222,6 +230,7 @@ public static class SessionGraphRenderer
                   // spheres: { id, name, color, cx, cy, r, yaw, pitch, phase, dragging }
                   // nodes:   { id, label, sessionId, session, tags, color, lx, ly, lz, sphere, degree, appearAt }
                   let spheres = [], sphereById = new Map();
+                  let ringAnim = null;   // { start, duration } while spheres move from (fx, fy) to (tx, ty)
                   let nodes = [], nodeIndex = new Map();
                   let links = [], mesh = [], neighbors = [];
                   // Orientation survives data updates (filters, links, colours): no sphere ever snaps back.
@@ -236,12 +245,30 @@ public static class SessionGraphRenderer
                     if (drag && drag.sphere) drag.sphere.dragging = false;
                     drag = null;
                     const known = new Set(nodes.map(function (n) { return n.id; }));
+                    const previous = sphereById;
+                    let moved = false;
                     spheres = data.spheres.map(function (s) {
                       let o = orientations.get(s.id);
                       if (!o) { o = { yaw: s.phase, pitch: CONFIG.axisTilt }; orientations.set(s.id, o); }
-                      return { id: s.id, name: s.name, color: s.color, cx: s.x, cy: s.y, r: Math.max(1, s.r), orientation: o, dragging: false };
+                      // A sphere that was already visible starts from where it is drawn now; one that
+                      // reappears enters straight in its slot (its notes fade in through appearAt).
+                      const before = animateNew ? previous.get(s.id) : null;
+                      const fx = before ? before.cx : s.x, fy = before ? before.cy : s.y;
+                      if (fx !== s.x || fy !== s.y) moved = true;
+                      return {
+                        id: s.id, name: s.name, color: s.color, cx: fx, cy: fy, fx: fx, fy: fy, tx: s.x, ty: s.y,
+                        r: Math.max(1, s.r), orientation: o, dragging: false
+                      };
                     });
+                    const setChanged = spheres.length !== previous.size || spheres.some(function (s) { return !previous.has(s.id); });
                     sphereById = new Map(spheres.map(function (s) { return [s.id, s]; }));
+                    ringAnim = null;
+                    if (animateNew && previous.size > 0 && (moved || setChanged)) {
+                      // The clock starts on the first painted frame, not here: parsing a large update would
+                      // otherwise eat the first part of the motion and make it start with a jump.
+                      ringAnim = { start: null, duration: state.subtle ? Math.min(RING_MS, 160) : RING_MS };
+                      if (!fitPending) { fit(ringAnim.duration); if (camera.anim) camera.anim.start = null; }
+                    }
                     nodes = data.nodes.map(function (n) {
                       return {
                         id: n.id, label: n.name, sessionId: n.sessionId, session: n.session, tags: n.tags || [],
@@ -287,6 +314,7 @@ public static class SessionGraphRenderer
                   function stepCamera(now) {
                     const a = camera.anim;
                     if (!a) return;
+                    if (a.start === null) a.start = now;
                     const t = Math.min(1, (now - a.start) / a.duration);
                     const e = 1 - Math.pow(1 - t, 3);
                     camera.x = a.from.x + (a.to.x - a.from.x) * e;
@@ -295,16 +323,25 @@ public static class SessionGraphRenderer
                     camera.scale = a.from.scale * Math.pow(a.to.scale / a.from.scale, e);
                     if (t >= 1) camera.anim = null;
                   }
+                  function stepRing(now) {
+                    if (!ringAnim) return;
+                    if (ringAnim.start === null) ringAnim.start = now;
+                    const t = Math.min(1, (now - ringAnim.start) / ringAnim.duration);
+                    const e = 1 - Math.pow(1 - t, 3);
+                    for (const s of spheres) { s.cx = s.fx + (s.tx - s.fx) * e; s.cy = s.fy + (s.ty - s.fy) * e; }
+                    if (t >= 1) ringAnim = null;
+                  }
                   // Waits (fitPending) until the view has a real size and the scene has spheres, so a document
                   // that starts empty or at 0x0 still frames its first real content.
                   function fit(duration) {
                     if (spheres.length === 0 || view.width < 2 || view.height < 2) return;
                     fitPending = false;
                     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                    // Frames the ring's final layout (tx, ty), not the positions drawn mid-transition.
                     spheres.forEach(function (s) {
                       const r = s.r * SILHOUETTE;
-                      minX = Math.min(minX, s.cx - r); maxX = Math.max(maxX, s.cx + r);
-                      minY = Math.min(minY, s.cy - r - 40); maxY = Math.max(maxY, s.cy + r + 12);
+                      minX = Math.min(minX, s.tx - r); maxX = Math.max(maxX, s.tx + r);
+                      minY = Math.min(minY, s.ty - r - 40); maxY = Math.max(maxY, s.ty + r + 12);
                     });
                     const pad = 48;
                     const scale = Math.max(ZOOM_MIN, Math.min(FIT_MAX,
@@ -500,7 +537,8 @@ public static class SessionGraphRenderer
                     sphereScreen.forEach(function (p) {
                       const s = p.sphere;
                       const text = (s.name || '').toUpperCase();
-                      const width = Math.min(220, ctx.measureText(text).width + 20);
+                      if (s.labelWidth === undefined) s.labelWidth = ctx.measureText(text).width;
+                      const width = Math.min(220, s.labelWidth + 20);
                       const x = p.x - width / 2;
                       const extent = p.r * SILHOUETTE;
                       const strong = s.id === state.selectedSession || s === state.hoverSphere;
@@ -532,7 +570,8 @@ public static class SessionGraphRenderer
                     for (const i of candidates) {
                       if (drawn >= 60) break;
                       const n = nodes[i];
-                      const width = Math.min(160, ctx.measureText(n.label).width);
+                      if (n.labelWidth === undefined) n.labelWidth = ctx.measureText(n.label).width;
+                      const width = Math.min(160, n.labelWidth);
                       const x = px[i] + pr[i] + 6, y = py[i] - 6;
                       if (!reserveLabel(x, y, width, 14)) continue;
                       ctx.globalAlpha = (hovering ? 0.95 : 0.65) * (0.55 + 0.45 * (pd[i] + 1) / 2);
@@ -555,7 +594,7 @@ public static class SessionGraphRenderer
                     requestAnimationFrame(frame);
                   }
                   function isAnimating(now) {
-                    return (state.rotation && spheres.length > 0) || !!camera.anim || (state.pendingLink !== null && !state.subtle)
+                    return (state.rotation && spheres.length > 0) || !!camera.anim || !!ringAnim || (state.pendingLink !== null && !state.subtle)
                       || !!state.rejectFlash || (!state.subtle && now - state.sceneAppearStart < APPEAR_MS)
                       || nodes.some(function (n) { return n.appearAt !== -Infinity && now - n.appearAt < APPEAR_MS; });
                   }
@@ -565,7 +604,10 @@ public static class SessionGraphRenderer
                     const now = performance.now();
                     const animating = isAnimating(now);
                     if (!needsDraw && !animating) { lastDraw = null; return; }
-                    const interval = needsDraw && !state.subtle ? 1000 / 60 : 1000 / 30;
+                    // Direct interaction and the ring/camera tweens run at 60 Hz so the glide stays fluid;
+                    // ambient rotation alone keeps 30 Hz.
+                    const smooth = needsDraw || !!ringAnim || !!camera.anim;
+                    const interval = smooth && !state.subtle ? 1000 / 60 : 1000 / 30;
                     if (lastDraw !== null && ts - lastDraw < interval - 1) { schedule(); return; }
                     // Delta time keeps the angular speed constant at any frame rate; the cap avoids a jump
                     // after the page was throttled or a long frame.
@@ -575,6 +617,7 @@ public static class SessionGraphRenderer
                     try {
                       if (fitPending) fit(0);
                       stepCamera(now);
+                      stepRing(now);
                       // A sphere holds still while it is pressed or one of its notes is under the pointer, so
                       // aiming at a note never races its motion; it resumes from the same orientation.
                       if (state.rotation) {

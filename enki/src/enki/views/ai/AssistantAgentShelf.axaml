@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             mc:Ignorable="d" d:DesignWidth="280" d:DesignHeight="260"
+             x:Class="enki.Views.AssistantAgentShelf"
+             x:Name="Root"
+             x:DataType="vm:AssistantViewModel">
+
+  <!-- Agentes de la barra de conversaciones (.docs/project-info/asistente-ia.md, «agentes»): plegable, con los
+       fijados primero. Pulsar uno empieza un chat nuevo con él; el lápiz lo edita y el menú contextual lo fija,
+       duplica o borra. -->
+  <StackPanel Margin="8,8,9,4" Spacing="2">
+    <Grid ColumnDefinitions="*,Auto">
+      <Button Classes="section-header" Command="{Binding ToggleAgentShelfCommand}" Padding="10,4,4,4"
+              AutomationProperties.Name="{loc:Tr Assistant_Agents_Title}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <mi:MaterialIcon Grid.Column="0" Kind="ChevronDown" Width="12" Height="12" Foreground="{DynamicResource Ink40}"
+                           VerticalAlignment="Center" IsVisible="{Binding !IsAgentShelfCollapsed}" />
+          <mi:MaterialIcon Grid.Column="0" Kind="ChevronRight" Width="12" Height="12" Foreground="{DynamicResource Ink40}"
+                           VerticalAlignment="Center" IsVisible="{Binding IsAgentShelfCollapsed}" />
+          <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_Title, Converter={StaticResource UpperCaseConverter}}"
+                     Classes="eyebrow" FontSize="10" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="{Binding AgentItems.Count}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+      <Button Grid.Column="1" Classes="icon-btn" Width="26" Height="26" Command="{Binding NewAgentCommand}"
+              ToolTip.Tip="{loc:Tr Assistant_Agents_New}" AutomationProperties.Name="{loc:Tr Assistant_Agents_New}">
+        <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
+      </Button>
+    </Grid>
+
+    <StackPanel IsVisible="{Binding !IsAgentShelfCollapsed}">
+      <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding AgentItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AiAgentItemViewModel">
+              <Border Classes="folder-row" Classes.active="{Binding IsSelected}" Padding="10,0,4,0"
+                      PointerPressed="AgentRow_PointerPressed"
+                      ToolTip.Tip="{Binding Description}">
+                <Border.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{loc:Tr Assistant_Agents_StartChat, Converter={StaticResource UpperCaseConverter}}"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).StartChatWithAgentCommand}" CommandParameter="{Binding}">
+                      <MenuItem.Icon>
+                        <mi:MaterialIcon Kind="MessagePlusOutline" Width="14" Height="14" />
+                      </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Tr Assistant_Agents_Edit, Converter={StaticResource UpperCaseConverter}}"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).EditAgentCommand}" CommandParameter="{Binding}">
+                      <MenuItem.Icon>
+                        <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" />
+                      </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{Binding PinLabel, Converter={StaticResource UpperCaseConverter}}"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).ToggleAgentPinCommand}" CommandParameter="{Binding}">
+                      <MenuItem.Icon>
+                        <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" />
+                      </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Tr Assistant_Agents_Duplicate, Converter={StaticResource UpperCaseConverter}}"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).DuplicateAgentCommand}" CommandParameter="{Binding}">
+                      <MenuItem.Icon>
+                        <mi:MaterialIcon Kind="ContentCopy" Width="14" Height="14" />
+                      </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}"
+                              Command="{Binding #Root.((vm:AssistantViewModel)DataContext).RequestDeleteAgentCommand}" CommandParameter="{Binding}">
+                      <MenuItem.Icon>
+                        <mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" />
+                      </MenuItem.Icon>
+                    </MenuItem>
+                  </ContextMenu>
+                </Border.ContextMenu>
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Height="40">
+                  <Border Grid.Column="0" Width="24" Height="24" Margin="0,0,10,0" VerticalAlignment="Center"
+                          CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}"
+                          BorderBrush="{DynamicResource Ink10}" BorderThickness="1">
+                    <mi:MaterialIcon Kind="{Binding IconKind}" Width="13" Height="13" Foreground="{DynamicResource Ink70}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ChatCountLabel}" Classes="faint" FontSize="10" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <mi:MaterialIcon Grid.Column="2" Kind="PinOutline" Width="12" Height="12" Margin="4,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Ink40}" IsVisible="{Binding IsPinned}" />
+                  <Button Grid.Column="3" Classes="icon-btn row-action" Width="26" Height="26"
+                          Command="{Binding #Root.((vm:AssistantViewModel)DataContext).EditAgentCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="{loc:Tr Assistant_Agents_Edit}" AutomationProperties.Name="{loc:Tr Assistant_Agents_Edit}">
+                    <mi:MaterialIcon Kind="PencilOutline" Width="13" Height="13" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Sin agentes: una invitación, no un hueco vacío. -->
+      <Button Classes="ghost-card" Margin="2,4,1,4" Padding="12,10" HorizontalContentAlignment="Stretch"
+              Command="{Binding NewAgentCommand}" IsVisible="{Binding HasNoAgents}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <mi:MaterialIcon Kind="AccountGroupOutline" Width="16" Height="16" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="{loc:Tr Assistant_Agents_New}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_EmptyShort}" Classes="faint" FontSize="10.5" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>
