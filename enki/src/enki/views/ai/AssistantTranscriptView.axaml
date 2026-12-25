@@ -50,7 +50,7 @@
       <Setter Property="Margin" Value="16,0,16,8" />
     </Style>
     <Style Selector="views|AssistantTranscriptView.compact TextBlock.page-title">
-      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
     </Style>
   </UserControl.Styles>
 
@@ -60,7 +60,7 @@
     <StackPanel Grid.Row="0" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center"
                 IsVisible="{Binding Cli.ShowChecking}">
       <controls:LoadingSpinner Width="22" Height="22" Foreground="{DynamicResource Ink40}" />
-      <TextBlock Text="{loc:Tr Assistant_State_Checking}" Classes="muted" FontSize="12.5" HorizontalAlignment="Center" />
+      <TextBlock Text="{loc:Tr Assistant_State_Checking}" Classes="muted" FontSize="{StaticResource FontSizeRow}" HorizontalAlignment="Center" />
     </StackPanel>
 
     <!-- · Puesta en marcha: instalar, iniciar sesión, guardar la clave de API o actualizar · -->
@@ -76,13 +76,13 @@
                      IsVisible="{Binding ShowApiKeySetup}" />
           <TextBlock Text="{loc:Tr Assistant_Setup_Unsupported_Title}" Classes="page-title" TextWrapping="Wrap"
                      IsVisible="{Binding Cli.IsUnsupported}" />
-          <TextBlock Text="{loc:Tr Assistant_Setup_NotInstalled_Message}" Classes="muted" FontSize="13.5" TextWrapping="Wrap"
+          <TextBlock Text="{loc:Tr Assistant_Setup_NotInstalled_Message}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap"
                      IsVisible="{Binding Cli.IsNotInstalled}" />
-          <TextBlock Text="{loc:Tr Assistant_Setup_SignedOut_Message}" Classes="muted" FontSize="13.5" TextWrapping="Wrap"
+          <TextBlock Text="{loc:Tr Assistant_Setup_SignedOut_Message}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap"
                      IsVisible="{Binding ShowLoginSetup}" />
-          <TextBlock Text="{Binding Cli.ApiKeySetupMessage}" Classes="muted" FontSize="13.5" TextWrapping="Wrap"
+          <TextBlock Text="{Binding Cli.ApiKeySetupMessage}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap"
                      IsVisible="{Binding ShowApiKeySetup}" />
-          <TextBlock Text="{Binding Cli.UnsupportedMessage}" Classes="muted" FontSize="13.5" TextWrapping="Wrap"
+          <TextBlock Text="{Binding Cli.UnsupportedMessage}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap"
                      IsVisible="{Binding Cli.IsUnsupported}" />
         </StackPanel>
 
@@ -92,11 +92,11 @@
         <Border Classes="card" Padding="0" IsVisible="{Binding ShowSetupCommand}">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <TextBlock Grid.Column="0" Text="$" Classes="faint" FontFamily="{DynamicResource CodeFontFamily}"
-                       FontSize="13" VerticalAlignment="Center" Margin="16,0,10,0" />
+                       FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" Margin="16,0,10,0" />
             <SelectableTextBlock Grid.Column="1" Text="{Binding Cli.LoginCommand}" IsVisible="{Binding ShowLoginSetup}"
-                                 FontFamily="{DynamicResource CodeFontFamily}" FontSize="13" VerticalAlignment="Center" Margin="0,14" />
+                                 FontFamily="{DynamicResource CodeFontFamily}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" Margin="0,14" />
             <SelectableTextBlock Grid.Column="1" Text="{Binding Cli.InstallCommand}" IsVisible="{Binding !Cli.IsSignedOut}"
-                                 FontFamily="{DynamicResource CodeFontFamily}" FontSize="13" VerticalAlignment="Center"
+                                 FontFamily="{DynamicResource CodeFontFamily}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
                                  TextWrapping="Wrap" Margin="0,14" />
             <Button Grid.Column="2" Classes="icon-btn" Width="36" Height="36" Margin="8,0"
                     Command="{Binding CopyTextCommand}" CommandParameter="{Binding Cli.LoginCommand}"
@@ -150,16 +150,16 @@
                   Content="{loc:Tr Assistant_Setup_ApiKey_Open, Converter={StaticResource UpperCaseConverter}}" />
         </WrapPanel>
 
-        <TextBlock Text="{Binding Cli.ExecutablePathLabel}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Cli.ExecutablePathLabel}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                    IsVisible="{Binding Cli.ExecutablePathLabel, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
 
         <Rectangle Classes="section-rule" />
         <StackPanel Spacing="8">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="ShieldLockOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
-            <TextBlock Text="{loc:Tr Assistant_Privacy_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Tr Assistant_Privacy_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" />
           </StackPanel>
-          <TextBlock Text="{loc:Tr Assistant_Privacy_Message}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Tr Assistant_Privacy_Message}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
           <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding OpenTermsCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <mi:MaterialIcon Kind="OpenInNew" Width="12" Height="12" />
@@ -186,7 +186,7 @@
                 <StackPanel IsVisible="{Binding IsUser}" HorizontalAlignment="Right" MaxWidth="640" Spacing="6">
                   <Border CornerRadius="{DynamicResource RadiusSurface}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                           Padding="16,11" HorizontalAlignment="Right">
-                    <SelectableTextBlock Text="{Binding Text}" FontSize="13.5" LineHeight="20" TextWrapping="Wrap"
+                    <SelectableTextBlock Text="{Binding Text}" FontSize="{StaticResource FontSizeBody}" LineHeight="20" TextWrapping="Wrap"
                                          SelectionBrush="{DynamicResource SelectionBackgroundBrush}" />
                   </Border>
                   <ItemsControl ItemsSource="{Binding Attachments}" IsVisible="{Binding HasAttachments}" HorizontalAlignment="Right">
@@ -201,8 +201,8 @@
                                 Padding="8,4" Margin="6,0,0,6" ToolTip.Tip="{Binding WorkspaceLabel}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
                             <mi:MaterialIcon Kind="{Binding Icon}" Width="12" Height="12" Foreground="{DynamicResource Ink50}" />
-                            <TextBlock Text="{Binding Title}" FontSize="11" MaxWidth="200" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding Detail}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeLabel}" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
                           </StackPanel>
                         </Border>
                       </DataTemplate>
@@ -215,12 +215,12 @@
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <mi:MaterialIcon Kind="Creation" Width="13" Height="13" Foreground="{DynamicResource Ink50}" />
                     <TextBlock Text="{Binding #Root.((vm:AssistantViewModel)DataContext).AssistantName, Converter={StaticResource UpperCaseConverter}, FallbackValue={x:Null}}"
-                               Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding TimeLabel}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+                               Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsThinking}">
                     <controls:LoadingSpinner Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
-                    <TextBlock Text="{loc:Tr Assistant_Message_Thinking}" Classes="muted" FontSize="12.5" />
+                    <TextBlock Text="{loc:Tr Assistant_Message_Thinking}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
                   </StackPanel>
 
                   <!-- Acciones plegadas por defecto en cada respuesta. El contador sigue actualizándose
@@ -236,7 +236,7 @@
                             <mi:MaterialIcon Kind="{Binding IsActivitiesExpanded, Converter={StaticResource ExpandChevronConverter}}"
                                              Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding ActivitiesLabel, Converter={StaticResource UpperCaseConverter}}"
-                                       Classes="eyebrow" FontSize="9" VerticalAlignment="Center" />
+                                       Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" />
                           </StackPanel>
                         </Button>
                         <!-- Deshace lo que cambió esta respuesta. Pide confirmación; mientras llega otra respuesta no se ofrece. -->
@@ -280,15 +280,15 @@
                               </Panel>
                               <mi:MaterialIcon Grid.Column="1" Kind="{Binding Icon}" Width="12" Height="12" Margin="0,0,8,0"
                                                Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
-                              <TextBlock Grid.Column="2" Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Text="{Binding Label}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
                               <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" VerticalAlignment="Center"
                                           ClipToBounds="True">
-                                <TextBlock Text="{Binding Target}" Classes="muted" FontSize="12" MaxWidth="340"
+                                <TextBlock Text="{Binding Target}" Classes="muted" FontSize="{StaticResource FontSizeRow}" MaxWidth="340"
                                            TextTrimming="CharacterEllipsis" IsVisible="{Binding HasTarget}" ToolTip.Tip="{Binding TargetTooltip}" />
-                                <TextBlock Text="{Binding Error}" FontSize="11" Foreground="{DynamicResource DangerBrush}" MaxWidth="320"
+                                <TextBlock Text="{Binding Error}" FontSize="{StaticResource FontSizeLabel}" Foreground="{DynamicResource DangerBrush}" MaxWidth="320"
                                            TextTrimming="CharacterEllipsis" IsVisible="{Binding HasError}" ToolTip.Tip="{Binding Error}" />
                                 <!-- Tras "Revertir esta respuesta": deshecha, o por qué se dejó como estaba. -->
-                                <TextBlock Text="{Binding RevertNote}" Classes="faint" FontSize="11" MaxWidth="320"
+                                <TextBlock Text="{Binding RevertNote}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" MaxWidth="320"
                                            TextTrimming="CharacterEllipsis" IsVisible="{Binding HasRevertNote}" ToolTip.Tip="{Binding RevertNote}" />
                               </StackPanel>
                               <Button Grid.Column="4" Classes="icon-btn" Width="24" Height="24" IsVisible="{Binding CanOpen}"
@@ -333,14 +333,14 @@
                                 <mi:MaterialIcon Grid.Column="1" Kind="{Binding Icon}" Width="13" Height="13" Margin="0,0,8,0"
                                                  Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
-                                  <TextBlock FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}">
+                                  <TextBlock FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}">
                                     <Run Text="{Binding Action}" />
                                     <Run Text=" · " Foreground="{DynamicResource Ink40}" />
                                     <Run Text="{Binding Title}" FontWeight="Bold" />
                                   </TextBlock>
-                                  <TextBlock Text="{Binding Location}" Classes="faint" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Text="{Binding Location}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="3" Text="{Binding Stats}" Classes="muted" FontSize="11"
+                                <TextBlock Grid.Column="3" Text="{Binding Stats}" Classes="muted" FontSize="{StaticResource FontSizeLabel}"
                                            FontFamily="{DynamicResource MonoFontFamily}" VerticalAlignment="Center" Margin="10,0,4,0" />
                                 <Button Grid.Column="4" Classes="icon-btn" Width="26" Height="26" Command="{Binding ToggleExpandedCommand}"
                                         ToolTip.Tip="{Binding ToggleTooltip}" AutomationProperties.Name="{Binding ToggleTooltip}">
@@ -356,7 +356,7 @@
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
-                      <TextBlock Text="{loc:Tr Assistant_Review_Hint}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Tr Assistant_Review_Hint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                       <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="DiscardReviewButton" Classes="ghost" Margin="0,0,12,0"
                                 Command="{Binding #Root.((vm:AssistantViewModel)DataContext).DiscardReviewCommand}" CommandParameter="{Binding}"
@@ -387,8 +387,8 @@
                         <TextBlock Text="{loc:Tr Assistant_ReadAccess_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow"
                                    VerticalAlignment="Center" />
                       </StackPanel>
-                      <TextBlock Text="{Binding PendingReadAccess.Question}" FontSize="13.5" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding PendingReadAccess.Detail}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding PendingReadAccess.Question}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding PendingReadAccess.Detail}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                       <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Classes="ghost" Margin="0,0,12,0" Command="{Binding PendingReadAccess.DenyCommand}">
                           <TextBlock Text="{loc:Tr Assistant_ReadAccess_Deny, Converter={StaticResource UpperCaseConverter}}" />
@@ -409,17 +409,17 @@
                         <TextBlock Text="{loc:Tr Assistant_Approval_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow"
                                    Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
                       </StackPanel>
-                      <TextBlock Text="{Binding PendingApproval.Title}" FontSize="13.5" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding PendingApproval.Title}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
                       <ScrollViewer MaxHeight="160">
                         <ItemsControl ItemsSource="{Binding PendingApproval.Items}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                              <TextBlock Text="{Binding}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,1" />
+                              <TextBlock Text="{Binding}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" Margin="0,1" />
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
                       </ScrollViewer>
-                      <TextBlock Text="{Binding PendingApproval.Hint}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding PendingApproval.Hint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                       <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Classes="ghost" Margin="0,0,12,0" Command="{Binding PendingApproval.DenyCommand}">
                           <TextBlock Text="{loc:Tr Assistant_Approval_Deny, Converter={StaticResource UpperCaseConverter}}" />
@@ -434,7 +434,7 @@
                   <controls:ChatMarkdownView Markdown="{Binding Text}" IsVisible="{Binding HasText}" />
                   <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsInterrupted}">
                     <mi:MaterialIcon Kind="StopCircleOutline" Width="12" Height="12" Foreground="{DynamicResource Ink40}" />
-                    <TextBlock Text="{loc:Tr Assistant_Message_Interrupted}" Classes="faint" FontSize="11" />
+                    <TextBlock Text="{loc:Tr Assistant_Message_Interrupted}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding CanAct}" Margin="-6,-4,0,0">
                     <Button Classes="icon-btn" Width="30" Height="30"
@@ -459,7 +459,7 @@
                     </Button>
                   </StackPanel>
                   <!-- Tokens de esta respuesta, si el proveedor los dio y el usuario no los ha ocultado en Ajustes. -->
-                  <TextBlock Name="UsageLabel" Text="{Binding UsageLabel}" Classes="faint" FontSize="10" TextWrapping="Wrap">
+                  <TextBlock Name="UsageLabel" Text="{Binding UsageLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap">
                     <TextBlock.IsVisible>
                       <MultiBinding Converter="{x:Static conv:BoolConverters.And}">
                         <Binding Path="HasUsage" />
@@ -495,7 +495,7 @@
     </Grid>
 
     <!-- · Consumo acumulado de la conversación · -->
-    <TextBlock x:Name="ChatUsage" Grid.Row="1" Text="{Binding ChatUsageLabel}" Classes="faint" FontSize="10.5"
+    <TextBlock x:Name="ChatUsage" Grid.Row="1" Text="{Binding ChatUsageLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="860">
       <TextBlock.IsVisible>
         <MultiBinding Converter="{x:Static conv:BoolConverters.And}">
@@ -513,7 +513,7 @@
         <mi:MaterialIcon Grid.Column="0" Kind="AlertCircleOutline" Width="16" Height="16" Margin="0,0,12,0"
                          VerticalAlignment="Center" Foreground="{DynamicResource DangerBrush}" />
         <StackPanel Grid.Column="1" Spacing="8">
-          <SelectableTextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding ErrorMessage}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
           <WrapPanel Orientation="Horizontal">
             <Button Classes="pill pill-compact" Margin="0,0,10,0" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}"
                     ToolTip.Tip="{loc:Tr Assistant_Error_Continue_Tooltip}" ToolTip.IsEnabled="{Binding RetryContinues}">

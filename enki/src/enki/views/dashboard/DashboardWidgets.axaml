@@ -34,7 +34,7 @@
                 VerticalAlignment="Bottom" Margin="2,0" />
         <Border Classes="day-bar-baseline" VerticalAlignment="Bottom" Margin="2,0" />
       </Panel>
-      <TextBlock Grid.Row="1" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9"
+      <TextBlock Grid.Row="1" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                  Classes.today="{Binding IsToday}" HorizontalAlignment="Center" Margin="0,6,0,0" />
     </Grid>
   </DataTemplate>
@@ -47,7 +47,7 @@
         <mi:MaterialIcon Kind="{Binding Icon}" Width="14" Height="14" Foreground="{DynamicResource Ink40}" IsVisible="{Binding !HasColor}" />
       </Panel>
       <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-        <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Title}" />
+        <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Title}" />
         <TextBlock Text="{Binding Detail}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" IsVisible="{Binding HasDetail}" />
       </StackPanel>
       <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Value}" Classes="widget-value" Margin="10,0,0,0" VerticalAlignment="Center" />
@@ -139,7 +139,7 @@
                     <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15" HorizontalAlignment="Left" Classes="widget-tile-icon" />
                     <mi:MaterialIcon Grid.Column="1" Kind="ArrowTopRight" Width="12" Height="12" Classes="widget-tile-arrow" />
                   </Grid>
-                  <TextBlock Text="{Binding Value}" Classes="widget-stat" FontSize="20" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Text="{Binding Value}" Classes="widget-stat" FontSize="{StaticResource FontSizeTitle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                   <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="widget-tile-title" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
               </Button>
@@ -165,14 +165,14 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:DashboardDayBarViewModel">
               <Grid RowDefinitions="Auto,Auto,Auto,Auto" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
-                <TextBlock Grid.Row="0" Text="{Binding Count}" Classes="widget-value" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <TextBlock Grid.Row="0" Text="{Binding Count}" Classes="widget-value" FontSize="{StaticResource FontSizeMeta}" HorizontalAlignment="Center" Margin="0,0,0,6" />
                 <Panel Grid.Row="1" Height="52">
                   <Border Classes="day-bar" Classes.today="{Binding IsToday}" Height="{Binding BarHeight}" VerticalAlignment="Bottom" Margin="4,0" />
                   <Border Classes="day-bar-baseline" VerticalAlignment="Bottom" Margin="4,0" />
                   <Ellipse Width="5" Height="5" Fill="{DynamicResource DangerBrush}" IsVisible="{Binding HasAlert}"
                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,2,0" />
                 </Panel>
-                <TextBlock Grid.Row="2" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9"
+                <TextBlock Grid.Row="2" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                            HorizontalAlignment="Center" Margin="0,8,0,0" />
                 <TextBlock Grid.Row="3" Text="{Binding DayNumber}" Classes="widget-day-number" Classes.today="{Binding IsToday}" HorizontalAlignment="Center" />
               </Grid>
@@ -204,11 +204,11 @@
                 <Button Classes="dropdown-item" Padding="8,7" AutomationProperties.Name="{Binding Title}"
                         Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToCalendarCommand}">
                   <Grid ColumnDefinitions="56,Auto,*">
-                    <TextBlock Grid.Column="0" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="widget-value" FontSize="10.5" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="0" Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="widget-value" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
                     <Border Grid.Column="1" Width="2" Margin="0,0,10,0" VerticalAlignment="Stretch"
                             Background="{Binding LayerColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
                     <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <mi:MaterialIcon Kind="{Binding IconKind}" Width="11" Height="11" Foreground="{DynamicResource Ink40}" />
                         <TextBlock Text="{Binding SourceLabel}" Classes="faint" />
@@ -282,7 +282,7 @@
               <DataTemplate DataType="vm:DashboardRankItemViewModel">
                 <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,10">
                   <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
-                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="2" Text="{Binding Detail}" Classes="faint" Margin="10,0,0,0" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="3" Text="{Binding Value}" Classes="widget-value" MinWidth="36" TextAlignment="Right" Margin="10,0,0,0" VerticalAlignment="Center" />
                   <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Classes="widget-meter" Minimum="0" Maximum="100"
@@ -321,8 +321,8 @@
       <Border Grid.Row="1" Classes="card" Padding="18" Margin="0,16,0,0">
         <Grid RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
           <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
-            <TextBlock Grid.Column="0" Text="{Binding UnreadNotificationCount}" Classes="widget-stat" FontSize="30" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding AlertsUnreadLabel}" Classes="muted" FontSize="12" Margin="12,0,0,0"
+            <TextBlock Grid.Column="0" Text="{Binding UnreadNotificationCount}" Classes="widget-stat" FontSize="{StaticResource FontSizeDisplay}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding AlertsUnreadLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" Margin="12,0,0,0"
                        VerticalAlignment="Center" TextWrapping="Wrap" />
           </Grid>
           <!-- Cuatro cifras en rejilla de líneas de 1 px; el color solo aparece en los iconos de error y aviso. -->
@@ -330,23 +330,23 @@
             <controls:SnappedUniformGrid Columns="4" ColumnSpacing="1">
               <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Errors}">
                 <mi:MaterialIcon Kind="AlertOctagonOutline" Width="13" Height="13" Classes="severity-icon error" HorizontalAlignment="Left" />
-                <TextBlock Text="{Binding AlertErrorCount}" Classes="widget-stat" FontSize="16" />
-                <TextBlock Text="{loc:Tr Dashboard_Alerts_Errors, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding AlertErrorCount}" Classes="widget-stat" FontSize="{StaticResource FontSizeSubtitle}" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Errors, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Warnings}">
                 <mi:MaterialIcon Kind="AlertOutline" Width="13" Height="13" Classes="severity-icon warning" HorizontalAlignment="Left" />
-                <TextBlock Text="{Binding AlertWarningCount}" Classes="widget-stat" FontSize="16" />
-                <TextBlock Text="{loc:Tr Dashboard_Alerts_Warnings, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding AlertWarningCount}" Classes="widget-stat" FontSize="{StaticResource FontSizeSubtitle}" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Warnings, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Successes}">
                 <mi:MaterialIcon Kind="CheckCircleOutline" Width="13" Height="13" Classes="severity-icon success" HorizontalAlignment="Left" />
-                <TextBlock Text="{Binding AlertSuccessCount}" Classes="widget-stat" FontSize="16" />
-                <TextBlock Text="{loc:Tr Dashboard_Alerts_Successes, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding AlertSuccessCount}" Classes="widget-stat" FontSize="{StaticResource FontSizeSubtitle}" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Successes, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <StackPanel Classes="widget-cell" ToolTip.Tip="{loc:Tr Dashboard_Alerts_Infos}">
                 <mi:MaterialIcon Kind="InformationOutline" Width="13" Height="13" Classes="severity-icon" HorizontalAlignment="Left" />
-                <TextBlock Text="{Binding AlertInfoCount}" Classes="widget-stat" FontSize="16" />
-                <TextBlock Text="{loc:Tr Dashboard_Alerts_Infos, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding AlertInfoCount}" Classes="widget-stat" FontSize="{StaticResource FontSizeSubtitle}" />
+                <TextBlock Text="{loc:Tr Dashboard_Alerts_Infos, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </controls:SnappedUniformGrid>
           </Border>
@@ -384,7 +384,7 @@
               <DataTemplate DataType="vm:DashboardPolarTaskViewModel">
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
                   <mi:MaterialIcon Grid.Column="0" Kind="CheckboxBlankOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
-                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" />
                   <Border Grid.Column="2" Classes="today-time-chip" Classes.overdue="{Binding IsOverdue}" IsVisible="{Binding HasDueDate}" Margin="10,0,0,0">
                     <TextBlock Text="{Binding DueLabel}" Classes="faint" Classes.overdue="{Binding IsOverdue}" />
                   </Border>
@@ -477,7 +477,7 @@
                 <Button Classes="dropdown-item" Padding="8,8" AutomationProperties.Name="{Binding Name}"
                         Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenBoardCommand}" CommandParameter="{Binding}">
                   <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ProgressLabel}" Classes="widget-value" Margin="10,0,0,0" />
                     <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Classes="widget-meter strong" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Margin="0,7,0,0" />
                     <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
@@ -509,10 +509,10 @@
       <Border Grid.Row="1" Classes="card" Padding="18,16" Margin="0,16,0,0">
         <Grid RowDefinitions="Auto,*" VerticalAlignment="Center">
           <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,14">
-            <TextBlock Grid.Column="0" Text="{Binding CompletedThisWeek}" Classes="widget-stat" FontSize="30" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="0" Text="{Binding CompletedThisWeek}" Classes="widget-stat" FontSize="{StaticResource FontSizeDisplay}" VerticalAlignment="Center" />
             <mi:MaterialIcon Grid.Column="1" Kind="{Binding ThroughputTrendIcon}" Width="18" Height="18" Foreground="{DynamicResource Ink60}" Margin="8,0,0,0" />
             <StackPanel Grid.Column="2" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="{Binding ThroughputThisWeekLabel}" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Text="{Binding ThroughputThisWeekLabel}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" />
               <TextBlock Text="{Binding ThroughputLastWeekLabel}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
           </Grid>
@@ -541,8 +541,8 @@
                   IsVisible="{Binding HasTodayDailyNote}" Command="{Binding OpenTodayDailyNoteCommand}"
                   AutomationProperties.Name="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}">
             <StackPanel Spacing="6">
-              <TextBlock Text="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}" FontSize="14" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
-              <TextBlock Text="{Binding TodayDailyNote.Preview, FallbackValue={x:Null}}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" />
+              <TextBlock Text="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Text="{Binding TodayDailyNote.Preview, FallbackValue={x:Null}}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" />
               <TextBlock Text="{Binding TodayDailyNote.WordCountLabel, FallbackValue={x:Null}}" Classes="faint" />
             </StackPanel>
           </Button>
@@ -572,7 +572,7 @@
               <DataTemplate DataType="vm:DashboardDailyDotViewModel">
                 <StackPanel Spacing="5" HorizontalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
                   <Border Classes="daily-dot" Classes.done="{Binding HasNote}" Classes.today="{Binding IsToday}" HorizontalAlignment="Center" />
-                  <TextBlock Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" HorizontalAlignment="Center" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -594,9 +594,9 @@
         <Grid>
           <Grid RowDefinitions="Auto,*" VerticalAlignment="Center" IsVisible="{Binding !IsDiskWidgetsLoading}">
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
-              <TextBlock Grid.Column="0" Text="{Binding NotesEditedThisWeek}" Classes="widget-stat" FontSize="30" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="0" Text="{Binding NotesEditedThisWeek}" Classes="widget-stat" FontSize="{StaticResource FontSizeDisplay}" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding WritingWeekLabel}" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{Binding WritingWeekLabel}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{Binding WritingWordsLabel}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </Grid>
@@ -627,7 +627,7 @@
                 <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
                   <mi:MaterialIcon Grid.Column="0" Kind="Fire" Width="15" Height="15" Classes="streak-flame" Classes.lit="{Binding IsDoneToday}" Margin="0,0,10,0" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                     <mi:MaterialIcon Kind="TrophyOutline" Width="12" Height="12" Foreground="{DynamicResource Ink60}" IsVisible="{Binding IsRecord}"
                                      ToolTip.Tip="{loc:Tr Dashboard_HabitStreaks_Record}" />
                   </StackPanel>
@@ -672,7 +672,7 @@
               <ItemsControl Grid.Column="1" ItemsSource="{Binding HabitWeekDayLabels}" ItemsPanel="{StaticResource WidgetBarsPanel}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" HorizontalAlignment="Center" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -681,7 +681,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:DashboardHabitWeekRowViewModel">
                   <Grid ColumnDefinitions="*,140,40" Margin="0,0,0,10">
-                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center"
                                ToolTip.Tip="{Binding Name}" Margin="0,0,8,0" />
                     <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}" ItemsPanel="{StaticResource WidgetBarsPanel}">
                       <ItemsControl.ItemTemplate>
@@ -692,7 +692,7 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Grid.Column="2" Text="{Binding ScoreLabel}" Classes="widget-value" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding ScoreLabel}" Classes="widget-value" FontSize="{StaticResource FontSizeMeta}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -727,7 +727,7 @@
                   <Grid ColumnDefinitions="Auto,*,Auto">
                     <mi:MaterialIcon Grid.Column="0" Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
                     <StackPanel Grid.Column="1" Spacing="2">
-                      <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
                       <TextBlock Text="{Binding Summary}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
@@ -766,7 +766,7 @@
                   <Grid ColumnDefinitions="Auto,*,Auto">
                     <mi:MaterialIcon Grid.Column="0" Kind="FilterVariant" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
                     <StackPanel Grid.Column="1" Spacing="2">
-                      <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
                       <TextBlock Text="{Binding Summary}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
                     </StackPanel>
                     <mi:MaterialIcon Grid.Column="2" Kind="ChevronRight" Width="14" Height="14" Foreground="{DynamicResource Ink40}" Margin="8,0,0,0" />

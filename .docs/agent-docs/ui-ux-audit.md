@@ -4,15 +4,23 @@ Cuaderno de seguimiento del pulido visual y de interacción de Enki. Lo que falt
 
 ## Resumen
 
-**Última revisión:** 25 de noviembre de 2026.
+- **Estado:** pulido salvo lo que figura en «Pendiente».
+- **Confianza:** alta en lo capturado (cuatro contextos y las dos formas); media en teclado y foco, cubiertos solo por pruebas automáticas; nula en lector de pantalla y ventanas nativas, sin comprobar.
+- **Fecha:** 25 de diciembre de 2026.
+- **Alcance:** todas las secciones, sus vistas alternativas, formularios, confirmaciones, estados vacíos y con datos, búsqueda global, paleta y las secciones de Ajustes. Fuera: vista simplificada de Notas, captura rápida, configuración inicial, estados de error provocados e idiomas distintos de es-ES.
 
-**Estado general.** La aplicación tiene un sistema de diseño maduro y aplicado con disciplina (tokens de color, esquinas rectas, botones `pill`/`ghost`/`icon-btn`, popovers compartidos, movimiento centralizado). No hay colores fijos en las vistas ni radios fuera de las excepciones documentadas, y todos los botones de solo icono tienen nombre accesible o ayuda contextual. Los problemas encontrados son de **aplicación inconsistente** del sistema, no de ausencia de sistema: contraste insuficiente de los metadatos, cabeceras de página que no se adaptan al ancho, terminología mezclada en castellano y una barra lateral que no cabía a la altura mínima de la ventana.
+**Fuente de verdad.** `CLAUDE.md`/`agents.md`; después `.docs/agent-docs/tema-diseno-estilo-enki.md`, `styles/Colors.axaml`, `styles/Styles.axaml`, `styles/Shape.axaml` y `styles/Typography.axaml`. Si la guía y el código difieren, manda el código y la guía se corrige. Reglas clave:
 
-**Alcance cubierto en esta revisión:** las 15 secciones principales (Panel de inicio, Notas, Archivos, Habilidades, Sesiones, Kanban, Calendario, Hábitos, Estadísticas, Recordatorios, Notificaciones, Etiquetas, Papelera, Asistente y Ajustes › General), la barra lateral y la pantalla de arranque, en tema oscuro y claro a 1320 × 820 y en oscuro al mínimo declarado de 980 × 620, más el texto en castellano de España (`Strings.es-ES.resx`) completo.
+- Monocromo y esquinas rectas por defecto; radios solo con `{DynamicResource Radius…}`, colores solo con recursos.
+- Texto informativo: `TextFaintBrush` como mínimo. `TextMutedBrush` e `Ink40` no se usan para información.
+- Una sola `pill-primary` por cabecera: la acción que crea. El resto, `pill`, `ghost` o `icon-btn`.
+- Texto visible siempre en los siete `Strings*.resx`; mayúsculas mediante `UpperCaseConverter`.
+- Tamaños de texto solo con `FontSize…` (`{StaticResource}` en vistas, `{DynamicResource}` en `Setter`).
+- Duraciones de `MotionService`; nunca literales en las vistas.
 
-**Fuera de alcance todavía (ver «Pendiente»):** editor de notas con contenido, popovers y diálogos modales de cada sección, subsecciones de Ajustes distintas de General, captura rápida, configuración inicial (idioma y almacén), vista de árbol de Archivos y Habilidades, vista simplificada de Notas, estados de error y carga provocados, y los idiomas distintos de es-ES.
+**Línea base técnica (antes de los cambios del 25-12-2026).** Avalonia 12.1 sobre .NET 8, CommunityToolkit.Mvvm, xUnit y Avalonia Headless con Skia. Compilación: 0 errores y 1 aviso (CA2027 en `MarkdownFormulaCache.cs`). `enki.Tests`: 3520/3527; los 7 fallos son de `PolarBuildConfigurationTests`, que invoca `msbuild` y necesita el SDK 10.0.112 de `global.json`. `enki.UITests`: 547/548; falla `AssistantViewUiTests.Section_EmptyChat_CentersTheComposer_AndDocksItOnceTheChatHasMessages` (desvío de 14,5 frente a ±1).
 
-**Referencias consultadas:** `.docs/manager.md`, `agents.md`, `claude.md`, `.docs/agent-docs/tema-diseno-estilo-enki.md`, `.docs/project-info/sistema-diseno-web.md`, `styles/Colors.axaml`, `styles/Styles.axaml`. La carpeta `.docs/agent-skills/` que menciona el encargo no existe en esta copia; el equivalente es `.docs/skills/`, con guías genéricas (`csharp-developer`, `dotnet-core-expert`) que no aportan convenciones de interfaz propias de Enki, así que las decisiones se han tomado contra el sistema de diseño del proyecto.
+**Cómo ejecutar.** Con el SDK de `global.json`: `cd enki && dotnet build src/enki`, `dotnet test tests/enki.Tests` y `dotnet test tests/enki.UITests`. `global.json` admite cualquier SDK 10 desde el 10.0.112, pero no el 11: si el IDE dice que no encuentra MSBuild, falta ese SDK (`sudo pacman -S dotnet-sdk-10.0` en Arch; convive con el 11).
 
 ### Método y verificación visual
 
@@ -24,55 +32,49 @@ ENKI_UI_AUDIT=/ruta/capturas ENKI_GRAPH_PREVIEW=/ruta/preview \
   dotnet test tests/enki.UITests/enki.UITests.csproj --filter "FullyQualifiedName~UiAuditCaptureTests"
 ```
 
-Genera `<tema>-<ancho>x<alto>-<sección>.png` para `dark`/`light` a 1320 × 820 y `dark` a 980 × 620, además de `00-startup` (primer fotograma de la pantalla de arranque), `calendar-week`, `kanban-list` y `editor` (nota de ejemplo abierta). Para cambiar de vista usa los mismos comandos que la interfaz (`SetViewCommand`, `NavigateCommand`): asignar la propiedad directamente omite la reconstrucción y produce capturas engañosas. Las capturas no se versionan. El asistente lee el estado real de la CLI de Claude del equipo (solo lectura), por lo que su pie puede mostrar la cuenta local: no compartir esas capturas fuera del equipo.
+Genera `<tema>-<ancho>x<alto>-<sección>.png` para `dark`/`light` a 1320 × 820 y `dark` a 980 × 620 y 1920 × 1080, además de `00-startup` (primer fotograma de la pantalla de arranque), `calendar-week`, `kanban-list` y `editor` (nota de ejemplo abierta). Para cambiar de vista usa los mismos comandos que la interfaz (`SetViewCommand`, `NavigateCommand`): asignar la propiedad directamente omite la reconstrucción y produce capturas engañosas. `ENKI_UI_AUDIT_PASS=sections` limita la ejecución a las secciones y `ENKI_UI_AUDIT_PASS=states` a los diálogos, los estados con datos, las vistas de árbol, la búsqueda global, la paleta y todas las secciones de Ajustes; sin ella se hacen las dos (56 capturas por contexto). `ENKI_UI_AUDIT_SHAPE=Rounded` captura la forma redondeada. Las capturas no se versionan. El asistente lee el estado real de la CLI de Claude del equipo (solo lectura), por lo que su pie puede mostrar la cuenta local: no compartir esas capturas fuera del equipo.
 
 Las franjas de color en los bordes de algunos dígitos de las capturas son antialiasing subpíxel del render de Skia, no colores de la interfaz.
 
-### Inventario de pantallas y componentes
+## Inventario
 
-Estado: **pulido** (revisado y corregido en esta revisión o en la anterior), **revisado** (capturado y sin defectos relevantes, con pendientes menores), **pendiente** (no capturado o con defectos abiertos), **en duda** (requiere decisión).
-
-| Pantalla o componente | Estado | Fecha | Observaciones |
+| Pantalla/componente | Estado | Prioridad | Última revisión |
 | --- | --- | --- | --- |
-| Barra lateral (navegación principal) | Pulido | 25-11-2026 | Desplazamiento propio y entrada activa siempre visible; el grupo inferior y Ajustes quedan fijos. |
-| Pantalla de arranque | Revisado | 25-11-2026 | Marca, rótulo y barra de progreso correctos en ambos temas. |
-| Inicio (antes Dashboard) | Pulido | 25-11-2026 | Nombre traducido, microetiqueta de grupo y acción bajo la explicación. |
-| Notas › navegador | Pulido | 25-11-2026 | Cabecera en dos filas, búsqueda siempre visible, filtros avanzados homogéneos, extracto limpio. |
-| Notas › editor y pestañas | Revisado | 25-11-2026 | Nota con negrita, tareas, cita, código y tabla en ambos temas. Paneles de propiedades y adjuntos sin capturar. |
-| Notas › vista simplificada | Pendiente | — | No capturada. |
-| Archivos › explorador | Pulido | 25-11-2026 | Misma cabecera en dos filas que Notas; contador sin caja. |
-| Archivos › árbol y previsualización | Pendiente | — | No capturados. |
-| Habilidades › explorador | Pulido | 25-11-2026 | Cabecera en dos filas; una sola búsqueda; botón primario con el mismo tratamiento tipográfico. |
-| Habilidades › árbol, detalle y editor | Pendiente | — | No capturados; estado vacío solapado a 620 px. |
-| Sesiones | Revisado | 25-11-2026 | Contador sin caja. Recuento «0 notas» de la sesión predeterminada por verificar. |
-| Kanban › tablero | Pulido | 25-11-2026 | Contador junto al título de la columna. Pendiente la posición de «Añadir tarjeta». |
-| Kanban › lista | Revisado | 25-11-2026 | Cabeceras ordenables con aspecto de botón deshabilitado (pendiente). |
-| Kanban › formularios y popovers | Pendiente | — | No capturados. |
-| Calendario › mes | Pulido | 25-11-2026 | Cabecera a todo el ancho, barra bajo la explicación con el periodo visible, cabeceras plegables legibles. Pendiente la retícula a 980 × 620. |
-| Calendario › semana | Revisado | 25-11-2026 | Cabeceras de día en mayúsculas como las del mes; abre en las 00:00 (pendiente). |
-| Calendario › día, agenda y popovers | Pendiente | — | No capturados. |
-| Hábitos (vacío) | Pulido | 25-11-2026 | Estado vacío claro; acción principal bajo la explicación. |
-| Hábitos (con datos) | Pendiente | — | No capturado. |
-| Estadísticas | Pulido | 25-11-2026 | Selector de periodo bajo la explicación; texto de media corregido. |
-| Recordatorios | Revisado | 25-11-2026 | «Marcar todo como visto», acorde con lo que hace la acción. |
-| Notificaciones | Revisado | 25-11-2026 | Estado vacío claro. |
-| Etiquetas | Pulido | 25-11-2026 | Cabecera alineada con el resto de secciones; columnas en mayúsculas; búsqueda con icono. |
-| Papelera (vacía) | Pulido | 25-11-2026 | Tratamiento de «vosotros» corregido en el subtítulo. |
-| Papelera (con elementos) | Pendiente | — | No capturada con contenido. |
-| Asistente › sección completa | Revisado | 25-11-2026 | Revisado a fondo el 17-11-2026; terminología del almacén unificada. |
-| Ajustes › General | Revisado | 25-11-2026 | Icono de Kanban corregido en la navegación de Ajustes. |
-| Ajustes › resto de subsecciones | Pendiente | — | Solo IA revisada (17-11-2026). |
-| Captura rápida, configuración inicial | Pendiente | — | No capturadas. |
-| Diálogos modales y popovers compartidos | Pendiente | — | Solo los del asistente revisados (17-11-2026). |
-| Botones secundarios (`ghost`) | Pulido | 17-11-2026 | Revisión transversal anterior. |
-| Texto en castellano (`es-ES`) | Pulido | 25-11-2026 | Terminología, tratamiento y puntuación unificados (ver T3). |
-| Otros idiomas | Pendiente | — | No revisados. |
+| Tokens de color, tema oscuro | pulido | — | 2026-12-25 |
+| Tokens de color, tema claro | pulido | — | 2026-12-25 |
+| Campos de texto | pulido | — | 2026-12-25 |
+| Botones, chips y casillas | pulido | — | 2026-12-25 |
+| Escala tipográfica | pulido | — | 2026-12-25 |
+| Barra lateral y selector de almacén | pulido | — | 2026-12-25 |
+| Pantalla de arranque | pulido | — | 2026-11-25 |
+| Inicio | pulido | — | 2026-12-25 |
+| Notas › navegador y confirmación | pulido | — | 2026-12-25 |
+| Notas › editor y panel lateral | pulido | — | 2026-12-25 |
+| Notas › vista simplificada | pendiente | Media | — |
+| Archivos › explorador y árbol | pulido | — | 2026-12-25 |
+| Habilidades › explorador y árbol | pulido | — | 2026-12-25 |
+| Habilidades › detalle y editor con datos | pendiente | Media | — |
+| Sesiones | pulido | — | 2026-12-25 |
+| Kanban › tablero, lista, detalle, edición y borrado | pulido | — | 2026-12-25 |
+| Calendario › mes, semana, día, agenda y creación rápida | pulido | — | 2026-12-25 |
+| Hábitos, vacío y con datos | pulido | — | 2026-12-25 |
+| Estadísticas | pulido | — | 2026-12-25 |
+| Recordatorios | pulido | — | 2026-12-25 |
+| Notificaciones, vacío | pulido | — | 2026-12-25 |
+| Etiquetas | pulido | — | 2026-12-25 |
+| Papelera, vacía y con elementos | pulido | — | 2026-12-25 |
+| Asistente | pulido | — | 2026-12-25 |
+| Ajustes, todas las secciones | pulido | — | 2026-12-25 |
+| Búsqueda global y paleta | pulido | — | 2026-12-25 |
+| Captura rápida y configuración inicial | pendiente | Media | — |
+| Textos es-ES | pulido | — | 2026-12-25 |
+| Textos de los demás idiomas | pendiente | Media | — |
 
-### Tareas transversales
+## Tareas transversales
 
-**T1 · Contraste de los metadatos (hecho).** `TextBlock.faint`, `card-caption` y `trash-card-meta` pintaban fechas, contadores, rutas y ayudas con `TextMutedColor` (`#474747` en oscuro y `#B8B8B8` en claro): unos 2:1 sobre los fondos predeterminados, por debajo incluso del 3:1 de texto grande. La referencia web define ese gris para placeholders y estados deshabilitados, no para información. Se crea `TextFaintBrush` en `Colors.axaml`, derivado de `TextSecondaryColor` al 72 % (mismo mecanismo que la rampa `Ink`): ≈6:1 en oscuro y ≈4,3–4,5:1 en claro, siempre por debajo del secundario. `TextMuted` sigue reservado a lo inactivo (placeholder, días fuera de mes, tareas completadas, iconos decorativos de estados vacíos). No se añade ninguna variable al formato CSS de temas (sigue con 19) y los temas personalizados heredan la corrección a partir de su propio texto secundario.
+**T1 · Contraste de los metadatos (hecho).** `TextBlock.faint`, `card-caption` y `trash-card-meta` pintaban fechas, contadores, rutas y ayudas con `TextMutedColor` (`#474747` en oscuro y `#B8B8B8` en claro): unos 2:1 sobre los fondos predeterminados, por debajo incluso del 3:1 de texto grande. La referencia web define ese gris para placeholders y estados deshabilitados, no para información. Se crea `TextFaintBrush` en `Colors.axaml`, derivado de `TextSecondaryColor` (mismo mecanismo que la rampa `Ink`): primero al 72 % (≈6:1 en oscuro y ≈4,3–4,5:1 en claro) y, desde el 25-12-2026, al 75 %, con mínimos de 6,22:1 y 4,82:1, siempre por debajo del secundario. `TextMuted` sigue reservado a lo inactivo (placeholder, días fuera de mes, tareas completadas, iconos decorativos de estados vacíos). No se añade ninguna variable al formato CSS de temas (sigue con 19) y los temas personalizados heredan la corrección a partir de su propio texto secundario.
 
-**T2 · Cabeceras de página adaptables (hecho en todas las secciones).** Desde la decisión 3 del usuario, todas las acciones de cabecera van bajo la explicación (ver «Hecho»). Patrón común: microetiqueta, titular y explicación; una fila de acciones en `WrapPanel` (con `ItemSpacing`/`LineSpacing` de 10) que pasa a otra línea si no cabe, con el conmutador de vista a la derecha; una fila de ámbito + búsqueda elástica (columna `3*` con máximo de 480 y relleno a la derecha) + contador. Controles de 36 de alto. El contador usa el nuevo estilo `TextBlock.result-count` (texto de metadatos, sin caja) en vez de una tarjeta con borde que se leía como un botón deshabilitado.
+**T2 · Cabeceras de página adaptables (hecho en todas las secciones).** Las acciones van a la derecha del titular en su misma fila y pasan de línea si no caben; la explicación queda debajo. Este patrón, el de las vistas actuales, sustituye a la decisión 3 del 25-11-2026 (confirmado el 25-12-2026). Lo que sigue describe la primera versión. Patrón común: microetiqueta, titular y explicación; una fila de acciones en `WrapPanel` (con `ItemSpacing`/`LineSpacing` de 10) que pasa a otra línea si no cabe, con el conmutador de vista a la derecha; una fila de ámbito + búsqueda elástica (columna `3*` con máximo de 480 y relleno a la derecha) + contador. Controles de 36 de alto. El contador usa el nuevo estilo `TextBlock.result-count` (texto de metadatos, sin caja) en vez de una tarjeta con borde que se leía como un botón deshabilitado.
 
 **T3 · Terminología y tratamiento en castellano (hecho en es-ES).** «Vault», «bóveda» y «almacén» designaban lo mismo; «skill» y «habilidad», también. Se unifica en **almacén** y **habilidad** (122 cadenas), conservando rutas literales (`~/.agents/skills`, `SKILL.md`) y el «almacén seguro del sistema» de credenciales (donde convive con el almacén de notas se dice «almacén de notas»). Se elimina el «vosotros» en favor del tuteo del resto de la interfaz (6 cadenas), «Insights» pasa a «Análisis», «Nota nueva» a «Nueva nota», y los puntos suspensivos ASCII a «…».
 
@@ -80,43 +82,71 @@ Estado: **pulido** (revisado y corregido en esta revisión o en la anterior), **
 
 **T5 · Microetiquetas sobre texto en minúsculas (hecho).** El estilo `eyebrow` (espaciado 4) solo funciona en mayúsculas; aplicado a «Todas las notas» producía «T o d a s  l a s  n o t a s». Se añade el conversor a mayúsculas en las 18 microetiquetas que recibían texto mixto.
 
-**T6 · Escala tipográfica (pendiente, alta).** Hay 27 tamaños distintos en las vistas (de 7 a 34). Los de 7–8 corresponden casi todos a la miniatura del Panel de inicio en Ajustes, que es intencionada, pero conviven 9; 9,5; 10; 10,5; 11; 11,5; 12; 12,5; 13; 13,5; 14 y 14,5 para funciones equivalentes. Propuesta: fijar una escala de 9,5 (microetiqueta) · 10,5 (metadato) · 11,5 (etiqueta de control) · 12,5 (texto de fila) · 13,5 (cuerpo) · 16 · 22 · 34 como estilos con nombre y migrar vista por vista con capturas antes y después. No se ha abordado por su riesgo de regresión en 49 vistas.
+**T6 · Escala tipográfica (hecho).** De 27 tamaños a ocho, en `styles/Typography.axaml`: 9,5 · 10,5 · 11,5 · 12,5 · 13,5 · 16 · 22 · 34. `TypographyScaleTests` impide volver a escribir tamaños a mano. Excepciones: marca, editores y miniatura del Panel de inicio en Ajustes.
+
+**T7 · Estados de los campos de texto (hecho).** Fluent pintaba el fondo dentro de la plantilla y tapaba el de cada variante. `TextBox` conserva ahora su fondo al pasar el puntero, enfocar o deshabilitar, y el estado se señala con el borde (`Ink20`, `Ink40`, `Ink10`).
+
+**T8 · Confirmaciones destructivas (hecho en las capturadas).** Patrón único: icono de alerta, microetiqueta en rojo, mensaje de 14, `ghost modal-cancel` y `pill-primary-danger` separados 18. Si el contenido va a la Papelera, el mensaje lo dice; «no se puede deshacer» se reserva para lo que de verdad es definitivo.
+
+**T9 · Tablas (hecho en Kanban).** `Border.table-header`, `Button.table-sort` y `Button.table-row`. Etiquetas mantiene su tabla propia.
 
 ## Pendiente
 
-Prioridad orientativa entre corchetes.
-
-### Transversal
-
-- [Alta] T6, escala tipográfica (ver arriba).
-- [Alta] Revisar con el arnés los popovers y diálogos de cada sección (crear tarjeta, evento, recordatorio, hábito, carpeta, renombrar, confirmaciones destructivas) y comprobar que todas las confirmaciones destructivas usan el mismo patrón (`modal-cancel` + acción de peligro), con foco inicial y Escape.
-- [Media] El foco de teclado de las cabeceras plegables del calendario (`calendar-section-toggle`) solo se distingue por pasar del texto secundario al principal; añadir una señal adicional (subrayado o contorno) para que no dependa solo del tono.
-- [Media] La lista de secciones de la barra lateral muestra el indicador fino del `ScrollViewer` siempre que no cabe; valorar si conviene compactar el espaciado de `nav-item` (4) para que 11 secciones quepan a 820 px.
-- [Media] Revisar los demás idiomas (es-419, en-US, en-GB, de-DE, fr-FR) con los mismos criterios de T3; es-419 conserva «vault»/«skill».
-
-### Por pantalla
-
-- [Media] Habilidades: a 620 px de alto, el estado vacío centrado se superpone a la etiqueta de carpeta «TODAS» del panel.
-- [Media] Calendario › mes: en celdas estrechas el chip del evento muestra «Es…» porque la hora ocupa casi todo el ancho; ocultar la hora o pasarla a segunda línea por debajo de cierto ancho.
-- [Media] Calendario a 980 × 620: con la cabecera a todo el ancho, la retícula del mes queda baja (celdas de unos 46 px) y los chips de evento se recortan. Valorar plegar el panel lateral automáticamente por debajo de cierto ancho o alto.
-- [Baja] Retirar de los siete recursos las claves de microetiqueta que han quedado sin uso (`Notes_Eyebrow`, `Files_Eyebrow`, `Sessions_Eyebrow`, `Calendar_PageEyebrow`, `Habits_Eyebrow`, `Reminders_Eyebrow`, `Statistics_Eyebrow`, `Notifications_Eyebrow`, `Skills_Eyebrow`, `Trash_Eyebrow`, `Settings_Nav_Eyebrow`, `Dashboard_Eyebrow`, `Kanban_TaskMgmt_Eyebrow`).
-- [Media] Kanban: «Añadir tarjeta» está anclado al pie de la columna, lejos de las tarjetas cuando hay pocas.
-- [Media] Kanban › lista: las cabeceras ordenables (Título, Columna, Prioridad, Fecha) se dibujan como cajas con borde y texto tenue que parecen botones deshabilitados, y sus bordes no se alinean con las columnas de la tabla.
-- [Media] Calendario › semana y día: la retícula abre en las 00:00; convendría desplazarla a la hora actual o al inicio de la jornada.
-- [Baja] Editor: el nombre de la nota aparece dos veces seguidas (titular de la cabecera y `# Bienvenida` en la primera línea del documento). Es fiel al Markdown, pero valorar atenuar o integrar el titular cuando coincide con el primer encabezado.
-- [Media] Sesiones: la sesión «Predeterminada» indica «0 notas» mientras el grafo muestra «4 notas · 1 enlace»; comprobar si la diferencia (notas sin sesión) se explica en la interfaz.
-- [Baja] Hábitos: la cabecera dice «Nuevo hábito» y el estado vacío «Crear hábito»; unificar el verbo.
-- [Baja] Calendario: el día actual es un círculo en la retícula del mes y un cuadrado en el minicalendario.
-- [Baja] Kanban a 980 px: la barra de desplazamiento de la primera columna roza el borde de las tarjetas.
-- [Alta] Pantallas no capturadas todavía (ver inventario): editor con nota abierta y sus paneles (propiedades, adjuntos, esquema, enlaces), vista simplificada de Notas, vistas de árbol, previsualización de archivos, Kanban en lista, calendario en semana/día/agenda, Hábitos y Papelera con datos, subsecciones de Ajustes, captura rápida y configuración inicial. Requieren ampliar `UiAuditCaptureTests` con datos y navegación a esos estados.
-- [Media] Verificación manual en escritorio real: lector de pantalla (Orca/Narrador) sobre las cabeceras nuevas y ventanas nativas del sistema. Las capturas Skia no las validan.
+- [Alta] Verificación manual en escritorio real: lector de pantalla, recorrido completo con teclado, zoom al 200 % y ventanas nativas (toda la interfaz).
+- [Media] Capturar y revisar la vista simplificada de Notas, la captura rápida y la configuración inicial (`views/notes/SimpleNotesView.axaml` y vistas de arranque).
+- [Media] Habilidades con datos: detalle y editor (`views/skills/SkillDetailView.axaml`, `views/skills/SkillEditorView.axaml`).
+- [Media] Capturar Notificaciones con avisos; solo se ha visto vacía (`views/notifications/NotificationsView.axaml`).
+- [Media] Editar tarjeta: en 1 de 8 capturas el selector «Columna» apareció vacío; no se ha podido reproducir a propósito ni se conoce la causa (`views/kanban/KanbanView.axaml`).
+- [Media] Revisar es-419, en-US, en-GB, de-DE y fr-FR con los criterios de T3; es-419 conserva «vault» y «skill» (`localization/`).
+- [Media] Kanban: «Añadir tarjeta» queda al pie de la columna, lejos de las tarjetas cuando hay pocas (`views/kanban/KanbanView.axaml`).
+- [Media] Sesiones: «Predeterminada» indica «0 notas» mientras el grafo muestra 4 sin sesión; explicar la diferencia en la interfaz (`views/sessions/SessionsView.axaml`).
+- [Media] Barra lateral: con todas las secciones activas sigue habiendo desplazamiento a 820 px de alto; valorar un espaciado más compacto (`views/shell/ShellView.axaml`).
+- [Baja] Recordatorios a 980 px: los tres botones de la cabecera ocupan tres filas (`views/reminders/RemindersView.axaml`).
+- [Baja] Calendario › semana a 980 px: el título del evento se queda en «Es…»; el texto completo está en la ayuda (`views/calendar/CalendarView.axaml`).
+- [Baja] Calendario › mes a 980 × 620: el chip puede recortarse por abajo (`views/calendar/CalendarView.axaml`).
+- [Baja] Calendario: el día actual es un círculo en el mes y un cuadrado en el minicalendario (`views/calendar/CalendarView.axaml`).
+- [Baja] Editor: el título se repite cuando coincide con el primer encabezado (`views/editor/EditorView.axaml`).
+- [Baja] Editor a 980 px: la barra de formato ocupa varias filas (`views/editor/EditorView.axaml`).
+- [Baja] Kanban a 980 px: la barra de desplazamiento de la primera columna roza las tarjetas (`views/kanban/KanbanView.axaml`).
+- [Baja] Retirar de los siete recursos las microetiquetas sin uso (`Notes_Eyebrow`, `Files_Eyebrow`, `Sessions_Eyebrow`, `Calendar_PageEyebrow`, `Habits_Eyebrow`, `Reminders_Eyebrow`, `Statistics_Eyebrow`, `Notifications_Eyebrow`, `Skills_Eyebrow`, `Trash_Eyebrow`, `Settings_Nav_Eyebrow`, `Dashboard_Eyebrow`, `Kanban_TaskMgmt_Eyebrow`).
 
 ## En duda
 
-Sin decisiones abiertas. Las cinco planteadas el 25 de noviembre de 2026 las resolvió el usuario y están aplicadas (ver «Hecho»).
+Nada por ahora. Las decisiones D1–D5 se resolvieron el 25-12-2026 (ver «Hecho»).
 
 ## Hecho
 
+### 25 de diciembre de 2026 · decisiones del usuario
+
+- **D1 · Acciones de cabecera.** Se queda como está el código: a la derecha del titular.
+- **D2 · Casillas** · Radio 0 en la forma cuadrada; 5 en la redondeada, sin cambios · `styles/Shape.axaml`, `services/ShapeService.cs`, `ShapeServiceTests`.
+- **D3 · Resaltado en claro** · `HighlightTextBrush` separa el texto y los iconos (`#7A5600`, al menos 5,1:1) del fondo amarillo, que no cambia; los temas personalizados siguen usando su `--highlight` en ambos · `styles/Colors.axaml`, `services/ThemeRegistry.cs`, `views/editor/Markdown/MarkdownStyle.cs`, `InputChromeUiTests`.
+- **D4 · Textos de ejemplo** · Subida moderada, a petición del usuario: de 2,7:1 a unos 4,5:1 en oscuro y de 2,1:1 a unos 3,3:1 en claro, por debajo de los metadatos. En claro no llega a 4,5:1. Fluent los pintaba al 30 % de la tinta, no con `TextMutedBrush` como decía esta auditoría. Las tareas completadas no cambian · `styles/Colors.axaml`, `views/ai/AssistantComposerView.axaml`.
+- **D5 · Escala tipográfica** · T6 aplicada en todas las vistas y estilos. Cambios más visibles: títulos de diálogo de 19 a 22, cifras de Estadísticas de 30 a 34 y de 26 a 22, títulos de Ajustes de 26 a 22 y título de la nota de 24 a 22 · `styles/Typography.axaml`, `views/`, `TypographyScaleTests`; `SimpleNotesViewUiTests` espera los tamaños nuevos.
+- **Ajustes derivados** · «Todo el día» pasa a dos líneas en la semana y la ayuda de «Nuevo evento» usa 11,5, porque no cabían · `views/calendar/CalendarView.axaml`.
+- **Arnés de capturas** · Las tandas incompletas se debían a lanzar en paralelo las dos pasadas sobre la misma carpeta: chocan en `00-startup`. Cada pasada necesita la suya.
+
+**Verificación.** Con el SDK 10.0.112 y la configuración del repositorio: compilación con 0 errores y 0 avisos; `enki.Tests` 3530/3530 (los 7 fallos anteriores de `PolarBuildConfigurationTests` eran por faltar ese SDK) y `enki.UITests` 560/561, con el mismo fallo previo de `AssistantViewUiTests`, ahora con un desvío de 15,5. Capturas en cuadrado en oscuro a 980, 1320 y 1920 px y en claro a 1320 px, revisadas por mosaicos en las secciones principales. **No verificado:** los avisos de Markdown con el color nuevo solo se han comprobado por contraste calculado; la forma redondeada no se ha vuelto a capturar; sigue pendiente la comprobación manual de «Pendiente». Sin commits.
+
+### 25 de diciembre de 2026
+
+Verificación común, salvo que se indique otra cosa: compilación sin errores ni avisos nuevos, capturas revisadas y suites completas (ver el final del bloque).
+
+- **2026-12-25 · Tokens de color** · `TextFaintBrush` del 72 % al 75 %; `eyebrow` de `Ink40` a `TextFaintBrush`; en claro, `DangerColor` `#F87171` → `#B91C1C` y `SuccessColor` `#4ADE80` → `#166534` · Las microetiquetas daban 3,8:1 en oscuro y 2,8:1 en claro; peligro, 2,3–2,5:1, y éxito, 1,5:1 · Contraste calculado sobre los cuatro fondos: tenue ≥ 6,22 y ≥ 4,82; peligro ≥ 6,23 y ≥ 5,38; éxito ≥ 9,88 y ≥ 5,93 (oscuro y claro) · `styles/Colors.axaml`, `styles/Styles.axaml`.
+- **2026-12-25 · Campos de texto** · Fondo propio en todos los estados y bordes `Ink20`/`Ink40`/`Ink10` · Con foco se volvían negro o blanco puro; deshabilitados, una losa gris; sin clase `search`, borde blanco · `InputChromeUiTests` (6 casos) · `styles/Styles.axaml`.
+- **2026-12-25 · Barra lateral** · Borde izquierdo de 3 px transparente en reposo, flecha del selector de almacén a la derecha y 12 px reservados a la barra de desplazamiento · El contenido saltaba 3 px al activarse y la barra tapaba las entradas · `InputChromeUiTests.NavItem_DoesNotShiftItsContent_WhenActivated` · `styles/Styles.axaml`, `views/shell/ShellView.axaml`.
+- **2026-12-25 · Cabeceras** · Acción de crear como `pill-primary` en Inicio, Notas y Sesiones; Hábitos adopta la cabecera común; estados vacíos con el mismo verbo que la cabecera · No había jerarquía entre crear y el resto · `views/dashboard/DashboardView.axaml`, `views/notes/FullNotesView.axaml`, `views/sessions/SessionsView.axaml`, `views/habits/HabitsView.axaml`, `views/reminders/RemindersView.axaml`.
+- **2026-12-25 · Calendario** · Barra en tres grupos con «Crear» rotulado; panel lateral plegado por debajo de 820 px sin guardar la preferencia; Semana y Día abren una hora antes de la actual; capacidad compacta «0/9 h» en Semana y centrada en Día; la hora del chip se oculta por debajo de 130 px; contorno de foco en las cabeceras plegables; ayuda de creación rápida en `TextFaintBrush` y dentro del margen · A 980 px las columnas quedaban en unos 38 px y la retícula abría en las 00:00 · Dos pruebas nuevas en `CalendarViewUiTests`; `CalendarDragUiTests` parte de la retícula arriba, sin cambios en sus aserciones · `views/calendar/`, `viewmodels/calendar/`.
+- **2026-12-25 · Kanban** · Lista como tabla con columnas `5*,2*,3*,2.4*,28` y flecha solo en la columna activa; microetiqueta «Tarjeta» en el editor · Las cabeceras parecían botones deshabilitados y no coincidían con las filas; «Editar tarjeta» salía dos veces · `views/kanban/KanbanView.axaml`, `styles/Styles.axaml`, `localization/`.
+- **2026-12-25 · Confirmaciones** · Eliminar nota, eliminar tarjeta y borrar recordatorios anuncian la Papelera en los siete idiomas; el diálogo de Etiquetas sigue el patrón común · Decían «no se puede deshacer», y el código los envía a la Papelera · Comportamiento comprobado en `KanbanViewModel.DeleteCard` y `ReminderService.ClearAll`; pruebas de localización correctas · `localization/`, `views/tags/TagManagerView.axaml`.
+- **2026-12-25 · Habilidades › árbol** · Un solo estado vacío, texto en su fila y botón con icono · El texto se superponía a «Todas» y había dos estados vacíos apilados · `views/skills/SkillsTreeView.axaml`.
+- **2026-12-25 · Ajustes** · Buscador con icono, títulos y botones en mayúsculas homogéneas, 16 px entre descripción e interruptor en 40 filas, tarjetas de plantilla de 182 de alto · Había descripciones cortadas o pegadas al interruptor · `views/settings/SettingsView.axaml`.
+- **2026-12-25 · Textos recortados** · Pestañas del panel del editor solo con texto; accesos rápidos con relleno 12; estadísticas con ajuste de línea e iconos a la izquierda; contador del historial del asistente visible · `views/editor/EditorView.axaml`, `views/dashboard/DashboardView.axaml`, `views/statistics/StatisticsView.axaml`, `views/ai/AssistantView.axaml`.
+- **2026-12-25 · Buscadores** · Altura 36 e icono en Recordatorios y Notificaciones · Eran distintos del resto · `views/reminders/RemindersView.axaml`, `views/notifications/NotificationsView.axaml`.
+- **2026-12-25 · Castellano** · «Vault» → «almacén» en las cadenas de es-ES que quedaban; «Panel» → «Inicio» en atajos, módulos y perfiles · Aplicación de T3 y de la decisión 1 · `localization/Strings.es-ES.resx`.
+- **2026-12-25 · Arnés** · Diálogos, estados con datos, vistas de árbol, todas las secciones de Ajustes y ancho de 1920 × 1080 · Faltaba verlos para poder corregirlos · `enki/tests/enki.UITests/UiAuditCaptureTests.cs`.
+
+**Verificación.** Compilación con 0 errores y el mismo aviso previo. `enki.Tests`: 3520/3527, con los 7 fallos de `PolarBuildConfigurationTests` de la línea base. `enki.UITests`: 557/558 (10 pruebas nuevas), con el mismo fallo previo de `AssistantViewUiTests`. 224 capturas en cuadrado (oscuro y claro a 1320 × 820; oscuro a 980 × 620 y 1920 × 1080) y 56 en redondeado; se han inspeccionado por mosaicos las pantallas modificadas, no todas las imágenes una a una. `git diff --check` correcto. **No verificado:** teclado y foco a mano, lector de pantalla, zoom al 200 %, tema claro a 980 y 1920 px, forma redondeada en claro ni un escritorio real. Sin commits.
 ### 25 de noviembre de 2026 · decisiones del usuario
 
 - **«Dashboard» → «Inicio» (decisión 1).** En es-ES: `Nav_Dashboard`, `Dashboard_Title`, `Settings_Nav_Dashboard`, `Settings_General_Dashboard_Title`, `Settings_General_Startup_Dashboard` y la descripción de la barra de desplazamiento de esa página. Los demás idiomas conservan su término.
@@ -208,3 +238,13 @@ La suite general de esta revisión detectó dos fallos de clic en `KanbanTagsUiT
 Comprobación tras corregir la altura del filtro: 86/86 pruebas específicas correctas con Skia (`ButtonChromeUiTests`, `AssistantViewUiTests` y `KanbanTagsUiTests`). Esto incluye el clic real de despliegue y la expansión dentro de los límites de la tarjeta en ambas orientaciones. La suite general se repite sin el modo de capturas, como exige su prueba del portapapeles.
 
 Cierre de la petición posterior: 3190/3190 pruebas de lógica, 494/494 de interfaz y 86/86 comprobaciones específicas con Skia correctas, sin omisiones. El fallo de clic de Kanban y el aislamiento del tema de las pruebas quedan resueltos. XML y rutas de los archivos modificados revisados, `git diff --check` correcto e índice vacío. No se ha creado ningún commit.
+
+### Resumen de la revisión del 25 de noviembre de 2026
+
+**Estado general.** La aplicación tiene un sistema de diseño maduro y aplicado con disciplina (tokens de color, esquinas rectas, botones `pill`/`ghost`/`icon-btn`, popovers compartidos, movimiento centralizado). No hay colores fijos en las vistas ni radios fuera de las excepciones documentadas, y todos los botones de solo icono tienen nombre accesible o ayuda contextual. Los problemas encontrados son de **aplicación inconsistente** del sistema, no de ausencia de sistema: contraste insuficiente de los metadatos, cabeceras de página que no se adaptan al ancho, terminología mezclada en castellano y una barra lateral que no cabía a la altura mínima de la ventana.
+
+**Alcance cubierto en esta revisión:** las 15 secciones principales (Panel de inicio, Notas, Archivos, Habilidades, Sesiones, Kanban, Calendario, Hábitos, Estadísticas, Recordatorios, Notificaciones, Etiquetas, Papelera, Asistente y Ajustes › General), la barra lateral y la pantalla de arranque, en tema oscuro y claro a 1320 × 820 y en oscuro al mínimo declarado de 980 × 620, más el texto en castellano de España (`Strings.es-ES.resx`) completo.
+
+**Fuera de alcance todavía (ver «Pendiente»):** editor de notas con contenido, popovers y diálogos modales de cada sección, subsecciones de Ajustes distintas de General, captura rápida, configuración inicial (idioma y almacén), vista de árbol de Archivos y Habilidades, vista simplificada de Notas, estados de error y carga provocados, y los idiomas distintos de es-ES.
+
+**Referencias consultadas:** `.docs/manager.md`, `agents.md`, `claude.md`, `.docs/agent-docs/tema-diseno-estilo-enki.md`, `.docs/project-info/sistema-diseno-web.md`, `styles/Colors.axaml`, `styles/Styles.axaml`. La carpeta `.docs/agent-skills/` que menciona el encargo no existe en esta copia; el equivalente es `.docs/skills/`, con guías genéricas (`csharp-developer`, `dotnet-core-expert`) que no aportan convenciones de interfaz propias de Enki, así que las decisiones se han tomado contra el sistema de diseño del proyecto.

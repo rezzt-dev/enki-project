@@ -46,6 +46,10 @@ public sealed partial class MainWindowViewModel
     /// razonable para ese trabajo es uno en el que no esté haciendo nada.</summary>
     private static readonly TimeSpan WarmUpQuietPeriod = TimeSpan.FromMilliseconds(400);
 
+    /// <summary>Margen entre retirar la cortina y empezar a preparar las demás secciones. Cubre el final de la
+    /// animación de arranque y deja al usuario los primeros instantes sin ningún trabajo de fondo.</summary>
+    private static readonly TimeSpan WarmUpStartDelay = TimeSpan.FromSeconds(2);
+
     /// <summary>Cadencia con la que se reintenta un tramo que todavía no encontró su hueco de calma.</summary>
     private static readonly TimeSpan WarmUpQuietPollInterval = TimeSpan.FromMilliseconds(100);
 
@@ -87,6 +91,10 @@ public sealed partial class MainWindowViewModel
     private int _vaultInvalidationQueued;
     private DateOnly _pageRefreshDate = DateOnly.FromDateTime(DateTime.Today);
 
+    /// <summary>Índice del vault que el constructor adelanta en un arranque directo a la shell. Lo consume y
+    /// lo suelta la primera precarga (ver <see cref="RunSectionWarmUpAsync"/>).</summary>
+    private Task<List<(Models.NoteFile Note, string Content)>>? _startupVaultIndex;
+
     /// <summary>Generación de la precarga en curso. Cada arranque la incrementa, así que un tramo que se
     /// quede esperando (al hueco libre del hilo de UI, o a un fotograma) mientras otro arranque toma el
     /// relevo se descarta al volver en vez de seguir pisando estado ajeno.</summary>
@@ -96,6 +104,33 @@ public sealed partial class MainWindowViewModel
     /// shell con la pantalla de arranque para que el usuario no vea vistas a medio cargar.</summary>
     [ObservableProperty]
     private bool _isSectionWarmUpActive;
+
+    /// <summary>Tope de recargas de la sección de inicio con la cortina puesta (ver
+    /// <see cref="SettleStartupPageAsync"/>). Un sincronizador que no deja de escribir no puede retenerla.</summary>
+    private const int StartupReloadLimit = 2;
+
+    /// <summary>Espera máxima a que el hilo de interfaz se quede sin trabajo antes de retirar la cortina.</summary>
+    private static readonly TimeSpan StartupIdleMaxWait = TimeSpan.FromSeconds(1);
+
+    /// <summary>Algo más de un fotograma a 60 Hz. El layout no se hace al cambiar los datos sino en el
+    /// siguiente tic de render, y hasta entonces el hilo de interfaz parece libre sin estarlo.</summary>
+    private static readonly TimeSpan StartupFrameWait = TimeSpan.FromMilliseconds(32);
+
+    private bool _isStartupCurtainVisible;
+
+    /// <summary>Si la pantalla de arranque sigue dibujándose, incluido su fundido de salida: dura algo más que
+    /// <see cref="IsSectionWarmUpActive"/>. Lo mantiene <c>MainWindow</c>. Las recargas pendientes esperan a
+    /// que desaparezca, porque reconstruir una sección a media salida se ve como un salto.</summary>
+    public bool IsStartupCurtainVisible
+    {
+        get => _isStartupCurtainVisible;
+        set
+        {
+            if (_isStartupCurtainVisible == value) return;
+            _isStartupCurtainVisible = value;
+            if (!value && _dirtyPages.Count > 0) QueueCurrentPageRefresh();
+        }
+    }
 
     /// <summary>Pide a <c>MainWindow</c> que construya la vista de una sección sin mostrarla
     /// (ver <c>SectionHost.Preload</c>). Un evento y no una referencia directa porque la vista
@@ -170,12 +205,12 @@ public sealed partial class MainWindowViewModel
     /// y deja libre el hilo de UI entre pasos, así que un clic del usuario nunca espera a más de una recarga.</summary>
     private void QueueCurrentPageRefresh()
     {
-        if (_pageRefreshQueued || _shutdownCompleted) return;
+        if (_pageRefreshQueued || _shutdownCompleted || IsStartupCurtainVisible) return;
         _pageRefreshQueued = true;
         Dispatcher.UIThread.Post(() =>
         {
             _pageRefreshQueued = false;
-            if (_shutdownCompleted) return;
+            if (_shutdownCompleted || IsStartupCurtainVisible) return;
             RefreshNextDirtyPage();
         }, DispatcherPriority.Background);
     }
@@ -280,7 +315,16 @@ public sealed partial class MainWindowViewModel
 
         try
         {
-            await Task.Run(_vaultService.GetAllNotesAcrossVaultWithContent).ConfigureAwait(true);
+            // Se llama desde el constructor, antes de que la ventana se suscriba a SectionPreloadRequested: se
+            // cede el turno siempre, porque con el índice ya terminado el await de abajo seguiría en síncrono y
+            // la vista de inicio se quedaría sin preparar.
+            await Task.Yield();
+            if (_shutdownCompleted || generation != _warmUpGeneration) return;
+
+            // En un arranque directo el índice ya va en marcha desde el constructor; al elegir vault, no.
+            var vaultIndex = _startupVaultIndex ?? Task.Run(_vaultService.GetAllNotesAcrossVaultWithContent);
+            _startupVaultIndex = null;
+            await vaultIndex.ConfigureAwait(true);
             if (_shutdownCompleted || generation != _warmUpGeneration) return;
             LogService.Debug($"[arranque] índice del vault: {warmUp.ElapsedMilliseconds} ms en segundo plano");
 
@@ -303,11 +347,6 @@ public sealed partial class MainWindowViewModel
                 index++;
             }
 
-            // El dashboard también completa sus recuentos y notas en segundo plano: espera su resultado
-            // para que el fundido revele el contenido definitivo, no un resumen que se rellena después.
-            if (startupPage == AppPage.Dashboard && Dashboard is not null)
-                await Dashboard.PendingVaultLoad.WaitAsync(SectionWarmUpMaxWait);
-
             // Estadísticas lee el vault en segundo plano: si es la página de inicio, es justo la pantalla
             // que el usuario está mirando, así que aquí sí se espera a que termine (con límite). Para
             // cualquier otra página de inicio no tiene sentido esperar por una sección que no se ve.
@@ -317,9 +356,10 @@ public sealed partial class MainWindowViewModel
                     await Task.Delay(30);
             }
 
+            await SettleStartupPageAsync(startupPage, StillCurrent);
             if (!StillCurrent()) return;
 
-            // La vista puede conservar la cortina hasta completar sus dos segundos mínimos.
+            // La vista puede conservar la cortina hasta completar su permanencia mínima.
             IsSectionWarmUpActive = false;
             QueueCurrentPageRefresh();
             LogService.Debug($"[arranque] pantalla de arranque retirada a los {warmUp.ElapsedMilliseconds} ms "
@@ -334,7 +374,7 @@ public sealed partial class MainWindowViewModel
             // antes de que existiera esta precarga.
             // Deja terminar la permanencia mínima y el fundido antes de construir más vistas: arrancar
             // aquí inmediatamente robaba el hilo de UI a la propia animación de salida.
-            await Task.Delay(StartupGate.MinimumDisplayDuration);
+            await Task.Delay(WarmUpStartDelay);
             while (index < total && StillCurrent() && waited.Elapsed < SectionWarmUpMaxWait)
             {
                 await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.ApplicationIdle);
@@ -374,6 +414,43 @@ public sealed partial class MainWindowViewModel
                 IsSectionWarmUpActive = false;
                 QueueCurrentPageRefresh();
             }
+        }
+    }
+
+    /// <summary>Deja quieta la sección de inicio antes de descubrirla: espera los datos que el dashboard
+    /// completa en segundo plano, absorbe los cambios que hayan llegado mientras tanto y cede el hilo hasta
+    /// que el layout resultante está hecho. Sin esto último, la primera medida del panel —cientos de
+    /// milisegundos— caía encima del fundido y se comía sus fotogramas.</summary>
+    private async Task SettleStartupPageAsync(AppPage startupPage, Func<bool> stillCurrent)
+    {
+        for (var reloads = 0; ; reloads++)
+        {
+            if (startupPage == AppPage.Dashboard && Dashboard is { } dashboard)
+            {
+                try
+                {
+                    await dashboard.PendingLoad.WaitAsync(SectionWarmUpMaxWait);
+                }
+                catch (Exception ex)
+                {
+                    // Un dato del panel que falle no impide enseñarlo ni preparar las demás secciones.
+                    LogService.Warning("No se pudo completar el panel principal al arrancar", ex);
+                }
+            }
+
+            await Task.Delay(StartupFrameWait);
+            try
+            {
+                await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.ApplicationIdle)
+                    .GetTask().WaitAsync(StartupIdleMaxWait);
+            }
+            catch (TimeoutException)
+            {
+                // Un hilo de interfaz que nunca descansa no puede retener la cortina: se retira igualmente.
+            }
+            if (!stillCurrent() || reloads >= StartupReloadLimit || !_dirtyPages.Contains(startupPage)) return;
+
+            ReloadPage(startupPage);
         }
     }
 

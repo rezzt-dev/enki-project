@@ -37,8 +37,8 @@ public static class ShapeService
             ["RadiusControl"] = (new CornerRadius(0), new CornerRadius(Base)),
             ["RadiusSurface"] = (new CornerRadius(0), new CornerRadius(Base)),
             ["RadiusSurfaceL"] = (new CornerRadius(0), new CornerRadius(Large)),
-            // Casilla de Fluent de 20: en Cuadrado conserva el 3 de fábrica; en Redondeado usa la escala S.
-            ["RadiusFluentGlyph"] = (new CornerRadius(3), new CornerRadius(Small)),
+            // Casilla de Fluent de 20: recta en Cuadrado, como el resto; en Redondeado usa la escala S.
+            ["RadiusFluentGlyph"] = (new CornerRadius(0), new CornerRadius(Small)),
             // Derivados: mismos valores, solo en algunas esquinas (ver Shape.axaml).
             ["RadiusControlSTop"] = (new CornerRadius(0), new CornerRadius(Small, Small, 0, 0)),
             ["RadiusControlStart"] = (new CornerRadius(0), new CornerRadius(Base, 0, 0, Base)),

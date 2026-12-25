@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
+using Avalonia.Styling;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -103,7 +106,7 @@ public sealed class StartupScreenUiTests : IDisposable
     }
 
     [Fact]
-    public void AQuickWarmUp_KeepsTheScreenVisibleForTwoSeconds()
+    public void AQuickWarmUp_KeepsTheScreenOnlyForTheMinimumTime()
     {
         using var context = new UiContext();
         var (screen, _, window) = Mount();
@@ -115,8 +118,8 @@ public sealed class StartupScreenUiTests : IDisposable
             SpinUntil(() => !screen.IsVisible);
 
             Assert.False(screen.IsVisible);
-            Assert.True(visible.Elapsed >= TimeSpan.FromSeconds(2));
-            Assert.True(visible.Elapsed < TimeSpan.FromSeconds(3));
+            Assert.True(visible.Elapsed >= StartupGate.MinimumDisplayDuration);
+            Assert.True(visible.Elapsed < StartupGate.MinimumDisplayDuration + TimeSpan.FromSeconds(1));
         }
         finally { window.Close(); }
     }
@@ -130,7 +133,7 @@ public sealed class StartupScreenUiTests : IDisposable
         {
             var visible = Stopwatch.StartNew();
             Show(screen, window);
-            SpinUntil(() => visible.Elapsed >= TimeSpan.FromMilliseconds(2200));
+            SpinUntil(() => visible.Elapsed >= StartupGate.MinimumDisplayDuration * 2);
             Assert.True(screen.IsVisible);
             Assert.Equal(1, screen.Opacity);
 
@@ -140,6 +143,12 @@ public sealed class StartupScreenUiTests : IDisposable
         }
         finally { window.Close(); }
     }
+
+    /// <summary>La animación no puede volver a ser lo que alarga el arranque: con todo listo, la pantalla se
+    /// aparta en menos de un segundo.</summary>
+    [Fact]
+    public void TheMinimumTime_StaysBelowOneSecond() =>
+        Assert.InRange(StartupGate.MinimumDisplayDuration, TimeSpan.FromMilliseconds(300), TimeSpan.FromSeconds(1));
 
     [Fact]
     public void ClosingDuringTheEntrance_DoesNotBuildTheShellLater()
@@ -254,7 +263,7 @@ public sealed class StartupScreenUiTests : IDisposable
             SpinUntil(() => !overlay.IsVisible);
 
             Assert.False(overlay.IsVisible);
-            Assert.True(visible.Elapsed >= TimeSpan.FromSeconds(2));
+            Assert.True(visible.Elapsed >= StartupGate.MinimumDisplayDuration);
             Assert.False(setupWasVisible);
             var vm = Assert.IsType<MainWindowViewModel>(window.DataContext);
             Assert.True(vm.IsVaultReady);
@@ -348,7 +357,7 @@ public sealed class StartupScreenUiTests : IDisposable
             {
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 // No se bombea la UI durante este intervalo: la barra debe avanzar en el compositor.
-                Thread.Sleep(650);
+                Thread.Sleep(StartupGate.MinimumDisplayDuration / 3);
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 using var frame = window.CaptureRenderedFrame()!;
                 Directory.CreateDirectory(preview);
@@ -371,6 +380,69 @@ public sealed class StartupScreenUiTests : IDisposable
             Assert.False(screen.IsVisible);
         }
         finally { window.Close(); }
+    }
+
+    /// <summary>Al terminar, el fundido tiene que conservar su último valor. Sin eso la opacidad vuelve a 1
+    /// durante un fotograma y la cortina reaparece entera encima de la aplicación. Se comprueba la
+    /// configuración y no los fotogramas porque el reloj de animación no avanza en el host headless.</summary>
+    [Fact]
+    public void TheExitFade_KeepsItsFinalValue_SoTheCurtainNeverComesBack()
+    {
+        var fade = StartupScreen.BuildFade(false, TimeSpan.FromMilliseconds(130));
+        Assert.Equal(FillMode.Forward, fade.FillMode);
+        var end = Assert.IsType<Setter>(Assert.Single(fade.Children[^1].Setters));
+        Assert.Equal(Visual.OpacityProperty, end.Property);
+        Assert.Equal(0.0, end.Value);
+    }
+
+    /// <summary>Lo que descubre la cortina es el panel definitivo: ni el grafo ni las secciones pueden
+    /// cambiar cuando ya ha empezado a retirarse.</summary>
+    [Fact]
+    public void TheDashboard_IsCompleteBeforeTheCurtainStartsToLeave()
+    {
+        using var context = new UiContext();
+        var firstInstance = typeof(SingleInstanceGuard).GetProperty(nameof(SingleInstanceGuard.IsFirstInstance))!;
+        var previous = SingleInstanceGuard.IsFirstInstance;
+        MainWindow? window = null;
+        try
+        {
+            firstInstance.SetValue(null, true);
+            var settings = new SettingsService(_directory);
+            settings.Settings.Language = "es-ES";
+            settings.Settings.VaultPath = Path.Combine(_directory, "vault");
+            Directory.CreateDirectory(settings.Settings.VaultPath);
+            for (var i = 0; i < 300; i++)
+                File.WriteAllText(Path.Combine(settings.Settings.VaultPath, $"nota-{i}.md"), $"# Nota {i}\n\n[[nota-{(i + 1) % 300}]]\n");
+
+            window = new MainWindow(settings);
+            var overlay = window.FindControl<StartupScreen>("StartupOverlay")!;
+            var leaving = false;
+            var graphWasPending = false;
+            var lateChanges = new List<string>();
+            overlay.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != StartupScreen.IsWarmUpActiveProperty || overlay.IsWarmUpActive) return;
+                if (window.DataContext is not MainWindowViewModel { Dashboard: { } dashboard }) return;
+                leaving = true;
+                graphWasPending = dashboard.IsGraphLoading;
+                dashboard.PropertyChanged += (_, change) => lateChanges.Add(change.PropertyName ?? "");
+                dashboard.Sections.CollectionChanged += (_, _) => lateChanges.Add(nameof(dashboard.Sections));
+            };
+
+            window.Show();
+            SpinUntil(() => leaving && !overlay.IsVisible);
+
+            Assert.False(overlay.IsVisible);
+            Assert.False(graphWasPending);
+            Assert.Empty(lateChanges);
+            Assert.Equal(300, Assert.IsType<MainWindowViewModel>(window.DataContext).Dashboard!.GraphNodeCount);
+        }
+        finally
+        {
+            window?.Close();
+            Dispatcher.UIThread.RunJobs();
+            firstInstance.SetValue(null, previous);
+        }
     }
 
     /// <summary>Sin vault configurado no hay nada que precargar: la ventana enseña la pantalla de

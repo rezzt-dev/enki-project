@@ -5,6 +5,6 @@
   <StackPanel x:Name="TagsPanel" Spacing="3">
     <TextBlock x:Name="TagsText" Classes="faint" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
     <Button x:Name="ExpandButton" Classes="ghost" Padding="8,2" MinHeight="22"
-            HorizontalAlignment="Left" Click="ToggleExpanded" FontSize="10" />
+            HorizontalAlignment="Left" Click="ToggleExpanded" FontSize="{StaticResource FontSizeMeta}" />
   </StackPanel>
 </UserControl>

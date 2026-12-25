@@ -50,7 +50,7 @@
                     <Ellipse Width="6" Height="6" Fill="{DynamicResource DangerBrush}"
                              VerticalAlignment="Center"
                              IsVisible="{Binding IsDirty}" ToolTip.Tip="{loc:Tr Notes_UnsavedTooltip}" />
-                    <TextBlock Text="{Binding Title}" FontSize="13" MaxWidth="160" LineHeight="18"
+                    <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" MaxWidth="160" LineHeight="18"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <Button Classes="icon-btn icon-btn-danger" Width="20" Height="20" VerticalAlignment="Center"
                             Command="{Binding $parent[ItemsControl].((vm:NotesViewModel)DataContext).CloseEditorTabCommand}"

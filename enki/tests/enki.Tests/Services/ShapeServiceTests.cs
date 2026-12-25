@@ -39,16 +39,14 @@ public class ShapeServiceTests
     public void AppSettings_DefaultsToSquare() =>
         Assert.Equal(CornerStyle.Square, ShapeService.Parse(new AppSettings().InterfaceCornerStyle));
 
-    /// <summary>La única excepción es la casilla de Fluent: en Cuadrado conserva el 3 de fábrica de Fluent
-    /// (ese modo no cambia ni un píxel respecto al diseño original) y en Redondeado usa la escala S.</summary>
+    /// <summary>Casilla de Fluent: recta en Cuadrado, sin el 3 de fábrica, y escala S en Redondeado.</summary>
     private const string FluentGlyph = "RadiusFluentGlyph";
 
     [Fact]
-    public void SquareMode_EveryTokenIsZero_ExceptTheFluentGlyphDefault()
+    public void SquareMode_EveryTokenIsZero()
     {
-        foreach (var token in ShapeService.Tokens.Keys.Where(t => t != FluentGlyph))
+        foreach (var token in ShapeService.Tokens.Keys)
             Assert.Equal(new CornerRadius(0), ShapeService.GetRadius(token, CornerStyle.Square));
-        Assert.Equal(new CornerRadius(3), ShapeService.GetRadius(FluentGlyph, CornerStyle.Square));
         Assert.Equal(new CornerRadius(5), ShapeService.GetRadius(FluentGlyph, CornerStyle.Rounded));
     }
 

@@ -18,6 +18,14 @@
        distintas queden a plomo unas con otras al hacer scroll.
        ═══════════════════════════════════════════════════════════════════════════════════════════ -->
 
+  <UserControl.Styles>
+    <!-- Rótulos de las fichas: con el espaciado 4 de eyebrow «TAREAS COMPLETADAS» se cortaba a 980 px. -->
+    <Style Selector="Border.stat-card TextBlock.eyebrow">
+      <Setter Property="LetterSpacing" Value="1.2" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+
   <UserControl.Resources>
 
     <!-- Cabecera de sub-sección plegable. Con la sección cerrada, el resumen de la derecha mantiene
@@ -46,7 +54,7 @@
       <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,7">
         <Border Grid.Column="0" Width="9" Height="9" Margin="0,0,10,0" VerticalAlignment="Center"
                 Background="{DynamicResource InkBrush}" Opacity="{Binding Shade}" />
-        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="2" Text="{Binding Value, StringFormat={}{0:0}}" Classes="faint" Margin="10,0,0,0" />
       </Grid>
     </DataTemplate>
@@ -90,7 +98,7 @@
                    AutomationProperties.Name="{loc:Tr Statistics_Title}" />
       <StackPanel IsVisible="{Binding ShowEmptyState}" Spacing="14" Margin="0,60,0,0" HorizontalAlignment="Center">
         <mi:MaterialIcon Kind="ChartBoxOutline" Width="28" Height="28" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
-        <TextBlock Text="{loc:Tr Statistics_EmptyState}" Classes="muted" FontSize="12.5" HorizontalAlignment="Center"
+        <TextBlock Text="{loc:Tr Statistics_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeRow}" HorizontalAlignment="Center"
                    TextWrapping="Wrap" MaxWidth="340" TextAlignment="Center" />
       </StackPanel>
 
@@ -110,10 +118,10 @@
 
                 <Border Grid.Column="0" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="NotePlusOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="NotePlusOutline" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_NotesCreated, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding NotesCreatedInRange}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_NotesCreated, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding NotesCreatedInRange}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <charts:Sparkline Height="24" Values="{Binding NotesSparkline}" UseBars="True" />
                   </StackPanel>
@@ -121,10 +129,10 @@
 
                 <Border Grid.Column="2" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_NotesEdited, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding NotesEditedInRange}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_NotesEdited, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding NotesEditedInRange}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <TextBlock Classes="faint" Height="24" VerticalAlignment="Bottom" Text="{Binding PerActiveDayLabel}" />
                   </StackPanel>
@@ -132,10 +140,10 @@
 
                 <Border Grid.Column="4" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="CheckCircleOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="CheckCircleOutline" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_TasksCompleted, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding TasksCompletedInRange}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_TasksCompleted, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding TasksCompletedInRange}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <charts:Sparkline Height="24" Values="{Binding TasksSparkline}" UseBars="True" />
                   </StackPanel>
@@ -143,10 +151,10 @@
 
                 <Border Grid.Column="6" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="TextShort" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="TextShort" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_WordsWritten, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding WordsWrittenInRange, StringFormat={}{0:N0}}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_WordsWritten, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding WordsWrittenInRange, StringFormat={}{0:N0}}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <TextBlock Classes="faint" Height="24" VerticalAlignment="Bottom" Text="{loc:Tr Statistics_Unit_Words}" />
                   </StackPanel>
@@ -157,10 +165,10 @@
 
                 <Border Grid.Column="0" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="CalendarCheckOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="CalendarCheckOutline" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_ActiveDays, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding ActiveDaysLabel}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_ActiveDays, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding ActiveDaysLabel}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <TextBlock Classes="faint" Height="24" VerticalAlignment="Bottom" Text="{Binding ActiveDaysPercent, StringFormat={}{0:0}%}" />
                   </StackPanel>
@@ -168,10 +176,10 @@
 
                 <Border Grid.Column="2" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="Fire" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="Fire" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_Streak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding CurrentStreak}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_Streak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding CurrentStreak}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <TextBlock Classes="faint" Height="24" VerticalAlignment="Bottom" Text="{loc:Tr Statistics_Unit_Days}" />
                   </StackPanel>
@@ -179,10 +187,10 @@
 
                 <Border Grid.Column="4" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="TrophyOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="TrophyOutline" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_BestStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{Binding BestStreak}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_BestStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding BestStreak}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" />
                     </StackPanel>
                     <TextBlock Classes="faint" Height="24" VerticalAlignment="Bottom" Text="{loc:Tr Statistics_Unit_Days}" />
                   </StackPanel>
@@ -190,11 +198,11 @@
 
                 <Border Grid.Column="6" Classes="stat-card">
                   <StackPanel Spacing="10">
-                    <mi:MaterialIcon Kind="PercentOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
+                    <mi:MaterialIcon Kind="PercentOutline" Width="14" Height="14" HorizontalAlignment="Left" Foreground="{DynamicResource Ink50}" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_HabitConsistency, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                      <TextBlock Text="{loc:Tr Statistics_Tile_NoHabits}" Classes="muted" FontSize="13" IsVisible="{Binding !HasHabitData}" />
-                      <TextBlock Text="{Binding HabitCompletionPercent, StringFormat={}{0:0}%}" FontSize="30" FontWeight="Bold" LetterSpacing="-0.5" IsVisible="{Binding HasHabitData}" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_HabitConsistency, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_NoHabits}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" IsVisible="{Binding !HasHabitData}" />
+                      <TextBlock Text="{Binding HabitCompletionPercent, StringFormat={}{0:0}%}" FontSize="{StaticResource FontSizeDisplay}" FontWeight="Bold" LetterSpacing="-0.5" IsVisible="{Binding HasHabitData}" />
                     </StackPanel>
                     <charts:Sparkline Height="24" Values="{Binding HabitsSparkline}" IsVisible="{Binding HasHabitData}" />
                   </StackPanel>
@@ -281,7 +289,7 @@
                 </Grid>
                 <charts:CalendarHeatmap Cells="{Binding ActivityHeatmapCells}" DayLabels="{Binding DayOfWeekHeaders}"
                             IsVisible="{Binding HasActivityHeatmap}" />
-                <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasActivityHeatmap}" />
+                <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasActivityHeatmap}" />
               </StackPanel>
             </Border>
 
@@ -296,12 +304,12 @@
                           Caption="{Binding ActiveDaysLabel}" Thickness="14" />
                   <Grid ColumnDefinitions="*,*">
                     <StackPanel Grid.Column="0" Spacing="4">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_Streak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
-                      <TextBlock Text="{Binding CurrentStreak}" FontSize="22" FontWeight="Bold" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_Streak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding CurrentStreak}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="4">
-                      <TextBlock Text="{loc:Tr Statistics_Tile_BestStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
-                      <TextBlock Text="{Binding BestStreak}" FontSize="22" FontWeight="Bold" />
+                      <TextBlock Text="{loc:Tr Statistics_Tile_BestStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                      <TextBlock Text="{Binding BestStreak}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                     </StackPanel>
                   </Grid>
                 </StackPanel>
@@ -315,7 +323,7 @@
                   </StackPanel>
                   <charts:PunchCard Values="{Binding PunchCardValues}" DayLabels="{Binding DayOfWeekHeaders}"
                                     IsVisible="{Binding HasPunchCard}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_PunchCard}" Classes="muted" FontSize="12.5"
+                  <TextBlock Text="{loc:Tr Statistics_Empty_PunchCard}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                              TextWrapping="Wrap" IsVisible="{Binding !HasPunchCard}" />
                 </StackPanel>
               </Border>
@@ -339,33 +347,33 @@
                              IsVisible="{Binding HasKanbanCards}" />
                 </Grid>
                 <charts:SegmentedBar Items="{Binding FlowSegments}" BarHeight="34" IsVisible="{Binding HasKanbanCards}" />
-                <TextBlock Text="{loc:Tr Statistics_Flow_Empty}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasKanbanCards}" />
+                <TextBlock Text="{loc:Tr Statistics_Flow_Empty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasKanbanCards}" />
               </StackPanel>
             </Border>
 
             <Grid ColumnDefinitions="*,1,*,1,*,1,*" Background="{DynamicResource Ink10}">
               <Border Grid.Column="0" Classes="stat-card">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{loc:Tr Statistics_Tile_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                  <TextBlock Text="{Binding TasksOverdue}" FontSize="26" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Statistics_Tile_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                  <TextBlock Text="{Binding TasksOverdue}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                 </StackPanel>
               </Border>
               <Border Grid.Column="2" Classes="stat-card">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{loc:Tr Statistics_Tile_DueToday, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                  <TextBlock Text="{Binding TasksDueToday}" FontSize="26" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Statistics_Tile_DueToday, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                  <TextBlock Text="{Binding TasksDueToday}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                 </StackPanel>
               </Border>
               <Border Grid.Column="4" Classes="stat-card">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{loc:Tr Statistics_Tile_DueWeek, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                  <TextBlock Text="{Binding TasksDueNext7Days}" FontSize="26" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Statistics_Tile_DueWeek, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                  <TextBlock Text="{Binding TasksDueNext7Days}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                 </StackPanel>
               </Border>
               <Border Grid.Column="6" Classes="stat-card">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{loc:Tr Statistics_Tile_NoDueDate, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                  <TextBlock Text="{Binding TasksWithoutDueDate}" FontSize="26" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Statistics_Tile_NoDueDate, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                  <TextBlock Text="{Binding TasksWithoutDueDate}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -384,7 +392,7 @@
                     <ItemsControl Grid.Column="1" Margin="22,0,0,0" MinWidth="180" VerticalAlignment="Center"
                                   ItemsSource="{Binding PriorityDistribution}" ItemTemplate="{StaticResource CategoryLegendTemplate}" />
                   </Grid>
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Tasks}" Classes="muted" FontSize="12.5"
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Tasks}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                              TextWrapping="Wrap" IsVisible="{Binding !HasPriorityData}" />
                 </StackPanel>
               </Border>
@@ -394,12 +402,12 @@
                   <TextBlock Text="{loc:Tr Statistics_Chart_Columns, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding ColumnDistribution}" ShowRank="False" RowHeight="28"
                           IsVisible="{Binding HasColumnCards}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Tasks}" Classes="muted" FontSize="12.5"
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Tasks}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                              TextWrapping="Wrap" IsVisible="{Binding !HasColumnCards}" />
                   <StackPanel Spacing="10" IsVisible="{Binding HasSubtasks}">
                     <Border Height="1" Background="{DynamicResource Ink10}" />
                     <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Grid.Column="0" Text="{loc:Tr Statistics_Tile_Subtasks, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="0" Text="{loc:Tr Statistics_Tile_Subtasks, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Classes="faint" VerticalAlignment="Center" Text="{Binding SubtasksSummary}" />
                     </Grid>
                     <charts:SegmentedBar Items="{Binding SubtaskSegments}" BarHeight="12" ShowPercentInside="False" ShowLegend="False" />
@@ -443,7 +451,7 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_TopTags, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding TopTags}" IsVisible="{Binding HasTags}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Tags}" Classes="muted" FontSize="12.5"
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Tags}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                              TextWrapping="Wrap" IsVisible="{Binding !HasTags}" />
                 </StackPanel>
               </Border>
@@ -452,7 +460,7 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_TopFolders, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding TopFolders}" IsVisible="{Binding HasFolders}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasFolders}" />
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasFolders}" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -468,7 +476,7 @@
                              SeriesName="{loc:Tr Statistics_Unit_Notes}"
                              ShowValueLabels="True" MaxBarWidth="40"
                              IsVisible="{Binding HasNoteLengths}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasNoteLengths}" />
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasNoteLengths}" />
                 </StackPanel>
               </Border>
 
@@ -476,7 +484,7 @@
                 <StackPanel Spacing="16">
                   <TextBlock Text="{loc:Tr Statistics_Chart_LongestNotes, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding LongestNotes}" IsVisible="{Binding HasLongestNotes}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasLongestNotes}" />
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasLongestNotes}" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -490,7 +498,7 @@
           <ContentControl Content="{Binding HabitsSection}" ContentTemplate="{StaticResource SectionHeaderTemplate}" />
 
           <StackPanel Spacing="16" IsVisible="{Binding HabitsSection.IsExpanded}">
-            <TextBlock Text="{loc:Tr Statistics_Heatmap_Empty}" Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+            <TextBlock Text="{loc:Tr Statistics_Heatmap_Empty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap"
                        IsVisible="{Binding !HasHabitData}" />
 
             <StackPanel Spacing="16" IsVisible="{Binding HasHabitData}">
@@ -502,12 +510,12 @@
                             Caption="{Binding RangeLabel}" />
                     <Grid ColumnDefinitions="*,*">
                       <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock Text="{loc:Tr Statistics_Tile_HabitStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
-                        <TextBlock Text="{Binding HabitStreakCurrent}" FontSize="22" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Statistics_Tile_HabitStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                        <TextBlock Text="{Binding HabitStreakCurrent}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                       </StackPanel>
                       <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock Text="{loc:Tr Statistics_Tile_BestStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
-                        <TextBlock Text="{Binding HabitStreakBest}" FontSize="22" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Statistics_Tile_BestStreak, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                        <TextBlock Text="{Binding HabitStreakBest}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                       </StackPanel>
                     </Grid>
                   </StackPanel>
@@ -518,7 +526,7 @@
                     <TextBlock Text="{loc:Tr Statistics_Chart_HabitConsistency, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                     <charts:RankingBars Items="{Binding HabitConsistency}" ValueSuffix="%" RowHeight="30"
                             IsVisible="{Binding HasHabitRanking}" />
-                    <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasHabitRanking}" />
+                    <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasHabitRanking}" />
                   </StackPanel>
                 </Border>
               </Grid>
@@ -547,52 +555,52 @@
               <Grid Grid.Row="0" ColumnDefinitions="*,1,*,1,*,1,*" Background="{DynamicResource Ink10}">
                 <Border Grid.Column="0" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_TotalNotes, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultTotalNotes}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_TotalNotes, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultTotalNotes}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_Folders, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultFolders}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_Folders, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultFolders}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
                 <Border Grid.Column="4" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_Files, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultFiles}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_Files, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultFiles}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
                 <Border Grid.Column="6" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_TotalSessions, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultTotalSessions}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_TotalSessions, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultTotalSessions}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
               </Grid>
               <Grid Grid.Row="2" ColumnDefinitions="*,1,*,1,*,1,*" Background="{DynamicResource Ink10}">
                 <Border Grid.Column="0" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_Tags, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultDistinctTags}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_Tags, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultDistinctTags}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_TotalWords, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultTotalWords, StringFormat={}{0:N0}}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_TotalWords, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultTotalWords, StringFormat={}{0:N0}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
                 <Border Grid.Column="4" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_AverageWords, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultAverageWords, StringFormat={}{0:0}}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_AverageWords, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultAverageWords, StringFormat={}{0:0}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                   </StackPanel>
                 </Border>
                 <Border Grid.Column="6" Classes="stat-card">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{loc:Tr Statistics_Tile_VaultSize, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-                    <TextBlock Text="{Binding VaultSizeLabel}" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Tr Statistics_Tile_VaultSize, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <TextBlock Text="{Binding VaultSizeLabel}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" />
                     <TextBlock Classes="faint" Text="{Binding FilesSizeSummary}" />
                   </StackPanel>
                 </Border>
@@ -609,7 +617,7 @@
                     <ItemsControl Grid.Column="1" Margin="22,0,0,0" MinWidth="180" VerticalAlignment="Center"
                                   ItemsSource="{Binding FileTypes}" ItemTemplate="{StaticResource CategoryLegendTemplate}" />
                   </Grid>
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Files}" Classes="muted" FontSize="12.5"
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Files}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                              TextWrapping="Wrap" IsVisible="{Binding !HasFiles}" />
                 </StackPanel>
               </Border>
@@ -619,7 +627,7 @@
                   <TextBlock Text="{loc:Tr Statistics_Chart_Sessions, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <charts:RankingBars Items="{Binding SessionNotes}" ShowRank="False" RowHeight="30"
                           IsVisible="{Binding HasSessionNotes}" />
-                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="12.5" IsVisible="{Binding !HasSessionNotes}" />
+                  <TextBlock Text="{loc:Tr Statistics_Empty_Generic}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasSessionNotes}" />
                 </StackPanel>
               </Border>
             </Grid>

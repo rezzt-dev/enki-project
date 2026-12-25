@@ -358,7 +358,16 @@ public sealed partial class CalendarViewModel : ViewModelBase
     {
         _settingsService.Settings.CalendarSidebarCollapsed = value;
         _settingsService.Save();
+        OnPropertyChanged(nameof(IsSidebarVisible));
     }
+
+    /// <summary>Plegado temporal porque la vista no tiene ancho para el panel y la retícula. Lo decide la vista
+    /// al cambiar de tamaño y no se guarda: al volver a haber sitio reaparece la preferencia del usuario.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSidebarVisible))]
+    private bool _isSidebarAutoCollapsed;
+
+    public bool IsSidebarVisible => !IsSidebarCollapsed && !IsSidebarAutoCollapsed;
 
     partial void OnHideCompletedItemsChanged(bool value)
     {
@@ -622,7 +631,17 @@ public sealed partial class CalendarViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;
+    private void ToggleSidebar()
+    {
+        // Plegado por falta de ancho: el botón lo abre sin tocar la preferencia guardada si ya era «abierto».
+        if (IsSidebarAutoCollapsed)
+        {
+            IsSidebarAutoCollapsed = false;
+            IsSidebarCollapsed = false;
+            return;
+        }
+        IsSidebarCollapsed = !IsSidebarCollapsed;
+    }
 
     [RelayCommand]
     private void MiniCalendarPreviousMonth()

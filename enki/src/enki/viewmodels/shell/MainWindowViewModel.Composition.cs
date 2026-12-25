@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 using enki.Localization;
 using enki.Services;
@@ -48,6 +49,10 @@ public sealed partial class MainWindowViewModel
         // en SettingsViewModel hace lo mismo en caliente si lo cambia desde Ajustes.
         LogService.SetDebugEnabled(_settingsService.Settings.DebugLoggingEnabled);
         _vaultService = new VaultService(_settingsService);
+        // El índice del vault es E/S pura sobre una caché segura entre hilos: se adelanta aquí para que avance
+        // mientras este hilo compone el resto de servicios, en vez de esperar a que la shell esté montada.
+        if (StartupGate.OpensShellDirectly(_settingsService))
+            _startupVaultIndex = Task.Run(_vaultService.GetAllNotesAcrossVaultWithContent);
         VaultDataStorage.MigrateLegacyFiles(_vaultService);
         // Búsqueda de texto completo sobre el contenido real de las notas (búsqueda global, quick switcher
         // y los dos filtros de la vista de Notas). Sin estado propio ni persistencia: lee a través de la

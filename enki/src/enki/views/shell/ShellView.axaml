@@ -72,7 +72,7 @@
               <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
                           IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="ENKI" FontSize="15" FontWeight="Bold" LetterSpacing="1" />
-                <TextBlock Text="{loc:Tr Shell_BrandTagline}" Classes="faint" FontSize="9.5" LetterSpacing="1.5" />
+                <TextBlock Text="{loc:Tr Shell_BrandTagline}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="1.5" />
               </StackPanel>
 
               <!-- Expanded-only toggle: same row as the logo/title, vertically centered alongside them.
@@ -120,6 +120,7 @@
                  que cualquier otra fila del raíl. -->
             <Grid Grid.Row="2" Name="VaultSwitcherRow">
               <Button Name="VaultSwitcherTrigger" Classes="nav-item" Margin="0,4,0,0"
+                      HorizontalContentAlignment="Stretch"
                       Classes.collapsed="{Binding !IsSidebarExpanded}"
                       Classes.active="{Binding VaultSwitcher.IsOpen}"
                       IsVisible="{Binding VaultSwitcherEnabled}"
@@ -133,8 +134,8 @@
                   <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" MinWidth="0"
                               IsVisible="{Binding IsSidebarExpanded}">
                     <TextBlock Text="{loc:Tr VaultSwitcher_Eyebrow, Converter={StaticResource UpperCaseConverter}}"
-                               Classes="faint" FontSize="9" LetterSpacing="1.5" />
-                    <TextBlock Text="{Binding VaultSwitcher.ActiveVaultName}" FontSize="12"
+                               Classes="faint" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="1.5" />
+                    <TextBlock Text="{Binding VaultSwitcher.ActiveVaultName}" FontSize="{StaticResource FontSizeRow}"
                                TextTrimming="CharacterEllipsis" MaxLines="1" />
                   </StackPanel>
                   <mi:MaterialIcon Grid.Column="2" Kind="ChevronDown" Width="16" Height="16"
@@ -153,7 +154,7 @@
                 <Border Classes="dropdown-popover" Width="320">
                   <StackPanel Spacing="12">
                     <TextBlock Text="{loc:Tr VaultSwitcher_RecentsTitle, Converter={StaticResource UpperCaseConverter}}"
-                               Classes="eyebrow" FontSize="10.5" />
+                               Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
 
                     <ItemsControl ItemsSource="{Binding VaultSwitcher.Recents}"
                                   IsVisible="{Binding VaultSwitcher.HasOtherVaults}">
@@ -182,14 +183,14 @@
                                                Text="{loc:Tr VaultSwitcher_ActiveBadge, Converter={StaticResource UpperCaseConverter}}"
                                                IsVisible="{Binding IsActive}" />
                                   </Grid>
-                                  <TextBlock Text="{Binding Path}" Classes="faint" FontSize="10"
+                                  <TextBlock Text="{Binding Path}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                                              TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                  <TextBlock Text="{Binding LastOpenedLabel}" Classes="faint" FontSize="10"
+                                  <TextBlock Text="{Binding LastOpenedLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                                              IsVisible="{Binding IsAvailable}" />
                                   <!-- Ruta no disponible: la entrada se queda, atenuada y con el motivo
                                        concreto (unidad desconectada, permisos), porque es justo la que el
                                        usuario querrá recuperar cuando vuelva a conectar el disco. -->
-                                  <TextBlock Text="{Binding UnavailableReason}" Classes="faint" FontSize="10"
+                                  <TextBlock Text="{Binding UnavailableReason}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                                              TextWrapping="Wrap" IsVisible="{Binding !IsAvailable}" />
                                 </StackPanel>
                               </Grid>
@@ -226,7 +227,7 @@
                  y todas las secciones activas, la lista no cabe; antes empujaba fuera de la ventana al grupo
                  fijo de abajo, incluido Ajustes. Ahora es esta lista la que se desplaza y el grupo inferior
                  queda siempre visible. -->
-            <ScrollViewer x:Name="NavScroll" Grid.Row="3" Margin="0,24,0,12" VerticalAlignment="Top"
+            <ScrollViewer x:Name="NavScroll" Grid.Row="3" Margin="0,24,-12,12" Padding="0,0,12,0" VerticalAlignment="Top"
                           HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding NavItems}">
               <ItemsControl.ItemsPanel>

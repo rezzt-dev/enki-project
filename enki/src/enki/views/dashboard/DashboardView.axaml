@@ -33,7 +33,7 @@
                  Classes.low="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Low}"
                  Classes.medium="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Medium}"
                  Classes.high="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=High}" />
-        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5"
+        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}"
                    TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
         <TextBlock Grid.Column="2" Text="{Binding DueDateLabel}" Classes="faint"
                    Classes.overdue="{Binding IsOverdue}" IsVisible="{Binding HasDueDate}"
@@ -49,7 +49,7 @@
         <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
           <Ellipse Grid.Column="0" Width="5" Height="5" Fill="{DynamicResource Ink40}" Margin="1,0,10,0" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Spacing="3">
-            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold"
+            <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold"
                        TextTrimming="CharacterEllipsis" MaxLines="1" />
             <TextBlock Text="{Binding ModifiedLabel}" Classes="faint" />
           </StackPanel>
@@ -83,22 +83,22 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding SourceLabel}" Classes="faint" FontSize="10" />
-                <TextBlock Text="·" Classes="faint" FontSize="10" IsVisible="{Binding HasParentContext}" />
-                <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="10" IsVisible="{Binding HasParentContext}" />
+                <TextBlock Text="{Binding SourceLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
+                <TextBlock Text="·" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding HasParentContext}" />
+                <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding HasParentContext}" />
               </StackPanel>
-              <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold"
+              <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
                          TextTrimming="CharacterEllipsis" MaxLines="1" />
               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSubtasksOrChildren}">
                 <mi:MaterialIcon Kind="SubdirectoryArrowRight" Width="12" Height="12"
                                  Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{loc:Tr Dashboard_HasSubtasksLabel}" Classes="faint" FontSize="10" />
+                <TextBlock Text="{loc:Tr Dashboard_HasSubtasksLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
               </StackPanel>
             </StackPanel>
             <Border Grid.Column="2" Classes="today-time-chip"
                     Classes.overdue="{Binding IsPastDue}"
                     VerticalAlignment="Center" Margin="12,0,0,0">
-              <TextBlock Text="{Binding DueDateLabel}" Classes="faint" FontSize="11"
+              <TextBlock Text="{Binding DueDateLabel}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                          Classes.overdue="{Binding IsPastDue}" />
             </Border>
           </Grid>
@@ -134,52 +134,52 @@
         <controls:SnappedUniformGrid Grid.Row="1" Margin="0,16,0,0"
                      Columns="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).QuickAccessColumns}" ColumnSpacing="10">
 
-          <Button Classes="card" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsCalendarEnabled}"
+          <Button Classes="card" Padding="12,16" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsCalendarEnabled}"
                   Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToCalendarCommand}">
             <Grid ColumnDefinitions="Auto,*">
               <mi:MaterialIcon Grid.Column="0" Kind="CalendarBlankOutline" Width="18" Height="18"
-                                Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,8,0" />
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Calendar_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="11.5" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Calendar_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Calendar_Subtitle}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </Grid>
           </Button>
 
-          <Button Classes="card" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsRemindersEnabled}"
+          <Button Classes="card" Padding="12,16" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsRemindersEnabled}"
                   Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRemindersCommand}">
             <Grid ColumnDefinitions="Auto,*">
               <mi:MaterialIcon Grid.Column="0" Kind="CalendarClockOutline" Width="18" Height="18"
-                                Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,8,0" />
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Reminders_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="11.5" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Reminders_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Reminders_Subtitle}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </Grid>
           </Button>
 
-          <Button Classes="card" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsNotificationsEnabled}"
+          <Button Classes="card" Padding="12,16" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsNotificationsEnabled}"
                   Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenNotificationsCommand}">
             <Grid ColumnDefinitions="Auto,*">
-              <Panel Grid.Column="0" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center">
+              <Panel Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
                 <mi:MaterialIcon Kind="BellRingOutline" Width="18" Height="18" Foreground="{DynamicResource Ink40}" />
                 <Border Classes="titlebar-badge" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasUnreadNotifications}">
                   <TextBlock Classes="titlebar-badge-text" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).UnreadNotificationCount}" />
                 </Border>
               </Panel>
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Notifications_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="11.5" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Notifications_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Notifications_Subtitle}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </Grid>
           </Button>
 
-          <Button Classes="card" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenSettingsCommand}">
+          <Button Classes="card" Padding="12,16" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenSettingsCommand}">
             <Grid ColumnDefinitions="Auto,*">
               <mi:MaterialIcon Grid.Column="0" Kind="CogOutline" Width="18" Height="18"
-                                Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,8,0" />
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Settings_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="11.5" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Settings_Title, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="0.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{loc:Tr Dashboard_QuickAccess_Settings_Subtitle}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </Grid>
@@ -197,10 +197,10 @@
             <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" VerticalAlignment="Center" />
           </StackPanel>
           <Border Grid.Column="1" Classes="graph-chip" Margin="0,0,10,0" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasUnreadNotifications}">
-            <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TodayUnreadChipLabel}" Classes="faint" FontSize="10.5" />
+            <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TodayUnreadChipLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
           </Border>
           <Border Grid.Column="2" Classes="graph-chip" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsPolarLinked}">
-            <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TodayPolarChipLabel}" Classes="faint" FontSize="10.5" />
+            <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TodayPolarChipLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
           </Border>
         </Grid>
 
@@ -214,7 +214,7 @@
             <StackPanel IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasTodayItems}" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
               <mi:MaterialIcon Kind="CalendarCheckOutline" Width="26" Height="26" Foreground="{DynamicResource TextMutedBrush}"
                                 HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Today_EmptyState}" Classes="muted" FontSize="12.5" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Today_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeRow}" HorizontalAlignment="Center" />
             </StackPanel>
           </Grid>
         </Border>
@@ -233,25 +233,25 @@
               <mi:MaterialIcon Grid.Column="0" Kind="NoteTextOutline" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_NotesLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalNoteCount}" FontSize="19" Classes="widget-stat" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalNoteCount}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" />
             </Grid>
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
               <mi:MaterialIcon Grid.Column="0" Kind="FileDocumentOutline" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_FilesLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalFileCount}" FontSize="19" Classes="widget-stat" Margin="10,0,0,0" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).TotalFileCount}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" Margin="10,0,0,0" />
             </Grid>
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
               <mi:MaterialIcon Grid.Column="0" Kind="SitemapOutline" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_SessionsLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SessionCount}" FontSize="19" Classes="widget-stat" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SessionCount}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" />
             </Grid>
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{loc:Tr Dashboard_Vault_SizeHint}">
               <mi:MaterialIcon Grid.Column="0" Kind="Harddisk" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,10,0" />
               <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_Vault_SizeLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).VaultSizeLabel}" FontSize="15" Classes="widget-stat" />
+              <TextBlock Grid.Column="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).VaultSizeLabel}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" />
             </Grid>
             <Border Height="1" Background="{DynamicResource Ink10}" />
             <Grid ColumnDefinitions="Auto,*">
@@ -281,7 +281,7 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,14" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsPolarLinked}">
               <mi:MaterialIcon Kind="SyncCircle" Width="15" Height="15"
                                 Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ActivityPolarSummaryLabel}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ActivityPolarSummaryLabel}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Height="1" Background="{DynamicResource Ink10}" Margin="0,0,0,14"
@@ -297,10 +297,10 @@
                                       Classes.success="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Success}"
                                       Classes.warning="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Warning}"
                                       Classes.error="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Error}" />
-                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12"
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}"
                                TextTrimming="CharacterEllipsis" MaxLines="1"
                                Classes.faint="{Binding IsRead}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding TimeLabel}" Classes="faint" FontSize="9"
+                    <TextBlock Grid.Column="2" Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                                Margin="8,0,0,0" VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
@@ -310,7 +310,7 @@
             <StackPanel Grid.Row="3" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasNoActivity}" Spacing="8" HorizontalAlignment="Center" Margin="0,6">
               <mi:MaterialIcon Kind="BellRingOutline" Width="20" Height="20" Foreground="{DynamicResource TextMutedBrush}"
                                 HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Activity_EmptyState}" Classes="muted" FontSize="11.5" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Activity_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" />
             </StackPanel>
 
           </Grid>
@@ -345,7 +345,7 @@
             <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center"
                         IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsGraphLoading}">
               <mi:MaterialIcon Classes="spin" Kind="Loading" Width="22" Height="22" Foreground="{DynamicResource Ink40}" HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Sessions_Loading}" Classes="muted" FontSize="12" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Sessions_Loading}" Classes="muted" FontSize="{StaticResource FontSizeRow}" HorizontalAlignment="Center" />
             </StackPanel>
 
             <!-- Vacío: ninguna nota en el grafo. -->
@@ -357,8 +357,8 @@
                 </MultiBinding>
               </StackPanel.IsVisible>
               <mi:MaterialIcon Kind="Sitemap" Width="26" Height="26" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Sessions_EmptyState}" Classes="muted" FontSize="12.5" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Sessions_Subtitle}" Classes="faint" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Sessions_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeRow}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Sessions_Subtitle}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
             </StackPanel>
 
             <!-- Resumen: cifras del grafo, grado de conexión y desglose por sesión con el mismo color que
@@ -374,16 +374,16 @@
 
               <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
                 <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphNodeCount}" FontSize="19" Classes="widget-stat" TextAlignment="Center" />
-                  <TextBlock Text="{loc:Tr Dashboard_Sessions_NotesLabel}" Classes="faint" FontSize="10" LetterSpacing="1" TextAlignment="Center" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphNodeCount}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" TextAlignment="Center" />
+                  <TextBlock Text="{loc:Tr Dashboard_Sessions_NotesLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" LetterSpacing="1" TextAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphEdgeCount}" FontSize="19" Classes="widget-stat" TextAlignment="Center" />
-                  <TextBlock Text="{loc:Tr Dashboard_Sessions_LinksLabel}" Classes="faint" FontSize="10" LetterSpacing="1" TextAlignment="Center" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphEdgeCount}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" TextAlignment="Center" />
+                  <TextBlock Text="{loc:Tr Dashboard_Sessions_LinksLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" LetterSpacing="1" TextAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center" ToolTip.Tip="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphOrphansHintLabel}">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphLinkedPercentLabel}" FontSize="19" Classes="widget-stat" TextAlignment="Center" />
-                  <TextBlock Text="{loc:Tr Dashboard_Sessions_LinkedLabel}" Classes="faint" FontSize="10" LetterSpacing="1" TextAlignment="Center" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).GraphLinkedPercentLabel}" FontSize="{StaticResource FontSizeSubtitle}" Classes="widget-stat" TextAlignment="Center" />
+                  <TextBlock Text="{loc:Tr Dashboard_Sessions_LinkedLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" LetterSpacing="1" TextAlignment="Center" />
                 </StackPanel>
               </Grid>
 
@@ -394,10 +394,10 @@
                       <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
                         <Ellipse Grid.Row="0" Grid.Column="0" Width="8" Height="8" Fill="{Binding ColorBrush}"
                                  VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontSize="12.5"
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}"
                                    TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center"
                                    ToolTip.Tip="{Binding Name}" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding NoteCountLabel}" Classes="faint" FontSize="10.5"
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding NoteCountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                         <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
                                      Height="2" MinHeight="2" MinWidth="0" Margin="0,5,0,0"
@@ -456,7 +456,7 @@
                   <Border Width="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).InProgressBarWidth}" Height="6" Background="{DynamicResource Ink50}" />
                   <Border Width="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).PendingBarWidth}" Height="6" Background="{DynamicResource Ink20}" />
                 </StackPanel>
-                <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).BoardProgressLabel}" Classes="faint" FontSize="10.5" />
+                <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).BoardProgressLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
               </StackPanel>
             </Grid>
 
@@ -469,7 +469,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
                       <mi:MaterialIcon Grid.Column="0" Kind="TrayFull" Width="15" Height="15"
                                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_PendingColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5"
+                      <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_PendingColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}"
                                  Margin="8,0,0,0" VerticalAlignment="Center" />
                       <Border Grid.Column="2" Classes="count-chip">
                         <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).PendingTaskCount}" />
@@ -483,7 +483,7 @@
                     <StackPanel Grid.Row="1" VerticalAlignment="Top" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasPendingTasks}" Spacing="8" HorizontalAlignment="Center" Margin="0,6">
                       <mi:MaterialIcon Kind="InboxOutline" Width="20" Height="20" Foreground="{DynamicResource TextMutedBrush}"
                                         HorizontalAlignment="Center" />
-                      <TextBlock Text="{loc:Tr Dashboard_BoardTasks_PendingEmptyState}" Classes="muted" FontSize="11.5" HorizontalAlignment="Center" />
+                      <TextBlock Text="{loc:Tr Dashboard_BoardTasks_PendingEmptyState}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -494,7 +494,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
                       <mi:MaterialIcon Grid.Column="0" Kind="ProgressClock" Width="15" Height="15"
                                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_InProgressColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5"
+                      <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_InProgressColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}"
                                  Margin="8,0,0,0" VerticalAlignment="Center" />
                       <Border Grid.Column="2" Classes="count-chip">
                         <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).InProgressTaskCount}" />
@@ -508,7 +508,7 @@
                     <StackPanel Grid.Row="1" VerticalAlignment="Top" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasInProgressTasks}" Spacing="8" HorizontalAlignment="Center" Margin="0,6">
                       <mi:MaterialIcon Kind="InboxOutline" Width="20" Height="20" Foreground="{DynamicResource TextMutedBrush}"
                                         HorizontalAlignment="Center" />
-                      <TextBlock Text="{loc:Tr Dashboard_BoardTasks_InProgressEmptyState}" Classes="muted" FontSize="11.5" HorizontalAlignment="Center" />
+                      <TextBlock Text="{loc:Tr Dashboard_BoardTasks_InProgressEmptyState}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -519,7 +519,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
                       <mi:MaterialIcon Grid.Column="0" Kind="CheckCircleOutline" Width="15" Height="15"
                                         Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_DoneColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5"
+                      <TextBlock Grid.Column="1" Text="{loc:Tr Dashboard_BoardTasks_DoneColumnTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}"
                                  Margin="8,0,0,0" VerticalAlignment="Center" />
                       <Border Grid.Column="2" Classes="count-chip">
                         <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DoneTaskCount}" />
@@ -533,7 +533,7 @@
                     <StackPanel Grid.Row="1" VerticalAlignment="Top" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasDoneTasks}" Spacing="8" HorizontalAlignment="Center" Margin="0,6">
                       <mi:MaterialIcon Kind="InboxOutline" Width="20" Height="20" Foreground="{DynamicResource TextMutedBrush}"
                                         HorizontalAlignment="Center" />
-                      <TextBlock Text="{loc:Tr Dashboard_BoardTasks_DoneEmptyState}" Classes="muted" FontSize="11.5" HorizontalAlignment="Center" />
+                      <TextBlock Text="{loc:Tr Dashboard_BoardTasks_DoneEmptyState}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -578,9 +578,9 @@
                 <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).FeaturedNote.ModifiedLabel}" Classes="faint" />
               </StackPanel>
               <TextBlock Grid.Row="1" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).FeaturedNote.Title}"
-                         FontWeight="Bold" FontSize="20" LetterSpacing="0.2" Margin="0,14,0,0"
+                         FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" LetterSpacing="0.2" Margin="0,14,0,0"
                          TextTrimming="CharacterEllipsis" MaxLines="1" />
-              <TextBlock Grid.Row="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).FeaturedNote.Preview}" Classes="muted" FontSize="13"
+              <TextBlock Grid.Row="2" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).FeaturedNote.Preview}" Classes="muted" FontSize="{StaticResource FontSizeBody}"
                          Margin="0,10,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="6" />
               <TextBlock Grid.Row="3" Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).FeaturedNote.WordCountLabel}" Classes="faint" Margin="0,16,0,0" />
             </Grid>
@@ -592,7 +592,7 @@
                             ItemTemplate="{StaticResource OtherNoteRowTemplate}"
                             ItemsPanel="{StaticResource FitListPanel}" />
               <StackPanel IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasOtherRecentNotes}" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Tr Dashboard_RecentNotes_EmptyOthers}" Classes="muted" FontSize="11.5" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Dashboard_RecentNotes_EmptyOthers}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" />
               </StackPanel>
             </Grid>
           </Border>
@@ -603,7 +603,7 @@
         <StackPanel Grid.Row="1" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasFeaturedNote}" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,16,0,0">
           <mi:MaterialIcon Kind="NoteTextOutline" Width="20" Height="20" Foreground="{DynamicResource TextMutedBrush}"
                             HorizontalAlignment="Center" />
-          <TextBlock Text="{loc:Tr Dashboard_RecentNotes_EmptyState}" Classes="muted" FontSize="11.5" HorizontalAlignment="Center" />
+          <TextBlock Text="{loc:Tr Dashboard_RecentNotes_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" />
           <Button Classes="pill" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NewNoteCommand}" HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <mi:MaterialIcon Kind="Plus" Width="12" Height="12" />
@@ -644,7 +644,7 @@
                             AutomationProperties.Name="{Binding Name}">
                       <mi:MaterialIcon Kind="{Binding ToggleIconKind}" Width="14" Height="14" />
                     </Button>
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" MaxLines="1" />
                     <TextBlock Grid.Column="2" Text="{Binding FrequencyLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" VerticalAlignment="Center" Margin="10,0,0,0" />
                   </Grid>
@@ -655,7 +655,7 @@
             <StackPanel IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).HasTodayHabits}" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
               <mi:MaterialIcon Kind="CheckboxMarkedCircleOutline" Width="26" Height="26" Foreground="{DynamicResource TextMutedBrush}"
                                 HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Habits_EmptyState}" Classes="muted" FontSize="12.5" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Habits_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeRow}" HorizontalAlignment="Center" />
               <Button Classes="pill" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToHabitsCommand}" HorizontalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <mi:MaterialIcon Kind="Plus" Width="12" Height="12" />
@@ -695,7 +695,7 @@
                         <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15"
                                           Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Spacing="3">
-                          <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                          <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
                           <TextBlock Text="{Binding Detail}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
                         </StackPanel>
                         <!-- Recuento en vivo de una búsqueda guardada fijada (FC-08). -->
@@ -719,7 +719,7 @@
             <StackPanel IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.HasItems, FallbackValue=True}" Spacing="10" Margin="18"
                         HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="320">
               <mi:MaterialIcon Kind="PinOutline" Width="22" Height="22" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Dashboard_Pinned_EmptyState}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Pinned_EmptyState}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" TextAlignment="Center" />
             </StackPanel>
           </Grid>
         </Border>
@@ -747,9 +747,9 @@
                    IsLightDismissEnabled="True" IsOpen="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverFilterOpen, Mode=TwoWay}">
               <Border Classes="dropdown-popover" Width="280">
                 <StackPanel Spacing="12">
-                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_Filters, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10.5" />
+                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_Filters, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
                   <CheckBox IsChecked="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RediscoverIncludeSessions}">
-                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_IncludeSessions}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_IncludeSessions}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                   </CheckBox>
                   <StackPanel Spacing="4">
                     <TextBlock Text="{loc:Tr Dashboard_Rediscover_Tag}" Classes="faint" />
@@ -769,7 +769,7 @@
                       </ComboBox.ItemTemplate>
                     </ComboBox>
                   </StackPanel>
-                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_FiltersHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Tr Dashboard_Rediscover_FiltersHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                   <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ClearRediscoverFiltersCommand}"
                           IsEnabled="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRediscoverFilter}">
                     <TextBlock Text="{loc:Tr Dashboard_Rediscover_ClearFilters, Converter={StaticResource UpperCaseConverter}}" />
@@ -787,12 +787,12 @@
           <Grid RowDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Top">
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}">
               <mi:MaterialIcon Classes="spin" Kind="Loading" Width="16" Height="16" Foreground="{DynamicResource Ink40}" />
-              <TextBlock Text="{loc:Tr Dashboard_Rediscover_Loading}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Dashboard_Rediscover_Loading}" Classes="muted" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
             </StackPanel>
 
             <!-- Un día como hoy -->
             <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}">
-              <TextBlock Grid.Row="0" Text="{loc:Tr Dashboard_Rediscover_OnThisDay, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="0" Text="{loc:Tr Dashboard_Rediscover_OnThisDay, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="0,0,0,8" />
               <ItemsControl Grid.Row="1" ItemsSource="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OnThisDayNotes}" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasOnThisDay}"
                             ItemsPanel="{StaticResource FitListPanel}">
                 <ItemsControl.ItemTemplate>
@@ -803,7 +803,7 @@
                       <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
                         <mi:MaterialIcon Grid.Column="0" Kind="History" Width="14" Height="14" Foreground="{DynamicResource Ink40}"
                                           Margin="0,0,10,0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" FontWeight="Bold"
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold"
                                    TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Text="{Binding Label}" Classes="faint" Margin="10,0,0,0" VerticalAlignment="Center" />
                       </Grid>
@@ -811,7 +811,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Grid.Row="2" Text="{loc:Tr Dashboard_Rediscover_OnThisDayEmpty}" Classes="muted" FontSize="12" TextWrapping="Wrap"
+              <TextBlock Grid.Row="2" Text="{loc:Tr Dashboard_Rediscover_OnThisDayEmpty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap"
                          IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShowOnThisDayEmpty}" />
             </Grid>
 
@@ -820,7 +820,7 @@
             <!-- Nota al azar -->
             <StackPanel Grid.Row="3" Spacing="8" IsVisible="{Binding !$parent[UserControl].((vm:DashboardViewModel)DataContext).IsRediscoverLoading}">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{loc:Tr Dashboard_Rediscover_Random, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Dashboard_Rediscover_Random, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Classes="ghost" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShuffleRandomNoteCommand}" IsEnabled="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRandomNote}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="ShuffleVariant" Width="14" Height="14" />
@@ -833,15 +833,15 @@
                       Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRediscoverNoteCommand}" CommandParameter="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote}"
                       AutomationProperties.Name="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Title, FallbackValue={x:Null}}">
                 <StackPanel Spacing="6">
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Title, FallbackValue={x:Null}}" FontSize="14" FontWeight="Bold"
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Title, FallbackValue={x:Null}}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
                              TextTrimming="CharacterEllipsis" MaxLines="1" />
-                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Preview, FallbackValue={x:Null}}" Classes="muted" FontSize="12"
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Preview, FallbackValue={x:Null}}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                              TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" />
                   <TextBlock Text="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).RandomNote.Label, FallbackValue={x:Null}}" Classes="faint" />
                 </StackPanel>
               </Button>
               <StackPanel Spacing="8" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ShowRandomNoteEmpty}">
-                <TextBlock Text="{loc:Tr Dashboard_Rediscover_RandomEmpty}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Dashboard_Rediscover_RandomEmpty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                 <Button Classes="ghost" HorizontalAlignment="Left" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasRediscoverFilter}"
                         Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ClearRediscoverFiltersCommand}">
                   <TextBlock Text="{loc:Tr Dashboard_Rediscover_ClearFilters, Converter={StaticResource UpperCaseConverter}}" />
@@ -968,12 +968,12 @@
     </Style>
     <Style Selector="TextBlock.widget-value">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="Foreground" Value="{DynamicResource Ink70}" />
     </Style>
     <Style Selector="TextBlock.widget-day-number">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="Foreground" Value="{DynamicResource Ink50}" />
     </Style>
     <Style Selector="TextBlock.widget-day-number.today, TextBlock.faint.today">
@@ -1059,7 +1059,7 @@
     </Style>
     <Style Selector="Button.widget-tile TextBlock.widget-tile-title">
       <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="LetterSpacing" Value="1.5" />
       <Setter Property="Foreground" Value="{DynamicResource Ink50}" />
@@ -1103,7 +1103,7 @@
       <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
     </Style>
     <Style Selector="TextBlock.widget-action-title">
-      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="LetterSpacing" Value="0.5" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1123,7 +1123,7 @@
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style Selector="StackPanel.widget-empty > TextBlock">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="TextAlignment" Value="Center" />
       <Setter Property="HorizontalAlignment" Value="Center" />
@@ -1183,7 +1183,7 @@
     </Style>
     <Style Selector="Border.count-chip > TextBlock">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
       <Setter Property="Foreground" Value="{DynamicResource Ink70}" />
     </Style>
   </UserControl.Styles>
@@ -1213,7 +1213,7 @@
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Dashboard_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                    ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
-          <Button Classes="pill" Height="36" Command="{Binding NewNoteCommand}">
+          <Button Classes="pill-primary" Height="36" Command="{Binding NewNoteCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <mi:MaterialIcon Kind="Plus" Width="15" Height="15" />
               <TextBlock Text="{loc:Tr Dashboard_NewNote, Converter={StaticResource UpperCaseConverter}}" />

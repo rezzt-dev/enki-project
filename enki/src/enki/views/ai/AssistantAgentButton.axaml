@@ -24,7 +24,7 @@
                          Foreground="{DynamicResource Ink70}" VerticalAlignment="Center" IsVisible="{Binding HasActiveAgent}" />
         <mi:MaterialIcon Grid.Column="0" Kind="AccountGroupOutline" Width="13" Height="13" Margin="0,0,8,0"
                          Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" IsVisible="{Binding !HasActiveAgent}" />
-        <TextBlock Grid.Column="1" Text="{Binding AgentButtonLabel}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding AgentButtonLabel}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
         <mi:MaterialIcon Grid.Column="2" Kind="ChevronDown" Width="12" Height="12" Margin="8,0,0,0"
                          Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
       </Grid>
@@ -38,9 +38,9 @@
       <Border Classes="dropdown-popover ai-popover" Width="360" MaxHeight="560">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
           <StackPanel Spacing="4">
-            <TextBlock Text="{loc:Tr Assistant_Agents_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-            <TextBlock Text="{loc:Tr Assistant_Agents_PickHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding CanPickAgent}" />
-            <TextBlock Text="{loc:Tr Assistant_Agents_StartedHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding !CanPickAgent}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_PickHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" IsVisible="{Binding CanPickAgent}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_StartedHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" IsVisible="{Binding !CanPickAgent}" />
           </StackPanel>
 
           <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
@@ -55,7 +55,7 @@
                 </Button.IsVisible>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                   <mi:MaterialIcon Kind="Close" Width="14" Height="14" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_None}" FontSize="12.5" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_None}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
                 </Grid>
               </Button>
               <ItemsControl ItemsSource="{Binding AgentItems}">
@@ -67,7 +67,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                           <mi:MaterialIcon Kind="{Binding IconKind}" Width="15" Height="15" Foreground="{DynamicResource Ink70}" VerticalAlignment="Center" />
                           <StackPanel Grid.Column="1" Spacing="1">
-                            <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Description}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1"
                                        IsVisible="{Binding HasDescription}" />
                           </StackPanel>
@@ -84,7 +84,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Text="{loc:Tr Assistant_Agents_Empty}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="4,6"
+              <TextBlock Text="{loc:Tr Assistant_Agents_Empty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" Margin="4,6"
                          IsVisible="{Binding HasNoAgents}" />
             </StackPanel>
           </ScrollViewer>
@@ -94,13 +94,13 @@
             <Button Classes="dropdown-item" Command="{Binding NewAgentCommand}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <mi:MaterialIcon Kind="Plus" Width="14" Height="14" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_New}" FontSize="12.5" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_New}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
               </Grid>
             </Button>
             <Button Classes="dropdown-item" Command="{Binding NewAgentFromChatCommand}" IsVisible="{Binding CanCreateAgentFromChat}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <mi:MaterialIcon Kind="ContentCopy" Width="14" Height="14" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_FromChat}" FontSize="12.5" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_FromChat}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
               </Grid>
             </Button>
           </StackPanel>

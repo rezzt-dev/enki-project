@@ -52,7 +52,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="MinHeight" Value="36" />
     <Setter Property="FontFamily" Value="{DynamicResource DisplayFontFamily}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LetterSpacing" Value="0.6" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -83,7 +83,7 @@
   <Style Selector="TextBlock.faint">
     <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
   </Style>
 
   <!-- Contador de resultados de una cabecera de página ("4 notas", "0 de 0"): texto informativo junto a la
@@ -92,7 +92,7 @@
   <Style Selector="TextBlock.result-count">
     <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="LetterSpacing" Value="0.5" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -101,13 +101,13 @@
 
   <!-- Titular gigante: negro/black (peso máximo disponible), mayúsculas, tracking apretado -->
   <Style Selector="TextBlock.page-title">
-    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="-1" />
   </Style>
 
   <Style Selector="TextBlock.page-subtitle">
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="LetterSpacing" Value="0.1" />
   </Style>
@@ -115,14 +115,14 @@
   <!-- "Eyebrow": el micro-label más distintivo del sistema (§2.2) -->
   <Style Selector="TextBlock.eyebrow">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="4" />
-    <Setter Property="Foreground" Value="{DynamicResource Ink40}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
   </Style>
 
   <Style Selector="TextBlock.section-title">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.5" />
   </Style>
@@ -133,6 +133,24 @@
     <Setter Property="SelectionForegroundBrush" Value="{DynamicResource SelectionForegroundBrush}" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+  </Style>
+  <!-- Fluent pinta el fondo del campo en la propia plantilla al pasar el ratón, enfocar o deshabilitar: con
+       el foco se volvía negro (o blanco) puro y, deshabilitado, una losa gris. El fondo sigue siendo el que
+       declara cada variante (search, ghost, title-edit…); el estado lo cuenta solo el borde. -->
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
+  </Style>
+  <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
   </Style>
 
   <!-- El texto seleccionable también invierte ambos colores: conservar el primer plano normal
@@ -192,6 +210,10 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Padding" Value="13,10" />
+    <!-- La barra de 3px del activo ocupa su sitio también en reposo (transparente): si solo existiera en
+         :active, el icono y el texto se desplazarían 3px al cambiar de sección. -->
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -226,7 +248,7 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="Button.nav-item TextBlock">
-    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.5" />
   </Style>
@@ -234,7 +256,7 @@
        (minúsculas, puntos, nombres largos), no un rótulo del sistema en mayúsculas. Con el espaciado 1.5 de
        arriba «main · to do list» ya no cabía en 280 px; aquí se lee como el título de la lista abierta. -->
   <Style Selector="Button.nav-item TextBlock.polar-list-name">
-    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="LetterSpacing" Value="0.2" />
   </Style>
   <Style Selector="Button.nav-item TextBlock.danger">
@@ -275,6 +297,7 @@
     <Setter Property="Width" Value="32" />
     <Setter Property="Height" Value="32" />
     <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
     <!-- Raíl plegado de 32x32: usa el token compacto. -->
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
   </Style>
@@ -502,7 +525,7 @@
     <Setter Property="Padding" Value="20,11" />
     <Setter Property="Height" Value="40" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -587,7 +610,7 @@
     <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
   </Style>
 
   <!-- Primario sólido. Hover mirrors Button.pill's inversion (border-outline <-> solid fill) instead
@@ -601,7 +624,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="18,10" />
     <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -683,7 +706,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="18,10" />
     <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -732,7 +755,7 @@
     <Setter Property="MinHeight" Value="36" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Opacity" Value="1" />
@@ -795,7 +818,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Padding" Value="14,8" />
@@ -889,7 +912,7 @@
     </Setter>
   </Style>
   <Style Selector="RadioButton.side-panel-tab TextBlock">
-    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.6" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -915,6 +938,61 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
   </Style>
 
+  <!-- ===================== Tabla (lista de Kanban) =====================
+       Cabecera ordenable y filas pulsables. No usan ghost: su contorno convertía cada rótulo en una caja que
+       parecía un botón desactivado y duplicaba el borde entre filas. El reposo va sobre el control y el resto
+       de estados sobre el ContentPresenter, como en nav-item. -->
+  <Style Selector="Border.table-header">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+  <Style Selector="Button.table-sort">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.table-sort TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-sort mi|MaterialIcon">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-sort:pointerover TextBlock, Button.table-sort:focus-visible TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-sort:pointerover mi|MaterialIcon, Button.table-sort:focus-visible mi|MaterialIcon">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.table-row:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+  </Style>
+  <Style Selector="Button.table-row:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink10}" />
+  </Style>
+
   <!-- CheckBox de Fluent (los que no usan el tema RectangularCheckBox): ver RadiusFluentGlyph en Shape.axaml. -->
   <Style Selector="CheckBox">
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusFluentGlyph}" />
@@ -938,7 +1016,7 @@
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="Margin" Value="0,0,8,8" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -1145,12 +1223,12 @@
   <Style Selector="Button.pill.calendar-toolbar-btn">
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="20,11" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
   </Style>
   <Style Selector="RadioButton.segment.calendar-toolbar-btn">
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="18,11" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
   </Style>
   <Style Selector="Button.icon-btn.calendar-toolbar-btn">
     <Setter Property="Width" Value="40" />
@@ -1309,7 +1387,7 @@
     <Setter Property="VerticalAlignment" Value="Top" />
   </Style>
   <Style Selector="TextBlock.titlebar-badge-text">
-    <Setter Property="FontSize" Value="8.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -1422,7 +1500,7 @@
     <Setter Property="Padding" Value="8,5" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -1478,7 +1556,7 @@
        acciones cuando el título ocupa dos líneas. -->
   <Style Selector="TextBlock.trash-card-meta">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1490,7 +1568,7 @@
        métrica de la fuente cargada y el cálculo de arriba deja de cuadrar (títulos recortados a media
        letra en la segunda línea). -->
   <Style Selector="TextBlock.trash-card-title">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="LineHeight" Value="18" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.2" />
@@ -1499,7 +1577,7 @@
     <Setter Property="MaxLines" Value="2" />
   </Style>
   <Style Selector="TextBlock.trash-card-sub">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1528,7 +1606,7 @@
   </Style>
   <Style Selector="Border.trash-count-badge TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -1558,13 +1636,13 @@
     <Setter Property="Padding" Value="20" />
   </Style>
   <Style Selector="TextBlock.trash-overview-title">
-    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="-0.5" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="TextBlock.trash-overview-description">
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="LineHeight" Value="20" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
@@ -1798,7 +1876,7 @@
   </Style>
   <Style Selector="Border.file-ext-badge TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.4" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -1837,7 +1915,7 @@
     </Setter>
   </Style>
   <Style Selector="Button.breadcrumb TextBlock">
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.2" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -2018,13 +2096,13 @@
     <Setter Property="LabelInk" Value="{DynamicResource Ink40}" />
     <Setter Property="Surface" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="LabelFontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="LabelFontSize" Value="9" />
+    <Setter Property="LabelFontSize" Value="{DynamicResource FontSizeMicro}" />
   </Style>
 
   <!-- Bajada de una tarjeta de gráfico: explica en una línea qué se está mirando, en el mismo tono
        secundario que los subtítulos de página. -->
   <Style Selector="TextBlock.card-caption">
-    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
@@ -2115,7 +2193,7 @@
   <!-- Input compacto de etiquetas en el header del editor (dentro de una tarjeta con icono de tag). -->
   <Style Selector="TextBox.search.tag-input">
     <Setter Property="Padding" Value="8,4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
@@ -2249,7 +2327,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="14,9" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -2437,7 +2515,7 @@
        atención, y sobre todo distingue las dos situaciones, que a ojo se veían idénticas. -->
   <Style Selector="TextBlock.column-hint">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="LetterSpacing" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -2522,7 +2600,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
   </Style>
   <Style Selector="TextBlock.placeholder">
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PlaceholderBrush}" />
   </Style>
 
   <!-- Stepper de hora/minuto (Fecha límite → Agregar hora): mismo lenguaje que
@@ -2542,7 +2620,7 @@
   </Style>
   <Style Selector="TextBlock.time-stepper-value">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -2637,7 +2715,7 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.calendar-day /template/ ContentPresenter">
@@ -2748,14 +2826,14 @@
     <Setter Property="Margin" Value="0,0,5,0" />
   </Style>
   <Style Selector="TextBlock.calendar-holiday-label">
-    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.calendar-day-number">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />

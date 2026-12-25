@@ -16,9 +16,9 @@
     <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="1,1,1,0" Padding="24">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="8" Margin="0,0,16,0">
-          <TextBlock Text="{Binding SelectedSkill.Emoji}" FontSize="22" IsVisible="{Binding SelectedSkill.Emoji, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-          <TextBlock Text="{Binding SelectedSkill.Name}" FontSize="28" FontWeight="Bold" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding SelectedSkill.Description}" Classes="muted" TextWrapping="Wrap" FontSize="14" />
+          <TextBlock Text="{Binding SelectedSkill.Emoji}" FontSize="{StaticResource FontSizeTitle}" IsVisible="{Binding SelectedSkill.Emoji, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="{Binding SelectedSkill.Name}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding SelectedSkill.Description}" Classes="muted" TextWrapping="Wrap" FontSize="{StaticResource FontSizeBody}" />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Text="{Binding SelectedSkill.RelativeFolderPath}" Classes="muted" IsVisible="{Binding SelectedSkill.HasFolder}" />
             <TextBlock Text="{loc:Tr Skills_Detail_Location_Root}" Classes="muted" IsVisible="{Binding !SelectedSkill.HasFolder}" />
@@ -32,8 +32,8 @@
           <!-- Asistentes del sistema que ya tienen una copia de la skill (addon de instalación). -->
           <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSelectedSkillInstallSummary}">
             <mi:MaterialIcon Kind="CheckCircleOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-            <TextBlock Text="{loc:Tr SkillInstall_InstalledIn}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding SelectedSkillInstallSummary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr SkillInstall_InstalledIn}" Classes="muted" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding SelectedSkillInstallSummary}" FontSize="{StaticResource FontSizeRow}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
           </StackPanel>
           <!-- Archivos auxiliares de un paquete: lo que se instala junto a SKILL.md. -->
           <StackPanel IsVisible="{Binding SelectedSkill.IsPackage}">
@@ -51,7 +51,7 @@
                     BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,1,1"
                     Background="{DynamicResource AppBackgroundAltBrush}" Padding="16" CornerRadius="{DynamicResource RadiusNone}">
               <StackPanel Spacing="8">
-                <TextBlock Text="{loc:Tr Skills_PackageFiles_Empty}" Classes="faint" FontSize="11.5" TextWrapping="Wrap"
+                <TextBlock Text="{loc:Tr Skills_PackageFiles_Empty}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                            IsVisible="{Binding !HasSelectedPackageFiles}" />
                 <ScrollViewer MaxHeight="160" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasSelectedPackageFiles}">
                   <ItemsControl ItemsSource="{Binding SelectedPackageFiles}">
@@ -59,7 +59,7 @@
                       <DataTemplate>
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
                           <mi:MaterialIcon Kind="FileOutline" Width="11" Height="11" Foreground="{DynamicResource Ink40}" />
-                          <TextBlock Text="{Binding}" FontSize="11" FontFamily="{DynamicResource InterfaceLabelFontFamily}"
+                          <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeLabel}" FontFamily="{DynamicResource InterfaceLabelFontFamily}"
                                      Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
                       </DataTemplate>
@@ -92,12 +92,12 @@
             <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
               <StackPanel DataContext="{Binding SelectedSkill}" x:DataType="vm:SkillViewModel" Spacing="12">
         <StackPanel Spacing="6" IsVisible="{Binding Model.Vibe, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}">
-          <TextBlock Text="{loc:Tr Skills_Detail_Vibe_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-          <TextBlock Text="{Binding Model.Vibe}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Tr Skills_Detail_Vibe_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+          <TextBlock Text="{Binding Model.Vibe}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
         </StackPanel>
 
         <StackPanel Spacing="8" IsVisible="{Binding Model.Tags.Count, Converter={StaticResource CountToBoolConverter}}">
-          <TextBlock Text="{loc:Tr Skills_Detail_Tags_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+          <TextBlock Text="{loc:Tr Skills_Detail_Tags_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
           <ItemsControl ItemsSource="{Binding Model.Tags}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -108,7 +108,7 @@
               <DataTemplate>
                 <Border CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                         Padding="8,4" Margin="0,0,6,6">
-                  <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeMeta}" Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -116,7 +116,7 @@
         </StackPanel>
 
         <StackPanel Spacing="8" IsVisible="{Binding Model.Tools.Count, Converter={StaticResource CountToBoolConverter}}">
-          <TextBlock Text="{loc:Tr Skills_Detail_Tools_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+          <TextBlock Text="{loc:Tr Skills_Detail_Tools_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
           <ItemsControl ItemsSource="{Binding Model.Tools}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -129,7 +129,7 @@
                         Padding="8,4" Margin="0,0,6,6">
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <mi:MaterialIcon Kind="WrenchOutline" Width="10" Height="10" Foreground="{DynamicResource Ink40}" />
-                    <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeMeta}" Foreground="{DynamicResource TextSecondaryBrush}" />
                   </StackPanel>
                 </Border>
               </DataTemplate>
@@ -138,7 +138,7 @@
         </StackPanel>
 
         <StackPanel Spacing="8" IsVisible="{Binding Model.Permissions.Count, Converter={StaticResource CountToBoolConverter}}">
-          <TextBlock Text="{loc:Tr Skills_Detail_Permissions_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+          <TextBlock Text="{loc:Tr Skills_Detail_Permissions_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
           <ItemsControl ItemsSource="{Binding Model.Permissions}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -151,7 +151,7 @@
                         Padding="8,4" Margin="0,0,6,6">
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <mi:MaterialIcon Kind="LockOutline" Width="10" Height="10" Foreground="{DynamicResource Ink40}" />
-                    <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeMeta}" Foreground="{DynamicResource TextSecondaryBrush}" />
                   </StackPanel>
                 </Border>
               </DataTemplate>
@@ -175,7 +175,7 @@
     </Border>
     <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,1,1" Padding="24,16">
       <StackPanel Spacing="12">
-        <TextBlock Text="{Binding SelectedSkill.FilePath}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedSkill.FilePath}" />
+        <TextBlock Text="{Binding SelectedSkill.FilePath}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedSkill.FilePath}" />
         <Grid ColumnDefinitions="*,Auto">
           <WrapPanel Orientation="Horizontal" Margin="0,0,16,0">
             <Button Classes="pill-primary" Command="{Binding EditSkillCommand}" CommandParameter="{Binding SelectedSkill}" Margin="0,0,8,0" VerticalAlignment="Center" Content="{loc:Tr Skills_Detail_EditButton, Converter={StaticResource UpperCaseConverter}}" />

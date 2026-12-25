@@ -46,8 +46,8 @@
                         ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <mi:MaterialIcon Kind="{Binding Icon}" Width="11" Height="11" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding Label}" FontSize="10.5" MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding CountLabel}" FontSize="10" Opacity="0.6" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeMeta}" MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CountLabel}" FontSize="{StaticResource FontSizeMeta}" Opacity="0.6" VerticalAlignment="Center" />
             </StackPanel>
           </ToggleButton>
         </DataTemplate>
@@ -64,11 +64,11 @@
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,14,10,4">
                   <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="11" Height="11" Margin="0,0,7,0"
                                    Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" IsVisible="{Binding HasIcon}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
+                  <TextBlock Grid.Column="1" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Text="{Binding CountLabel}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding CountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
                 </Grid>
-                <TextBlock Text="{loc:Tr Assistant_History_Unassigned_Hint}" Classes="faint" FontSize="10.5" TextWrapping="Wrap"
+                <TextBlock Text="{loc:Tr Assistant_History_Unassigned_Hint}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap"
                            Margin="10,0,8,4" IsVisible="{Binding IsUnassigned}" />
                 <ItemsControl ItemsSource="{Binding Chats}">
                   <ItemsControl.ItemsPanel>
@@ -122,10 +122,10 @@
                                              IsVisible="{Binding IsRunning}" ToolTip.Tip="{Binding StatusLabel}" />
                           </Panel>
                           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding StatusLabel}" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                            <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding StatusLabel}" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasStatus}" />
-                            <TextBlock Text="{Binding Subtitle}" Classes="faint" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                            <TextBlock Text="{Binding Subtitle}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
                                        IsVisible="{Binding !HasStatus}" />
                           </StackPanel>
                           <Button Grid.Column="2" Classes="icon-btn row-action" Width="28" Height="28"
@@ -167,11 +167,11 @@
       <StackPanel Spacing="8" Margin="28,0" HorizontalAlignment="Center" VerticalAlignment="Center"
                   IsVisible="{Binding !HasAnySessions}">
         <mi:MaterialIcon Kind="MessageTextOutline" Width="22" Height="22" Foreground="{DynamicResource Ink30}" />
-        <TextBlock Text="{loc:Tr Assistant_History_Empty}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" />
+        <TextBlock Text="{loc:Tr Assistant_History_Empty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" TextAlignment="Center" />
       </StackPanel>
       <StackPanel Spacing="10" Margin="24,0" HorizontalAlignment="Center" VerticalAlignment="Center"
                   IsVisible="{Binding HasNoSearchMatches}">
-        <TextBlock Text="{loc:Tr Assistant_History_NoMatches}" Classes="muted" FontSize="12"
+        <TextBlock Text="{loc:Tr Assistant_History_NoMatches}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                    TextWrapping="Wrap" TextAlignment="Center" />
         <Button Classes="ghost" HorizontalAlignment="Center" Command="{Binding ClearSessionSearchCommand}">
           <TextBlock Text="{loc:Tr Assistant_History_ClearSearch, Converter={StaticResource UpperCaseConverter}}" />

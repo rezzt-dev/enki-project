@@ -68,7 +68,7 @@ El acento es gris claro. La identidad de esta paleta no depende de introducir un
 
 Al seleccionar texto, el sistema utiliza el fondo de tinta `#EEEEEE` y el primer plano `#181818`. La misma relación permite que un botón principal tenga un relleno claro y un texto oscuro legible.
 
-El texto atenuado `#585858` tiene poco contraste sobre los fondos de esta paleta. `TextMutedBrush` se reserva para lo inactivo: placeholders, estados deshabilitados, días fuera del mes, tareas completadas e iconos decorativos de estados vacíos. Los metadatos informativos (fechas, contadores, rutas, ayudas breves) usan `TextFaintBrush`, un pincel derivado de `TextSecondaryColor` al 72 % de opacidad que no añade ninguna variable al formato CSS: con los temas predeterminados ronda 6:1 en oscuro y 4,5:1 en claro, y con esta paleta deriva de `#929292`. Una instrucción esencial, un error o el contenido principal requieren el texto principal o el secundario.
+El texto atenuado `#585858` tiene poco contraste sobre los fondos de esta paleta. `TextMutedBrush` se reserva para lo inactivo: estados deshabilitados, días fuera del mes, tareas completadas e iconos decorativos de estados vacíos. Los metadatos informativos (fechas, contadores, rutas, ayudas breves) usan `TextFaintBrush`, un pincel derivado de `TextSecondaryColor` al 75 % de opacidad que no añade ninguna variable al formato CSS: con los temas predeterminados da al menos 6,2:1 en oscuro y 4,8:1 en claro sobre fondo, panel y campo, y con esta paleta deriva de `#929292`. Los textos de ejemplo de campos y selectores usan `PlaceholderBrush`, el mismo color al 60 % (al menos 4,3:1 en oscuro y 3,2:1 en claro): se leen, pero no se confunden con un valor escrito, y por eso nunca sustituyen a una etiqueta. Una instrucción esencial, un error o el contenido principal requieren el texto principal o el secundario.
 
 ### 3.3. Estados semánticos
 
@@ -77,6 +77,10 @@ El texto atenuado `#585858` tiene poco contraste sobre los fondos de esta paleta
 | `--danger` | `#FF6B6B` | `DangerColor` | Error, riesgo o acción destructiva. |
 | `--success` | `#54AD7D` | `SuccessColor` | Confirmación o estado satisfactorio. |
 | `--highlight` | `#D9A952` | `HighlightColor` | Resaltado y elementos que necesitan atención según su contexto. |
+
+El tema claro predeterminado oscurece peligro (`#B91C1C`) y éxito (`#166534`) respecto al oscuro, porque se usan como texto: con los tonos del oscuro no llegaban a 3:1. Un color semántico nuevo se comprueba en los dos temas sobre `AppBackground`, `PanelBackground` e `InputBackground`.
+
+`HighlightColor` es un color de fondo. Para texto o iconos (los avisos de Markdown, por ejemplo) se usa `HighlightTextBrush`: `#F5C542` en oscuro y `#7A5600` en claro, donde el amarillo daba 1,4:1. No es otra variable del CSS: un tema personalizado que fije `--highlight` lo aplica a los dos usos.
 
 Estos colores se usan en señales concretas: iconos, texto, puntos, bordes o acciones. Su extensión debe mantener visible la jerarquía monocroma del conjunto. El estado se expresa también mediante texto, iconografía o posición para que su interpretación no dependa únicamente del color.
 
@@ -91,7 +95,7 @@ Enki incluye una rampa de pinceles `Ink05`, `Ink10`, `Ink15`, `Ink20`, `Ink30`, 
 | `Ink05` y `BorderSubtleBrush` | Tinta al 5 %, para límites muy suaves o fondos de interacción discretos. |
 | `Ink10`, `BorderBrush1` y `GridSeamBrush` | Tinta al 10 %, habitual en separadores y contornos de tarjetas. |
 | `Ink20` | Tinta al 20 %, empleada en el borde de los popovers compartidos. |
-| `Ink40` | Tinta al 40 %, presente en microetiquetas e iconos de menor énfasis. |
+| `Ink40` | Tinta al 40 %, para iconos de menor énfasis y bordes de foco. No se usa para texto: en claro queda por debajo de 3:1. |
 | `ModalOverlayBrush` | Negro `#000000` al 15 %, oscurece el contenido bajo un diálogo. |
 | `GraphChipBackgroundBrush` | Color de panel al 80 %, para controles flotantes del grafo. |
 
@@ -109,18 +113,35 @@ La aplicación distingue `DisplayFontFamily`, `InterfaceLabelFontFamily`, `Conte
 
 ### 4.2. Escala compartida
 
+La interfaz tiene ocho tamaños de texto, declarados en `Typography.axaml`:
+
+| Recurso | Tamaño | Uso |
+| --- | --- | --- |
+| `FontSizeMicro` | 9,5 | Microetiquetas pequeñas, distintivos y ejes de gráficos. |
+| `FontSizeMeta` | 10,5 | Metadatos: fechas, contadores y rutas. |
+| `FontSizeLabel` | 11,5 | Botones, chips, controles y ayudas breves. |
+| `FontSizeRow` | 12,5 | Texto de fila, campos y descripciones. |
+| `FontSizeBody` | 13,5 | Cuerpo y títulos de fila o tarjeta. |
+| `FontSizeSubtitle` | 16 | Títulos de bloque, estados vacíos y cifras pequeñas. |
+| `FontSizeTitle` | 22 | Títulos de diálogo y de Ajustes, y cifras medianas. |
+| `FontSizeDisplay` | 34 | Titulares de página y cifras principales. |
+
+Las vistas los leen con `{StaticResource}` y los `Setter` con `{DynamicResource}`. En una vista no se usa `{DynamicResource}`: dentro de una plantilla pierde ante el tamaño de la clase del control. `TypographyScaleTests` rechaza cualquier tamaño escrito a mano, salvo la marca, los editores (el usuario elige su tamaño) y la miniatura del Panel de inicio en Ajustes.
+
+Estilos con nombre que aplican la escala:
+
 | Estilo | Tamaño | Peso | Espaciado entre letras | Tratamiento |
 | --- | --- | --- | --- | --- |
 | `page-title` | 34 | Bold | −1 | Título principal compacto y dominante. |
 | `page-subtitle` | 13,5 | Heredado | 0,1 | Explicación secundaria con `TextSecondaryBrush`. |
-| `eyebrow` | 10,5 | Bold | 4 | Microetiqueta de contexto con `InterfaceLabelFontFamily` e `Ink40`. |
-| `section-title` | 12 | Bold | 1,5 | Encabezado de bloque. |
+| `eyebrow` | 10,5 | Bold | 4 | Microetiqueta de contexto con `InterfaceLabelFontFamily` y `TextFaintBrush`. |
+| `section-title` | 12,5 | Bold | 1,5 | Encabezado de bloque. |
 | Texto de `nav-item` | 11,5 | Bold | 1,5 | Nombre de sección en la navegación principal. |
 | `faint` | 10,5 | Heredado | Heredado | Metadatos con `InterfaceLabelFontFamily` y `TextFaintBrush`. |
 | `result-count` | 10,5 | Heredado | 0,5 | Contador de resultados junto a la búsqueda de una cabecera, con `TextFaintBrush` y sin caja. |
 | `muted` | Heredado | Heredado | Heredado | Texto secundario mediante `TextSecondaryBrush`. |
 
-Son valores de los estilos globales; las vistas pueden redefinir tamaños para su contexto. El peso de `page-title` en la aplicación es `Bold`, aunque la referencia web describa titulares con peso 900. Los tamaños de la web no deben trasladarse a la aplicación como si ya fueran valores de Avalonia.
+Son valores de los estilos globales; las vistas pueden elegir otro paso de la escala para su contexto. El peso de `page-title` en la aplicación es `Bold`, aunque la referencia web describa titulares con peso 900. Los tamaños de la web no deben trasladarse a la aplicación como si ya fueran valores de Avalonia.
 
 ### 4.3. Mayúsculas y legibilidad
 
@@ -141,6 +162,7 @@ La geometría base es rectangular: en el modo Cuadrado todos los radios valen 0.
 | Token | Modo Cuadrado | Modo Redondeado | Uso |
 | --- | --- | --- | --- |
 | `RadiusNone` | 0 | 0 | Elementos que nunca se redondean. |
+| `RadiusFluentGlyph` | 0 | 5 | Casillas de verificación de Fluent. |
 | `RadiusControlS` | 0 | 5 | Controles compactos: `icon-btn`, entradas de menú, chips de etiqueta, pestañas, menús desplegables, iconos de 32 a 76. |
 | `RadiusControl` | 0 | 8 | Botones `pill`, `pill-primary` y `ghost`, campos de texto, selectores desplegables, extremos de un grupo segmentado, filas interactivas, bloques del editor. |
 | `RadiusSurface` | 0 | 8 | `Border.card`, tarjetas de notas, archivos, papelera y Kanban, `dropdown-popover`, `calendar-popover`, menús contextuales, bloques del asistente. |
@@ -189,9 +211,9 @@ La franja superior reserva 44 unidades en la composición del shell. Los accesos
 
 ### 6.2. Área de trabajo y paneles secundarios
 
-El área principal cambia con la sección activa. Todas las páginas de sección comienzan con una microetiqueta, un título grande, una explicación y, debajo, la fila de acciones (alineada a la izquierda, con ajuste de línea y controles de 36 de alto). Ninguna sección coloca sus acciones a la derecha del titular. La microetiqueta nombra el grupo de la sección, no repite el título: *Espacio de trabajo* (Inicio), *Conocimiento* (Notas, Archivos, Sesiones, Etiquetas), *Organización* (Calendario, Kanban, Recordatorios, Hábitos), *Actividad* (Estadísticas, Notificaciones), *Inteligencia artificial* (Habilidades) y *Administración* (Papelera, Ajustes), con las claves `Nav_Group_*`. El contenido aparece debajo en listas, retículas o paneles; en Calendario la cabecera ocupa todo el ancho por encima del panel lateral y de la vista.
+El área principal cambia con la sección activa. Todas las páginas de sección comienzan con una microetiqueta, un título grande con las acciones a su derecha en la misma fila (en un `WrapPanel` que pasa a otra línea si no caben, con controles de 36 de alto) y la explicación debajo, a todo el ancho. La acción que crea contenido es la única `pill-primary` de la cabecera; el resto son `pill`. La microetiqueta nombra el grupo de la sección, no repite el título: *Espacio de trabajo* (Inicio), *Conocimiento* (Notas, Archivos, Sesiones, Etiquetas), *Organización* (Calendario, Kanban, Recordatorios, Hábitos), *Actividad* (Estadísticas, Notificaciones), *Inteligencia artificial* (Habilidades) y *Administración* (Papelera, Ajustes), con las claves `Nav_Group_*`. El contenido aparece debajo en listas, retículas o paneles; en Calendario la cabecera ocupa todo el ancho por encima del panel lateral y de la vista.
 
-Cuando una cabecera reúne varias acciones y una búsqueda (Notas, Archivos, Habilidades), se organiza en dos filas: primero las acciones, en un `WrapPanel` que pasa a otra línea si no caben, con el conmutador de vista alineado a la derecha; después el ámbito, la búsqueda (columna elástica con un máximo de 480) y el contador `result-count`. Los controles de estas filas miden 36 de alto. Así ningún control desaparece ni queda recortado al estrechar la ventana o al usar idiomas con etiquetas largas.
+Cuando una cabecera reúne varias acciones y una búsqueda (Notas, Archivos, Habilidades), añade una segunda fila bajo la explicación: el conmutador de vista cierra la fila de acciones y debajo van el ámbito, la búsqueda (columna elástica con un máximo de 480) y el contador `result-count`. Los controles de estas filas miden 36 de alto. Así ningún control desaparece ni queda recortado al estrechar la ventana o al usar idiomas con etiquetas largas.
 
 Las superficies de edición y conversación priorizan el espacio útil: pestañas, barras de herramientas, árbol o historial y documento activo sustituyen a una portada de tarjetas cuando corresponde.
 
@@ -213,7 +235,7 @@ Los botones `icon-btn` son acciones compactas para barras, cabeceras y controles
 
 ### 7.2. Navegación, selección y pestañas
 
-Una entrada de navegación normal utiliza texto secundario sobre fondo transparente. En la navegación desplegada, pasar el puntero introduce `Ink05`; la pulsación utiliza `Ink10`. La entrada activa combina `Ink10`, una línea lateral de tinta de tres unidades y texto e icono principales; el texto pasa a negrita.
+Una entrada de navegación normal utiliza texto secundario sobre fondo transparente. En la navegación desplegada, pasar el puntero introduce `Ink05`; la pulsación utiliza `Ink10`. La entrada activa combina `Ink10`, una línea lateral de tinta de tres unidades y texto e icono principales; el texto pasa a negrita. En reposo ese borde ya existe, transparente, para que activar la entrada no desplace su contenido.
 
 La navegación plegada tiene variantes propias, por lo que no debe suponerse que todos sus detalles coinciden con los de la fila desplegada. En ambas disposiciones, la sección activa debe poder localizarse con rapidez.
 
@@ -227,13 +249,15 @@ Las filas compactas suelen organizar icono o indicador a la izquierda, título y
 
 Una tarjeta muestra primero su título o dato principal; etiquetas, fecha, procedencia y acciones forman niveles secundarios. El número de elementos visibles debe ajustarse al espacio disponible y al objetivo del módulo.
 
+Una lista tabular usa los estilos `Border.table-header`, `Button.table-sort` y `Button.table-row`: cabecera y filas comparten las mismas columnas proporcionales, y la flecha de orden aparece solo en la columna activa.
+
 ### 7.4. Campos, menús y ayudas
 
-Los campos mantienen esquinas rectas, texto principal y fondos oscuros. La etiqueta, el contenido, el marcador de posición y los errores cumplen funciones diferentes. La selección de texto utiliza la inversión de tinta compartida.
+Los campos mantienen esquinas rectas, texto principal y fondos oscuros. La etiqueta, el contenido, el marcador de posición y los errores cumplen funciones diferentes. La selección de texto utiliza la inversión de tinta compartida. El fondo de un `TextBox` es el que declara su variante en todos los estados; el paso del puntero (`Ink20`) y el foco (`Ink40`) se señalan solo con el borde.
 
 Los controles de Fluent se integran mediante estilos y plantillas propios. El acento del tema alimenta sus estados para que los controles no introduzcan un acento ajeno a la paleta. Los estados de los botones también se ajustan en la plantilla que dibuja su contenido.
 
-Los menús contextuales comparten radio cero; sus entradas tienen una altura mínima de 36 y tipografía de interfaz de tamaño 12 y peso seminegrita. Los menús, selectores y ayudas deben conservar su relación de escala con el contenido al aplicar zoom.
+Los menús contextuales comparten radio cero; sus entradas tienen una altura mínima de 36 y tipografía de interfaz de tamaño 12,5 y peso seminegrita. Los menús, selectores y ayudas deben conservar su relación de escala con el contenido al aplicar zoom.
 
 ### 7.5. Popovers y diálogos
 
@@ -381,6 +405,7 @@ Las siguientes referencias permiten contrastar y actualizar esta descripción:
 | [Colors.axaml](../../enki/src/enki/styles/Colors.axaml) | Recursos, pinceles, opacidades, fuentes, selección, grano y fondo del grafo. |
 | [Styles.axaml](../../enki/src/enki/styles/Styles.axaml) | Tipografía, geometría y estados de los componentes compartidos. |
 | [Shape.axaml](../../enki/src/enki/styles/Shape.axaml) | Tokens de radio de esquina con los valores del modo Cuadrado. |
+| [Typography.axaml](../../enki/src/enki/styles/Typography.axaml) | Los ocho tamaños de texto de la interfaz. |
 | [ShapeService.cs](../../enki/src/enki/services/ShapeService.cs) | Modo Cuadrado / Redondeado: valores de los tokens, persistencia y aplicación en caliente. |
 | [ControlThemes.axaml](../../enki/src/enki/styles/ControlThemes.axaml) | Integración visual de controles y plantillas. |
 | [SidePanels.axaml](../../enki/src/enki/styles/SidePanels.axaml) | Adaptación del borde y los indicadores al lado del panel. |

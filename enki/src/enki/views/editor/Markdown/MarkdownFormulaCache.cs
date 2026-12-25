@@ -66,8 +66,10 @@ internal sealed class MarkdownFormulaCache : IDisposable
             try { return LatexRenderService.RenderPng(latex, display, (float)(baseFontSize * (display ? 1.45 : 1.12)), color); }
             finally { RenderSlots.Release(); }
         });
-        var completed = await Task.WhenAny(render, Task.Delay(RenderTimeout)).ConfigureAwait(false);
-        var bytes = completed == render ? await render.ConfigureAwait(false) : null;
+        byte[]? bytes;
+        // WaitAsync libera su temporizador al terminar; Task.Delay lo dejaría vivo hasta agotar el plazo.
+        try { bytes = await render.WaitAsync(RenderTimeout).ConfigureAwait(false); }
+        catch (TimeoutException) { bytes = null; }
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {

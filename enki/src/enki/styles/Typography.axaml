@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ===================================================================
+       Escala tipográfica: los únicos ocho tamaños de texto de la interfaz.
+
+       Las vistas los leen con {StaticResource}: no cambian en marcha y, dentro de una plantilla, un
+       {DynamicResource} pierde ante el FontSize de la clase del control. En los Setter de styles/ sí se usa
+       {DynamicResource}. Un tamaño escrito a mano en un .axaml hace fallar TypographyScaleTests. Quedan fuera, con su motivo en esa prueba, la marca (la «E» y «ENKI»),
+       la miniatura del Panel de inicio en Ajustes y el texto de los editores, que elige el usuario.
+       =================================================================== -->
+
+  <!-- Microetiquetas en mayúsculas, ejes de gráficos, distintivos -->
+  <x:Double x:Key="FontSizeMicro">9.5</x:Double>
+  <!-- Metadatos: fechas, contadores, rutas -->
+  <x:Double x:Key="FontSizeMeta">10.5</x:Double>
+  <!-- Etiquetas de botones, chips y controles; ayudas breves -->
+  <x:Double x:Key="FontSizeLabel">11.5</x:Double>
+  <!-- Texto de fila, campos y descripciones -->
+  <x:Double x:Key="FontSizeRow">12.5</x:Double>
+  <!-- Cuerpo y títulos de fila o tarjeta -->
+  <x:Double x:Key="FontSizeBody">13.5</x:Double>
+  <!-- Títulos de bloque, estados vacíos y cifras pequeñas -->
+  <x:Double x:Key="FontSizeSubtitle">16</x:Double>
+  <!-- Títulos de diálogo y cifras medianas -->
+  <x:Double x:Key="FontSizeTitle">22</x:Double>
+  <!-- Titulares de página y cifras principales -->
+  <x:Double x:Key="FontSizeDisplay">34</x:Double>
+
+</ResourceDictionary>

@@ -185,7 +185,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// <summary>Tamaño del nombre de la nota en la cabecera. En la vista simplificada baja a un tamaño de
     /// etiqueta: allí el nombre ya está en la pestaña, y un titular de 24px compitiendo con el texto va en
     /// contra de lo único que esa vista quiere destacar, que es el espacio de edición.</summary>
-    public double TitleFontSize => IsSimplifiedView ? 13 : 24;
+    public double TitleFontSize => IsSimplifiedView ? 13.5 : 22;
 
     /// <summary>Separación entre la cabecera y el cuerpo de la nota. Con el título reducido y sin la caja
     /// de etiquetas, la cabecera de la vista simplificada es una sola línea de iconos: mantener los 20px

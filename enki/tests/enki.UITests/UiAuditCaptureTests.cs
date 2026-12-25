@@ -66,10 +66,101 @@ public sealed class UiAuditCaptureTests : IDisposable
         File.WriteAllText(Path.Combine(vault, "Diario", "2026-11-25.md"), "# 25 de noviembre\n\nNotas del día.\n");
     }
 
+    /// <summary>Segunda pasada: vistas de árbol, secciones con datos, formularios, confirmaciones y todas las
+    /// subsecciones de Ajustes. Usa las mismas órdenes que la interfaz.</summary>
+    private static void CaptureDialogsAndData(MainWindowViewModel vm, Action<string> capture)
+    {
+        vm.NavigateCommand.Execute(AppPage.Files);
+        vm.Files!.ShowTreeViewCommand.Execute(null);
+        capture("files-tree");
+        vm.Files.ShowBrowserViewCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.Skills);
+        vm.Skills!.ShowTreeViewCommand.Execute(null);
+        capture("skills-tree");
+        vm.Skills.ShowBrowserViewCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.Calendar);
+        vm.Calendar!.SetViewCommand.Execute(CalendarViewMode.Day);
+        capture("calendar-day");
+        vm.Calendar.SetViewCommand.Execute(CalendarViewMode.Agenda);
+        capture("calendar-agenda");
+        vm.Calendar.SetViewCommand.Execute(CalendarViewMode.Month);
+        vm.Calendar.OpenQuickCreateForReferenceDateCommand.Execute(null);
+        capture("calendar-create");
+        vm.Calendar.CancelQuickCreateCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.Kanban);
+        var column = vm.Kanban!.Columns[0];
+        vm.Kanban.OpenCardDetailCommand.Execute(column.Cards[0]);
+        capture("kanban-detail");
+        vm.Kanban.CloseCardDetailCommand.Execute(null);
+        vm.Kanban.OpenEditCardCommand.Execute(column.Cards[0]);
+        capture("kanban-edit");
+        vm.Kanban.CancelCardEditorCommand.Execute(null);
+        vm.Kanban.RequestDeleteCardCommand.Execute(column.Cards[0]);
+        capture("kanban-delete");
+        vm.Kanban.CancelDeleteCardCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.Reminders);
+        vm.Reminders!.OpenCreateEditorCommand.Execute(null);
+        capture("reminder-create");
+        vm.Reminders.Editor!.Title = "Enviar el informe trimestral";
+        vm.Reminders.SaveEditorCommand.Execute(null);
+        capture("reminders-data");
+        vm.Reminders.RequestClearAllCommand.Execute(null);
+        capture("reminders-clear");
+        vm.Reminders.CancelClearAllCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.Habits);
+        vm.Habits!.NewHabitCommand.Execute(null);
+        vm.Habits.Editor!.Name = "Leer veinte páginas";
+        capture("habit-create");
+        vm.Habits.SaveEditorCommand.Execute(null);
+        capture("habits-data");
+        vm.Habits.RequestArchiveHabitCommand.Execute(vm.Habits.Habits[0]);
+        capture("habit-archive");
+        vm.Habits.CancelArchiveHabitCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.TagManager);
+        vm.TagManager!.RequestDeleteCommand.Execute(vm.TagManager.Items[0]);
+        capture("tag-delete");
+        vm.TagManager.CancelDeleteCommand.Execute(null);
+
+        vm.NavigateCommand.Execute(AppPage.Notes);
+        var note = System.Linq.Enumerable.First(vm.Notes!.Notes, n => n.Note.Title == "Bienvenida");
+        vm.Notes.RequestDeleteNoteCommand.Execute(note);
+        capture("note-delete");
+        vm.Notes.ConfirmDeleteNoteCommand.Execute(null);
+        vm.NavigateCommand.Execute(AppPage.Trash);
+        capture("trash-data");
+        vm.Trash!.RequestEmptyTrashCommand.Execute(null);
+        capture("trash-empty-confirm");
+        vm.Trash.CancelEmptyCommand.Execute(null);
+        vm.NavigateCommand.Execute(AppPage.Notifications);
+        capture("notifications-data");
+
+        vm.NavigateCommand.Execute(AppPage.Dashboard);
+        vm.OpenGlobalSearch();
+        capture("global-search");
+        vm.CloseGlobalSearch();
+        vm.OpenCommandPalette();
+        capture("command-palette");
+        vm.CommandPalette.IsOpen = false;
+
+        vm.OpenSettingsCommand.Execute(null);
+        foreach (var section in Enum.GetValues<SettingsSection>())
+        {
+            vm.Settings!.SelectSectionCommand.Execute(section);
+            capture("settings-" + section.ToString().ToLowerInvariant());
+        }
+    }
+
     [Theory]
     [InlineData("dark", 1320, 820)]
     [InlineData("light", 1320, 820)]
     [InlineData("dark", 980, 620)]
+    [InlineData("dark", 1920, 1080)]
     public void CaptureEverySection(string theme, int width, int height)
     {
         if (Environment.GetEnvironmentVariable("ENKI_UI_AUDIT") is not { Length: > 0 } output) return;
@@ -109,6 +200,8 @@ public sealed class UiAuditCaptureTests : IDisposable
             while ((overlay.IsVisible || window.DataContext is null) && DateTime.UtcNow < deadline) Spin(100);
             var vm = Assert.IsType<MainWindowViewModel>(window.DataContext);
 
+            // ENKI_UI_AUDIT_PASS=sections|states captura solo una mitad, para repartirlas en procesos paralelos.
+            var pass = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_PASS");
             void Capture(string name)
             {
                 Spin(500);
@@ -116,6 +209,12 @@ public sealed class UiAuditCaptureTests : IDisposable
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 using var frame = window.CaptureRenderedFrame();
                 frame?.Save(Path.Combine(output, $"{theme}-{width}x{height}-{name}.png"), PngBitmapEncoderOptions.Default);
+            }
+
+            if (pass == "states")
+            {
+                CaptureDialogsAndData(vm, Capture);
+                return;
             }
 
             foreach (var page in new[]
@@ -148,7 +247,9 @@ public sealed class UiAuditCaptureTests : IDisposable
             {
                 vm.Notes.OpenNote(card.Note);
                 Capture("editor");
+                vm.Notes.ShowBrowsingModeCommand.Execute(null);
             }
+            if (pass is null) CaptureDialogsAndData(vm, Capture);
         }
         finally
         {

@@ -1177,7 +1177,7 @@
     <value>Duración (bloque de tiempo)</value>
   </data>
   <data name="Kanban_CardEditor_EditEyebrow" xml:space="preserve">
-    <value>EDITAR TARJETA</value>
+    <value>TARJETA</value>
   </data>
   <data name="Kanban_CardEditor_EditTitle" xml:space="preserve">
     <value>Editar tarjeta</value>
@@ -1189,7 +1189,7 @@
     <value>MIN</value>
   </data>
   <data name="Kanban_CardEditor_NewEyebrow" xml:space="preserve">
-    <value>TARJETA NUEVA</value>
+    <value>TARJETA</value>
   </data>
   <data name="Kanban_CardEditor_SelectDatePlaceholder" xml:space="preserve">
     <value>Seleccionar fecha</value>
@@ -1240,7 +1240,7 @@
     <value>Renombrar columna</value>
   </data>
   <data name="Kanban_DeleteCard_Message" xml:space="preserve">
-    <value>¿Eliminar esta tarjeta? Esta acción no se puede deshacer.</value>
+    <value>¿Eliminar esta tarjeta? Pasará a la Papelera, donde podrás restaurarla.</value>
   </data>
   <data name="Kanban_DeleteCard_Title" xml:space="preserve">
     <value>ELIMINAR TARJETA</value>
@@ -1810,7 +1810,7 @@
     <value>Eliminar carpeta</value>
   </data>
   <data name="Notes_DeleteNote_Message" xml:space="preserve">
-    <value>¿Eliminar esta nota? Esta acción no se puede deshacer.</value>
+    <value>¿Eliminar esta nota? Pasará a la Papelera, donde podrás restaurarla.</value>
   </data>
   <data name="Notes_DeleteNote_Title" xml:space="preserve">
     <value>ELIMINAR NOTA</value>
@@ -2299,7 +2299,7 @@
     <value>Borrar todo</value>
   </data>
   <data name="Reminders_ClearAllModal_Message" xml:space="preserve">
-    <value>¿Estás seguro de que quieres borrar todos los recordatorios? Esta acción no se puede deshacer.</value>
+    <value>¿Estás seguro de que quieres borrar todos los recordatorios? Pasarán a la Papelera, donde podrás restaurarlos.</value>
   </data>
   <data name="Reminders_ClearAllModal_Title" xml:space="preserve">
     <value>Borrar todos los recordatorios</value>

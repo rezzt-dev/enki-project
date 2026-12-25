@@ -195,8 +195,21 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir botones en la barra del grafo de `sesiones` para plegar la lista de sesiones y el panel «sesiones visibles», recordados en `AppSettings` (`SessionsListPanelVisible`, `SessionsGraphPanelVisible`) e incluidos en el perfil de personalizacion; «sesiones visibles» solo se oculta cuando el lienzo es demasiado estrecho
 - añadir al grafo de `sesiones` un recolocado animado del anillo al ocultar o mostrar sesiones: las esferas visibles se deslizan a su nueva posicion con frenado cubico y la camara las acompaña, en el visor web y en el nativo
 - ampliar `AiPromptBuilderTests`, `SessionsViewModelGraphRotationTests`, `SessionSphereLayoutTests` y `AssistantViewUiTests` con los agentes, los paneles plegables de sesiones y el anillo del grafo
+- añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- acelerar el arranque publicando con `PublishReadyToRun` y leyendo los ajustes (`StartupSettings`) y el índice del vault en paralelo a la carga de la interfaz; el ejecutable publicado ocupa más
+- reducir la permanencia mínima de la pantalla de arranque de 2 segundos a medio segundo, con la misma animación
+- reducir los 27 tamaños de texto de la interfaz a una escala de ocho en `enki/src/enki/styles/Typography.axaml`, con `TypographyScaleTests` para que ninguna vista vuelva a fijar tamaños a mano
+- dejar rectas las casillas en la forma cuadrada (`RadiusFluentGlyph` pasa de 3 a 0)
+- subir de forma moderada el contraste de los textos de ejemplo de campos y selectores (`PlaceholderBrush`)
+- mostrar la lista de kanban como tabla (`table-header`, `table-sort`, `table-row`): cabecera y filas comparten columnas y la flecha de orden solo aparece en la columna activa
+- abrir las vistas semana y dia del calendario una hora antes de la actual, resumir la capacidad en una cifra por dia en semana y ocultar la hora de los eventos en celdas estrechas, con el texto completo en la ayuda
+- plegar el panel lateral del calendario cuando la vista mide menos de 820 px, sin cambiar la preferencia guardada, y agrupar su barra con un boton `crear` rotulado
+- destacar como boton principal la accion de crear en inicio, notas y sesiones, y llevar la de habitos a la derecha del titular como en el resto de secciones
+- unificar los buscadores de recordatorios, notificaciones y ajustes con icono, y el dialogo de eliminar etiqueta con el resto de confirmaciones, y poner en mayusculas los titulos y botones de ajustes que no lo estaban
+- llamar «almacen» al vault en las cadenas de es-ES que quedaban, «inicio» al panel en atajos, perfiles y modulos, y «tarjeta» a la microetiqueta del editor de tarjetas
+- actualizar `.docs/agent-docs/tema-diseno-estilo-enki.md` y `.docs/agent-docs/ui-ux-audit.md`, junto a `.docs/project-info/pantalla-de-arranque.md` y `.docs/project-info/empaquetado-y-distribucion.md`
 - unificar orden y visibilidad del dashboard, de ajustes y del perfil de personalizacion con `DashboardLayoutEngine.ResolveOrder` e `IsShown`: los widgets nuevos se colocan junto a su seccion, el perfil acepta todas las claves (`AllSectionKeys`) y su resumen no enumera los widgets sin activar
 - leer del disco solo lo que piden los widgets a la vista (`WidgetNeeds`), decidido en el hilo de la interfaz, y reutilizar la lectura de notas entre «redescubrir» y los widgets
 - dar a todas las tarjetas del dashboard una cabecera con el icono de su seccion y unificar cifras y chips de recuento
@@ -339,6 +352,15 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- corregir el destello al terminar la pantalla de arranque: el fundido volvia a opacidad 1 al acabar y la cortina reaparecia entera durante un fotograma encima de la aplicacion (`StartupScreen`)
+- descubrir el dashboard ya completo al arrancar: la cortina espera tambien al grafo de `sesiones` (`DashboardViewModel.PendingLoad`) y al layout, y ninguna recarga reconstruye las secciones hasta que termina el fundido
+- corregir la compilacion y la instalacion con el sdk de .net 11, que fallaban por `CA2027` en `MarkdownFormulaCache.cs`: el temporizador del limite de renderizado ahora se libera al terminar la formula
+- corregir el contraste de microetiquetas y metadatos (`TextFaintBrush` al 75 %) y de los colores de peligro y exito del tema claro (`#B91C1C`, `#166534`), que no llegaban a 4,5:1
+- corregir el contraste de los avisos de markdown en el tema claro con `HighlightTextBrush` (`#7A5600`), sin cambiar el amarillo del fondo resaltado ni los temas personalizados
+- corregir que los campos de texto se volvieran negros o blancos puros con el foco y grises al deshabilitarse: el fondo es siempre el de su variante
+- corregir los avisos de eliminar nota, eliminar tarjeta y borrar recordatorios, que decian que no se podia deshacer cuando el contenido va a la papelera
+- corregir el salto de 3 px de la barra lateral al activar una seccion y la barra de desplazamiento que tapaba sus entradas
+- corregir los textos solapados del arbol de habilidades vacio y los recortados en el panel del editor, los accesos rapidos, las estadisticas, la creacion rapida del calendario y las plantillas de inicio, y las descripciones de ajustes pegadas a su interruptor
 - corregir que la ultima celda de las rejillas de «accesos rapidos» se comiera el borde derecho de la tarjeta por el redondeo de `UniformGrid`, con `SnappedUniformGrid`
 - corregir la orientacion de los chevrones de plegar y desplegar los paneles laterales de notas, archivos, habilidades y asistente, cambiando el glifo en vez de girarlo para que no dependa del espejo de direccion
 - corregir que las sesiones ocultas del grafo siguieran reservando su hueco en el anillo: ahora solo cuentan las visibles y al volver recuperan su sitio, y las etiquetas se vuelven a medir cuando carga la fuente `Space Grotesk`
@@ -407,6 +429,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 #### SEGURIDAD
 - desactivar por defecto las imagenes remotas en configuraciones nuevas y exportarlas como enlaces, con csp contra cargas externas en html y diagramas y contra scripts en html
 - validar svg antes de rasterizar o incrustar, rechazando dtd, contenido activo y referencias externas, y limitar dimensiones y pixeles
+- actualizar `YamlDotNet` de 16.1.3 a 18.1.2 por una vulnerabilidad de gravedad alta (GHSA-r5w3-c3gf-w53h) que ademas impedia restaurar los paquetes
 
 ### ENGLISH
 
@@ -596,8 +619,21 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add buttons on the sessions graph bar to collapse the session list and the "visible sessions" panel, remembered in `AppSettings` (`SessionsListPanelVisible`, `SessionsGraphPanelVisible`) and included in the personalisation profile; "visible sessions" only hides when the canvas is too narrow
 - add an animated ring reflow to the sessions graph when hiding or showing sessions: visible spheres glide to their new slot with cubic ease-out and the camera follows, in both the web and native viewers
 - extend `AiPromptBuilderTests`, `SessionsViewModelGraphRotationTests`, `SessionSphereLayoutTests` and `AssistantViewUiTests` with agents, collapsible session panels and the graph ring
+- add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- speed up startup by publishing with `PublishReadyToRun` and loading settings (`StartupSettings`) and the vault index in parallel with the interface; the published executable is larger
+- reduce the minimum time on the launch screen from 2 seconds to half a second, keeping the same animation
+- reduce the 27 text sizes in the interface to an eight-step scale in `enki/src/enki/styles/Typography.axaml`, with `TypographyScaleTests` so no view hardcodes sizes again
+- make checkboxes square in the square corner style (`RadiusFluentGlyph` goes from 3 to 0)
+- moderately raise the contrast of field and selector placeholders (`PlaceholderBrush`)
+- show the kanban list as a table (`table-header`, `table-sort`, `table-row`): header and rows share columns and the sort arrow only appears on the active one
+- open the calendar week and day views one hour before the current one, summarise capacity as one figure per day in week view and hide event times in narrow cells, with the full text in the tooltip
+- collapse the calendar side panel when the view is under 820 px wide, without changing the saved preference, and group its toolbar with a labelled `create` button
+- highlight the create action as the primary button in home, notes and sessions, and move the habits one to the right of the title as in the other sections
+- unify the reminders, notifications and settings search boxes with an icon, and the delete tag dialog with the other confirmations, and uppercase the settings titles and buttons that were not
+- call the vault "almacén" in the remaining es-ES strings, the dashboard "inicio" in shortcuts, profiles and modules, and use "card" as the card editor eyebrow
+- update `.docs/agent-docs/tema-diseno-estilo-enki.md` and `.docs/agent-docs/ui-ux-audit.md`, along with `.docs/project-info/pantalla-de-arranque.md` and `.docs/project-info/empaquetado-y-distribucion.md`
 - unify dashboard, settings and personalisation profile order and visibility with `DashboardLayoutEngine.ResolveOrder` and `IsShown`: new widgets are placed next to their section, the profile accepts every key (`AllSectionKeys`) and its summary does not list widgets that are not enabled
 - read from disk only what the visible widgets need (`WidgetNeeds`), decided on the UI thread, and reuse the note read between "rediscover" and the widgets
 - give every dashboard card a header with its section icon and unify figures and count chips
@@ -739,6 +775,15 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- fix the flash at the end of the launch screen: the fade returned to opacity 1 when it finished, so the whole curtain reappeared for one frame on top of the application (`StartupScreen`)
+- reveal an already complete dashboard at startup: the curtain also waits for the `sessions` graph (`DashboardViewModel.PendingLoad`) and for layout, and no reload rebuilds the sections until the fade is over
+- fix build and installation with the .net 11 sdk, which failed on `CA2027` in `MarkdownFormulaCache.cs`: the render timeout timer is now released once the formula finishes
+- fix the contrast of eyebrows and metadata (`TextFaintBrush` at 75 %) and of the light theme danger and success colours (`#B91C1C`, `#166534`), which fell short of 4.5:1
+- fix the contrast of markdown callouts in the light theme with `HighlightTextBrush` (`#7A5600`), leaving the yellow highlight background and custom themes unchanged
+- fix text fields turning pure black or white on focus and grey when disabled: the background is always the one from their variant
+- fix the delete note, delete card and clear reminders warnings, which said the action could not be undone although the content goes to the trash
+- fix the 3 px shift in the sidebar when a section is activated and the scroll bar covering its entries
+- fix overlapping text in the empty skills tree and clipped text in the editor panel, quick access, statistics, calendar quick create and home layout templates, and settings descriptions touching their switch
 - fix the last cell of the "quick access" grids eating the card's right border because of `UniformGrid` rounding, with `SnappedUniformGrid`
 - fix the orientation of the collapse and expand chevrons on the notes, files, skills and assistant side panels by switching the glyph instead of rotating it, so it does not depend on the direction mirror
 - fix hidden sessions in the graph still reserving their gap in the ring: only visible sessions count now and they return to their place when shown again, and labels are re-measured once `Space Grotesk` loads
@@ -807,6 +852,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 #### SECURITY
 - disable remote images by default for new configurations and export them as links, with csp blocking scripts or external loads in html and external connections in the diagram engine
 - validate svg before rasterizing or embedding, rejecting dtd, active content and external references, and bound dimensions and pixels
+- update `YamlDotNet` from 16.1.3 to 18.1.2 because of a high severity vulnerability (GHSA-r5w3-c3gf-w53h) that also prevented package restore
 
 ## [0.2.0] - 2026-09-23
 

@@ -24,7 +24,7 @@
               <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
                 <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="15" Height="15" Margin="0,0,8,0"
                                   Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13.5" VerticalAlignment="Center"
+                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <!-- Recuento en vivo de una búsqueda guardada fijada (FC-08). -->
                 <TextBlock Grid.Column="2" Text="{Binding Search.CountLabel, FallbackValue=''}" Classes="faint" Margin="8,0,0,0"

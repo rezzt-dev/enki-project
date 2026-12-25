@@ -42,8 +42,8 @@
             <TextBlock Text="{loc:Tr Skills_DeleteModal_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Skills_DeleteModal_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Skills_DeleteModal_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
           <Grid ColumnDefinitions="*,Auto,Auto">
             <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
@@ -71,9 +71,9 @@
             <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Warning}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Warning}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
           <Grid ColumnDefinitions="*,Auto,Auto">
             <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
@@ -98,7 +98,7 @@
           <TextBox Classes="search" Text="{Binding InputText, Mode=TwoWay}" Name="NamePromptTextBox"
                    AutomationProperties.Name="{Binding Title}"
                    KeyDown="NamePromptTextBox_KeyDown" Initialized="NamePromptTextBox_Initialized" />
-          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="11.5"
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="{StaticResource FontSizeLabel}"
                      TextWrapping="Wrap"
                      IsVisible="{Binding ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Grid ColumnDefinitions="*,Auto,Auto">
@@ -127,12 +127,12 @@
             <TextBlock Text="{loc:Tr SkillInstall_Dialog_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Spacing="4">
-            <TextBlock Text="{Binding Skill.Name}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Skill.Name}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{loc:Tr SkillInstall_Dialog_InstallName}" Classes="muted" FontSize="12" />
-              <TextBlock Text="{Binding InstallName}" FontSize="12" FontFamily="{DynamicResource InterfaceLabelFontFamily}" />
+              <TextBlock Text="{loc:Tr SkillInstall_Dialog_InstallName}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+              <TextBlock Text="{Binding InstallName}" FontSize="{StaticResource FontSizeRow}" FontFamily="{DynamicResource InterfaceLabelFontFamily}" />
             </StackPanel>
-            <TextBlock Text="{loc:Tr SkillInstall_Dialog_Description}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr SkillInstall_Dialog_Description}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Border CornerRadius="{DynamicResource RadiusControl}" IsVisible="{Binding HasWarnings}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12">
@@ -141,7 +141,7 @@
                 <DataTemplate>
                   <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
                     <mi:MaterialIcon Kind="AlertOutline" Width="12" Height="12" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-                    <TextBlock Text="{Binding}" FontSize="11.5" TextWrapping="Wrap" MaxWidth="580" />
+                    <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxWidth="580" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -155,12 +155,12 @@
                   <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                     <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="13" />
-                        <TextBlock Text="{Binding StateLabel}" FontSize="11.5" Classes="muted" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" />
+                        <TextBlock Text="{Binding StateLabel}" FontSize="{StaticResource FontSizeLabel}" Classes="muted" VerticalAlignment="Center" />
                       </StackPanel>
-                      <TextBlock Text="{Binding InstallDirectory}" Classes="faint" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                      <TextBlock Text="{Binding InstallDirectory}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
                                  FontFamily="{DynamicResource InterfaceLabelFontFamily}" ToolTip.Tip="{Binding InstallDirectory}" />
-                      <TextBlock Text="{loc:Tr SkillInstall_NotDetected}" Classes="faint" FontSize="10.5" IsVisible="{Binding !IsAssistantDetected}" />
+                      <TextBlock Text="{loc:Tr SkillInstall_NotDetected}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding !IsAssistantDetected}" />
                     </StackPanel>
                     <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,6,0"
                             Command="{Binding #Root.((vm:SkillsViewModel)DataContext).OpenInstallLocationCommand}" CommandParameter="{Binding}"
@@ -181,7 +181,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <TextBlock Text="{loc:Tr SkillInstall_Dialog_SharedDirectoryHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Tr SkillInstall_Dialog_SharedDirectoryHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
 
           <Grid ColumnDefinitions="*,Auto,Auto">
             <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
@@ -213,7 +213,7 @@
               <mi:MaterialIcon Kind="Refresh" Width="15" Height="15" />
             </Button>
           </Grid>
-          <TextBlock Text="{loc:Tr SkillInstall_System_Description}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Tr SkillInstall_System_Description}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
 
           <ItemsControl ItemsSource="{Binding Targets}">
             <ItemsControl.ItemsPanel>
@@ -235,7 +235,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <TextBlock Text="{loc:Tr SkillInstall_System_Empty}" Classes="faint" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
+          <TextBlock Text="{loc:Tr SkillInstall_System_Empty}" Classes="faint" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
           <ScrollViewer MaxHeight="380" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !IsEmpty}">
             <ItemsControl ItemsSource="{Binding Skills}">
               <ItemsControl.ItemTemplate>
@@ -244,12 +244,12 @@
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                       <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Text="{Binding TargetName}" Classes="muted" FontSize="11" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding TargetName}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" MaxLines="2"
+                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxLines="2"
                                    TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDescription}" />
-                        <TextBlock Text="{Binding OriginLabel}" Classes="faint" FontSize="10.5" />
+                        <TextBlock Text="{Binding OriginLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
                       </StackPanel>
                       <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,6,0"
                               Command="{Binding #Root.((vm:SkillsViewModel)DataContext).OpenSystemSkillLocationCommand}" CommandParameter="{Binding}"
@@ -291,11 +291,11 @@
             <TextBlock Text="{loc:Tr Skills_ImportConflict_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
           </StackPanel>
           <TextBlock Text="{loc:Tr Skills_ImportConflict_Message}"
-                     FontSize="13.5" TextWrapping="Wrap" />
+                     FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding ImportConflictFileNames}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding}" Classes="muted" FontFamily="{DynamicResource InterfaceLabelFontFamily}" FontSize="11.5" />
+                <TextBlock Text="{Binding}" Classes="muted" FontFamily="{DynamicResource InterfaceLabelFontFamily}" FontSize="{StaticResource FontSizeLabel}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

@@ -1177,7 +1177,7 @@
     <value>Duration (time block)</value>
   </data>
   <data name="Kanban_CardEditor_EditEyebrow" xml:space="preserve">
-    <value>EDIT CARD</value>
+    <value>CARD</value>
   </data>
   <data name="Kanban_CardEditor_EditTitle" xml:space="preserve">
     <value>Edit card</value>
@@ -1189,7 +1189,7 @@
     <value>MIN</value>
   </data>
   <data name="Kanban_CardEditor_NewEyebrow" xml:space="preserve">
-    <value>NEW CARD</value>
+    <value>CARD</value>
   </data>
   <data name="Kanban_CardEditor_SelectDatePlaceholder" xml:space="preserve">
     <value>Select date</value>
@@ -1240,7 +1240,7 @@
     <value>Rename column</value>
   </data>
   <data name="Kanban_DeleteCard_Message" xml:space="preserve">
-    <value>Delete this card? This action cannot be undone.</value>
+    <value>Delete this card? It moves to the Trash, where you can restore it.</value>
   </data>
   <data name="Kanban_DeleteCard_Title" xml:space="preserve">
     <value>DELETE CARD</value>
@@ -1810,7 +1810,7 @@
     <value>Delete folder</value>
   </data>
   <data name="Notes_DeleteNote_Message" xml:space="preserve">
-    <value>Delete this note? This action cannot be undone.</value>
+    <value>Delete this note? It moves to the Trash, where you can restore it.</value>
   </data>
   <data name="Notes_DeleteNote_Title" xml:space="preserve">
     <value>DELETE NOTE</value>
@@ -2299,7 +2299,7 @@
     <value>Clear all</value>
   </data>
   <data name="Reminders_ClearAllModal_Message" xml:space="preserve">
-    <value>Are you sure you want to clear all reminders? This action cannot be undone.</value>
+    <value>Are you sure you want to clear all reminders? They move to the Trash, where you can restore them.</value>
   </data>
   <data name="Reminders_ClearAllModal_Title" xml:space="preserve">
     <value>Clear all reminders</value>

@@ -202,14 +202,14 @@ public class SimpleNotesViewUiTests : IDisposable
         var editor = viewModel.ActiveEditor!;
         var tagsBox = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "TagsBox");
         Assert.False(tagsBox.IsVisible);
-        Assert.Equal(13, editor.TitleFontSize);
+        Assert.Equal(13.5, editor.TitleFontSize);
 
         EditorPreferences.SimplifiedNotesView = false;
         window.GetLayoutManager()!.ExecuteLayoutPass();
 
         var fullTagsBox = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "TagsBox");
         Assert.True(fullTagsBox.IsVisible);
-        Assert.Equal(24, editor.TitleFontSize);
+        Assert.Equal(22, editor.TitleFontSize);
 
         window.Close();
     }

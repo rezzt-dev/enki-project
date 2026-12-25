@@ -20,7 +20,7 @@
 
   <StackPanel Spacing="8">
     <StackPanel Spacing="6" IsVisible="{Binding HasPreviewChips}">
-      <TextBlock Text="{Binding PreviewTitleLabel}" Classes="muted" FontSize="11.5"
+      <TextBlock Text="{Binding PreviewTitleLabel}" Classes="muted" FontSize="{StaticResource FontSizeLabel}"
                  TextTrimming="CharacterEllipsis" MaxLines="1" />
       <ItemsControl ItemsSource="{Binding PreviewChips}">
         <ItemsControl.ItemsPanel>
@@ -46,9 +46,9 @@
       </ItemsControl>
     </StackPanel>
 
-    <TextBlock Text="{loc:Tr QuickCapture_Reminder_NeedsDate}" Classes="muted" FontSize="11.5" TextWrapping="Wrap"
+    <TextBlock Text="{loc:Tr QuickCapture_Reminder_NeedsDate}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                IsVisible="{Binding ShowReminderNeedsDate}" />
-    <TextBlock Text="{loc:Tr QuickCapture_Reminder_DropsDetails}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+    <TextBlock Text="{loc:Tr QuickCapture_Reminder_DropsDetails}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                IsVisible="{Binding ShowReminderDropsDetails}" />
   </StackPanel>
 </UserControl>

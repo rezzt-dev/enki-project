@@ -35,9 +35,9 @@
             </Panel>
           </Button>
           <StackPanel Grid.Column="1" Margin="6,0,8,0" VerticalAlignment="Center" Spacing="1" ClipToBounds="True">
-            <TextBlock Text="{Binding ChatTitle}" FontSize="13" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+            <TextBlock Text="{Binding ChatTitle}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" TextTrimming="CharacterEllipsis"
                        ToolTip.Tip="{Binding ChatTitle}" />
-            <TextBlock Text="{Binding ActivityLabel}" Classes="faint" FontSize="10" IsVisible="{Binding HasActivity}"
+            <TextBlock Text="{Binding ActivityLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding HasActivity}"
                        TextTrimming="CharacterEllipsis" />
           </StackPanel>
           <Button Grid.Column="2" x:Name="PanelExportChatButton" Classes="icon-btn" Width="32" Height="32"

@@ -1177,7 +1177,7 @@
     <value>Dauer (Zeitblock)</value>
   </data>
   <data name="Kanban_CardEditor_EditEyebrow" xml:space="preserve">
-    <value>KARTE BEARBEITEN</value>
+    <value>KARTE</value>
   </data>
   <data name="Kanban_CardEditor_EditTitle" xml:space="preserve">
     <value>Karte bearbeiten</value>
@@ -1189,7 +1189,7 @@
     <value>MIN</value>
   </data>
   <data name="Kanban_CardEditor_NewEyebrow" xml:space="preserve">
-    <value>NEUE KARTE</value>
+    <value>KARTE</value>
   </data>
   <data name="Kanban_CardEditor_SelectDatePlaceholder" xml:space="preserve">
     <value>Datum auswählen</value>
@@ -1240,7 +1240,7 @@
     <value>Spalte umbenennen</value>
   </data>
   <data name="Kanban_DeleteCard_Message" xml:space="preserve">
-    <value>Diese Karte löschen? Diese Aktion kann nicht rückgängig gemacht werden.</value>
+    <value>Diese Karte löschen? Sie wird in den Papierkorb verschoben und kann dort wiederhergestellt werden.</value>
   </data>
   <data name="Kanban_DeleteCard_Title" xml:space="preserve">
     <value>KARTE LÖSCHEN</value>
@@ -1810,7 +1810,7 @@
     <value>Ordner löschen</value>
   </data>
   <data name="Notes_DeleteNote_Message" xml:space="preserve">
-    <value>Diese Notiz löschen? Diese Aktion kann nicht rückgängig gemacht werden.</value>
+    <value>Diese Notiz löschen? Sie wird in den Papierkorb verschoben und kann dort wiederhergestellt werden.</value>
   </data>
   <data name="Notes_DeleteNote_Title" xml:space="preserve">
     <value>NOTIZ LÖSCHEN</value>
@@ -2299,7 +2299,7 @@
     <value>Alle löschen</value>
   </data>
   <data name="Reminders_ClearAllModal_Message" xml:space="preserve">
-    <value>Möchtest du wirklich alle Erinnerungen löschen? Diese Aktion kann nicht rückgängig gemacht werden.</value>
+    <value>Möchtest du wirklich alle Erinnerungen löschen? Sie werden in den Papierkorb verschoben und können dort wiederhergestellt werden.</value>
   </data>
   <data name="Reminders_ClearAllModal_Title" xml:space="preserve">
     <value>Alle Erinnerungen löschen</value>

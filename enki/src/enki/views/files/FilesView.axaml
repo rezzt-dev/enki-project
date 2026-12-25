@@ -37,8 +37,8 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Files_DeleteFile_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding FileName}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Files_DeleteFile_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding FileName}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">
@@ -69,12 +69,12 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Files_DeleteFolder_Message}" FontSize="14" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Files_DeleteFolder_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <mi:MaterialIcon Kind="FolderOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
-              <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock Text="{loc:Tr Folders_DeleteHint}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Folders_DeleteHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">

@@ -110,7 +110,7 @@ public partial class MainWindow : Window
         StartupTrace.Mark("ventana visible");
 
         // La cortina ya estaba preparada antes de Show. Solo ahora se ponen en marcha los relojes:
-        // esperar antes de mostrar la ventana no debe consumir los dos segundos ni construir la shell.
+        // esperar antes de mostrar la ventana no debe consumir la permanencia mínima ni construir la shell.
         if (_startsCovered)
         {
             StartupOverlay.Entered += BuildShell;
@@ -124,7 +124,7 @@ public partial class MainWindow : Window
     /// <summary>Construye la shell y sus servicios después de entregar el primer fotograma al
     /// compositor. El logo ya está delante y la barra se anima en el hilo de renderizado mientras la
     /// UI construye las vistas. La precarga retira la pantalla cuando la sección inicial está lista y
-    /// ha concluido el avance de dos segundos. Un error muestra la ventana de diagnóstico y cierra esta
+    /// ha concluido el avance de la barra. Un error muestra la ventana de diagnóstico y cierra esta
     /// ventana para no dejar una cortina bloqueada ni una interfaz parcialmente construida.</summary>
     private void BuildShell()
     {
@@ -146,6 +146,12 @@ public partial class MainWindow : Window
             //    a partir de aquí ya hay un ViewModel al que enlazar los avisos que se quedaron sin receptor.
             var viewModel = new MainWindowViewModel(_settingsService);
             _viewModel = viewModel;
+            // Mientras la cortina siga en pantalla, fundido incluido, no se recarga ninguna sección debajo.
+            viewModel.IsStartupCurtainVisible = StartupOverlay.IsVisible;
+            StartupOverlay.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == IsVisibleProperty) viewModel.IsStartupCurtainVisible = StartupOverlay.IsVisible;
+            };
             DataContext = viewModel;
             StartupTrace.Mark("servicios y ViewModels listos");
 

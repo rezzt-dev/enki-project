@@ -38,8 +38,8 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Notes_DeleteNote_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Title}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Notes_DeleteNote_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Title}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">
@@ -71,7 +71,7 @@
               <TextBlock Text="{loc:Tr Notes_Templates_PickerTitle, Converter={StaticResource UpperCaseConverter}}"
                          Classes="eyebrow" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Text="{loc:Tr Notes_Templates_PickerDescription}" Classes="muted" FontSize="12.5"
+            <TextBlock Text="{loc:Tr Notes_Templates_PickerDescription}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                        TextWrapping="Wrap" IsVisible="{Binding HasTemplates}" />
           </StackPanel>
 
@@ -95,13 +95,13 @@
                                          Margin="0,0,10,0" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Spacing="2">
                           <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
-                          <TextBlock Text="{Binding Description}" Classes="faint" FontSize="11"
+                          <TextBlock Text="{Binding Description}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                                      TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
                         </StackPanel>
                         <Border Grid.Column="2" Background="{DynamicResource Ink10}" Padding="7,3"
                                 VerticalAlignment="Center" Margin="10,0,0,0"
                                 IsVisible="{Binding IsDailyTemplate}">
-                          <TextBlock Text="{loc:Tr Notes_Templates_DailyBadge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
+                          <TextBlock Text="{loc:Tr Notes_Templates_DailyBadge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                         </Border>
                       </Grid>
                     </Button>
@@ -129,8 +129,8 @@
 
           <!-- Sin plantillas todavía: en vez de una lista vacía, qué es una plantilla y dónde viven. -->
           <StackPanel Spacing="8" IsVisible="{Binding !HasTemplates}">
-            <TextBlock Text="{loc:Tr Notes_Templates_Empty_Title}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:Tr Notes_Templates_Empty_Message}" Classes="muted" FontSize="12.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Notes_Templates_Empty_Title}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Notes_Templates_Empty_Message}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="Auto,Auto,*,Auto">
@@ -177,8 +177,8 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Notes_Templates_DeleteConfirm_Message}" FontSize="14" TextWrapping="Wrap" MaxWidth="320" />
-            <TextBlock Text="{Binding TemplatePendingDelete.Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Notes_Templates_DeleteConfirm_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" />
+            <TextBlock Text="{Binding TemplatePendingDelete.Name}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">

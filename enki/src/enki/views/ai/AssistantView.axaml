@@ -34,12 +34,12 @@
               Background="{DynamicResource AppBackgroundBrush}" Padding="16,0,8,0">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
           <TextBlock Grid.Column="0" Text="{loc:Tr Assistant_History_Title, Converter={StaticResource UpperCaseConverter}}"
-                     Classes="eyebrow" VerticalAlignment="Center" />
+                     Classes="eyebrow" LetterSpacing="1.5" VerticalAlignment="Center" />
           <!-- Total de conversaciones del vault abierto. -->
           <Border Grid.Column="1" Margin="8,0,0,0" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
                   CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}"
                   BorderBrush="{DynamicResource Ink10}" BorderThickness="1">
-            <TextBlock Text="{Binding HistoryCountLabel}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding HistoryCountLabel}" FontSize="{StaticResource FontSizeMeta}" Foreground="{DynamicResource TextSecondaryBrush}" />
           </Border>
           <Button Grid.Column="2" Classes="icon-btn" Command="{Binding ToggleHistoryGroupingCommand}"
                   ToolTip.Tip="{Binding HistoryGroupingTooltip}" AutomationProperties.Name="{Binding HistoryGroupingTooltip}">
@@ -81,8 +81,8 @@
             <Ellipse Grid.Column="0" Width="7" Height="7" Margin="0,0,10,0" VerticalAlignment="Center"
                      Fill="{DynamicResource Ink30}" IsVisible="{Binding !Cli.IsReady}" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-              <TextBlock Text="{Binding Cli.StateLabel}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding Cli.AccountLabel}" Classes="faint" FontSize="10" TextTrimming="CharacterEllipsis"
+              <TextBlock Text="{Binding Cli.StateLabel}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Cli.AccountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
                          IsVisible="{Binding Cli.HasAccount}" ToolTip.Tip="{Binding Cli.VersionLabel}" />
             </StackPanel>
             <Button Grid.Column="2" Classes="icon-btn" Width="28" Height="28" Command="{Binding OpenSettingsCommand}"
@@ -142,11 +142,11 @@
       <Border Grid.Row="0" MinHeight="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1" Padding="20,10,16,10">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="12">
           <Grid Grid.Column="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center" ClipToBounds="True">
-            <TextBlock Text="{Binding ChatTitle}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"
+            <TextBlock Text="{Binding ChatTitle}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="Bold" VerticalAlignment="Center"
                        HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" MaxWidth="420" IsVisible="{Binding !IsRenamingTitle}"
                        ToolTip.Tip="{Binding ChatTitle}" />
             <TextBox Grid.Column="0" x:Name="TitleEditor" Text="{Binding TitleDraft}" IsVisible="{Binding IsRenamingTitle}"
-                     Classes="title-edit" MaxWidth="360" HorizontalAlignment="Left" FontSize="14" VerticalAlignment="Center"
+                     Classes="title-edit" MaxWidth="360" HorizontalAlignment="Left" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
                      AutomationProperties.Name="{loc:Tr Assistant_Rename_Tooltip}"
                      KeyDown="TitleEditor_KeyDown" LostFocus="TitleEditor_LostFocus" />
             <Button Grid.Column="1" Classes="icon-btn" Width="28" Height="28" Command="{Binding BeginRenameCommand}"
@@ -159,7 +159,7 @@
                     ToolTip.Tip="{loc:Tr Assistant_Skill_Tooltip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <mi:MaterialIcon Kind="Brain" Width="12" Height="12" Foreground="{DynamicResource Ink50}" />
-                <TextBlock Text="{Binding ActiveSkillName}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                <TextBlock Text="{Binding ActiveSkillName}" FontSize="{StaticResource FontSizeLabel}" Foreground="{DynamicResource TextSecondaryBrush}"
                            MaxWidth="200" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Border>

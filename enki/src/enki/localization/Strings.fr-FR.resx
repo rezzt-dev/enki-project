@@ -1177,7 +1177,7 @@
     <value>Durée (bloc de temps)</value>
   </data>
   <data name="Kanban_CardEditor_EditEyebrow" xml:space="preserve">
-    <value>MODIFIER LA CARTE</value>
+    <value>CARTE</value>
   </data>
   <data name="Kanban_CardEditor_EditTitle" xml:space="preserve">
     <value>Modifier la carte</value>
@@ -1189,7 +1189,7 @@
     <value>MIN</value>
   </data>
   <data name="Kanban_CardEditor_NewEyebrow" xml:space="preserve">
-    <value>NOUVELLE CARTE</value>
+    <value>CARTE</value>
   </data>
   <data name="Kanban_CardEditor_SelectDatePlaceholder" xml:space="preserve">
     <value>Sélectionner une date</value>
@@ -1240,7 +1240,7 @@
     <value>Renommer la colonne</value>
   </data>
   <data name="Kanban_DeleteCard_Message" xml:space="preserve">
-    <value>Supprimer cette carte ? Cette action ne peut pas être annulée.</value>
+    <value>Supprimer cette carte ? Elle ira dans la corbeille, d’où vous pourrez la restaurer.</value>
   </data>
   <data name="Kanban_DeleteCard_Title" xml:space="preserve">
     <value>SUPPRIMER LA CARTE</value>
@@ -1810,7 +1810,7 @@
     <value>Supprimer le dossier</value>
   </data>
   <data name="Notes_DeleteNote_Message" xml:space="preserve">
-    <value>Supprimer cette note ? Cette action ne peut pas être annulée.</value>
+    <value>Supprimer cette note ? Elle ira dans la corbeille, d’où vous pourrez la restaurer.</value>
   </data>
   <data name="Notes_DeleteNote_Title" xml:space="preserve">
     <value>SUPPRIMER LA NOTE</value>
@@ -2299,7 +2299,7 @@
     <value>Tout effacer</value>
   </data>
   <data name="Reminders_ClearAllModal_Message" xml:space="preserve">
-    <value>Voulez-vous vraiment effacer tous les rappels ? Cette action ne peut pas être annulée.</value>
+    <value>Voulez-vous vraiment effacer tous les rappels ? Ils iront dans la corbeille, d’où vous pourrez les restaurer.</value>
   </data>
   <data name="Reminders_ClearAllModal_Title" xml:space="preserve">
     <value>Effacer tous les rappels ?</value>

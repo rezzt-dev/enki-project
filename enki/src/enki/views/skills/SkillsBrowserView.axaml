@@ -85,15 +85,15 @@
             <mi:MaterialIcon Grid.Column="1" Width="15" Height="15" Margin="2,0,8,0"
                              Kind="{Binding IsExpanded, Converter={StaticResource FolderStateIconConverter}}"
                              Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="13.5"
+            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}"
                        TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
             <TextBox Grid.Column="2" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                      AutomationProperties.Name="{loc:Tr A11y_Skills_FolderNameField}"
-                     VerticalAlignment="Center" FontSize="13.5" Padding="4,2"
+                     VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}" Padding="4,2"
                      KeyDown="FolderNameEdit_KeyDown" LostFocus="FolderNameEdit_LostFocus"
                      Initialized="FolderNameEdit_Initialized"
                      PropertyChanged="FolderNameEdit_PropertyChanged" />
-            <TextBlock Grid.Column="3" Text="{Binding TotalSkillCount}" Classes="faint" FontSize="10.5"
+            <TextBlock Grid.Column="3" Text="{Binding TotalSkillCount}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                        VerticalAlignment="Center" Margin="6,0,8,0" IsVisible="{Binding !IsRenaming}" />
             <Button Grid.Column="4" Classes="icon-btn icon-btn-danger" Width="20" Height="20"
                     Command="{Binding $parent[UserControl].((vm:SkillsViewModel)DataContext).RequestDeleteFolderCommand}"
@@ -132,11 +132,11 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            Kind="{Binding IsParent, Converter={StaticResource ParentFolderIconConverter}}" />
           <StackPanel Grid.Row="1" Spacing="5" Margin="0,10,0,0">
-            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" LetterSpacing="0.2"
+            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.2"
                        TextTrimming="CharacterEllipsis" MaxLines="1" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding CountLabel}" Classes="faint" FontSize="10.5" HorizontalAlignment="Center"
+            <TextBlock Text="{Binding CountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" HorizontalAlignment="Center"
                        IsVisible="{Binding !IsParent}" />
-            <TextBlock Text="{loc:Tr Skills_UpOneLevel}" Classes="faint" FontSize="10.5" HorizontalAlignment="Center"
+            <TextBlock Text="{loc:Tr Skills_UpOneLevel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" HorizontalAlignment="Center"
                        IsVisible="{Binding IsParent}" />
           </StackPanel>
         </Grid>
@@ -155,9 +155,9 @@
         <Grid RowDefinitions="Auto,*,Auto">
 
           <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
-            <TextBlock Grid.Column="0" Text="{Binding Emoji}" FontSize="22" Margin="0,0,10,0"
+            <TextBlock Grid.Column="0" Text="{Binding Emoji}" FontSize="{StaticResource FontSizeTitle}" Margin="0,0,10,0"
                        VerticalAlignment="Top" IsVisible="{Binding Emoji, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" LetterSpacing="0.1"
+            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.1"
                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" VerticalAlignment="Top" />
             <Button Grid.Column="2" Classes="icon-btn" Width="26" Height="26" Margin="4,-4,-4,0"
                     IsVisible="{Binding !IsDefault}"
@@ -177,17 +177,17 @@
                         IsVisible="{Binding $parent[ItemsControl].((vm:SkillsViewModel)DataContext).IsFlatResults}">
               <mi:MaterialIcon Kind="FolderOutline" Width="11" Height="11" Foreground="{DynamicResource Ink40}"
                                VerticalAlignment="Center" IsVisible="{Binding HasFolder}" />
-              <TextBlock Text="{Binding RelativeFolderPath}" Classes="faint" FontSize="10"
+              <TextBlock Text="{Binding RelativeFolderPath}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                          TextTrimming="CharacterEllipsis" IsVisible="{Binding HasFolder}" />
             </StackPanel>
             <Border Background="{DynamicResource Ink10}" Padding="6,3" HorizontalAlignment="Left" IsVisible="{Binding IsDefault}">
-              <TextBlock Text="{loc:Tr Skills_Badge_Default, Converter={StaticResource UpperCaseConverter}}" FontFamily="{DynamicResource InterfaceLabelFontFamily}" FontSize="9" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr Skills_Badge_Default, Converter={StaticResource UpperCaseConverter}}" FontFamily="{DynamicResource InterfaceLabelFontFamily}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold"
                          LetterSpacing="1" Foreground="{DynamicResource TextSecondaryBrush}" />
             </Border>
-            <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12"
+            <TextBlock Text="{Binding Description}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3"
                        IsVisible="{Binding HasDescription}" />
-            <TextBlock Text="{loc:Tr Skills_NoDescription}" Classes="faint" FontStyle="Italic" FontSize="11.5"
+            <TextBlock Text="{loc:Tr Skills_NoDescription}" Classes="faint" FontStyle="Italic" FontSize="{StaticResource FontSizeLabel}"
                        IsVisible="{Binding !HasDescription}" />
 
             <ItemsControl ItemsSource="{Binding TagChips}" IsVisible="{Binding HasTags}">
@@ -200,7 +200,7 @@
                 <DataTemplate>
                   <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}"
                           BorderThickness="1" Padding="6,2" Margin="0,0,5,5">
-                    <TextBlock Text="{Binding}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeMicro}" Foreground="{DynamicResource TextSecondaryBrush}" />
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -301,7 +301,7 @@
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="4">
           <TextBlock Text="{loc:Tr Skills_Page_Subtitle}"
                              Classes="page-subtitle" />
-          <TextBlock Text="{loc:Tr Skills_Page_StaticNotice}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+          <TextBlock Text="{loc:Tr Skills_Page_StaticNotice}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
         </StackPanel>
       </Grid>
 
@@ -357,7 +357,7 @@
                     ToolTip.Tip="{loc:Tr Skills_NewFolder_Tooltip}">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderPlusOutline" Width="13" Height="13" />
-                <TextBlock Text="{loc:Tr Skills_NewFolder_Button, Converter={StaticResource UpperCaseConverter}}" FontSize="11" />
+                <TextBlock Text="{loc:Tr Skills_NewFolder_Button, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" />
               </StackPanel>
             </Button>
 
@@ -374,7 +374,7 @@
                     DragDrop.Drop="RootFolderRow_Drop">
               <StackPanel Orientation="Horizontal" Spacing="8" Height="34" VerticalAlignment="Center" Margin="14,0,0,0">
                 <mi:MaterialIcon Kind="ViewGridOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{loc:Tr Skills_AllFolder}" FontSize="13.5" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Skills_AllFolder}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" />
               </StackPanel>
             </Border>
 
@@ -425,7 +425,7 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                   <mi:MaterialIcon Kind="FolderOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}"
                                    VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding CurrentFolderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
+                  <TextBlock Text="{Binding CurrentFolderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
                              VerticalAlignment="Center" />
                 </StackPanel>
               </Grid>
@@ -446,7 +446,7 @@
                 <mi:MaterialIcon Kind="Brain" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{loc:Tr Skills_Empty_Title}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Skills_Empty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
               <TextBlock Text="{loc:Tr Skills_Empty_Description}"
                          Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" />
               <Button Classes="pill" Command="{Binding ImportSkillsCommand}" HorizontalAlignment="Center" Margin="0,8,0,0">
@@ -462,7 +462,7 @@
                 <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{loc:Tr Skills_FolderEmpty_Title}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Skills_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
               <TextBlock Text="{loc:Tr Skills_FolderEmpty_Description}"
                          Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380" />
             </StackPanel>
@@ -472,7 +472,7 @@
                 <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{loc:Tr Skills_NoResults_Title}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Skills_NoResults_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
               <TextBlock Text="{Binding NoSearchResultsMessage}"
                          Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" />
             </StackPanel>
@@ -494,14 +494,14 @@
                 ToolTip.Tip="{loc:Tr Skills_Editor_BackTooltip}" AutomationProperties.Name="{loc:Tr Skills_Editor_BackTooltip}" Margin="0,0,14,0">
           <mi:MaterialIcon Kind="ArrowLeft" Width="18" Height="18" />
         </Button>
-        <TextBlock Grid.Column="1" Text="{Binding ActiveEditor.Title}" FontSize="20" FontWeight="Bold"
+        <TextBlock Grid.Column="1" Text="{Binding ActiveEditor.Title}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <mi:MaterialIcon Width="13" Height="13" Kind="CheckCircleOutline" Classes="severity-icon success"
                             IsVisible="{Binding !ActiveEditor.IsDirty}" />
           <mi:MaterialIcon Width="13" Height="13" Kind="CircleMedium" Classes="severity-icon warning"
                             IsVisible="{Binding ActiveEditor.IsDirty}" />
-          <TextBlock Text="{Binding ActiveEditor.SaveStatus, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ActiveEditor.SaveStatus, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
         </StackPanel>
       </Grid>
 

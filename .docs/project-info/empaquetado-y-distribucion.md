@@ -43,6 +43,10 @@ dotnet publish enki/src/enki/enki.csproj \
   `[DynamicallyAccessedMembers]`) arriesga romper la persistencia en runtime de forma silenciosa — un
   `JsonException` o, peor, datos parcialmente deserializados, en la build de release y no en debug. Dejarlo
   fuera de este borrador a propósito; revisar antes de activarlo.
+- `PublishReadyToRun` — ya fijado en `enki.csproj`, no hace falta pasarlo. Precompila a nativo para que el
+  arranque no espere al JIT (ver `pantalla-de-arranque.md`). A cambio, el ejecutable crece (de 132 a 217 MB
+  en `linux-x64`) y el publish tarda más. Al ser self-contained y single-file, el SDK usa
+  la variante *composite*, que en las pruebas arrancó antes que la compilada ensamblado a ensamblado.
 
 ### RIDs (Runtime Identifiers) por plataforma
 
@@ -70,10 +74,10 @@ dotnet publish enki/src/enki/enki.csproj -c Release -r linux-x64 --self-containe
 
 Resultado: build correcto, sin warnings ni errores. La carpeta de salida contiene:
 
-- `enki` — ejecutable único autocontenido, ~104 MB (ELF stripped, `x86-64`). Incluye el runtime de .NET 8
-  entero, así que el tamaño es esperable para un publish self-contained de una app Avalonia — no es un
-  bug ni algo a optimizar sin antes considerar `PublishTrimmed` (ver arriba) o
-  `PublishReadyToRun`/compresión adicional si el tamaño se vuelve un problema real para distribución.
+- `enki` — ejecutable único autocontenido (~104 MB en aquella verificación, ~217 MB desde que se publica con
+  `PublishReadyToRun`; ELF stripped, `x86-64`). Incluye el runtime de .NET 8 entero, así que el tamaño es
+  esperable para un publish self-contained de una app Avalonia. Si llega a ser un problema de distribución,
+  considerar `PublishTrimmed` (ver arriba) antes que quitar la precompilación.
 - `enki.pdb` — símbolos de depuración (~640 KB). Se puede excluir del paquete final para el usuario con
   `-p:DebugType=none`, a costa de perder stack traces útiles en `LogService` si algo falla en producción;
   probablemente merece la pena conservarlo mientras no haya un sistema de crash-reporting real.

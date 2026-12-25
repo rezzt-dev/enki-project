@@ -38,7 +38,7 @@
       <StackPanel Spacing="6">
       <TextBlock Text="{Binding SaveError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
       <Button Classes="pill" HorizontalAlignment="Left" Content="{loc:Tr Skills_Reload, Converter={StaticResource UpperCaseConverter}}" Command="{Binding RequestReloadCommand}" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-      <TextBlock x:Name="EditorHint" Text="{loc:Tr Skills_EditorHelp}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+      <TextBlock x:Name="EditorHint" Text="{loc:Tr Skills_EditorHelp}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
       </StackPanel>
     </Border>
     <controls:ModalOverlayHost Grid.RowSpan="3" IsOpen="{Binding IsReloadConfirmationOpen}">

@@ -42,7 +42,8 @@ public partial class App : Application
                 // Una sola instancia desde la primera lectura de idioma/tema hasta toda la composición
                 // de la shell. El constructor no es una lectura inocua: puede migrar el vault, guardar y
                 // acceder al llavero, por lo que repetirlo aquí triplicaba esos efectos en cada arranque.
-                var settingsService = new SettingsService();
+                // Program.Main ya la está leyendo en otro hilo desde antes de levantar la plataforma.
+                var settingsService = StartupSettings.Take();
                 ApplyStoredLanguage(settingsService);
                 ApplyStoredThemeVariant(settingsService);
                 MotionService.Apply(settingsService.Settings.UseSubtleAnimations);
@@ -123,7 +124,7 @@ public partial class App : Application
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = loc["Startup_Error_Title"], FontSize = 20 },
+                new TextBlock { Text = loc["Startup_Error_Title"], FontSize = 22 },
                 new TextBlock
                 {
                     Text = string.Format(CultureInfo.CurrentCulture, loc["Startup_Error_Message"], logPath),

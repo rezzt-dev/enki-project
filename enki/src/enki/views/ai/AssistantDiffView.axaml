@@ -23,7 +23,7 @@
             <TextBlock Classes="diff-marker" Text="−"
                        IsVisible="{Binding Kind, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Removed}" />
             <TextBlock Classes="diff-text" Text="{Binding Text}"
-                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
       </DataTemplate>

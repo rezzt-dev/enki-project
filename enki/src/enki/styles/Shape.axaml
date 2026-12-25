@@ -28,9 +28,9 @@
   <CornerRadius x:Key="RadiusSurface">0</CornerRadius>
   <CornerRadius x:Key="RadiusSurfaceL">0</CornerRadius>
 
-  <!-- Casilla de Fluent sin plantilla propia (CheckBox sin el tema RectangularCheckBox): Cuadrado conserva el 3
-       que Fluent trae de fábrica —así ese modo no cambia ni un píxel— y Redondeado usa la escala S. -->
-  <CornerRadius x:Key="RadiusFluentGlyph">3</CornerRadius>
+  <!-- Casilla de Fluent sin plantilla propia (CheckBox sin el tema RectangularCheckBox): recta en Cuadrado,
+       donde Fluent traía un 3 que era la única esquina curva de ese modo, y escala S en Redondeado. -->
+  <CornerRadius x:Key="RadiusFluentGlyph">0</CornerRadius>
 
   <!-- Derivados: solo esquinas superiores (pestaña del editor, extremo de las barras de gráfico). -->
   <CornerRadius x:Key="RadiusControlSTop">0</CornerRadius>

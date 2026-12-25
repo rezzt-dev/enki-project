@@ -28,10 +28,17 @@ public static class ThemeRegistry
         "SystemAccentColorLight3",
     };
 
+    /// <summary>Resaltado usado como texto o icono; deriva de <c>HighlightColor</c> en los temas personalizados.</summary>
+    private const string HighlightTextKey = "HighlightTextColor";
+
     public static void Apply(IReadOnlyDictionary<string, Color> colors)
     {
         if (Avalonia.Application.Current is not { } app) return;
         foreach (var (key, color) in colors) app.Resources[key] = color;
+
+        // El formato de temas tiene un solo color de resaltado: vale para el fondo y para el texto.
+        if (colors.TryGetValue("HighlightColor", out var highlight)) app.Resources[HighlightTextKey] = highlight;
+        else app.Resources.Remove(HighlightTextKey);
     }
 
     /// <summary>Generates the Fluent <c>SystemAccentColor*</c> palette from the chosen
@@ -57,6 +64,7 @@ public static class ThemeRegistry
         if (Avalonia.Application.Current is not { } app) return;
         foreach (var key in ThemeCatalog.All.Select(d => d.ResourceKey)) app.Resources.Remove(key);
         foreach (var key in SystemAccentKeys) app.Resources.Remove(key);
+        app.Resources.Remove(HighlightTextKey);
     }
 
     private static Color[] ComputeAccentVariants(Color accent)

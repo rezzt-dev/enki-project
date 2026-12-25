@@ -27,6 +27,11 @@ public sealed partial class DashboardViewModel : ViewModelBase
     private readonly bool _loadInBackground;
     private int _vaultLoadRevision;
     public Task PendingVaultLoad { get; private set; } = Task.CompletedTask;
+    private Task _pendingGraphLoad = Task.CompletedTask;
+
+    /// <summary>Todo lo que <see cref="Reload"/> deja completándose en segundo plano: el resumen del vault y
+    /// el grafo global. Hasta que termina, el panel todavía va a cambiar delante del usuario.</summary>
+    public Task PendingLoad => Task.WhenAll(PendingVaultLoad, _pendingGraphLoad);
     private readonly Action<NoteFile> _openNote;
     private readonly Action _newNote;
     private readonly Action _navigateToKanban;
@@ -644,7 +649,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         SyncModuleFlags();
         LoadInMemoryWidgets();
 
-        _ = LoadGraphAsync();
+        _pendingGraphLoad = LoadGraphAsync();
 
         RebuildSections();
     }

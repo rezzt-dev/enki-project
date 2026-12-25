@@ -104,6 +104,10 @@ class Program
             CommandLineChannel.Server.Start();
         }
 
+        // Se leen ya, en otro hilo: la plataforma gráfica y los estilos tardan más que ellos, así que cuando
+        // App los pide suelen estar listos (ver StartupSettings).
+        StartupSettings.BeginLoad();
+
         StartupTrace.Mark("listo para inicializar Avalonia");
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }

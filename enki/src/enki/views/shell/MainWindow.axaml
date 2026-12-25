@@ -205,7 +205,7 @@
                 </WrapPanel>
                 <Grid ColumnDefinitions="Auto,*">
                   <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_StatusLabel, Converter={StaticResource UpperCaseConverter}}"
-                             Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,10,6" />
+                             Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" Margin="0,0,10,6" />
                   <WrapPanel Grid.Column="1">
                     <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Status_Any, Converter={StaticResource UpperCaseConverter}}"
@@ -223,7 +223,7 @@
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*">
                   <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_DueLabel, Converter={StaticResource UpperCaseConverter}}"
-                             Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,10,6" />
+                             Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" Margin="0,0,10,6" />
                   <WrapPanel Grid.Column="1">
                     <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
                                  Content="{loc:Tr Search_Due_Any, Converter={StaticResource UpperCaseConverter}}"
@@ -247,7 +247,7 @@
                                  Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="NoDate" />
                   </WrapPanel>
                 </Grid>
-                <TextBlock Text="{loc:Tr Search_Filter_NotesExcluded}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+                <TextBlock Text="{loc:Tr Search_Filter_NotesExcluded}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                            IsVisible="{Binding GlobalSearch.ShowNotesExcludedHint}" />
                 <Grid ColumnDefinitions="*,Auto,Auto">
                   <Button Grid.Column="1" Classes="ghost" Margin="0,0,14,0" Command="{Binding GlobalSearch.ClearFiltersCommand}"
@@ -291,7 +291,7 @@
 
               <!-- Búsquedas guardadas (FC-08): en lugar del mensaje inicial cuando no se busca nada. -->
               <StackPanel Spacing="6" IsVisible="{Binding GlobalSearch.ShowSavedSearches}">
-                <TextBlock Text="{loc:Tr SavedSearch_ListTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <TextBlock Text="{loc:Tr SavedSearch_ListTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                 <ScrollViewer MaxHeight="300">
                   <ItemsControl ItemsSource="{Binding SavedSearches.Items}">
                     <ItemsControl.ItemsPanel>
@@ -310,7 +310,7 @@
                               <mi:MaterialIcon Grid.Column="0" Kind="Magnify" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" />
                               <StackPanel Grid.Column="1" Spacing="2">
                                 <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Summary}" Classes="faint" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Summary}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
                               </StackPanel>
                               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                                 <mi:MaterialIcon Classes="spin" Kind="Loading" Width="12" Height="12" IsVisible="{Binding IsCounting}" />
@@ -376,7 +376,7 @@
                                             Margin="0,0,10,0" VerticalAlignment="Center" />
                           <StackPanel Grid.Column="1" Spacing="2">
                             <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Subtitle}" Classes="faint" FontSize="11"
+                            <TextBlock Text="{Binding Subtitle}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                                        TextWrapping="Wrap" />
                           </StackPanel>
                         </Grid>
@@ -429,7 +429,7 @@
                                             Margin="0,0,10,0" VerticalAlignment="Center" />
                           <StackPanel Grid.Column="1" Spacing="2">
                             <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Preview}" Classes="faint" FontSize="11"
+                            <TextBlock Text="{Binding Preview}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
                           </StackPanel>
                           <mi:MaterialIcon Grid.Column="2" Kind="Pin" Width="13" Height="13" Margin="10,0,0,0"
@@ -510,7 +510,7 @@
           <Border Classes="dropdown-popover" Width="420">
             <StackPanel Spacing="12">
               <TextBlock Text="{loc:Tr WebClip_Title, Converter={StaticResource UpperCaseConverter}}"
-                         Classes="eyebrow" FontSize="10.5" />
+                         Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
 
               <TextBox Name="WebClipTextBox" Classes="search"
                        Text="{Binding WebClip.Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -567,7 +567,7 @@
           <Border Classes="dropdown-popover" Width="320">
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{loc:Tr Notification_PanelTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10.5"
+                <TextBlock Grid.Column="0" Text="{loc:Tr Notification_PanelTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
                            VerticalAlignment="Center" MinWidth="0" TextTrimming="CharacterEllipsis" />
                 <Button Grid.Column="1" Classes="ghost" Command="{Binding MarkAllReadCommand}"
                         Margin="8,0,0,0"
@@ -603,7 +603,7 @@
                           <StackPanel Grid.Column="1" Spacing="2">
                             <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap"
                                        Classes.faint="{Binding IsRead}" />
-                            <TextBlock Text="{Binding Message}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+                            <TextBlock Text="{Binding Message}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                                        IsVisible="{Binding HasMessage}" />
                             <!-- Acción del aviso (T9: "Descargar"). El enlace pasa otra vez por
                                  ExternalLinkPolicy al abrirse, ver NotificationCenterViewModel.OpenLink. -->
@@ -614,7 +614,7 @@
                               <StackPanel Orientation="Horizontal" Spacing="6">
                                 <mi:MaterialIcon Kind="OpenInNew" Width="11" Height="11" />
                                 <TextBlock Text="{loc:Tr Notification_OpenLink, Converter={StaticResource UpperCaseConverter}}"
-                                           FontSize="10.5" FontWeight="Bold" />
+                                           FontSize="{StaticResource FontSizeMeta}" FontWeight="Bold" />
                               </StackPanel>
                             </Button>
                           </StackPanel>
@@ -625,7 +625,7 @@
                                   AutomationProperties.Name="{loc:Tr Reminder_Snooze_Tooltip}">
                             <mi:MaterialIcon Kind="AlarmSnooze" Width="12" Height="12" />
                           </Button>
-                          <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="9.5"
+                          <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                                      Margin="8,0,0,0" VerticalAlignment="Center" />
                         </Grid>
                       </Button>
@@ -633,7 +633,7 @@
                       <Border Classes="snooze-menu" IsVisible="{Binding IsSnoozeMenuOpen}">
                         <StackPanel Spacing="2">
                           <TextBlock Text="{loc:Tr Reminder_Snooze_MenuTitle, Converter={StaticResource UpperCaseConverter}}"
-                                     Classes="eyebrow" FontSize="9.5" Margin="8,0,0,4" />
+                                     Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,4" />
                           <Button Classes="snooze-option" Content="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryLabel, Converter={StaticResource UpperCaseConverter}}"
                                   Command="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryCommand}"
                                   CommandParameter="{Binding}" />
@@ -682,16 +682,16 @@
                IsOpen="{Binding IsOpen, Mode=TwoWay}">
           <Border Classes="dropdown-popover" Width="320">
             <StackPanel Spacing="12">
-              <TextBlock Text="{loc:Tr Reminder_InboxTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10.5" />
+              <TextBlock Text="{loc:Tr Reminder_InboxTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
 
               <!-- Aviso "Deshacer" tras un Dismiss (Fase 10, docs/analisis-proyecto/roadmap.md) — mismo
                    patrón visual de texto+botón fantasma inline que Polar_Sync_AlreadyRunningNotice
                    (views/reminders/RemindersView.axaml), sin componente de toast nuevo. -->
               <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasLastDismissed}">
-                <TextBlock Grid.Column="0" Text="{loc:Tr Reminder_DismissedUndoMessage}" Classes="faint" FontSize="11.5"
+                <TextBlock Grid.Column="0" Text="{loc:Tr Reminder_DismissedUndoMessage}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                            VerticalAlignment="Center" TextWrapping="Wrap" />
                 <Button Grid.Column="1" Classes="ghost" Padding="6,2" Command="{Binding UndoDismissCommand}">
-                  <TextBlock Text="{loc:Tr Reminder_UndoDismiss, Converter={StaticResource UpperCaseConverter}}" FontSize="11" FontWeight="Bold" />
+                  <TextBlock Text="{loc:Tr Reminder_UndoDismiss, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" />
                 </Button>
               </Grid>
 
@@ -721,14 +721,14 @@
                               AutomationProperties.Name="{Binding Title}">
                         <StackPanel Spacing="5">
                           <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="{Binding BucketLabel}" Classes="faint" FontSize="9.5"
+                            <TextBlock Grid.Column="0" Text="{Binding BucketLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                                        FontWeight="Bold" LetterSpacing="1"
                                        Classes.overdue="{Binding Bucket, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue}"
                                        Classes.today="{Binding Bucket, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today}" />
-                            <TextBlock Grid.Column="1" Text="{Binding DueDateLabel}" Classes="faint" FontSize="9.5" />
+                            <TextBlock Grid.Column="1" Text="{Binding DueDateLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" />
                           </Grid>
                           <Grid ColumnDefinitions="*,Auto,Auto">
-                            <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="Bold" FontSize="13"
+                            <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
                                        TextWrapping="Wrap" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Classes="icon-btn" Width="20" Height="20" Margin="8,0,0,0"
                                     VerticalAlignment="Top"
@@ -749,21 +749,21 @@
                                vigente, y por encima del origen para que se lea junto a la fecha. -->
                           <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSnoozed}">
                             <TextBlock Grid.Column="0" Text="{Binding SnoozedUntilLabel}" Classes="faint"
-                                       FontSize="10.5" TextWrapping="Wrap" />
+                                       FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap" />
                             <TextBlock Grid.Column="1" Text="{Binding SnoozeCountLabel}" Classes="faint"
-                                       FontSize="9.5" Margin="8,0,0,0" IsVisible="{Binding HasSnoozeCount}" />
+                                       FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,0" IsVisible="{Binding HasSnoozeCount}" />
                           </Grid>
                           <!-- Mismo criterio que en el propio tablero: el nombre de una columna se dibuja
                                siempre en mayúsculas, escriba el usuario lo que escriba. -->
                           <TextBlock Text="{Binding ColumnTitle, Converter={StaticResource UpperCaseConverter}}"
-                                     Classes="faint" FontSize="10.5" LetterSpacing="1" />
+                                     Classes="faint" FontSize="{StaticResource FontSizeMeta}" LetterSpacing="1" />
                         </StackPanel>
                       </Button>
 
                       <Border Classes="snooze-menu" IsVisible="{Binding IsSnoozeMenuOpen}">
                         <StackPanel Spacing="2">
                           <TextBlock Text="{loc:Tr Reminder_Snooze_MenuTitle, Converter={StaticResource UpperCaseConverter}}"
-                                     Classes="eyebrow" FontSize="9.5" Margin="8,0,0,4" />
+                                     Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,4" />
                           <Button Classes="snooze-option" Content="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryLabel, Converter={StaticResource UpperCaseConverter}}"
                                   Command="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryCommand}"
                                   CommandParameter="{Binding}" />
@@ -781,14 +781,14 @@
                                1 minuto – 7 días) y confirmación explícita. -->
                           <Grid ColumnDefinitions="*,Auto" Margin="8,6,0,0" ColumnSpacing="6">
                             <NumericUpDown Grid.Column="0" Minimum="1" Maximum="10080" Increment="5"
-                                           FormatString="0" FontSize="12"
+                                           FormatString="0" FontSize="{StaticResource FontSizeRow}"
                                            Value="{Binding $parent[ItemsControl].DataContext.CustomSnoozeMinutes, Mode=TwoWay}"
                                            AutomationProperties.Name="{loc:Tr Reminder_Snooze_CustomMinutes_AccessibleName}" />
                             <Button Grid.Column="1" Classes="ghost" Padding="6,2" VerticalAlignment="Center"
                                     Command="{Binding $parent[ItemsControl].DataContext.SnoozeCustomCommand}"
                                     CommandParameter="{Binding}">
                               <TextBlock Text="{loc:Tr Reminder_Snooze_CustomApply, Converter={StaticResource UpperCaseConverter}}"
-                                         FontSize="11" FontWeight="Bold" />
+                                         FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" />
                             </Button>
                           </Grid>
 
@@ -831,8 +831,8 @@
             <StackPanel Spacing="12">
               <StackPanel Spacing="2">
                 <TextBlock Text="{loc:Tr QuickCapture_Title, Converter={StaticResource UpperCaseConverter}}"
-                           Classes="eyebrow" FontSize="10.5" />
-                <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                           Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
+                <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
               </StackPanel>
 
               <TextBox Name="InboxTextBox" Text="{Binding Draft}" Height="110"
@@ -872,13 +872,13 @@
               </ComboBox>
 
               <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}"
-                         TextWrapping="Wrap" FontSize="11.5"
+                         TextWrapping="Wrap" FontSize="{StaticResource FontSizeLabel}"
                          IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
               <Button Classes="pill-primary" HorizontalAlignment="Stretch" Command="{Binding SubmitCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
                   <TextBlock Text="{loc:Tr QuickCapture_Submit, Converter={StaticResource UpperCaseConverter}}" />
-                  <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="10"
+                  <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="{StaticResource FontSizeMeta}"
                              VerticalAlignment="Center" />
                 </StackPanel>
               </Button>

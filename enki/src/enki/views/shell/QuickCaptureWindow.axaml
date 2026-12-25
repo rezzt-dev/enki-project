@@ -30,8 +30,8 @@
         <mi:MaterialIcon Kind="LightningBoltOutline" Width="20" Height="20"
                          Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
         <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="2">
-          <TextBlock Text="{loc:Tr QuickCapture_Title}" FontSize="17" FontWeight="SemiBold" />
-          <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="muted" FontSize="11.5" />
+          <TextBlock Text="{loc:Tr QuickCapture_Title}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="SemiBold" />
+          <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" />
         </StackPanel>
         <Button Grid.Column="2" Classes="icon-btn" Command="{Binding CancelCommand}"
                 AutomationProperties.Name="{loc:Tr Common_Close}">
@@ -47,7 +47,7 @@
       <views:QuickCapturePreviewView Grid.Row="2" Margin="0,10,0,0" />
 
       <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}"
-                 TextWrapping="Wrap" FontSize="12" Margin="0,10,0,0"
+                 TextWrapping="Wrap" FontSize="{StaticResource FontSizeRow}" Margin="0,10,0,0"
                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
       <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,16,0,0">
@@ -79,7 +79,7 @@
           <Button Classes="pill-primary" Command="{Binding SubmitCommand}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <TextBlock Text="{loc:Tr QuickCapture_Submit}" />
-              <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="10" />
+              <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="{StaticResource FontSizeMeta}" />
             </StackPanel>
           </Button>
         </StackPanel>

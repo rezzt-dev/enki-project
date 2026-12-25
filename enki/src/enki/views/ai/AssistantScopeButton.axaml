@@ -22,10 +22,10 @@
       <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
         <mi:MaterialIcon Grid.Column="0" Kind="{Binding ScopeIcon}" Width="13" Height="13" Margin="0,0,8,0"
                          Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{Binding ScopeLabel}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding ScopeLabel}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
         <Border Grid.Column="2" Background="{DynamicResource Ink10}" Padding="5,1" Margin="8,0,0,0"
                 VerticalAlignment="Center" IsVisible="{Binding HasScopeBadge}">
-          <TextBlock Text="{Binding ScopeBadge, Converter={StaticResource UpperCaseConverter}}" FontSize="9" FontWeight="Bold" />
+          <TextBlock Text="{Binding ScopeBadge, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" />
         </Border>
         <mi:MaterialIcon Grid.Column="3" Kind="FileSearchOutline" Width="12" Height="12" Margin="8,0,0,0"
                          Foreground="{DynamicResource Ink50}" VerticalAlignment="Center"
@@ -43,8 +43,8 @@
       <Border Classes="dropdown-popover ai-popover" Width="360" MaxHeight="600">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Spacing="12">
-            <TextBlock Text="{loc:Tr Assistant_Scope_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-            <TextBlock Text="{loc:Tr Assistant_Scope_Intro}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Assistant_Scope_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+            <TextBlock Text="{loc:Tr Assistant_Scope_Intro}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
             <ScrollViewer MaxHeight="220" IsEnabled="{Binding CanChangeWorkspace}">
               <ItemsControl ItemsSource="{Binding ScopeOptions}">
                 <ItemsControl.ItemsPanel>
@@ -61,7 +61,7 @@
                         <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="14" Height="14" Margin="0,0,10,0"
                                          Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Spacing="1">
-                          <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Text="{Binding Detail}" Classes="muted" TextWrapping="Wrap" />
                         </StackPanel>
                         <mi:MaterialIcon Grid.Column="2" Kind="Check" Width="14" Height="14" Margin="10,0,0,0"
@@ -72,13 +72,13 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </ScrollViewer>
-            <TextBlock Text="{loc:Tr Assistant_Scope_FixedWorkspace}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+            <TextBlock Text="{loc:Tr Assistant_Scope_FixedWorkspace}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                        IsVisible="{Binding !CanChangeWorkspace}" />
             <Rectangle Classes="section-rule" />
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !IsSessionChat}">
               <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
-                <TextBlock Text="{Binding FullAccessLabel}" FontSize="12.5" />
-                <TextBlock Text="{Binding FullAccessDescription}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FullAccessLabel}" FontSize="{StaticResource FontSizeRow}" />
+                <TextBlock Text="{Binding FullAccessDescription}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
               </StackPanel>
               <ToggleSwitch Grid.Column="1" IsChecked="{Binding FullVaultAccess}" IsEnabled="{Binding CanChangeAccess}"
                             OnContent="" OffContent="" VerticalAlignment="Top"
@@ -93,11 +93,11 @@
                 <mi:MaterialIcon Grid.Column="0" Kind="FileSearchOutline" Width="14" Height="14" Margin="0,0,10,0"
                                  VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
                 <StackPanel Grid.Column="1" Spacing="3">
-                  <TextBlock Text="{loc:Tr Assistant_ReadAccess_Title}" FontSize="12.5" />
-                  <TextBlock Text="{Binding ReadAccessStatus}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Tr Assistant_ReadAccess_Title}" FontSize="{StaticResource FontSizeRow}" />
+                  <TextBlock Text="{Binding ReadAccessStatus}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                 </StackPanel>
               </Grid>
-              <TextBlock Text="{loc:Tr Assistant_ReadAccess_RevokeHint}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+              <TextBlock Text="{loc:Tr Assistant_ReadAccess_RevokeHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                          IsVisible="{Binding ReadAccessGranted}" />
               <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding RevokeReadAccessCommand}"
                       IsVisible="{Binding ReadAccessGranted}">
@@ -111,7 +111,7 @@
 
             <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*" ColumnSpacing="8">
               <mi:MaterialIcon Kind="LockOutline" Width="12" Height="12" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-              <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Scope_ProtectedNote}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Scope_ProtectedNote}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
             </Grid>
           </StackPanel>
         </ScrollViewer>

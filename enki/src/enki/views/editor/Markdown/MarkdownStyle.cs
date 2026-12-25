@@ -75,6 +75,7 @@ public sealed class MarkdownStyle
         var accent = FindBrush("InkBrush", "#F5F5F5");
         var danger = FindBrush("DangerBrush", "#F76B6B");
         var highlight = FindBrush("HighlightBrush", "#F5C542");
+        var highlightText = FindBrush("HighlightTextBrush", "#F5C542");
         var success = FindBrush("SuccessBrush", "#5FBF7F");
         var selectionForeground = FindBrush("SelectionForegroundBrush", "#000000");
         // PanelBackgroundBrush is the same color as the editor card behind it, so filling code blocks
@@ -94,7 +95,7 @@ public sealed class MarkdownStyle
             Accent = accent,
             Danger = danger,
             Success = success,
-            Warning = highlight,
+            Warning = highlightText,
             SelectionForeground = selectionForeground,
             CodeInlineBackground = codeBackground,
             CodeBlockBackground = codeBackground,

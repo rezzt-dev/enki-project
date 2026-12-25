@@ -94,6 +94,13 @@ public sealed class CalendarDragUiTests : IDisposable
         // El gesto se verifica con las transiciones de entrada terminadas, como en una vista estable.
         foreach (var control in view.GetVisualDescendants().OfType<Control>()) control.Transitions = null;
         window.UpdateLayout();
+        // La retícula se abre en la hora útil; los gestos de estas pruebas parten de un elemento a las 02:00.
+        if (vm.IsHourGridView)
+        {
+            Dispatcher.UIThread.RunJobs();
+            view.FindControl<ScrollViewer>("HourScroll")!.Offset = default;
+            window.UpdateLayout();
+        }
         return (view, vm, window, date);
     }
 

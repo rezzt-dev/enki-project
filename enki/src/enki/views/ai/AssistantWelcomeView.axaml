@@ -65,7 +65,7 @@
       <Setter Property="Padding" Value="8,4" />
     </Style>
     <Style Selector="Border.welcome-chip TextBlock, Button.welcome-chip-action TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -179,15 +179,15 @@
       <!-- Sin agente: saludo de Enki. -->
       <TextBlock Text="{Binding WelcomeTitle}" Classes="page-title" TextWrapping="Wrap" IsVisible="{Binding ShowGenericWelcome}" />
       <StackPanel IsVisible="{Binding ShowGenericWelcome}">
-        <TextBlock Text="{loc:Tr Assistant_Welcome_Message}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
+        <TextBlock Text="{loc:Tr Assistant_Welcome_Message}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="600"
                    IsVisible="{Binding !VaultToolsAvailable}" />
-        <TextBlock Text="{loc:Tr Assistant_Welcome_MessageTools}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
+        <TextBlock Text="{loc:Tr Assistant_Welcome_MessageTools}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="600"
                    IsVisible="{Binding VaultToolsAvailable}" />
       </StackPanel>
 
       <!-- Con agente: quién va a trabajar y para qué. -->
       <TextBlock Text="{Binding ActiveAgentName}" Classes="page-title" TextWrapping="Wrap" IsVisible="{Binding HasActiveAgent}" />
-      <TextBlock Text="{Binding ActiveAgentDescription}" Classes="muted" FontSize="13.5" TextWrapping="Wrap" MaxWidth="600"
+      <TextBlock Text="{Binding ActiveAgentDescription}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="600"
                  IsVisible="{Binding HasActiveAgent}" />
 
       <!-- Contexto vivo: dónde trabaja, con qué modelo y qué puede usar. Solo informa; se cambia en la cabecera. -->
@@ -246,7 +246,7 @@
                       Command="{Binding #WelcomeRoot.((vm:AssistantViewModel)DataContext).UseAgentStarterCommand}" CommandParameter="{Binding}">
                 <Grid ColumnDefinitions="Auto,*">
                   <mi:MaterialIcon Kind="ArrowTopRight" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </Grid>
               </Button>
             </DataTemplate>
@@ -267,28 +267,28 @@
                 Command="{Binding UseSuggestionCommand}" CommandParameter="Assistant_Suggestion_SummarizeNote">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="TextBoxOutline" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_SummarizeNote_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_SummarizeNote_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
                 Command="{Binding UseSuggestionCommand}" CommandParameter="Assistant_Suggestion_TasksNote">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="CheckboxMarkedOutline" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_TasksNote_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_TasksNote_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
                 Command="{Binding UseSuggestionCommand}" CommandParameter="Assistant_Suggestion_Rewrite">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="FormatTextVariantOutline" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Rewrite_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Rewrite_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
                 Command="{Binding UseSuggestionCommand}" CommandParameter="Assistant_Suggestion_Ideas">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="LightbulbOutline" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Ideas_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Ideas_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <!-- Sugerencias que trabajan sobre el vault: solo con herramientas. -->
@@ -297,7 +297,7 @@
                 IsVisible="{Binding VaultToolsAvailable}">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="CalendarBlankOutline" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Agenda_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Agenda_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
@@ -305,7 +305,7 @@
                 IsVisible="{Binding VaultToolsAvailable}">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="TagMultipleOutline" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Organize_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Organize_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <Button Classes="ghost-card suggestion" HorizontalContentAlignment="Stretch"
@@ -313,7 +313,7 @@
                 IsVisible="{Binding VaultToolsAvailable}">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="WeatherSunny" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Briefing_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_Briefing_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <!-- Termina en "Note": adjunta la nota abierta en Documentos, si la hay. -->
@@ -322,7 +322,7 @@
                 IsVisible="{Binding VaultToolsAvailable}">
           <Grid ColumnDefinitions="Auto,*">
             <mi:MaterialIcon Kind="LinkVariantPlus" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_LinksNote_Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Suggestion_LinksNote_Label}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
         </Button>
       </UniformGrid>
@@ -331,7 +331,7 @@
       <Panel x:Name="AgentGalleryHost">
       <StackPanel Spacing="10" IsVisible="{Binding ShowGenericWelcome}">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Assistant_Agents_GalleryTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
+          <TextBlock Text="{loc:Tr Assistant_Agents_GalleryTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
                      VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="ghost" Command="{Binding NewAgentCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -360,9 +360,9 @@
                     <mi:MaterialIcon Grid.Column="2" Kind="PinOutline" Width="12" Height="12" VerticalAlignment="Top"
                                      Foreground="{DynamicResource Ink40}" IsVisible="{Binding IsPinned}" />
                   </Grid>
-                  <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                  <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
-                  <TextBlock Text="{Binding Description}" Classes="faint" FontSize="11" TextWrapping="Wrap" MaxLines="2"
+                  <TextBlock Text="{Binding Description}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxLines="2"
                              TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDescription}" />
                 </StackPanel>
               </Button>
@@ -375,8 +375,8 @@
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
             <mi:MaterialIcon Kind="AccountGroupOutline" Width="20" Height="20" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="{loc:Tr Assistant_Agents_EmptyTitle}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
-              <TextBlock Text="{loc:Tr Assistant_Agents_Empty}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Tr Assistant_Agents_EmptyTitle}" FontSize="{StaticResource FontSizeBody}" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="{loc:Tr Assistant_Agents_Empty}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
             </StackPanel>
             <mi:MaterialIcon Grid.Column="2" Kind="ArrowRight" Width="16" Height="16" VerticalAlignment="Center" />
           </Grid>
@@ -388,9 +388,9 @@
            ancho del panel. -->
       <Grid Classes="icon-text-row" x:Name="PrivacyNote" ColumnDefinitions="Auto,*">
         <mi:MaterialIcon Kind="ShieldLockOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Welcome_Privacy}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" MaxWidth="600"
+        <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Welcome_Privacy}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxWidth="600"
                    IsVisible="{Binding !VaultToolsAvailable}" />
-        <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Welcome_PrivacyTools}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" MaxWidth="600"
+        <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Welcome_PrivacyTools}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxWidth="600"
                    IsVisible="{Binding VaultToolsAvailable}" />
       </Grid>
     </StackPanel>

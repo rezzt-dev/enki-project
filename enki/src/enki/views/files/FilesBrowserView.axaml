@@ -98,11 +98,11 @@
             <mi:MaterialIcon Grid.Column="1" Width="15" Height="15" Margin="2,0,8,0"
                              Kind="{Binding IsExpanded, Converter={StaticResource FolderStateIconConverter}}"
                              Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="13.5"
+            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}"
                        TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" ToolTip.Tip="{Binding Name}" />
             <TextBox Grid.Column="2" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                      AutomationProperties.Name="{loc:Tr A11y_Files_FolderNameField}"
-                     VerticalAlignment="Center" FontSize="13.5" Padding="4,2" Margin="0,0,6,0"
+                     VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}" Padding="4,2" Margin="0,0,6,0"
                      KeyDown="FolderNameEdit_KeyDown" LostFocus="FolderNameEdit_LostFocus"
                      Initialized="RenameBox_Initialized"
                      PropertyChanged="RenameBox_PropertyChanged" />
@@ -204,15 +204,15 @@
                              HorizontalAlignment="Center" VerticalAlignment="Center"
                              Kind="{Binding IsParent, Converter={StaticResource ParentFolderIconConverter}}" />
           </Border>
-          <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="Bold" FontSize="13" LetterSpacing="0.2"
+          <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.2"
                      TextTrimming="CharacterEllipsis" MaxLines="1" IsVisible="{Binding !IsRenaming}" />
           <TextBox Grid.Row="1" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                    AutomationProperties.Name="{loc:Tr A11y_Files_FolderNameField}"
-                   FontSize="12.5" Padding="4,2"
+                   FontSize="{StaticResource FontSizeRow}" Padding="4,2"
                    KeyDown="FolderCardNameEdit_KeyDown" LostFocus="FolderCardNameEdit_LostFocus"
                    Initialized="RenameBox_Initialized"
                    PropertyChanged="RenameBox_PropertyChanged" />
-          <TextBlock Grid.Row="2" Text="{Binding CountLabel}" Classes="faint" FontSize="10.5" Margin="0,4,0,0"
+          <TextBlock Grid.Row="2" Text="{Binding CountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" Margin="0,4,0,0"
                      TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>
       </Button>
@@ -287,12 +287,12 @@
             </Panel>
           </Border>
           <TextBlock Grid.Row="1" Text="{Binding FileName}"
-                     FontWeight="Bold" FontSize="13" LetterSpacing="0.2"
+                     FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.2"
                      TextTrimming="CharacterEllipsis" MaxLines="1"
                      IsVisible="{Binding !IsRenaming}" />
           <TextBox Grid.Row="1" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                    AutomationProperties.Name="{loc:Tr A11y_Files_FileNameField}"
-                   FontSize="12.5" Padding="4,2"
+                   FontSize="{StaticResource FontSizeRow}" Padding="4,2"
                    KeyDown="FileNameEdit_KeyDown" LostFocus="FileNameEdit_LostFocus"
                    Initialized="RenameBox_Initialized"
                    PropertyChanged="RenameBox_PropertyChanged" />
@@ -300,10 +300,10 @@
                       IsVisible="{Binding HasLocation}">
             <mi:MaterialIcon Kind="FolderOutline" Width="11" Height="11" Foreground="{DynamicResource Ink40}"
                              VerticalAlignment="Center" />
-            <TextBlock Text="{Binding LocationLabel}" Classes="faint" FontSize="10.5" MaxWidth="134"
+            <TextBlock Text="{Binding LocationLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" MaxWidth="134"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
           </StackPanel>
-          <TextBlock Grid.Row="3" Text="{Binding MetaLabel}" Classes="faint" FontSize="10.5" Margin="0,4,0,0"
+          <TextBlock Grid.Row="3" Text="{Binding MetaLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" Margin="0,4,0,0"
                      TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>
       </Button>
@@ -337,7 +337,7 @@
                 <DataTemplate DataType="vm:FileKindFilterOption">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <mi:MaterialIcon Kind="FilterVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                    <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeRow}" />
                   </StackPanel>
                 </DataTemplate>
               </ComboBox.ItemTemplate>
@@ -351,7 +351,7 @@
                 <DataTemplate DataType="vm:FileSortOption">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <mi:MaterialIcon Kind="SortVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                    <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeRow}" />
                   </StackPanel>
                 </DataTemplate>
               </ComboBox.ItemTemplate>
@@ -403,7 +403,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
                                     Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                  <TextBlock Text="{Binding DisplayName}" FontSize="12" />
+                  <TextBlock Text="{Binding DisplayName}" FontSize="{StaticResource FontSizeRow}" />
                 </StackPanel>
               </DataTemplate>
             </ComboBox.ItemTemplate>
@@ -438,7 +438,7 @@
                     Padding="10,8" Margin="0,0,0,12" Command="{Binding CreateFolderDialogCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderPlusOutline" Width="13" Height="13" />
-                <TextBlock Text="{loc:Tr Files_NewFolderButton, Converter={StaticResource UpperCaseConverter}}" FontSize="11" />
+                <TextBlock Text="{loc:Tr Files_NewFolderButton, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" />
               </StackPanel>
             </Button>
 
@@ -453,7 +453,7 @@
                     DragDrop.Drop="RootFolderRow_Drop">
               <StackPanel Orientation="Horizontal" Spacing="8" Height="34" VerticalAlignment="Center" Margin="14,0,0,0">
                 <mi:MaterialIcon Kind="ViewGridOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{loc:Tr Files_AllFolder}" FontSize="13.5" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_AllFolder}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" />
               </StackPanel>
             </Border>
 
@@ -517,7 +517,7 @@
               </Button>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
                 <TextBlock Text="{loc:Tr Files_SearchingIn, Converter={StaticResource UpperCaseConverter}}" Classes="faint"
-                           FontSize="10" LetterSpacing="0.6" Margin="0,0,8,0" VerticalAlignment="Center"
+                           FontSize="{StaticResource FontSizeMeta}" LetterSpacing="0.6" Margin="0,0,8,0" VerticalAlignment="Center"
                            IsVisible="{Binding IsSearchActive}" />
                 <ItemsControl ItemsSource="{Binding Breadcrumbs}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel>
@@ -561,7 +561,7 @@
                   <mi:MaterialIcon Kind="FileUploadOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{loc:Tr Files_EmptyTitle}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_EmptyTitle}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Files_EmptyHint}" Classes="muted" HorizontalAlignment="Center"
                            TextAlignment="Center" TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
@@ -586,7 +586,7 @@
                   <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{loc:Tr Files_FolderEmpty_Title}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Files_FolderEmpty_Hint}" Classes="muted" HorizontalAlignment="Center"
                            TextAlignment="Center" TextWrapping="Wrap" />
                 <Button Classes="pill" Command="{Binding ImportCommand}" HorizontalAlignment="Center" Margin="0,6,0,0">
@@ -603,7 +603,7 @@
                   <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{loc:Tr Files_SearchEmpty_Title}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_SearchEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
                 <TextBlock Text="{Binding SearchEmptyMessage}" Classes="muted" HorizontalAlignment="Center"
                            TextAlignment="Center" TextWrapping="Wrap" />
               </StackPanel>

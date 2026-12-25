@@ -46,9 +46,9 @@
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                    ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
           <TextBlock Classes="result-count" Margin="0,0,4,0" Text="{Binding SessionsCountLabel}" />
-                  <Button Classes="pill" Height="36" Command="{Binding BeginCreateSessionCommand}">
+                  <Button Classes="pill-primary" Height="36" Command="{Binding BeginCreateSessionCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <mi:MaterialIcon Kind="PlusThick" Width="15" Height="15" />
+                      <mi:MaterialIcon Kind="Plus" Width="15" Height="15" />
                       <TextBlock Text="{loc:Tr Sessions_NewSessionButton, Converter={StaticResource UpperCaseConverter}}" />
                     </StackPanel>
                   </Button>
@@ -110,11 +110,11 @@
                                   VerticalContentAlignment="Center" IsVisible="{Binding !IsRenaming}"
                                   Command="{Binding $parent[UserControl].((vm:SessionsViewModel)DataContext).SelectSessionCommand}"
                                   CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}">
-                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
                           </Button>
                           <TextBox Grid.ColumnSpan="2" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
-                                   FontSize="13" Padding="6,4" MinHeight="28"
+                                   FontSize="{StaticResource FontSizeBody}" Padding="6,4" MinHeight="28"
                                    AutomationProperties.Name="{loc:Tr Sessions_RenameTooltip}"
                                    KeyDown="SessionNameEdit_KeyDown" LostFocus="SessionNameEdit_LostFocus"
                                    Initialized="SessionNameEdit_Initialized"
@@ -171,7 +171,7 @@
                  del enlace nota↔tarea. -->
             <StackPanel Grid.Row="1" Spacing="6" Margin="0,12,0,0" IsVisible="{Binding HasLinkedCards}">
               <Rectangle Height="1" Fill="{DynamicResource Ink10}" />
-              <TextBlock Text="{loc:Tr Sessions_LinkedCardsTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" Margin="0,6,0,0" />
+              <TextBlock Text="{loc:Tr Sessions_LinkedCardsTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="0,6,0,0" />
               <ItemsControl ItemsSource="{Binding LinkedCards}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -186,7 +186,7 @@
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <mi:MaterialIcon Kind="ViewColumnOutline" Width="12" Height="12"
                                           Foreground="{DynamicResource Ink40}" />
-                        <TextBlock Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                     </Button>
                   </DataTemplate>
@@ -239,7 +239,7 @@
               </Button>
               <Border Grid.Column="1" Classes="graph-chip" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0"
                       ToolTip.Tip="{Binding GraphSummaryLabel}">
-                <TextBlock Text="{Binding GraphSummaryLabel}" Classes="muted" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding GraphSummaryLabel}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" />
               </Border>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
                 <Button Classes="icon-btn" Command="{Binding RefreshGraphCommand}" ToolTip.Tip="{loc:Tr Sessions_RefreshGraphTooltip}"
@@ -287,7 +287,7 @@
                                       HorizontalAlignment="Stretch" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
                               <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                             </CheckBox>
-                            <TextBlock Grid.Column="1" Text="{Binding NoteCount}" Classes="muted" FontSize="10"
+                            <TextBlock Grid.Column="1" Text="{Binding NoteCount}" Classes="muted" FontSize="{StaticResource FontSizeMeta}"
                                        VerticalAlignment="Center" FontFamily="{DynamicResource MonoFontFamily}" />
                             <Button Grid.Column="2" Classes="icon-btn" Width="28" Height="28"
                                     Command="{Binding $parent[UserControl].((vm:SessionsViewModel)DataContext).IsolateGraphSessionCommand}"
@@ -310,7 +310,7 @@
             </Border>
             <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Padding="12,6">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{loc:Tr Sessions_Graph_NavigationHint}" Classes="muted" FontSize="10"
+                <TextBlock Text="{loc:Tr Sessions_Graph_NavigationHint}" Classes="muted" FontSize="{StaticResource FontSizeMeta}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
                 <!-- Rotación de todas las esferas: icono en tinta plena mientras giran (estado activo del
@@ -355,7 +355,7 @@
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="18" Height="510">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
             <TextBlock Text="{loc:Tr Sessions_Graph_GlobalTitle, Converter={StaticResource UpperCaseConverter}}"
-                       FontWeight="Bold" FontSize="19" VerticalAlignment="Center" />
+                       FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
             <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32"
                     Command="{Binding CloseGraphFilterCommand}"
                     ToolTip.Tip="{loc:Tr Common_Close}" AutomationProperties.Name="{loc:Tr Common_Close}">
@@ -367,10 +367,10 @@
               <StackPanel Spacing="12">
                 <TextBox Text="{Binding GraphSearchText, UpdateSourceTrigger=PropertyChanged}"
                          PlaceholderText="{loc:Tr Sessions_Graph_Search}" AutomationProperties.Name="{loc:Tr Sessions_Graph_Search}" />
-                <TextBlock Text="{loc:Tr Sessions_Graph_Explore, Converter={StaticResource UpperCaseConverter}}" FontSize="12" FontWeight="Bold" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_Explore, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                 <ComboBox ItemsSource="{Binding GraphExplorationOptions}" SelectedIndex="{Binding GraphExplorationIndex}"
                           HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Tr Sessions_Graph_Explore}" />
-                <TextBlock Text="{loc:Tr Sessions_Graph_Clusters, Converter={StaticResource UpperCaseConverter}}" FontSize="12" FontWeight="Bold" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_Clusters, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                 <ComboBox ItemsSource="{Binding GraphClusters}" SelectedItem="{Binding SelectedGraphCluster}"
                           IsEnabled="{Binding HasGraphClusters}" HorizontalAlignment="Stretch"
                           AutomationProperties.Name="{loc:Tr Sessions_Graph_Clusters}">
@@ -380,9 +380,9 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Text="{loc:Tr Sessions_Graph_ClustersHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_ClustersHint}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                 <TextBlock Text="{loc:Tr Sessions_Graph_FilterHeading, Converter={StaticResource UpperCaseConverter}}"
-                           FontSize="12" FontWeight="Bold" />
+                           FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                 <ItemsControl ItemsSource="{Binding GraphGroupFilters}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:GraphGroupFilterItemViewModel">
@@ -405,28 +405,28 @@
             </ScrollViewer>
             <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
               <StackPanel Spacing="12">
-                <TextBlock Text="{loc:Tr Sessions_Graph_Display, Converter={StaticResource UpperCaseConverter}}" FontSize="12" FontWeight="Bold" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_Display, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                 <CheckBox Theme="{StaticResource RectangularCheckBox}" Content="{loc:Tr Sessions_Graph_Labels}" IsChecked="{Binding ShowGraphLabels}" />
                 <CheckBox Theme="{StaticResource RectangularCheckBox}" Content="{loc:Tr Sessions_Graph_Mesh}" IsChecked="{Binding ShowGraphMesh}" />
-                <TextBlock Text="{loc:Tr Sessions_Graph_MeshHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_MeshHint}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{loc:Tr Sessions_Graph_NodeSize}" FontSize="12" />
+                  <TextBlock Text="{loc:Tr Sessions_Graph_NodeSize}" FontSize="{StaticResource FontSizeRow}" />
                   <TextBlock Grid.Column="1" Text="{Binding GraphNodeSize, StringFormat='{}{0:0.0}×'}"
-                             FontFamily="{DynamicResource MonoFontFamily}" Foreground="{DynamicResource Ink60}" FontSize="11" />
+                             FontFamily="{DynamicResource MonoFontFamily}" Foreground="{DynamicResource Ink60}" FontSize="{StaticResource FontSizeLabel}" />
                 </Grid>
                 <Slider Theme="{StaticResource RectangularSlider}" Minimum="0.5" Maximum="2" Value="{Binding GraphNodeSize}" SmallChange="0.1" LargeChange="0.2" TickFrequency="0.1" IsSnapToTickEnabled="True"
                         AutomationProperties.Name="{loc:Tr Sessions_Graph_NodeSize}" />
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{loc:Tr Sessions_Graph_LinkThickness}" FontSize="12" />
+                  <TextBlock Text="{loc:Tr Sessions_Graph_LinkThickness}" FontSize="{StaticResource FontSizeRow}" />
                   <TextBlock Grid.Column="1" Text="{Binding GraphLinkThickness, StringFormat='{}{0:0.0}×'}"
-                             FontFamily="{DynamicResource MonoFontFamily}" Foreground="{DynamicResource Ink60}" FontSize="11" />
+                             FontFamily="{DynamicResource MonoFontFamily}" Foreground="{DynamicResource Ink60}" FontSize="{StaticResource FontSizeLabel}" />
                 </Grid>
                 <Slider Theme="{StaticResource RectangularSlider}" Minimum="0.5" Maximum="2" Value="{Binding GraphLinkThickness}" SmallChange="0.1" LargeChange="0.2" TickFrequency="0.1" IsSnapToTickEnabled="True"
                         AutomationProperties.Name="{loc:Tr Sessions_Graph_LinkThickness}" />
                 <Rectangle Height="1" Fill="{DynamicResource Ink10}" Margin="0,6" />
-                <TextBlock Text="{loc:Tr Sessions_Graph_Tags, Converter={StaticResource UpperCaseConverter}}" FontSize="12" FontWeight="Bold" />
-                <TextBlock Text="{loc:Tr Sessions_Graph_TagsHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-                <TextBlock Text="{loc:Tr Sessions_Graph_NoTags}" Classes="muted" FontSize="12" IsVisible="{Binding !HasGraphTags}" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_Tags, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_TagsHint}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Sessions_Graph_NoTags}" Classes="muted" FontSize="{StaticResource FontSizeRow}" IsVisible="{Binding !HasGraphTags}" />
                 <ItemsControl ItemsSource="{Binding GraphTagFilters}" IsVisible="{Binding HasGraphTags}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:GraphGroupFilterItemViewModel">
@@ -455,7 +455,7 @@
         <StackPanel Spacing="18">
           <StackPanel Spacing="6">
             <TextBlock Text="{loc:Tr Sessions_CreateDialog_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr Sessions_CreateDialog_Heading, Converter={StaticResource UpperCaseConverter}}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" />
+            <TextBlock Text="{loc:Tr Sessions_CreateDialog_Heading, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
           <TextBox Classes="search" PlaceholderText="{loc:Tr Sessions_CreateDialog_Placeholder}"
@@ -463,7 +463,7 @@
                     KeyDown="NewSessionNameBox_KeyDown" />
 
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Grid.Column="0" Text="{loc:Tr Sessions_CreateDialog_ProtectToggleLabel}" VerticalAlignment="Center" FontSize="13" />
+            <TextBlock Grid.Column="0" Text="{loc:Tr Sessions_CreateDialog_ProtectToggleLabel}" VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}" />
             <ToggleSwitch Grid.Column="1" IsChecked="{Binding NewSessionIsProtected}" OnContent="" OffContent=""
                           AutomationProperties.Name="{loc:Tr Sessions_CreateDialog_ProtectToggleLabel}" />
           </Grid>
@@ -494,7 +494,7 @@
                       IsVisible="{Binding IsProcessingSessionAction}">
             <mi:MaterialIcon Classes="spin" Kind="Loading" Width="14" Height="14"
                               Foreground="{DynamicResource TextMutedBrush}" />
-            <TextBlock Text="{loc:Tr Sessions_ProcessingIndicator}" Classes="muted" FontSize="12" />
+            <TextBlock Text="{loc:Tr Sessions_ProcessingIndicator}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
           </StackPanel>
         </StackPanel>
     </Border>
@@ -507,7 +507,7 @@
           <StackPanel Spacing="6">
             <TextBlock Text="{loc:Tr Sessions_Color_Eyebrow, Converter={StaticResource UpperCaseConverter}}"
                        Classes="eyebrow" />
-            <TextBlock Text="{Binding SessionPendingColor.Name}" FontSize="19" FontWeight="Bold"
+            <TextBlock Text="{Binding SessionPendingColor.Name}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
                        LetterSpacing="-0.3" TextTrimming="CharacterEllipsis" />
           </StackPanel>
 
@@ -554,7 +554,7 @@
         <StackPanel Spacing="18" MaxWidth="360">
           <StackPanel Spacing="6">
             <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Heading, Converter={StaticResource UpperCaseConverter}}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" />
+            <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Heading, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
           <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Body}" Classes="muted" TextWrapping="Wrap" />
@@ -568,7 +568,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
-                  <TextBlock Text="{Binding}" FontFamily="{StaticResource MonoFontFamily}" FontSize="14" LetterSpacing="0.5" />
+                  <TextBlock Text="{Binding}" FontFamily="{StaticResource MonoFontFamily}" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.5" />
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -605,18 +605,18 @@
           <StackPanel Spacing="18" IsVisible="{Binding !IsForgotPasswordMode}">
             <StackPanel Spacing="6">
               <TextBlock Text="{loc:Tr Sessions_Unlock_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-              <TextBlock Text="{Binding SessionPendingUnlock.Name}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SessionPendingUnlock.Name}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" TextTrimming="CharacterEllipsis" />
             </StackPanel>
 
             <TextBox Classes="search" PlaceholderText="{loc:Tr Sessions_Unlock_PasswordPlaceholder}"
                       Text="{Binding UnlockPasswordInput}" PasswordChar="●" Name="UnlockPasswordBox"
                       AutomationProperties.Name="{loc:Tr Sessions_Unlock_PasswordPlaceholder}" />
 
-            <TextBlock Text="{Binding UnlockError}" Foreground="{DynamicResource DangerBrush}" FontSize="12"
+            <TextBlock Text="{Binding UnlockError}" Foreground="{DynamicResource DangerBrush}" FontSize="{StaticResource FontSizeRow}"
                         TextWrapping="Wrap" IsVisible="{Binding UnlockError, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
 
             <Button Classes="dropdown-item" Command="{Binding BeginForgotPasswordCommand}" HorizontalAlignment="Left" Padding="0">
-              <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordLink}" Classes="muted" TextDecorations="Underline" FontSize="12" />
+              <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordLink}" Classes="muted" TextDecorations="Underline" FontSize="{StaticResource FontSizeRow}" />
             </Button>
 
             <Grid ColumnDefinitions="*,Auto,Auto">
@@ -634,7 +634,7 @@
           <StackPanel Spacing="18" IsVisible="{Binding IsForgotPasswordMode}">
             <StackPanel Spacing="6">
               <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-              <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordHeading, Converter={StaticResource UpperCaseConverter}}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" />
+              <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordHeading, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
             </StackPanel>
 
             <TextBox Classes="search" PlaceholderText="{loc:Tr Sessions_Unlock_RecoveryCodePlaceholder}"
@@ -647,7 +647,7 @@
                       Text="{Binding NewPasswordConfirmInput}" PasswordChar="●"
                       AutomationProperties.Name="{loc:Tr Sessions_Unlock_NewPasswordConfirmPlaceholder}" />
 
-            <TextBlock Text="{Binding UnlockError}" Foreground="{DynamicResource DangerBrush}" FontSize="12"
+            <TextBlock Text="{Binding UnlockError}" Foreground="{DynamicResource DangerBrush}" FontSize="{StaticResource FontSizeRow}"
                         TextWrapping="Wrap" IsVisible="{Binding UnlockError, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
 
             <Grid ColumnDefinitions="*,Auto,Auto">
@@ -665,7 +665,7 @@
                       IsVisible="{Binding IsProcessingSessionAction}">
             <mi:MaterialIcon Classes="spin" Kind="Loading" Width="14" Height="14"
                               Foreground="{DynamicResource TextMutedBrush}" />
-            <TextBlock Text="{loc:Tr Sessions_ProcessingIndicator}" Classes="muted" FontSize="12" />
+            <TextBlock Text="{loc:Tr Sessions_ProcessingIndicator}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
           </StackPanel>
 
         </StackPanel>
@@ -684,7 +684,7 @@
             <TextBlock Text="{loc:Tr Sessions_DeleteModal_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
           </StackPanel>
 
-          <TextBlock Text="{Binding PendingDeleteSessionMessage}" FontSize="14" TextWrapping="Wrap" MaxWidth="320" />
+          <TextBlock Text="{Binding PendingDeleteSessionMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" />
 
           <Grid ColumnDefinitions="*,Auto,Auto">
             <Button Grid.Column="1" Classes="ghost modal-cancel" Command="{Binding CancelDeleteSessionCommand}" Margin="0,0,18,0">

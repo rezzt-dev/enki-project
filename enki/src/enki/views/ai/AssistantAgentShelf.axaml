@@ -23,8 +23,8 @@
           <mi:MaterialIcon Grid.Column="0" Kind="ChevronRight" Width="12" Height="12" Foreground="{DynamicResource Ink40}"
                            VerticalAlignment="Center" IsVisible="{Binding IsAgentShelfCollapsed}" />
           <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Agents_Title, Converter={StaticResource UpperCaseConverter}}"
-                     Classes="eyebrow" FontSize="10" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="2" Text="{Binding AgentItems.Count}" Classes="faint" FontSize="10" VerticalAlignment="Center" />
+                     Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="{Binding AgentItems.Count}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
         </Grid>
       </Button>
       <Button Grid.Column="1" Classes="icon-btn" Width="26" Height="26" Command="{Binding NewAgentCommand}"
@@ -82,8 +82,8 @@
                     <mi:MaterialIcon Kind="{Binding IconKind}" Width="13" Height="13" Foreground="{DynamicResource Ink70}" />
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                    <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding ChatCountLabel}" Classes="faint" FontSize="10" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ChatCountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                   <mi:MaterialIcon Grid.Column="2" Kind="PinOutline" Width="12" Height="12" Margin="4,0" VerticalAlignment="Center"
                                    Foreground="{DynamicResource Ink40}" IsVisible="{Binding IsPinned}" />
@@ -105,8 +105,8 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
           <mi:MaterialIcon Kind="AccountGroupOutline" Width="16" Height="16" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="{loc:Tr Assistant_Agents_New}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
-            <TextBlock Text="{loc:Tr Assistant_Agents_EmptyShort}" Classes="faint" FontSize="10.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_New}" FontSize="{StaticResource FontSizeRow}" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="{loc:Tr Assistant_Agents_EmptyShort}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
       </Button>

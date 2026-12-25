@@ -74,7 +74,7 @@
                                   VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Classes="faint" FontSize="11" Text="{Binding BreakdownLabel}" />
+                          <TextBlock Classes="faint" FontSize="{StaticResource FontSizeLabel}" Text="{Binding BreakdownLabel}" />
                         </StackPanel>
                         <TextBlock Grid.Column="2" Text="{Binding NoteCount}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="3" Text="{Binding KanbanCount}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -140,13 +140,20 @@
 
     <controls:ModalOverlayHost IsOpen="{Binding PendingDelete, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <StackPanel Spacing="16">
-          <TextBlock Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" Text="{loc:Tr TagManager_Delete, Converter={StaticResource UpperCaseConverter}}" />
-          <TextBlock Text="{Binding PendingDeleteMessage}" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Classes="ghost modal-cancel" Command="{Binding CancelDeleteCommand}" Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
-            <Button Classes="pill-primary-danger" Command="{Binding ConfirmDeleteCommand}" Content="{loc:Tr TagManager_Delete, Converter={StaticResource UpperCaseConverter}}" />
+        <StackPanel Spacing="18">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <mi:MaterialIcon Kind="AlertCircleOutline" Width="18" Height="18" Foreground="{DynamicResource DangerBrush}" />
+            <TextBlock Text="{loc:Tr TagManager_Delete, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
           </StackPanel>
+          <TextBlock Text="{Binding PendingDeleteMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <Button Grid.Column="1" Classes="ghost modal-cancel" Command="{Binding CancelDeleteCommand}" Margin="0,0,18,0">
+              <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Grid.Column="2" Classes="pill-primary-danger" Command="{Binding ConfirmDeleteCommand}">
+              <TextBlock Text="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+          </Grid>
         </StackPanel>
       </Border>
     </controls:ModalOverlayHost>

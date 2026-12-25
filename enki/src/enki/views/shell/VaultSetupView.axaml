@@ -34,7 +34,7 @@
 
       <!-- Perfil de partida (ALT-02): solo cuenta al crear un vault nuevo. -->
       <StackPanel Spacing="6" IsVisible="{Binding HasProfileOptions}">
-        <TextBlock Text="{loc:Tr ModuleProfile_Title, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="10.5" />
+        <TextBlock Text="{loc:Tr ModuleProfile_Title, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
         <ComboBox ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
                   AutomationProperties.Name="{loc:Tr ModuleProfile_Title}" HorizontalAlignment="Stretch">
           <ComboBox.ItemTemplate>

@@ -481,7 +481,7 @@
 
             <StackPanel Spacing="10" IsVisible="{Binding PolarLists.Count, Converter={StaticResource CountToBoolConverter}}">
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center"
+                <TextBlock Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center"
                            Text="{loc:Tr Trash_PolarTasks_ListsGroup, Converter={StaticResource UpperCaseConverter}}" />
                 <Border Classes="trash-count-badge">
                   <TextBlock Text="{Binding PolarLists.Count}" />
@@ -498,7 +498,7 @@
 
             <StackPanel Spacing="10" IsVisible="{Binding PolarTasks.Count, Converter={StaticResource CountToBoolConverter}}">
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center"
+                <TextBlock Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center"
                            Text="{loc:Tr Trash_PolarTasks_TasksGroup, Converter={StaticResource UpperCaseConverter}}" />
                 <Border Classes="trash-count-badge">
                   <TextBlock Text="{Binding PolarTasks.Count}" />
@@ -519,7 +519,7 @@
                 <mi:MaterialIcon Grid.Column="0" Kind="InformationOutline" Width="14" Height="14"
                                  Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock Grid.Column="1" Text="{loc:Tr Trash_PolarTasks_NoPurgeHint}" Classes="faint"
-                           FontSize="11.5" TextWrapping="Wrap" />
+                           FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
               </Grid>
             </Border>
           </StackPanel>
@@ -560,7 +560,7 @@
                 <mi:MaterialIcon Grid.Column="0" Kind="InformationOutline" Width="14" Height="14"
                                  Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock Grid.Column="1" Text="{loc:Tr Trash_Reminders_NoDeleteForeverHint}" Classes="faint"
-                           FontSize="11.5" TextWrapping="Wrap" />
+                           FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
               </Grid>
             </Border>
           </StackPanel>
@@ -619,7 +619,7 @@
                        Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
           </StackPanel>
 
-          <TextBlock Text="{Binding PendingEmptyMessage}" FontSize="14" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding PendingEmptyMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
 
           <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
             <Button Classes="ghost modal-cancel" Command="{Binding CancelEmptyCommand}">
@@ -645,7 +645,7 @@
                        Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
           </StackPanel>
 
-          <TextBlock Text="{Binding PendingPermanentDeleteMessage}" FontSize="14" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding PendingPermanentDeleteMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
 
           <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
             <Button Classes="ghost modal-cancel" Command="{Binding CancelPermanentDeleteCommand}">
