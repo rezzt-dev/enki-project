@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -9,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using enki.Services;
 using enki.ViewModels;
@@ -158,6 +160,8 @@ public partial class MainWindow : Window
             viewModel.QuickCaptureRequested += ShowQuickCapture;
             viewModel.SectionPreloadRequested += page => _shell?.Preload(page);
             viewModel.BrandLogoChanged += UpdateBrandIcon;
+            viewModel.TaskbarIconChanged += UpdateWindowIcon;
+            CommandLineChannel.Server?.SetShowHandler(() => Dispatcher.UIThread.InvokeAsync(ShowIfHidden).GetTask());
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
             // Atajos globales del shell (propuesta 29, docs/propuesta-nuevas-funcionalidades.md): ya no son
@@ -212,7 +216,10 @@ public partial class MainWindow : Window
     /// tarda el arranque— no hay nada que volcar ni que cerrar: se sale por donde se entró.</para></summary>
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
-        if (!_isExplicitExit && _settingsService.Settings.MinimizeToTray)
+        // Solo se oculta cuando es el usuario quien cierra la ventana. Cancelar el cierre de la aplicación o el
+        // de la sesión dejaría Enki vivo sin querer y, en Windows, bloquearía el apagado del equipo.
+        var closedByUser = e.CloseReason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown);
+        if (closedByUser && !_isExplicitExit && _settingsService.Settings.MinimizeToTray)
         {
             e.Cancel = true;
             Hide();
@@ -330,11 +337,27 @@ public partial class MainWindow : Window
         return Application.Current.RequestedThemeVariant != ThemeVariant.Light;
     }
 
-    /// <summary>Actualiza el icono de la ventana según el tema actual: versión clara
+    /// <summary>Actualiza el icono de la ventana y el de la bandeja: la imagen elegida en Ajustes › Apariencia
+    /// si está activa y, si no, el de Enki. El de la ventana sigue entonces el tema actual: versión clara
     /// (<c>enki-light.ico</c>) sobre fondos oscuros de la app/ SO, versión oscura
     /// (<c>enki.ico</c>) sobre fondos claros. Mantiene la E legible en ambos modos.</summary>
     private void UpdateWindowIcon()
     {
+        var customIcon = LoadCustomIcon();
+        try
+        {
+            (Application.Current as App)?.UpdateTrayIcon(customIcon);
+        }
+        catch (Exception ex)
+        {
+            LogService.Warning("No se pudo cambiar el icono de la bandeja", ex);
+        }
+        if (customIcon is not null)
+        {
+            Icon = customIcon;
+            return;
+        }
+
         var resourceName = IsDarkTheme() ? "enki-light.ico" : "enki.ico";
         var uri = new Uri($"avares://enki/assets/icon/{resourceName}");
         try
@@ -346,6 +369,21 @@ public partial class MainWindow : Window
         {
             // Si el asset no está disponible (diseño, tests), deja el icono que traiga la ventana.
             LogService.Warning($"No se pudo cargar el icono de ventana '{resourceName}'", ex);
+        }
+    }
+
+    private WindowIcon? LoadCustomIcon()
+    {
+        try
+        {
+            if (new TaskbarIconService(_settingsService).RenderActiveForPlatform() is not { } bytes) return null;
+            using var stream = new MemoryStream(bytes);
+            return new WindowIcon(stream);
+        }
+        catch (Exception ex)
+        {
+            LogService.Warning("No se pudo cargar el icono personalizado", ex);
+            return null;
         }
     }
 
@@ -442,6 +480,15 @@ public partial class MainWindow : Window
         if (!IsVisible) Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
+    }
+
+    /// <summary>Recupera la ventana si estaba oculta en la bandeja; <c>false</c> si ya estaba a la vista. Lo
+    /// pide abrir Enki otra vez, que es la única salida en un escritorio que no enseña la bandeja.</summary>
+    internal bool ShowIfHidden()
+    {
+        if (_closed || IsVisible) return false;
+        ShowFromTray();
+        return true;
     }
 
     public void PrepareForExplicitExit() => _isExplicitExit = true;

@@ -98,6 +98,10 @@ class Program
             }
             CommandLineChannel.StartupCapture = options.CaptureText;
         }
+        // Si la otra instancia estaba oculta en la bandeja, abrir Enki la recupera en vez de abrir una segunda.
+        if (!SingleInstanceGuard.IsFirstInstance
+            && CommandLineChannel.RequestShowAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult() == CommandLineDelivery.Delivered)
+            return;
         if (SingleInstanceGuard.IsFirstInstance)
         {
             CommandLineChannel.Server = new CommandLineServer();
@@ -107,6 +111,8 @@ class Program
         // Se leen ya, en otro hilo: la plataforma gráfica y los estilos tardan más que ellos, así que cuando
         // App los pide suelen estar listos (ver StartupSettings).
         StartupSettings.BeginLoad();
+
+        LinuxDesktopIcon.EnableForCurrentUser();
 
         StartupTrace.Mark("listo para inicializar Avalonia");
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);

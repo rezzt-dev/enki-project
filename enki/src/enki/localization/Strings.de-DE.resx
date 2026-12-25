@@ -5639,6 +5639,30 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Settings_Appearance_BrandLogo_ImageFileType" xml:space="preserve">
     <value>Bilder</value>
   </data>
+  <data name="Settings_Appearance_TaskbarIcon_Title" xml:space="preserve">
+    <value>Symbol für Taskleiste und Infobereich</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Description" xml:space="preserve">
+    <value>Wähle das Bild, das dein System in der Taskleiste und im Infobereich zeigt, während Enki geöffnet ist.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Hint" xml:space="preserve">
+    <value>Am besten eignet sich ein quadratisches Bild. Unter Linux ändert sich auch das Symbol im Anwendungsmenü; unter Windows behält eine angeheftete Verknüpfung ihr eigenes.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_PickerTitle" xml:space="preserve">
+    <value>Taskleistensymbol wählen</value>
+  </data>
+  <data name="Notification_TaskbarIconImported_Title" xml:space="preserve">
+    <value>Taskleistensymbol aktualisiert</value>
+  </data>
+  <data name="Notification_TaskbarIconImportFailed_Title" xml:space="preserve">
+    <value>Das Taskleistensymbol konnte nicht geändert werden</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Title" xml:space="preserve">
+    <value>Taskleistensymbol entfernt</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Message" xml:space="preserve">
+    <value>Taskleiste und Infobereich zeigen wieder das Enki-Symbol.</value>
+  </data>
   <data name="Notification_BrandLogoImported_Title" xml:space="preserve">
     <value>Logo aktualisiert</value>
   </data>

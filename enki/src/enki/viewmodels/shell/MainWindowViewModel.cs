@@ -26,6 +26,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly SettingsService _settingsService;
     private readonly CustomThemeService _customThemeService;
     private readonly BrandLogoService _brandLogoService;
+    private readonly TaskbarIconService _taskbarIconService;
     private readonly VaultService _vaultService;
     private readonly NoteSearchService _noteSearchService;
     private readonly VaultBackupService _vaultBackupService;
@@ -267,6 +268,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <c>Bitmap</c> observable porque el icono por defecto solo se sabe resolver en la vista (depende del
     /// tema activo de Avalonia), así que la decisión vive aquí pero la decodificación allí.</summary>
     public event Action? BrandLogoChanged;
+
+    /// <summary>El icono de la barra de tareas cambió: la ventana tiene que volver a pedirlo.</summary>
+    public event Action? TaskbarIconChanged;
 
     /// <summary>Radio de recorte del cuadro del logo: 0 (cuadrado, como todo lo demás en el sistema de
     /// diseño) o la mitad del lado, el único círculo admitido. Solo puede ser circular con una imagen

@@ -1767,6 +1767,65 @@
                 </StackPanel>
               </Border>
             </controls:SettingsSearchOption>
+
+            <controls:SettingsSearchOption
+                ResourceKeys="Settings_Nav_Appearance Settings_Appearance_TaskbarIcon_Title
+                              Settings_Appearance_TaskbarIcon_Description Settings_Appearance_TaskbarIcon_Hint
+                              Settings_Appearance_BrandLogo_SourceDefault Settings_Appearance_BrandLogo_SourceCustom
+                              Settings_Appearance_BrandLogo_ChooseButton Settings_Appearance_BrandLogo_RemoveButton">
+              <Border Classes="card" Padding="22">
+                <StackPanel Spacing="14">
+                  <StackPanel Orientation="Horizontal" Spacing="9">
+                    <mi:MaterialIcon Kind="DockBottom" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{loc:Tr Settings_Appearance_TaskbarIcon_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+                  </StackPanel>
+                  <TextBlock Text="{loc:Tr Settings_Appearance_TaskbarIcon_Description}"
+                             Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
+
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
+                      <TextBlock Text="{loc:Tr Settings_Appearance_BrandLogo_SourceLabel}" FontSize="{StaticResource FontSizeBody}" />
+                      <TextBlock Text="{loc:Tr Settings_Appearance_BrandLogo_Empty}" Classes="muted" FontSize="{StaticResource FontSizeLabel}"
+                                 TextWrapping="Wrap" IsVisible="{Binding !HasCustomTaskbarIcon}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                      <RadioButton Classes="segment" GroupName="TaskbarIconSource"
+                                   Content="{loc:Tr Settings_Appearance_BrandLogo_SourceDefault, Converter={StaticResource UpperCaseConverter}}"
+                                   IsChecked="{Binding !UseCustomTaskbarIcon}" />
+                      <RadioButton Classes="segment" GroupName="TaskbarIconSource"
+                                   Content="{loc:Tr Settings_Appearance_BrandLogo_SourceCustom, Converter={StaticResource UpperCaseConverter}}"
+                                   IsChecked="{Binding UseCustomTaskbarIcon}" IsEnabled="{Binding HasCustomTaskbarIcon}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Border Grid.Column="0" Width="48" Height="48" Background="{DynamicResource Ink10}"
+                            IsVisible="{Binding HasCustomTaskbarIcon}">
+                      <Image Source="{Binding TaskbarIconPreview}" Stretch="Uniform"
+                             RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding TaskbarIconSizeLabel}" FontSize="{StaticResource FontSizeRow}"
+                                 IsVisible="{Binding HasCustomTaskbarIcon}" />
+                      <TextBlock Text="{loc:Tr Settings_Appearance_TaskbarIcon_Hint}"
+                                 Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="ghost" Command="{Binding ChooseTaskbarIconCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <mi:MaterialIcon Kind="FolderImage" Width="13" Height="13" />
+                          <TextBlock Text="{loc:Tr Settings_Appearance_BrandLogo_ChooseButton, Converter={StaticResource UpperCaseConverter}}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="ghost" Command="{Binding RemoveTaskbarIconCommand}"
+                              IsVisible="{Binding HasCustomTaskbarIcon}">
+                        <TextBlock Text="{loc:Tr Settings_Appearance_BrandLogo_RemoveButton, Converter={StaticResource UpperCaseConverter}}" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </controls:SettingsSearchOption>
           </StackPanel>
         </controls:SettingsSearchOption>
 

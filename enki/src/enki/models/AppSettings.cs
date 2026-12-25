@@ -226,6 +226,10 @@ public sealed class AppSettings
     /// <see cref="Theme"/>/<see cref="EditorColumnPosition"/>.</summary>
     public string BrandLogoShape { get; set; } = "Square";
 
+    /// <summary>Ajustes › Apariencia › Icono de la barra de tareas — <c>true</c> usa la imagen importada con
+    /// <see cref="Services.TaskbarIconService"/> en vez del icono de Enki. Es de la instalación, no del vault.</summary>
+    public bool UseCustomTaskbarIcon { get; set; }
+
     /// <summary>System font family name for the app UI. Null/empty means the bundled Space Grotesk.</summary>
     public string? InterfaceFontFamily { get; set; }
 

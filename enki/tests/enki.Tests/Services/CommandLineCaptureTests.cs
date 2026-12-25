@@ -114,6 +114,20 @@ public sealed class CommandLineCaptureTests
     }
 
     [Fact]
+    public async Task RequestShow_AnswersWhetherAHiddenWindowWasRecovered_WithoutWaitingForAHandler()
+    {
+        var pipe = UniquePipe();
+        using var server = new CommandLineServer(pipe);
+        server.Start();
+        Assert.Equal(CommandLineDelivery.Rejected, await CommandLineChannel.RequestShowAsync(TimeSpan.FromSeconds(10), pipe));
+
+        var hidden = true;
+        server.SetShowHandler(() => { var was = hidden; hidden = false; return Task.FromResult(was); });
+        Assert.Equal(CommandLineDelivery.Delivered, await CommandLineChannel.RequestShowAsync(TimeSpan.FromSeconds(10), pipe));
+        Assert.Equal(CommandLineDelivery.Rejected, await CommandLineChannel.RequestShowAsync(TimeSpan.FromSeconds(10), pipe));
+    }
+
+    [Fact]
     public async Task SendCapture_WhenTheHandlerCannotSaveIt_IsRejected()
     {
         var pipe = UniquePipe();

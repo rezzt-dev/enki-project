@@ -38,6 +38,10 @@ public sealed partial class MainWindowViewModel
         // Logo del sidebar (Ajustes › Apariencia): solo toca su propio archivo en %AppData%/Enki, así que
         // no depende de nada de lo de arriba; se construye aquí para que el logo esté resuelto antes
         // de que MainWindow pinte el brand header por primera vez.
+        _taskbarIconService = new TaskbarIconService(_settingsService);
+        _taskbarIconService.IconChanged += () => TaskbarIconChanged?.Invoke();
+        // Fuera del hilo de interfaz: decodifica una imagen y toca disco en pleno arranque.
+        _ = System.Threading.Tasks.Task.Run(_taskbarIconService.SyncDesktopEntry);
         _brandLogoService = new BrandLogoService(_settingsService);
         _brandLogoService.LogoChanged += ReloadBrandLogo;
         _settingsService.SettingsChanged += RefreshBrandLogo;
@@ -660,7 +664,7 @@ public sealed partial class MainWindowViewModel
             () => { Navigate(AppPage.Kanban); Kanban.DisplayMode = KanbanDisplayMode.Board; Kanban.IsBoardSelectorOpen = true; },
             _reminderService, () => { Notes.Reload(); Kanban.Reload(); }, externalCalendarService,
             AiCliStatus, _aiChatService, SidePanels, _aiWebService, ApplyVaultPreferences, _aiSemanticIndex,
-            onDashboardFrameChanged: ApplyDashboardFrame);
+            onDashboardFrameChanged: ApplyDashboardFrame, taskbarIconService: _taskbarIconService);
         // Ajustes › Inicio pinta la vista previa de cada widget con el Dashboard real (plantillas y datos).
         Settings.DashboardPreviewSource = Dashboard;
         // Salud del vault (FC-07): sus notas se abren como desde el selector rápido.

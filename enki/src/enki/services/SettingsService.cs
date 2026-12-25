@@ -33,7 +33,9 @@ public sealed class SettingsService
         nameof(AppSettings.Ai),
         // Instalación de skills en el sistema: escribe en ~/.claude, ~/.agents y ~/.gemini de este
         // equipo, así que activarla en un vault sincronizado no debe activarla en otra máquina.
-        nameof(AppSettings.SkillSystemIntegrationEnabled), nameof(AppSettings.SkillSystemAutoSync)
+        nameof(AppSettings.SkillSystemIntegrationEnabled), nameof(AppSettings.SkillSystemAutoSync),
+        // El icono de la barra de tareas es del equipo, y se necesita antes de abrir ningún vault.
+        nameof(AppSettings.UseCustomTaskbarIcon)
     ];
     /// <summary>Notifica un guardado completado para actualizar las preferencias visibles.</summary>
     public event Action? SettingsChanged;

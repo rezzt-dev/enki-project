@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `ajustes > apariencia > icono de la barra de tareas y la bandeja` para elegir la imagen que muestra el sistema con enki abierto, en linux y en windows (`TaskbarIconService`); en linux se aplica tambien a `enki.desktop` de forma reversible (`LinuxDesktopIcon`)
+- añadir la recuperacion de la ventana oculta en la bandeja al volver a abrir enki (`CommandLineChannel.RequestShowAsync`), tambien en escritorios sin bandeja
+- añadir en windows un `.ico` con doce tamaños para que el icono propio se vea nitido en la barra de tareas y la bandeja (`TaskbarIconService.RenderIco`), y borrar los iconos generados al desinstalar con `scripts/install-linux.sh`
+- añadir textos en los siete recursos de idioma, pruebas en `TaskbarIconServiceTests`, `LinuxDesktopIconTests`, `CommandLineCaptureTests` y `BrandLogoSettingsUiTests`, y documentar el icono en `.docs/project-info/logo-personalizado.md`
 - añadir veinte widgets complementarios al dashboard, dos por seccion (`DashboardLayoutEngine.OptionalSectionOrder`): creacion rapida, modulos, esta semana, proximamente, etiquetas, composicion del almacen, alertas, tareas de polar, notas conectadas, notas huerfanas, tableros, tareas completadas, nota diaria, escritura, rachas, semana de habitos, busquedas guardadas, vistas guardadas, notas olvidadas y borradores; ocultos hasta activarlos y sujetos al modulo de su seccion
 - añadir en `ajustes > inicio` la lista «en tu inicio», con las secciones visibles en su orden para reordenarlas o quitarlas, y el catalogo «añadir widgets», agrupado por la seccion a la que acompaña cada widget con chip de familia y tamaño por defecto
 - añadir la vista previa de cada widget con su plantilla y los datos reales del vault (`DashboardWidgetPreviewHost`, `DashboardView.CreateWidgetPreview`), su tamaño por defecto y las columnas que ocupa, recorrido con ‹ › y añadir o quitar sin cerrar la ventana
@@ -352,6 +356,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- corregir que `mantener enki en la bandeja` cancelara tambien el cierre de sesion o el apagado del equipo (`MainWindow.OnWindowClosing`)
 - corregir el destello al terminar la pantalla de arranque: el fundido volvia a opacidad 1 al acabar y la cortina reaparecia entera durante un fotograma encima de la aplicacion (`StartupScreen`)
 - descubrir el dashboard ya completo al arrancar: la cortina espera tambien al grafo de `sesiones` (`DashboardViewModel.PendingLoad`) y al layout, y ninguna recarga reconstruye las secciones hasta que termina el fundido
 - corregir la compilacion y la instalacion con el sdk de .net 11, que fallaban por `CA2027` en `MarkdownFormulaCache.cs`: el temporizador del limite de renderizado ahora se libera al terminar la formula
@@ -434,6 +439,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `settings > appearance > taskbar and tray icon` to choose the image the system shows while enki is open, on linux and windows (`TaskbarIconService`); on linux it is also applied to `enki.desktop`, reversibly (`LinuxDesktopIcon`)
+- add recovery of the window hidden in the tray when enki is opened again (`CommandLineChannel.RequestShowAsync`), also on desktops without a tray
+- add on windows an `.ico` with twelve sizes so the custom icon stays sharp in the taskbar and the tray (`TaskbarIconService.RenderIco`), and delete the generated icons when uninstalling with `scripts/install-linux.sh`
+- add strings in all seven language resources, tests in `TaskbarIconServiceTests`, `LinuxDesktopIconTests`, `CommandLineCaptureTests` and `BrandLogoSettingsUiTests`, and document the icon in `.docs/project-info/logo-personalizado.md`
 - add twenty complementary dashboard widgets, two per section (`DashboardLayoutEngine.OptionalSectionOrder`): quick create, modules, this week, upcoming, tags, vault composition, alerts, Polar tasks, connected notes, orphan notes, boards, completed tasks, daily note, writing, streaks, habit week, saved searches, saved views, forgotten notes and drafts; hidden until enabled and tied to their section's module
 - add to `settings > dashboard` the "on your dashboard" list, with the visible sections in order to reorder or remove them, and the "add widgets" catalogue, grouped by the section each widget accompanies with a family chip and default size
 - add a preview for each widget with its template and the vault's real data (`DashboardWidgetPreviewHost`, `DashboardView.CreateWidgetPreview`), its default size and the columns it spans, ‹ › browsing and add or remove without closing the window
@@ -775,6 +784,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- fix `keep enki in the tray` also cancelling session logout or system shutdown (`MainWindow.OnWindowClosing`)
 - fix the flash at the end of the launch screen: the fade returned to opacity 1 when it finished, so the whole curtain reappeared for one frame on top of the application (`StartupScreen`)
 - reveal an already complete dashboard at startup: the curtain also waits for the `sessions` graph (`DashboardViewModel.PendingLoad`) and for layout, and no reload rebuilds the sections until the fade is over
 - fix build and installation with the .net 11 sdk, which failed on `CA2027` in `MarkdownFormulaCache.cs`: the render timeout timer is now released once the formula finishes

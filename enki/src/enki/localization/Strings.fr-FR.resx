@@ -5639,6 +5639,30 @@ Bonne rédaction.</value>
   <data name="Settings_Appearance_BrandLogo_ImageFileType" xml:space="preserve">
     <value>Images</value>
   </data>
+  <data name="Settings_Appearance_TaskbarIcon_Title" xml:space="preserve">
+    <value>Icône de la barre des tâches et de la zone de notification</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Description" xml:space="preserve">
+    <value>Choisissez l'image que le système affiche dans la barre des tâches et la zone de notification quand Enki est ouvert.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Hint" xml:space="preserve">
+    <value>Une image carrée convient mieux. Sous Linux, l'icône du menu des applications change aussi ; sous Windows, un raccourci épinglé garde la sienne.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_PickerTitle" xml:space="preserve">
+    <value>Choisir l'icône de la barre des tâches</value>
+  </data>
+  <data name="Notification_TaskbarIconImported_Title" xml:space="preserve">
+    <value>Icône de la barre des tâches mise à jour</value>
+  </data>
+  <data name="Notification_TaskbarIconImportFailed_Title" xml:space="preserve">
+    <value>Impossible de changer l'icône de la barre des tâches</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Title" xml:space="preserve">
+    <value>Icône de la barre des tâches retirée</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Message" xml:space="preserve">
+    <value>La barre des tâches et la zone de notification affichent de nouveau l'icône Enki.</value>
+  </data>
   <data name="Notification_BrandLogoImported_Title" xml:space="preserve">
     <value>Logo mis à jour</value>
   </data>

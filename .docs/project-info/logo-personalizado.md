@@ -3,9 +3,8 @@
 > **Alcance**: cómo el usuario cambia el icono del brand header de la barra lateral por una imagen suya,
 > dónde acaba esa imagen en disco, y cómo se reduce y se recorta al pintarla.
 >
-> **Fuera de alcance**: el icono de la ventana y del sistema operativo (`assets/icon/`, ver
-> `empaquetado-y-distribucion.md`), que sigue siendo el de Enki y no se toca desde Ajustes; y las imágenes
-> dentro de notas, que son otra cosa (`docs/imagenes-en-notas.md`).
+> **Fuera de alcance**: el icono del ejecutable (`assets/icon/`, ver
+> `empaquetado-y-distribucion.md`), que sigue siendo el de Enki; y las imágenes dentro de notas, que son otra cosa (`docs/imagenes-en-notas.md`).
 >
 > **Fuente de verdad**: `services/BrandLogoService.cs`, `viewmodels/common/BrandLogoImage.cs`, `models/AppSettings.cs`,
 > `viewmodels/settings/SettingsViewModel.Appearance.cs`, `viewmodels/shell/MainWindowViewModel.cs`,
@@ -101,7 +100,29 @@ Un ajuste encendido cuya imagen ya no existe (borrada desde fuera de Enki) cae a
 de dejar el hueco vacío, y Ajustes aparece con el segmento en `Por defecto`. La comprobación está en los dos
 sitios a propósito, para que ninguno dependa de que el otro corrija el ajuste guardado.
 
-## 5. Pruebas
+## 5. Icono de la barra de tareas y la bandeja
+
+Es un ajuste independiente (Ajustes › Apariencia › **Icono de la barra de tareas y la bandeja**), con su propia imagen.
+`TaskbarIconService` la guarda como `taskbar-icon.<ext>` con las mismas reglas que el logo, pero siempre en la
+carpeta global: el icono es del equipo y no viaja con un vault sincronizado, igual que
+`AppSettings.UseCustomTaskbarIcon`. Lo que recibe el sistema es la imagen entera, centrada
+y sin deformar en un cuadrado: un PNG de 256 px o, en Windows, un `.ico` con cada tamaño ya dibujado
+(`RenderIco`), porque Windows no reduce bien un PNG suelto.
+
+- **Ventana**: `MainWindow.UpdateWindowIcon` lo aplica al momento. En Windows, un acceso directo anclado
+  conserva su propio icono. En macOS el Dock usa el icono del paquete y no cambia.
+- **Bandeja**: `MainWindow.UpdateWindowIcon` pasa el mismo icono a `App.UpdateTrayIcon`; sin imagen propia
+  vuelve el de `App.axaml`.
+- **Linux**: KDE y GNOME pintan el `Icon=` de `enki.desktop` e ignoran el de la ventana, así que
+  `LinuxDesktopIcon` lo cambia en `~/.local/share/applications/enki.desktop` (y con él el del menú). El valor
+  original queda en `X-Enki-OriginalIcon` y se repone al volver a `Por defecto`. Si Enki viene de un paquete
+  del sistema, se crea una copia marcada con `X-Enki-Override` que después se borra. Los PNG van en
+  `~/.local/share/enki-taskbar-icon/`.
+
+## 6. Pruebas
+
+- `enki.Tests/Services/TaskbarIconServiceTests.cs` y `LinuxDesktopIconTests.cs` — guardado, encaje, y
+  aplicación y restauración de la entrada de escritorio sobre carpetas desechables.
 
 - `enki.Tests/Services/BrandLogoServiceTests.cs` — que el archivo se guarde intacto, que la extensión salga
   del formato real, un solo archivo por logo, rechazos y el evento `LogoChanged`. Sin plataforma gráfica.

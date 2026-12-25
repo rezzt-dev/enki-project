@@ -203,8 +203,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
         AiWebService? aiWebService = null,
         Action? onPersonalizationImported = null,
         AiSemanticIndexService? aiSemanticIndex = null,
-        Action? onDashboardFrameChanged = null)
+        Action? onDashboardFrameChanged = null,
+        TaskbarIconService? taskbarIconService = null)
     {
+        _taskbarIconService = taskbarIconService ?? new TaskbarIconService(settingsService);
         _onDashboardFrameChanged = onDashboardFrameChanged;
         _onPersonalizationImported = onPersonalizationImported;
         _reminderImportService = reminderService;
@@ -316,6 +318,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _kanbanShowSortButton = settingsService.Settings.KanbanShowSortButton;
         _kanbanBoardVertical = settingsService.Settings.KanbanBoardOrientation != "Horizontal";
         _useCustomBrandLogo = settingsService.Settings.UseCustomBrandLogo && brandLogoService.HasLogo;
+        _useCustomTaskbarIcon = _taskbarIconService.IsActive;
         _isBrandLogoCircular = settingsService.Settings.BrandLogoShape == "Circle";
         _isBuiltInDarkThemesCollapsed = settingsService.Settings.BuiltInDarkThemesCollapsed;
         _isBuiltInLightThemesCollapsed = settingsService.Settings.BuiltInLightThemesCollapsed;
@@ -442,6 +445,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         BuiltInLightThemes = new ObservableCollection<CustomThemeRowViewModel>();
         RefreshCustomThemes();
         RefreshBrandLogoPreview();
+        RefreshTaskbarIconPreview();
 
         BuildDashboardLayoutOptions();
         BuildDashboardSections();

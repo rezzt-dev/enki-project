@@ -5639,6 +5639,30 @@ A disfrutar escribiendo.</value>
   <data name="Settings_Appearance_BrandLogo_ImageFileType" xml:space="preserve">
     <value>Imágenes</value>
   </data>
+  <data name="Settings_Appearance_TaskbarIcon_Title" xml:space="preserve">
+    <value>Icono de la barra de tareas y la bandeja</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Description" xml:space="preserve">
+    <value>Elige la imagen que muestra el sistema en la barra de tareas y en la bandeja mientras Enki está abierto.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Hint" xml:space="preserve">
+    <value>Mejor una imagen cuadrada. En Linux cambia también el icono del menú de aplicaciones; en Windows, un acceso directo anclado conserva el suyo.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_PickerTitle" xml:space="preserve">
+    <value>Elige el icono de la barra de tareas</value>
+  </data>
+  <data name="Notification_TaskbarIconImported_Title" xml:space="preserve">
+    <value>Icono de la barra de tareas actualizado</value>
+  </data>
+  <data name="Notification_TaskbarIconImportFailed_Title" xml:space="preserve">
+    <value>No se ha podido cambiar el icono de la barra de tareas</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Title" xml:space="preserve">
+    <value>Icono de la barra de tareas quitado</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Message" xml:space="preserve">
+    <value>La barra de tareas y la bandeja vuelven a mostrar el icono de Enki.</value>
+  </data>
   <data name="Notification_BrandLogoImported_Title" xml:space="preserve">
     <value>Logo actualizado</value>
   </data>

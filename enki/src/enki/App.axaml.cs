@@ -137,6 +137,16 @@ public partial class App : Application
         return window;
     }
 
+    private WindowIcon? _defaultTrayIcon;
+
+    /// <summary>Pone <paramref name="custom"/> en la bandeja del sistema, o el icono de Enki si es nulo.</summary>
+    internal void UpdateTrayIcon(WindowIcon? custom)
+    {
+        if (TrayIcon.GetIcons(this) is not { Count: > 0 } icons) return;
+        _defaultTrayIcon ??= icons[0].Icon;
+        icons[0].Icon = custom ?? _defaultTrayIcon;
+    }
+
     private void TrayQuickCapture_Click(object? sender, EventArgs e)
     {
         if (MainWindowRef is MainWindow window) window.ShowQuickCapture();
