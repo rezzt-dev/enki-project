@@ -1,277 +1,445 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".docs/resources/project-icons/dark-icon/enki-icon-light.png">
-    <source media="(prefers-color-scheme: light)" srcset=".docs/resources/project-icons/light-icon/enki-icon-dark.png">
-    <img alt="enki" src=".docs/resources/project-icons/dark-icon/enki-icon-light.png" width="96">
-  </picture>
 
-  <h1>ENKI</h1>
-  <p><em>tu segundo cerebro, en tu escritorio.</em></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".docs/resources/project-icons/dark-icon/enki-icon-light.png">
+  <source media="(prefers-color-scheme: light)" srcset=".docs/resources/project-icons/light-icon/enki-icon-dark.png">
+  <img alt="Logotipo de Enki" src=".docs/resources/project-icons/dark-icon/enki-icon-light.png" width="96">
+</picture>
 
-  <p>
-    <a href="readme.en.md">read in english</a>
-  </p>
+# ENKI
+
+**Tu segundo cerebro, en tu escritorio.**
+
+Notas, tareas, calendario, archivos y hábitos en una sola aplicación.<br>
+En tu ordenador, sin cuenta obligatoria y sin telemetría.
+
+<p align="center"><a href="https://github.com/rezzt-dev/enki-project/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/rezzt-dev/enki-project?label=versi%C3%B3n&amp;style=flat-square&amp;color=111111"></a> <img alt="Plataformas" src="https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux%20%7C%20macOS-111111?style=flat-square"> <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-111111?style=flat-square&amp;logo=dotnet&amp;logoColor=white"> <img alt="Avalonia" src="https://img.shields.io/badge/UI-Avalonia-111111?style=flat-square"> <a href="license.md"><img alt="Licencia" src="https://img.shields.io/badge/licencia-no%20comercial-111111?style=flat-square"></a></p>
+
+<p align="center"><a href="#descargar-e-instalar"><b>Descargar</b></a> · <a href="#primeros-pasos"><b>Primeros&nbsp;pasos</b></a> · <a href="#qué-puedes-hacer"><b>Funciones</b></a> · <a href="#tus-datos-y-tu-privacidad"><b>Privacidad</b></a> · <a href="#información-técnica"><b>Información&nbsp;técnica</b></a></p>
+
+[Read in English](readme.en.md)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/light/04-notes.png">
+  <img alt="Editor de notas de Enki con una tabla, una lista de tareas y el esquema de la nota" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/04-notes.png" width="900">
+</picture>
+
 </div>
 
 ---
 
-enki es una aplicacion de escritorio pensada para una sola persona: tu. reune notas, archivos, tareas, calendario, recordatorios, habitos y espacios de trabajo en un mismo lugar, sin obligarte a depender de una cuenta ni de una conexion permanente.
+## Qué es Enki
 
-nacio de una frustracion sencilla: tener que abrir varias aplicaciones para entender que importa hoy. enki mantiene cada cosa en su sitio, pero permite relacionarlas cuando tiene sentido. una nota puede estar vinculada a una tarea, una fecha puede verse en el calendario y una etiqueta puede organizar contenido de varios modulos sin duplicarlo.
+Enki es una aplicación de escritorio para una sola persona: tú. Nace de una frustración sencilla: tener que abrir varias aplicaciones para saber qué importa hoy.
 
-> el objetivo no es que uses enki todo el dia. es que, cuando lo abras, sepas exactamente donde esta lo que necesitas.
+Cada cosa se guarda en su sitio, pero todo se relaciona cuando tiene sentido. Una nota puede estar vinculada a una tarea, esa tarea aparece en el calendario y una etiqueta agrupa contenido de varios apartados sin duplicarlo.
 
----
-
-## QUE HACE DIFERENTE A ENKI
-
-- **tus datos son tuyos.** las notas son archivos markdown normales dentro de una carpeta que eliges. puedes abrirlos con otro editor, copiarlos, sincronizarlos o respaldarlos con la herramienta que prefieras.
-- **sincronizacion privada.** consulta la guia dentro de **ajustes → vault y archivos** o lee la [guia completa para syncthing, icloud drive y google drive](.docs/project-info/sincronizacion-privada-notas.md), con pasos para trasladar el almacen, trabajar sin conexion y resolver conflictos.
-- **funciona primero en local.** notas, archivos, kanban, calendario, recordatorios, habitos, estadisticas y sesiones funcionan sin internet. polar es una ampliacion opcional para quien quiera sincronizar tareas.
-- **conecta sin amontonar.** cada modulo se puede usar por separado, pero todos leen las mismas notas, tareas, fechas y etiquetas cuando necesitan cruzarse.
-- **protege el trabajo silenciosamente.** el autoguardado, el historial de versiones, la papelera y la deteccion de cambios externos reducen el riesgo de perder contenido sin interrumpir la escritura.
-- **evita la productividad como competicion.** los habitos y las estadisticas describen lo que haces, sin puntos, premios ni presion artificial.
-- **se adapta a ti.** puedes cambiar la disposicion, los atajos, el tema, las fuentes, el zoom, el dashboard y el orden de la barra lateral.
-
----
-
-## TODO LO QUE PUEDES HACER
-
-### CAPTURAR SIN ROMPER EL RITMO
-
-- guarda una idea como nota en `Inbox/` o como tarjeta kanban desde una ventana de captura rapida.
-- abre la captura desde la bandeja del sistema, la paleta de comandos, un atajo dentro de enki o, cuando la plataforma lo permite, un atajo global configurable.
-- cierra la captura sin miedo: el borrador se conserva hasta que lo envies correctamente.
-- pega una direccion web para crear una nota limpia con el titulo, el enlace original y el contenido legible de la pagina.
-- cambia entre vaults recientes sin reiniciar la aplicacion y deja que cada vault recupere su propio espacio de trabajo.
-
-### ESCRIBIR Y CUIDAR TUS NOTAS
-
-- crea notas markdown, carpetas y subcarpetas, importa documentos existentes y mueve el contenido con arrastrar y soltar.
-- trabaja con varias notas abiertas en pestanas, recuperadas automaticamente al volver a iniciar enki.
-- usa una vista completa para explorar el vault o una vista simplificada centrada en el arbol de documentos y el editor.
-- escribe con autoguardado, deshacer y rehacer, busqueda y reemplazo, numeros de linea, ajuste de linea, ancho de lectura y alineacion configurables.
-- aplica encabezados, negrita, cursiva, tachado, citas, listas, tareas, enlaces, imagenes, codigo y separadores desde la barra de formato o mediante atajos.
-- continua y renumera listas de forma inteligente, anida elementos, mueve o duplica lineas y pega una url sobre texto seleccionado para convertirlo en enlace.
-- inserta comandos con `/` para no tener que recordar toda la sintaxis markdown.
-- consulta el esquema de encabezados, los backlinks, las estadisticas de lectura, las etiquetas, el historial y las tareas vinculadas sin salir del editor.
-- activa el modo zen cuando quieras ocultar la navegacion y dejar solo el contenido.
-
-### VER MARKDOWN COMO CONTENIDO, NO COMO RUIDO
-
-- visualiza el formato directamente mientras escribes, manteniendo la sintaxis accesible cuando colocas el cursor sobre ella.
-- navega por `[[wikilinks]]`, detecta enlaces rotos y conserva sus referencias cuando una nota cambia de nombre.
-- inserta imagenes desde un archivo, desde el portapapeles, mediante arrastrar y soltar o con la sintaxis de enlaces de markdown y obsidian.
-- crea tablas sin escribir cada separador a mano y edita filas y columnas desde las herramientas del propio editor.
-- muestra avisos de tipo nota, consejo, advertencia o peligro con la sintaxis compatible con obsidian.
-- resalta bloques de codigo segun su lenguaje y permite copiarlos con una sola accion.
-- representa formulas latex y diagramas mermaid de forma local, sin depender de una cdn ni enviar el contenido fuera del equipo.
-- embebe una nota completa, una seccion o un bloque con `![[nota]]`, manteniendo un enlace directo al contenido original.
-- exporta una nota a html, png o pdf; las notas largas se reparten en paginas listas para guardar o compartir.
-
-### REPETIR ESTRUCTURAS SIN REPETIR TRABAJO
-
-- crea notas desde plantillas markdown guardadas dentro del propio vault.
-- usa variables de titulo, fecha, hora, dia, mes, ano o identificador, con formato y desplazamientos opcionales.
-- elige una plantilla propia para la nota diaria y deja que tambien defina su nombre.
-- recorre dias anteriores y siguientes desde la cabecera de una nota diaria, vuelve a hoy o abre cualquier fecha desde el calendario de constancia.
-- combina una nota diaria existente con su plantilla para anadir solo las secciones que todavia faltan.
-- consulta diez semanas de notas diarias y habitos desde una vista discreta, sin convertir la constancia en una puntuacion.
-
-### RECUPERAR LO QUE CAMBIO
-
-- revisa el historial local de cada nota, compara una version anterior linea a linea y restaurala cuando lo necesites.
-- deja que enki cree puntos de restauracion automaticos mientras trabajas y antes de operaciones delicadas.
-- sigue editando el mismo vault con syncthing, dropbox u otro editor: enki detecta los cambios hechos fuera de la aplicacion.
-- recarga automaticamente una nota que no tiene cambios locales o decide entre conservar tu version, cargar la del disco y comparar ambas cuando existe un conflicto.
-- conserva una copia de la version descartada antes de resolver un conflicto, para que ninguna eleccion destruya contenido de forma silenciosa.
-- recupera notas, archivos, tareas, listas, sesiones y recordatorios desde una papelera comun antes de que llegue el momento de eliminarlos definitivamente.
-
-### EXPLORAR CONOCIMIENTO Y PROYECTOS
-
-- organiza grupos de notas en sesiones separadas para concentrarte en un proyecto, un estudio, un viaje o cualquier contexto concreto.
-- protege una sesion con contrasena y codigos de recuperacion; el contenido de sus notas y adjuntos queda cifrado cuando la sesion esta bloqueada.
-- explora las relaciones entre notas en un grafo interactivo construido a partir de wikilinks y enlaces manuales.
-- contempla el vault completo, incluso sin sesiones, y filtra el grafo por sesion, etiqueta o grupo conectado.
-- descubre notas huerfanas y conexiones que atraviesan distintas sesiones sin cambiar ni duplicar tus archivos.
-
-### GUARDAR Y CONSULTAR OTROS ARCHIVOS
-
-- importa imagenes, pdf, audio, video, codigo, texto y otros adjuntos dentro del vault o de una sesion.
-- navega los archivos como un explorador con carpetas y tarjetas o como un arbol compacto junto a la vista previa.
-- busca dentro de subcarpetas, filtra por tipo y ordena por nombre, fecha, tamano o formato.
-- previsualiza imagenes, svg, pdf y archivos de codigo o texto sin salir de enki.
-- recorre las paginas de un pdf, ajusta el zoom y consulta miniaturas sin cargar el documento completo de golpe.
-- abre los formatos sin visor con la aplicacion del sistema, muestra su ubicacion, copia su ruta o importalos directamente en una carpeta.
-- renombra, mueve y elimina archivos conservando actualizada la vista que tengas abierta.
-
-### PLANIFICAR TRABAJO LOCAL CON KANBAN
-
-- organiza tarjetas en columnas que puedes crear, ordenar y adaptar a tu flujo.
-- anade descripcion, prioridad, fecha limite, duracion, etiquetas, subtareas y una nota vinculada.
-- mueve y reordena tarjetas con arrastrar y soltar, o deja que el tablero las ordene por prioridad, fecha o creacion.
-- busca y filtra el tablero sin perder el contexto de las columnas.
-- archiva las tareas completadas para limpiar el tablero sin borrarlas ni sacarlas del calendario, las estadisticas o la busqueda.
-- abre las tareas archivadas en una vista propia, filtralas, ordenalas, editalas, restauralas o envialas a la papelera.
-- exporta el tablero completo a png o pdf aunque todas sus columnas no quepan a la vez en pantalla.
-
-### SINCRONIZAR TAREAS CON POLAR
-
-- vincula opcionalmente una cuenta polar para compartir tareas con su aplicacion android mediante supabase.
-- trabaja con listas, tareas, subtareas, prioridades, fechas, estimaciones, recurrencias, etiquetas y cadenas de dependencias.
-- sigue trabajando sin conexion y sincroniza los cambios cuando la red vuelva a estar disponible.
-- recibe actualizaciones en tiempo real y consulta el estado de la sincronizacion sin convertir la nube en un requisito para usar enki.
-- guarda los tokens de sesion en el almacen seguro del sistema operativo y evita incluirlos en exportaciones o copias de ajustes.
-
-### VER EL TIEMPO EN UN SOLO CALENDARIO
-
-- reune tarjetas kanban, tareas polar y recordatorios en vistas de mes, semana, dia y agenda.
-- muestra u oculta cada origen, filtra por prioridad o etiquetas y decide si quieres ver elementos completados u ocurrencias futuras.
-- crea recordatorios o tarjetas directamente desde un hueco del calendario.
-- arrastra una tarea para cambiar su fecha y ajusta la duracion de una tarjeta kanban desde el propio bloque.
-- configura el primer dia de la semana, los fines de semana, el horario laboral y el formato de hora.
-- exporta la vista actual a png o pdf con sus dias y elementos, sin los controles de navegacion.
-
-### RECORDAR SIN RECIBIR RUIDO
-
-- crea recordatorios independientes con titulo, descripcion, fecha, hora e icono.
-- consulta lo vencido, lo previsto para hoy y lo que se acerca desde una bandeja comun.
-- recibe avisos dentro de enki, notificaciones de escritorio y sonido solo cuando tu configuracion lo permita.
-- activa un horario de no molestar: los avisos siguen guardados, pero no interrumpen.
-- aplaza un recordatorio durante unos minutos, hasta mas tarde, hasta manana o hasta un momento personalizado sin cambiar su fecha original.
-- revisa un centro de notificaciones persistente, filtra lo importante y marca todo como leido cuando hayas terminado.
-
-### OBSERVAR HABITOS Y TENDENCIAS
-
-- crea habitos diarios o para dias concretos de la semana y marca lo hecho con una accion.
-- consulta una cuadricula de constancia de diez semanas sin puntos, recompensas ni mensajes de culpa.
-- revisa estadisticas por semana, mes o todo el historial para entender actividad, ritmo, tareas, conocimiento, habitos y almacenamiento.
-- observa notas creadas y editadas, palabras escritas, dias activos, tareas completadas, prioridades, progreso de subtareas y uso del vault.
-- usa las cifras como contexto descriptivo: enki no las convierte en objetivos obligatorios.
-
-### ORDENAR ETIQUETAS EN TODO ENKI
-
-- consulta en una sola vista las etiquetas activas de notas, tarjetas kanban y tareas polar.
-- busca por nombre y comprueba cuantas veces aparece cada etiqueta en cada modulo.
-- renombra, fusiona o elimina etiquetas sin tener que editar cada elemento por separado.
-- conserva el historial y el resto del contenido de las notas mientras se actualizan sus etiquetas.
-
-### ENCONTRAR Y EJECUTAR ACCIONES RAPIDAMENTE
-
-- abre la busqueda global para encontrar notas, tarjetas kanban, tareas polar y recordatorios desde una sola caja.
-- usa el quick switcher para saltar a una nota por titulo, contenido previo o etiquetas.
-- abre la paleta de comandos para navegar, crear, importar, sincronizar, cambiar el tema, controlar el zoom o ejecutar acciones sin recorrer menus.
-- personaliza los atajos y restablece cualquiera de ellos si una combinacion deja de encajar contigo.
-- reorganiza las secciones de la barra lateral y fija hasta tres accesos junto a ajustes.
-
-### ADAPTAR EL ESPACIO A TU FORMA DE TRABAJAR
-
-- configura un dashboard con el resumen de hoy, notas recientes, estado de tareas, habitos, actividad, almacenamiento y accesos rapidos.
-- elige que bloques aparecen, en que orden y con que anchura se distribuyen.
-- cambia entre tema claro, oscuro o temas de color propios editados desde la aplicacion.
-- usa una imagen personalizada como logo de la barra lateral y decide si se muestra cuadrada o circular.
-- elige fuentes independientes para la interfaz, las notas y el codigo.
-- ajusta el zoom general entre `50 %` y `200 %`, amplia o contrae la barra lateral y decide que pagina se abre al iniciar.
-- cambia el idioma en caliente entre english (us), english (uk), deutsch, espanol (espana), espanol (latinoamerica) y francais.
-- recorre los flujos principales con teclado, nombres accesibles y orden de foco preparado para tecnologias de asistencia.
-
-### CONSERVAR SKILLS COMO CONOCIMIENTO REUTILIZABLE
-
-- guarda skills en markdown con instrucciones, contexto, herramientas, etiquetas y permisos descritos en el propio archivo.
-- crea carpetas, importa, edita, duplica, mueve y exporta skills desde una biblioteca con vista de explorador o arbol.
-- activa esta seccion solo si te resulta util; permanece oculta por defecto.
-- entiende su alcance actual: enki organiza las skills como contenido reutilizable, pero todavia no incorpora un motor de ia que las ejecute.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>📁 Tus datos son tuyos</h3>
+      Las notas son archivos Markdown normales, en una carpeta que tú eliges. Puedes abrirlas con otro programa, copiarlas o respaldarlas como quieras.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🔌 Funciona sin internet</h3>
+      Notas, archivos, Kanban, calendario, recordatorios, hábitos y estadísticas trabajan en tu equipo. La nube es opcional.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🛟 Cuida tu trabajo</h3>
+      Autoguardado, historial de versiones, papelera y aviso cuando otro programa modifica una nota.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🔗 Todo conectado</h3>
+      Enlaces entre notas, grafo de relaciones, búsqueda global y un calendario que reúne todas tus fechas.
+    </td>
+    <td valign="top">
+      <h3>🎨 A tu manera</h3>
+      Tema claro, oscuro o propio, fuentes, zoom, atajos, panel de inicio y barra lateral configurables.
+    </td>
+    <td valign="top">
+      <h3>🧘 Sin presión</h3>
+      Los hábitos y las estadísticas describen lo que haces, sin puntos, premios ni mensajes de culpa.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## COMO SE CONECTA TODO
+## Descargar e instalar
 
-enki evita crear copias paralelas de la misma informacion. el calendario muestra las fechas que ya viven en kanban, polar y recordatorios; el dashboard resume esos mismos datos; el gestor de etiquetas modifica las etiquetas originales; y el grafo representa las relaciones que ya existen entre tus notas.
+No necesitas saber programar. Descarga el archivo de tu sistema desde la página de la [**última versión**](https://github.com/rezzt-dev/enki-project/releases/latest):
 
-un flujo cotidiano puede empezar con una idea escrita en la captura rapida, continuar como nota dentro de una sesion, convertirse en una tarjeta kanban vinculada y terminar situada en el calendario. si la completas, el tablero, el dashboard, la busqueda y las estadisticas ven el cambio sin que tengas que mantener cuatro versiones de la misma tarea.
+| Sistema | Archivo (versión `0.2.0`) | Qué hacer |
+| --- | --- | --- |
+| 🪟 **Windows** (64 bits) | `enki-0.2.0-win-x64-portable-DEV.zip` | Descomprime y abre Enki. Es una versión portátil de desarrollo, sin instalador. |
+| 🍎 **macOS** (Apple Silicon) | `Enki-0.2.0-macos-arm64.zip` | Descomprime y arrastra **Enki** a Aplicaciones. |
+| 🍎 **macOS** (Intel) | `Enki-0.2.0-macos-x86_64.zip` | Descomprime y arrastra **Enki** a Aplicaciones. |
+| 🐧 **Linux** (64 bits) | `enki-0.2.0-linux-amd64.tar.gz` | Descomprime y ejecuta `install.sh` (ver abajo). |
 
----
+<details>
+<summary><b>🐧 Instalación en Linux, paso a paso</b></summary>
 
-## DATOS, PRIVACIDAD Y SEGURIDAD
-
-- el contenido principal vive en el vault que eliges y los ajustes auxiliares se guardan en el perfil local de la aplicacion.
-- enki no incluye telemetria ni envia tus notas a un servicio propio.
-- el nucleo funciona offline; la red solo se usa en funciones explicitas como polar, guardar una pagina web, cargar una imagen remota o comprobar si existe una version nueva.
-- la comprobacion automatica de versiones esta desactivada de fabrica y, cuando se activa, solo abre la pagina de descarga elegida por el usuario.
-- las imagenes remotas se descargan con limites de tamano, tiempo y redireccion, y se bloquean direcciones privadas o locales.
-- los guardados importantes se realizan de forma segura para evitar archivos incompletos si una operacion falla.
-- las sesiones protegidas cifran el contenido de las notas y sus adjuntos; los nombres de archivo, la estructura y las fechas permanecen visibles en disco.
-- puedes crear una copia zip del vault y exportar o importar los ajustes cuando necesites trasladar tu entorno.
-
----
-
-## ESTADO DEL PROYECTO
-
-> en desarrollo activo. la version declarada actualmente es `0.2.0` y el siguiente conjunto de cambios permanece en la seccion `SIN PUBLICAR / UNRELEASED` del changelog.
-
-enki ya cubre el flujo diario completo y dispone de empaquetado para windows, linux y macos. aun es un proyecto joven: antes de considerar una version candidata se revisan manualmente los recorridos que dependen del sistema operativo, el lector de pantalla, la sincronizacion real y la convivencia del vault con otras aplicaciones.
-
-el historial detallado esta en [`changelog.md`](changelog.md). la lista de cambios sin publicar explica lo que ya existe en el codigo pero todavia no forma parte de una version cerrada.
-
----
-
-## PRIMEROS PASOS DESDE EL REPOSITORIO
-
-necesitas el sdk de .net indicado por el proyecto. despues puedes compilar, ejecutar y comprobar la aplicacion con estos comandos:
+<br>
 
 ```bash
-# compilar
-dotnet build enki/src/enki/enki.csproj
-
-# ejecutar
-dotnet run --project enki/src/enki/enki.csproj
-
-# ejecutar los tests
-dotnet test enki/tests/enki.Tests/enki.Tests.csproj
+mkdir enki-instalador
+tar -xzf enki-0.2.0-linux-amd64.tar.gz -C enki-instalador
+cd enki-instalador
+./install.sh      # pide tu contraseña de administrador
 ```
 
-en el primer arranque, enki pide el idioma y la carpeta que funcionara como vault. puedes crear una nueva o abrir una que ya contenga tus notas. a partir de ahi, el contenido se guarda en esa carpeta y el resto de funciones locales queda disponible sin configurar ninguna cuenta.
+Después, busca **Enki** en el menú de aplicaciones. Para desinstalarlo, ejecuta `./uninstall.sh`.
 
-los builds de desarrollo usan datos separados de una instalacion normal, por lo que una copia recien clonada empieza limpia y no mezcla su configuracion con la version de uso diario.
+</details>
+
+<details>
+<summary><b>⚠️ Mi sistema muestra un aviso de seguridad</b></summary>
+
+<br>
+
+Los paquetes todavía no llevan la firma de un certificado comercial, así que el sistema puede desconfiar la primera vez.
+
+- **Windows:** si aparece *«Windows protegió tu PC»*, pulsa **Más información → Ejecutar de todas formas**.
+- **macOS:** si indica que el desarrollador no está identificado, haz clic derecho sobre Enki y elige **Abrir**, o permítelo en **Ajustes del Sistema → Privacidad y seguridad**.
+
+Hazlo solo con archivos descargados desde este repositorio.
+
+</details>
+
+> [!NOTE]
+> Este documento describe el código actual, que va por delante de la versión `0.2.0`. Algunas funciones (el asistente de IA, entre otras) llegarán en la próxima publicación. El detalle está en el [registro de cambios](changelog.md).
 
 ---
 
-## ACTIVAR POLAR DE FORMA OPCIONAL
+## Primeros pasos
 
-polar solo aparece como opcion de cuenta cuando el proyecto conoce la direccion publica de supabase y su clave publicable. para un entorno de desarrollo, crea `enki/local.properties`, que esta ignorado por git:
+1. **Elige el idioma** al abrir Enki por primera vez.
+2. **Elige tu almacén** (*vault*): la carpeta donde vivirán tus notas. Puede ser nueva o una que ya tengas.
+3. **Escribe tu primera nota.** Prueba a teclear `/` para insertar títulos, tablas o listas sin aprender la sintaxis.
+4. **Explora a tu ritmo.** Oculta de la barra lateral lo que no uses y coloca en el inicio lo que quieras ver.
+
+### Atajos que conviene conocer
+
+| Atajo | Para qué sirve |
+| --- | --- |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> | Abrir la paleta de comandos y hacer casi cualquier cosa |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Espacio</kbd> | Captura rápida desde cualquier lugar (según el sistema) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd> | Modo enfoque: solo tú y la nota |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>9</kbd> | Abrir el asistente, si lo has activado |
+
+Todos se pueden cambiar en los ajustes.
+
+---
+
+## Un vistazo
+
+<table>
+  <tr>
+    <td width="50%">
+      <img alt="Tablero Kanban con las columnas Por hacer, En progreso y Hecho" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/03-kanban.png">
+      <p align="center"><b>Kanban</b> · tus tareas, de un vistazo</p>
+    </td>
+    <td width="50%">
+      <img alt="Calendario mensual con tareas y recordatorios" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/02-calendar.png">
+      <p align="center"><b>Calendario</b> · todas las fechas juntas</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img alt="Explorador de archivos con carpetas, imágenes y documentos PDF" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/05-files.png">
+      <p align="center"><b>Archivos</b> · con vista previa integrada</p>
+    </td>
+    <td>
+      <img alt="Grafo de notas agrupadas por sesiones" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/06-sessions.png">
+      <p align="center"><b>Sesiones</b> · el mapa de tus ideas</p>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Ver más pantallas</b>: inicio, hábitos, recordatorios, estadísticas y ajustes</summary>
+
+<br>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img alt="Panel de inicio con accesos rápidos, tareas de hoy y actividad" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/01-dashboard.png">
+      <p align="center"><b>Inicio</b></p>
+    </td>
+    <td width="50%">
+      <img alt="Seguimiento de hábitos con cuadrícula de constancia" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/07-habits.png">
+      <p align="center"><b>Hábitos</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img alt="Lista de recordatorios próximos" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/08-reminders.png">
+      <p align="center"><b>Recordatorios</b></p>
+    </td>
+    <td>
+      <img alt="Estadísticas de notas, tareas y hábitos" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/10-statistics.png">
+      <p align="center"><b>Estadísticas</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img alt="Centro de notificaciones" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/09-notifications.png">
+      <p align="center"><b>Notificaciones</b></p>
+    </td>
+    <td>
+      <img alt="Ajustes generales de Enki" src=".docs/resources/program-screenshots/espa%C3%B1ol-espa%C3%B1a/dark/11-settings.png">
+      <p align="center"><b>Ajustes</b></p>
+    </td>
+  </tr>
+</table>
+
+</details>
+
+---
+
+## Qué puedes hacer
+
+Despliega el apartado que te interese.
+
+<details>
+<summary><b>✍️ Escribir y organizar notas</b></summary>
+
+<br>
+
+- Notas Markdown en carpetas, con pestañas que se recuperan al volver a abrir Enki.
+- Formato visible mientras escribes, barra de formato, atajos y comandos con `/`.
+- Tablas, imágenes, bloques de código, avisos, fórmulas y diagramas Mermaid.
+- Enlaces `[[entre notas]]`, inserción de una nota dentro de otra con `![[nota]]`, esquema y referencias entrantes.
+- Plantillas reutilizables y notas diarias con su calendario.
+- Vista completa o simplificada, modo enfoque, buscar y reemplazar.
+- Exportación a HTML, PDF o imagen.
+
+</details>
+
+<details>
+<summary><b>⚡ Capturar ideas sin perder el hilo</b></summary>
+
+<br>
+
+- Ventana de captura rápida desde la bandeja del sistema o con un atajo.
+- Guarda como nota o como tarjeta Kanban; el borrador se conserva si la cierras.
+- Pega la dirección de una página web para guardarla como nota legible.
+
+</details>
+
+<details>
+<summary><b>✅ Planificar tareas y tiempo</b></summary>
+
+<br>
+
+- Tableros Kanban con prioridad, fecha límite, etiquetas, subtareas y nota vinculada.
+- Archivo de tareas completadas sin perderlas del calendario ni de las estadísticas.
+- Calendario por mes, semana, día y agenda, con arrastrar y soltar para cambiar fechas.
+- Recordatorios con repetición, aplazamiento y horario de no molestar.
+- Hábitos diarios o por días de la semana.
+
+</details>
+
+<details>
+<summary><b>🧭 Encontrar y relacionar</b></summary>
+
+<br>
+
+- Búsqueda global en notas, tarjetas, tareas y recordatorios.
+- Sesiones para separar proyectos, con grafo interactivo de relaciones.
+- Gestor de etiquetas: renombra, fusiona o elimina en todos los apartados a la vez.
+- Panel de inicio con bloques que eliges y colocas tú.
+- Estadísticas de actividad por semana, mes o historial completo.
+
+</details>
+
+<details>
+<summary><b>🗂️ Guardar otros archivos</b></summary>
+
+<br>
+
+- Imágenes, PDF, audio, vídeo, código y otros adjuntos.
+- Vista previa sin salir de Enki, filtros y ordenación.
+
+</details>
+
+<details>
+<summary><b>🤖 Asistente de IA (opcional y apagado por defecto)</b></summary>
+
+<br>
+
+- Conversa sobre tus notas en una sección propia o en un panel lateral.
+- Elige proveedor: **Claude**, **OpenAI**, **Gemini** o modelos locales con **Ollama**.
+- Puede consultar y modificar contenido de tu almacén; antes de leer por su cuenta pide permiso en cada chat.
+- Puedes revisar los cambios en notas antes de aplicarlos y revertir una respuesta.
+- Agentes reutilizables para tareas concretas y biblioteca de habilidades (*skills*).
+
+Cada proveedor en la nube requiere tu propia cuenta o clave y tiene sus condiciones y costes. Consulta la [guía del asistente](.docs/project-info/asistente-ia.md).
+
+</details>
+
+<details>
+<summary><b>🌍 Idiomas y accesibilidad</b></summary>
+
+<br>
+
+- Español (España y Latinoamérica), inglés (EE. UU. y Reino Unido), alemán y francés, con cambio inmediato.
+- Navegación con teclado, nombres accesibles y orden de foco para tecnologías de asistencia.
+- Zoom general entre el `50 %` y el `200 %`.
+
+</details>
+
+---
+
+## Tus datos y tu privacidad
+
+```mermaid
+flowchart LR
+    Tu([Tú]) --> Enki[Enki]
+    Enki --> Vault[(Tu carpeta<br>de notas)]
+    Enki -. opcional .-> Polar[Polar<br>sincronizar tareas]
+    Enki -. opcional .-> IA[Proveedor de IA<br>que tú elijas]
+```
+
+| Pregunta | Respuesta |
+| --- | --- |
+| ¿Dónde están mis notas? | En la carpeta que elegiste, como archivos `.md`. |
+| ¿Necesito una cuenta? | No. Solo si quieres usar Polar o un proveedor de IA. |
+| ¿Hay telemetría? | No. Enki tampoco envía tus notas a un servidor propio. |
+| ¿Cuándo se conecta a internet? | En funciones que tú usas o activas: Polar, el asistente, guardar una web, cargar imágenes remotas o buscar versiones nuevas. |
+| ¿Puedo proteger un proyecto? | Sí. Las sesiones con contraseña cifran notas y adjuntos. |
+| ¿Puedo sincronizar mis notas? | Sí, con Syncthing, iCloud Drive o Google Drive: [guía de sincronización](.docs/project-info/sincronizacion-privada-notas.md). |
+
+> [!IMPORTANT]
+> En las sesiones protegidas, los **nombres de archivo, las carpetas y las fechas** siguen visibles en el disco. Guarda tu contraseña y tus códigos de recuperación en un lugar seguro.
+
+> [!TIP]
+> Haz copias de seguridad de tu almacén. Enki puede crear una copia `.zip` y exportar tus ajustes.
+
+---
+
+## Preguntas frecuentes
+
+<details>
+<summary><b>¿Puedo usar mis notas de Obsidian u otro editor?</b></summary>
+
+<br>
+
+Sí. Elige su carpeta como almacén. Enki usa Markdown y admite `[[enlaces]]`, inserciones `![[...]]` y avisos al estilo de Obsidian. No es compatible con sus complementos.
+
+</details>
+
+<details>
+<summary><b>¿Qué pasa si borro algo sin querer?</b></summary>
+
+<br>
+
+Va a la papelera, desde donde puedes restaurarlo. Las notas tienen además historial de versiones.
+
+</details>
+
+<details>
+<summary><b>¿Es gratis?</b></summary>
+
+<br>
+
+Sí para uso personal, educativo, de investigación o de evaluación. El uso comercial requiere autorización: consulta la [licencia](license.md).
+
+</details>
+
+<details>
+<summary><b>¿Dónde informo de un error o propongo una mejora?</b></summary>
+
+<br>
+
+En las [incidencias del repositorio](https://github.com/rezzt-dev/enki-project/issues). No adjuntes notas privadas ni claves.
+
+</details>
+
+---
+
+## Información técnica
+
+### Tecnologías
+
+| Área | Elección |
+| --- | --- |
+| Lenguaje y plataforma | C# sobre .NET 8 |
+| Interfaz | Avalonia 12 |
+| Arquitectura | MVVM con CommunityToolkit.Mvvm y composición manual de servicios |
+| Almacenamiento | Markdown en el almacén y JSON para datos auxiliares |
+| Sincronización de tareas | Supabase (opcional) |
+| Pruebas | xUnit, de lógica y de interfaz |
+
+### Compilar desde el código
+
+Necesitas el SDK de .NET indicado en [`global.json`](enki/global.json) (rama `10.0`).
+
+```bash
+git clone https://github.com/rezzt-dev/enki-project.git
+cd enki-project/enki
+
+dotnet run --project src/enki/enki.csproj           # ejecutar
+dotnet test tests/enki.Tests/enki.Tests.csproj      # pruebas de lógica
+dotnet test tests/enki.UITests/enki.UITests.csproj  # pruebas de interfaz
+```
+
+Los builds de desarrollo usan datos separados de los de una instalación normal.
+
+En Linux también puedes compilar e instalar para tu usuario, sin permisos de administrador, con `scripts/install-linux.sh` desde la raíz del repositorio.
+
+### Estructura
+
+```text
+enki-project/
+├── enki/
+│   ├── src/enki/       aplicación (models, services, viewmodels, views)
+│   ├── tests/          pruebas de lógica y de interfaz
+│   └── packaging/      paquetes para Windows, Linux y macOS
+├── scripts/            instaladores desde el código
+├── .docs/              documentación y recursos
+└── changelog.md
+```
+
+<details>
+<summary><b>Activar Polar en un entorno de desarrollo</b></summary>
+
+<br>
+
+Crea `enki/local.properties` (ignorado por Git):
 
 ```properties
 SUPABASE_URL=<url-del-proyecto>
 SUPABASE_ANON_KEY=<clave-publicable>
 ```
 
-si tu entorno usa `SUPABASE_PUBLISHABLE_KEY`, copia ese valor en `SUPABASE_ANON_KEY`. no uses `SUPABASE_SECRET_KEY`: enki no necesita ni debe recibir una clave secreta de servidor.
+No uses nunca una clave secreta de servidor. Sin este archivo, las funciones locales siguen disponibles en desarrollo; `dotnet publish` sí exige la configuración. Más detalles en [empaquetado y distribución](.docs/project-info/empaquetado-y-distribucion.md).
 
-sin este archivo, los builds de desarrollo conservan todas sus funciones locales. al compilar se genera `polar.properties` con solo la URL y la clave publica; los instaladores incluyen ese archivo. `dotnet publish` exige una configuracion valida para evitar instalaciones con Polar deshabilitado. tambien puedes aportar esos valores mediante variables de entorno de compilacion. consulta [empaquetado y distribucion](.docs/project-info/empaquetado-y-distribucion.md) para configurar las releases.
+</details>
 
----
+### Documentación
 
-## DOCUMENTACION DEL PROYECTO
-
-la documentacion versionada vive en [`.docs/project-info/`](.docs/project-info/). `docs/` esta ignorada por git y no forma parte de este repositorio. estos son los puntos de entrada principales:
-
-- [inventario funcional](.docs/project-info/inventario-funcionalidades-y-mejora-continua.md) — recorrido detallado por las funciones existentes y como se relacionan.
-- [analisis del proyecto](.docs/project-info/analisis-proyecto/analisis-deficiencias-proyecto.md) — auditoria del estado del producto y sus riesgos.
-- [roadmap](.docs/project-info/analisis-proyecto/roadmap.md) — fases de mejora y estado de cada una.
-- [editor markdown](.docs/project-info/editor-markdown.md) — comportamiento de escritura y vista previa.
-- [archivos](.docs/project-info/seccion-archivos.md) — navegacion, previsualizacion y organizacion de adjuntos.
-- [calendario](.docs/project-info/calendar-feature/00-README.md) — vision y alcance de la vista unificada.
-- [sincronizacion polar](.docs/project-info/supabase-sync/00-README.md) — decisiones y limites de la sincronizacion opcional.
-- [notificaciones y recordatorios](.docs/project-info/notificaciones-y-recordatorios.md) — avisos, horario de no molestar y aplazamientos.
-- [cambios externos](.docs/project-info/cambios-externos-en-el-vault.md) — proteccion frente a ediciones realizadas por otras aplicaciones.
-- [sistema de diseno](.docs/project-info/sistema-diseno-web.md) — principios visuales y de interaccion.
-- [qa de release candidate](.docs/project-info/qa-manual-release-candidate.md) — verificaciones manuales antes de publicar una version.
-
-las convenciones para contribuir estan en [`agents.md`](agents.md), las reglas de commits en [`.docs/commit-guidelines.md`](.docs/commit-guidelines.md) y el formato de pull requests, merges y releases en [`.docs/pr-merge-release-guidelines.md`](.docs/pr-merge-release-guidelines.md).
+| Tema | Documento |
+| --- | --- |
+| Funciones existentes | [Inventario funcional](.docs/project-info/inventario-funcionalidades-y-mejora-continua.md) |
+| Plan de mejoras | [Roadmap](.docs/project-info/analisis-proyecto/roadmap.md) |
+| Editor | [Editor Markdown](.docs/project-info/editor-markdown.md) |
+| Sincronización de tareas | [Polar y Supabase](.docs/project-info/supabase-sync/00-README.md) |
+| Diseño | [Sistema de diseño](.docs/project-info/sistema-diseno-web.md) |
+| Publicación | [Empaquetado y distribución](.docs/project-info/empaquetado-y-distribucion.md) |
+| Contribuir | [Guía del repositorio](agents.md) y [gestión de Git](.docs/manager.md) |
 
 ---
 
 <div align="center">
-  <p><sub>construido con paciencia para uso personal.</sub></p>
-  <p><a href="changelog.md">changelog</a> · <a href="license.md">licencia</a></p>
+
+**Enki** · creado por [rezzt-dev](https://github.com/rezzt-dev)
+
+[Registro de cambios](changelog.md) · [Licencia](license.md) · [Volver arriba](#enki)
+
 </div>

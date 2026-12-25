@@ -29,13 +29,13 @@ public static class StartupGate
 
     /// <summary>Si el arranque va a terminar en la shell sin pasar por ninguna pantalla de configuración:
     /// idioma ya elegido (<see cref="SupportedLanguages.Find"/>), vault configurado que sigue existiendo, y
-    /// esta es la única instancia de Enki en marcha — una segunda instancia nunca abre el mismo vault, ver
-    /// <c>SingleInstanceGuard</c>.</summary>
+    /// reservado para esta instancia: un mismo vault nunca se abre en dos, ver
+    /// <see cref="VaultInstanceLock"/>.</summary>
     public static bool OpensShellDirectly(SettingsService settingsService)
     {
         var settings = settingsService.Settings;
         return SupportedLanguages.Find(settings.Language) is not null
             && IsVaultConfigured(settings.VaultPath)
-            && SingleInstanceGuard.IsFirstInstance;
+            && settingsService.VaultLock?.Holds(settings.VaultPath!) != false;
     }
 }

@@ -84,8 +84,13 @@ public sealed class SettingsService
     public SettingsService(string? storageDirectory = null)
         : this(storageDirectory, null) { }
 
-    internal SettingsService(string? storageDirectory, IPolarCredentialStore? credentialStore)
+    /// <param name="vaultLock">Reserva el vault para esta instancia. Si el guardado ya está abierto en otra,
+    /// se leen sus preferencias (idioma, tema) pero no se abre ni se escribe en él: ver
+    /// <see cref="VaultInUsePath"/>. Sin bloqueo (tests, diseñador) no se comprueba nada.</param>
+    internal SettingsService(string? storageDirectory, IPolarCredentialStore? credentialStore,
+        VaultInstanceLock? vaultLock = null)
     {
+        VaultLock = vaultLock;
         var configDir = storageDirectory ?? AppDataDirectory.Resolve();
         try
         {
@@ -101,7 +106,29 @@ public sealed class SettingsService
         Settings = Load();
         _lastKnownVaultPath = Settings.VaultPath;
         if (!string.IsNullOrWhiteSpace(Settings.VaultPath) && Directory.Exists(Settings.VaultPath))
-            SwitchVault(Settings.VaultPath);
+        {
+            if (vaultLock is null || vaultLock.TryClaim(Settings.VaultPath))
+                SwitchVault(Settings.VaultPath);
+            else
+                DetachFromVaultInUse(Settings.VaultPath);
+        }
+    }
+
+    /// <summary>Bloqueo que impide abrir un mismo vault en dos instancias; nulo fuera de la aplicación.</summary>
+    internal VaultInstanceLock? VaultLock { get; }
+
+    /// <summary>El vault guardado, cuando no se ha abierto porque ya lo tiene otra instancia. Vuelve a ser
+    /// nulo en cuanto esta instancia abre uno.</summary>
+    public string? VaultInUsePath { get; private set; }
+
+    /// <summary>Deja esta instancia sin vault, con las preferencias del que está en uso solo como lectura:
+    /// sin ellas, la pantalla de elegir vault saldría sin el idioma ni el tema del usuario.</summary>
+    private void DetachFromVaultInUse(string path)
+    {
+        LoadVaultPreferences(Path.Combine(path, ".enki", "settings.json"));
+        VaultInUsePath = path;
+        Settings.VaultPath = null;
+        _lastKnownVaultPath = null;
     }
 
     private AppSettings Load()
@@ -182,7 +209,7 @@ public sealed class SettingsService
                 // Conserva los tokens heredados hasta poder completar la migración.
             }
         }
-        if (_vaultSettingsPath is not null)
+        if (_vaultSettingsPath is not null && VaultInUsePath is null)
         {
             var preferences = PreferencesOnly(JsonSerializer.SerializeToNode(Settings)!.AsObject());
             Directory.CreateDirectory(Path.GetDirectoryName(_vaultSettingsPath)!);
@@ -195,14 +222,20 @@ public sealed class SettingsService
         }
         JsonFileStore.WithLock(_settingsPath, () =>
         {
-            if (Settings.VaultPath == _lastKnownVaultPath)
+            if (VaultInUsePath is null)
             {
-                var onDiskVaultPath = TryReadVaultPathFromDiskUnlocked();
-                if (onDiskVaultPath is not null) Settings.VaultPath = onDiskVaultPath;
+                if (Settings.VaultPath == _lastKnownVaultPath)
+                {
+                    var onDiskVaultPath = TryReadVaultPathFromDiskUnlocked();
+                    if (onDiskVaultPath is not null) Settings.VaultPath = onDiskVaultPath;
+                }
+                _lastKnownVaultPath = Settings.VaultPath;
             }
-            _lastKnownVaultPath = Settings.VaultPath;
 
             var global = JsonSerializer.SerializeToNode(Settings)!.AsObject();
+            // Sin vault propio, la ruta guardada es la de la otra instancia y se conserva tal cual.
+            if (VaultInUsePath is not null)
+                global[nameof(AppSettings.VaultPath)] = TryReadVaultPathFromDiskUnlocked() ?? VaultInUsePath;
             if (!_legacyCredentialsPending)
             {
                 global.Remove(nameof(AppSettings.PolarAccessToken));
@@ -248,13 +281,12 @@ public sealed class SettingsService
     {
         if (!Directory.Exists(path)) return;
         var target = Path.Combine(path, ".enki", "settings.json");
-        if (_vaultSettingsPath == target) return;
-        var oldSettings = Settings;
+        if (_vaultSettingsPath == target && VaultInUsePath is null) return;
         var migrateAssets = _vaultSettingsPath is null &&
             JsonFileStore.TryLoad<JsonObject>(_settingsPath, out var legacy) && legacy is not null &&
             legacy.ContainsKey(nameof(AppSettings.Theme));
         var pending = _vaultSettingsPath is null
-            ? PreferencesOnly(JsonSerializer.SerializeToNode(oldSettings)!.AsObject()) : null;
+            ? PreferencesOnly(JsonSerializer.SerializeToNode(Settings)!.AsObject()) : null;
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         JsonFileStore.WithLock(target, () =>
         {
@@ -288,9 +320,19 @@ public sealed class SettingsService
                 if (!File.Exists(destination)) File.Copy(source, destination);
             }
         }
+        LoadVaultPreferences(target);
+        VaultInUsePath = null;
+        Settings.VaultPath = path;
+        Save();
+    }
+
+    /// <summary>Sustituye <see cref="Settings"/> por las preferencias guardadas en <paramref name="target"/>,
+    /// conservando las claves de instalación. No escribe nada.</summary>
+    private void LoadVaultPreferences(string target)
+    {
         _vaultSettingsPath = target;
         var global = JsonSerializer.SerializeToNode(new AppSettings())!.AsObject();
-        var previous = JsonSerializer.SerializeToNode(oldSettings)!.AsObject();
+        var previous = JsonSerializer.SerializeToNode(Settings)!.AsObject();
         foreach (var key in InstallationKeys)
             if (previous.TryGetPropertyValue(key, out var value)) global[key] = value?.DeepClone();
         var stored = ReadVaultObject(target, ReportCorruptVaultSettings);
@@ -302,8 +344,6 @@ public sealed class SettingsService
         // Las preferencias del vault que se acaban de fusionar vienen de su propio settings.json, que es
         // tan editable a mano como el global — mismo saneado que en Load().
         Settings.Normalize();
-        Settings.VaultPath = path;
-        Save();
     }
 
     /// <summary>Sube <paramref name="path"/> al primer puesto de <see cref="AppSettings.RecentVaults"/> y

@@ -22,6 +22,7 @@ public static class VaultFailureReasons
         return LocalizedTextFormatter.Format(ex switch
         {
             VaultUnavailableException => "Notification_VaultUnavailable_Reason",
+            VaultInUseException => "Notification_VaultInUse_Reason",
             SessionLockedException => "Notification_SessionLocked_Reason",
             UnauthorizedAccessException => "Common_Error_AccessDenied",
             DirectoryNotFoundException => "Notification_SaveFailed_Reason_PathNotFound",

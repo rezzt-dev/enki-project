@@ -4218,7 +4218,7 @@ Variablen: {{date}} und {{time}} für den Zeitpunkt der Erstellung, {{weekday}},
     <value>Unbenannt</value>
   </data>
   <data name="VaultSetup_AnotherInstance_Info" xml:space="preserve">
-    <value>Enki läuft bereits. Bitte verwende das bestehende Fenster.</value>
+    <value>Der Tresor „{0}“ ist bereits in einem anderen Enki-Fenster geöffnet. Wähle für dieses Fenster einen anderen.</value>
   </data>
   <data name="VaultSetup_CreateFolderPickerTitle" xml:space="preserve">
     <value>Ordner für meinen neuen Tresor auswählen</value>
@@ -6055,6 +6055,8 @@ Viel Erfolg beim Schreiben.</value>
   <data name="VaultSwitcher_ActiveBadge" xml:space="preserve"><value>Geöffnet</value></data>
   <data name="VaultSwitcher_RemoveHint" xml:space="preserve"><value>Einen Tresor aus dieser Liste zu entfernen rührt seine Dateien nie an.</value></data>
   <data name="CommandPalette_Action_SwitchVault" xml:space="preserve"><value>Tresor wechseln…</value></data>
+  <data name="VaultSetup_Error_VaultInUse" xml:space="preserve"><value>Dieser Tresor ist bereits in einem anderen Enki-Fenster geöffnet. Wähle einen anderen.</value></data>
+  <data name="Notification_VaultInUse_Reason" xml:space="preserve"><value>Er ist bereits in einem anderen Enki-Fenster geöffnet.</value></data>
   <data name="Notification_VaultSwitchFailed_Title" xml:space="preserve"><value>Tresor nicht geöffnet</value></data>
   <data name="Notification_VaultSwitchFailed_Message" xml:space="preserve"><value>„{0}“ bleibt, wo er ist: {1}</value></data>
   <data name="Notification_VaultSwitchBlocked_Title" xml:space="preserve"><value>Nicht gespeicherte Änderungen</value></data>

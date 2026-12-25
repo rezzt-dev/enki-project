@@ -79,7 +79,8 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or VaultUnavailableException)
         {
-            // La carpeta estaba cuando se comprobó y dejó de estar a mitad de camino (se desmontó el
+            // Lo tiene abierto otra instancia (VaultInUseException: no se ha tocado nada y sigue el actual), o
+            // la carpeta estaba cuando se comprobó y dejó de estar a mitad de camino (se desmontó el
             // disco, se revocó el permiso). No hay a qué volver de forma segura, así que se avisa con el
             // motivo real en vez de dejar la app medio cargada en silencio.
             _notificationService.PushLocalized(

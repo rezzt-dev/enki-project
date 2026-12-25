@@ -4545,7 +4545,7 @@ Variables: {{date}} and {{time}} for the moment of creation, {{weekday}}, {{mont
     <value>Untitled</value>
   </data>
   <data name="VaultSetup_AnotherInstance_Info" xml:space="preserve">
-    <value>Enki is already running. Please use the existing window.</value>
+    <value>The vault “{0}” is already open in another Enki window. Choose a different one for this window.</value>
   </data>
   <data name="VaultSetup_CreateFolderPickerTitle" xml:space="preserve">
     <value>Choose a folder for my new vault</value>
@@ -6055,6 +6055,8 @@ Happy writing.</value>
   <data name="VaultSwitcher_ActiveBadge" xml:space="preserve"><value>Open</value></data>
   <data name="VaultSwitcher_RemoveHint" xml:space="preserve"><value>Removing a vault from this list never touches its files.</value></data>
   <data name="CommandPalette_Action_SwitchVault" xml:space="preserve"><value>Switch vault…</value></data>
+  <data name="VaultSetup_Error_VaultInUse" xml:space="preserve"><value>That vault is already open in another Enki window. Choose a different one.</value></data>
+  <data name="Notification_VaultInUse_Reason" xml:space="preserve"><value>it is already open in another Enki window.</value></data>
   <data name="Notification_VaultSwitchFailed_Title" xml:space="preserve"><value>Vault not opened</value></data>
   <data name="Notification_VaultSwitchFailed_Message" xml:space="preserve"><value>“{0}” stays where it is: {1}</value></data>
   <data name="Notification_VaultSwitchBlocked_Title" xml:space="preserve"><value>Unsaved changes</value></data>

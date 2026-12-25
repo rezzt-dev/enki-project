@@ -202,6 +202,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- reorganizar `readme.md` y `readme.en.md` con capturas, guía de descarga e instalación, preguntas frecuentes y, al final, el resumen técnico
 - acelerar el arranque publicando con `PublishReadyToRun` y leyendo los ajustes (`StartupSettings`) y el índice del vault en paralelo a la carga de la interfaz; el ejecutable publicado ocupa más
 - reducir la permanencia mínima de la pantalla de arranque de 2 segundos a medio segundo, con la misma animación
 - reducir los 27 tamaños de texto de la interfaz a una escala de ocho en `enki/src/enki/styles/Typography.axaml`, con `TypographyScaleTests` para que ninguna vista vuelva a fijar tamaños a mano
@@ -356,6 +357,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
+- corregir en linux la deteccion de otra instancia abierta desde una sesion distinta, como el lanzador y una terminal (`SystemMutexName`), tambien en el bloqueo de los json compartidos (`JsonFileStore`)
+- abrir directamente el vault guardado si ninguna otra instancia lo tiene abierto, y mostrar en la pantalla de vault y en el selector los que ya estan en uso, sin escribir en ellos
 - corregir que `mantener enki en la bandeja` cancelara tambien el cierre de sesion o el apagado del equipo (`MainWindow.OnWindowClosing`)
 - corregir el destello al terminar la pantalla de arranque: el fundido volvia a opacidad 1 al acabar y la cortina reaparecia entera durante un fotograma encima de la aplicacion (`StartupScreen`)
 - descubrir el dashboard ya completo al arrancar: la cortina espera tambien al grafo de `sesiones` (`DashboardViewModel.PendingLoad`) y al layout, y ninguna recarga reconstruye las secciones hasta que termina el fundido
@@ -631,6 +635,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- restructure `readme.md` and `readme.en.md` with screenshots, a download and installation guide, faqs and a closing technical summary
 - speed up startup by publishing with `PublishReadyToRun` and loading settings (`StartupSettings`) and the vault index in parallel with the interface; the published executable is larger
 - reduce the minimum time on the launch screen from 2 seconds to half a second, keeping the same animation
 - reduce the 27 text sizes in the interface to an eight-step scale in `enki/src/enki/styles/Typography.axaml`, with `TypographyScaleTests` so no view hardcodes sizes again
@@ -784,6 +789,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly
+- fix detection on linux of another instance started from a different session, such as the launcher and a terminal (`SystemMutexName`), also for the lock on shared json files (`JsonFileStore`)
+- open the saved vault directly when no other instance has it open, and show vaults already in use in the vault screen and the switcher, without writing to them
 - fix `keep enki in the tray` also cancelling session logout or system shutdown (`MainWindow.OnWindowClosing`)
 - fix the flash at the end of the launch screen: the fade returned to opacity 1 when it finished, so the whole curtain reappeared for one frame on top of the application (`StartupScreen`)
 - reveal an already complete dashboard at startup: the curtain also waits for the `sessions` graph (`DashboardViewModel.PendingLoad`) and for layout, and no reload rebuilds the sections until the fade is over

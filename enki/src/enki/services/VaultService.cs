@@ -268,8 +268,11 @@ public sealed partial class VaultService
     /// manteniendo en RAM el contenido de notas de un vault que el usuario acaba de cerrar (incluidas las
     /// de una sesión que se bloquea justo después). Volver a A después de B tiene que releer el disco,
     /// no servir lo que se leyó antes de irse.</para></summary>
+    /// <exception cref="VaultInUseException">Otra instancia tiene abierto <paramref name="path"/>. Se lanza
+    /// antes de tocar nada: el vault actual sigue abierto y reservado.</exception>
     private void AdoptVaultPath(string path)
     {
+        if (_settingsService.VaultLock?.TryClaim(path) == false) throw new VaultInUseException(path);
         _noteCache.Clear();
         InvalidateSessionEncryptionCache();
         InvalidateVaultSizeCache();

@@ -4218,7 +4218,7 @@ Variables : {{date}} et {{time}} pour le moment de la création, {{weekday}}, {{
     <value>Sans titre</value>
   </data>
   <data name="VaultSetup_AnotherInstance_Info" xml:space="preserve">
-    <value>Enki est déjà en cours d'exécution. Veuillez utiliser la fenêtre existante.</value>
+    <value>Le coffre « {0} » est déjà ouvert dans une autre fenêtre d'Enki. Choisissez-en un autre pour cette fenêtre.</value>
   </data>
   <data name="VaultSetup_CreateFolderPickerTitle" xml:space="preserve">
     <value>Choisir un dossier pour mon nouveau coffre</value>
@@ -6055,6 +6055,8 @@ Bonne rédaction.</value>
   <data name="VaultSwitcher_ActiveBadge" xml:space="preserve"><value>Ouvert</value></data>
   <data name="VaultSwitcher_RemoveHint" xml:space="preserve"><value>Retirer un coffre de cette liste ne touche jamais à ses fichiers.</value></data>
   <data name="CommandPalette_Action_SwitchVault" xml:space="preserve"><value>Changer de coffre…</value></data>
+  <data name="VaultSetup_Error_VaultInUse" xml:space="preserve"><value>Ce coffre est déjà ouvert dans une autre fenêtre d'Enki. Choisissez-en un autre.</value></data>
+  <data name="Notification_VaultInUse_Reason" xml:space="preserve"><value>il est déjà ouvert dans une autre fenêtre d'Enki.</value></data>
   <data name="Notification_VaultSwitchFailed_Title" xml:space="preserve"><value>Coffre non ouvert</value></data>
   <data name="Notification_VaultSwitchFailed_Message" xml:space="preserve"><value>« {0} » reste où il est : {1}</value></data>
   <data name="Notification_VaultSwitchBlocked_Title" xml:space="preserve"><value>Modifications non enregistrées</value></data>

@@ -1,8 +1,11 @@
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using enki.Localization;
+using enki.Models;
 using enki.Services;
 
 namespace enki.ViewModels;
@@ -79,11 +82,27 @@ public sealed partial class VaultSwitcherViewModel : ObservableObject
         {
             var isActive = !string.IsNullOrEmpty(activePath) && VaultService.PathsEqual(vault.Path, activePath);
             if (!isActive) others++;
-            Recents.Add(new RecentVaultItemViewModel(vault, isActive, VaultService.DescribeVaultUnavailability(vault.Path)));
+            Recents.Add(new RecentVaultItemViewModel(vault, isActive, DescribeUnavailability(vault.Path, isActive)));
         }
 
         HasOtherVaults = others > 0;
         OnPropertyChanged(nameof(HasOtherVaults));
+    }
+
+    private LocalizedText? DescribeUnavailability(string path, bool isActive)
+    {
+        if (VaultService.DescribeVaultUnavailability(path) is { } reason) return reason;
+        try
+        {
+            return !isActive && _settingsService.VaultLock?.IsHeldElsewhere(path) == true
+                ? LocalizedTextFormatter.Format("Notification_VaultInUse_Reason") : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Solo es informativo: al abrirlo se vuelve a comprobar y se avisa del motivo.
+            LogService.Warning($"No se pudo comprobar si el vault '{path}' está en uso", ex);
+            return null;
+        }
     }
 
     /// <summary>Cambia al vault de la fila pulsada. Una fila no disponible no hace nada al pulsarla (su

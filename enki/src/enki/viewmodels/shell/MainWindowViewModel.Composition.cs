@@ -430,8 +430,8 @@ public sealed partial class MainWindowViewModel
     private void OnLanguageSelected() => ShowVaultSetupOrShell();
 
     /// <summary>Decide, una vez resuelto el idioma, si arrancar la shell normal o mostrar la pantalla de
-    /// configuración de vault. El start screen debe reaparecer cuando el vault guardado falta o cuando se
-    /// lanza una segunda instancia.</summary>
+    /// configuración de vault. El start screen debe reaparecer cuando el vault guardado falta o cuando ya
+    /// está abierto en otra instancia.</summary>
     private void ShowVaultSetupOrShell()
     {
         LanguageSetup = null;
@@ -447,13 +447,14 @@ public sealed partial class MainWindowViewModel
         {
             string? infoMessage = null;
 
-            if (!SingleInstanceGuard.IsFirstInstance)
+            if (_settingsService.VaultInUsePath is { } inUsePath)
             {
-                // Another Enki window is already running — routed here instead of silently reopening
-                // whatever vault that window has, since two processes writing the same files without any
-                // locking is how notes get corrupted. Explain that on-screen instead of leaving the user
-                // guessing why they suddenly see the setup screen for what looks like a working install.
-                infoMessage = LocalizationService.Instance["VaultSetup_AnotherInstance_Info"];
+                // The saved vault is open in another Enki window — routed here instead of opening it twice,
+                // since two processes writing the same files is how notes get corrupted. Explain that
+                // on-screen instead of leaving the user guessing why they suddenly see the setup screen
+                // for what looks like a working install.
+                infoMessage = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    LocalizationService.Instance["VaultSetup_AnotherInstance_Info"], inUsePath);
             }
             else if (!string.IsNullOrWhiteSpace(_settingsService.Settings.VaultPath))
             {
@@ -476,7 +477,7 @@ public sealed partial class MainWindowViewModel
         // T4: el vault del arranque también cuenta como "abierto ahora", y este es el único punto por el
         // que pasa tanto el que venía guardado en settings.json como el que acaba de elegir
         // VaultSetupViewModel. Registrarlo aquí —y no en el constructor de VaultService— es lo que
-        // distingue "hay una ruta guardada" de "se ha abierto de verdad": una segunda instancia llega al
+        // distingue "hay una ruta guardada" de "se ha abierto de verdad": una instancia sin vault propio llega al
         // constructor pero nunca hasta aquí (ver ShowVaultSetupOrShell).
         _settingsService.RegisterRecentVault(_vaultService.VaultPath);
         VaultSwitcher.Refresh();

@@ -13,7 +13,7 @@ internal static class StartupSettings
     private static Task<SettingsService>? _loading;
 
     /// <summary>Empieza a leer los ajustes. Se llama una vez, desde <c>Program.Main</c>.</summary>
-    public static void BeginLoad() => _loading ??= Task.Run(static () => new SettingsService());
+    public static void BeginLoad() => _loading ??= Task.Run(static () => new SettingsService(null, null, new VaultInstanceLock()));
 
     /// <summary>Entrega los ajustes, esperando si todavía se están leyendo. Un fallo sale aquí con su
     /// excepción original, dentro del bloque que sabe enseñar la ventana de error de arranque. Sin carga previa

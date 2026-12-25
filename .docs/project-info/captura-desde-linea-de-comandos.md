@@ -22,7 +22,7 @@ echo "idea" | enki --capture
 
 ## 2. CÓMO ESTÁ HECHO
 
-`SingleInstanceGuard` decide quién es la primera instancia (como antes). La primera arranca un
+`SingleInstanceGuard` decide quién es la primera instancia (qué vault abre cada una lo controla `VaultInstanceLock`). La primera arranca un
 `CommandLineServer` antes que la interfaz (`Program.Main`) y la segunda, si lleva `--capture`, se conecta con
 `CommandLineChannel.SendCaptureAsync` y sale. El canal es una **tubería con nombre por usuario**
 (`enki-capture-<usuario>`; socket de dominio Unix en Linux y macOS) con `PipeOptions.CurrentUserOnly`: nadie más

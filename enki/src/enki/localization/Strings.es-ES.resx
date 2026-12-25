@@ -4512,7 +4512,7 @@ Variables: {{date}} y {{time}} para el momento de creación, {{weekday}}, {{mont
     <value>Sin título</value>
   </data>
   <data name="VaultSetup_AnotherInstance_Info" xml:space="preserve">
-    <value>Enki ya está en ejecución. Usar la ventana existente.</value>
+    <value>El almacén «{0}» ya está abierto en otra ventana de Enki. Elegir otro para esta ventana.</value>
   </data>
   <data name="VaultSetup_CreateFolderPickerTitle" xml:space="preserve">
     <value>Elegir una carpeta para mi nuevo almacén</value>
@@ -6055,6 +6055,8 @@ A disfrutar escribiendo.</value>
   <data name="VaultSwitcher_ActiveBadge" xml:space="preserve"><value>Abierto</value></data>
   <data name="VaultSwitcher_RemoveHint" xml:space="preserve"><value>Quitar un almacén de esta lista no toca ninguno de sus archivos.</value></data>
   <data name="CommandPalette_Action_SwitchVault" xml:space="preserve"><value>Cambiar de almacén…</value></data>
+  <data name="VaultSetup_Error_VaultInUse" xml:space="preserve"><value>Ese almacén ya está abierto en otra ventana de Enki. Elegir otro.</value></data>
+  <data name="Notification_VaultInUse_Reason" xml:space="preserve"><value>ya está abierto en otra ventana de Enki.</value></data>
   <data name="Notification_VaultSwitchFailed_Title" xml:space="preserve"><value>Almacén no abierto</value></data>
   <data name="Notification_VaultSwitchFailed_Message" xml:space="preserve"><value>«{0}» se queda donde está: {1}</value></data>
   <data name="Notification_VaultSwitchBlocked_Title" xml:space="preserve"><value>Cambios sin guardar</value></data>

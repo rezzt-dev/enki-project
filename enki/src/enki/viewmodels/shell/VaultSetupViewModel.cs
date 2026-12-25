@@ -23,8 +23,7 @@ public sealed partial class VaultSetupViewModel : ViewModelBase
     private string? _errorMessage;
 
     /// <summary>Explains why this screen showed up when it isn't simply a brand-new install — a
-    /// previously configured vault that's now missing/moved, or a second Enki window that needs its own
-    /// folder. Null on a first-ever launch, where there's nothing to explain yet.</summary>
+    /// previously configured vault that's now missing/moved, or one already open in another Enki window. Null on a first-ever launch, where there's nothing to explain yet.</summary>
     public string? InfoMessage { get; }
 
     /// <summary>Perfiles de uso entre los que elegir al crear un vault nuevo (ALT-02). Vacío si no hay
@@ -112,6 +111,10 @@ public sealed partial class VaultSetupViewModel : ViewModelBase
         // internacionalizacion-i18n.md §5.3) instead of leaking Exception.Message, which can come through
         // in the OS's own language rather than Enki's active one. PathTooLongException must be caught
         // before IOException since it derives from it.
+        catch (VaultInUseException)
+        {
+            ErrorMessage = LocalizationService.Instance["VaultSetup_Error_VaultInUse"];
+        }
         catch (UnauthorizedAccessException)
         {
             ErrorMessage = LocalizationService.Instance["VaultSetup_Error_AccessDenied"];

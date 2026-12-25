@@ -57,7 +57,7 @@ Esto permite que los viewmodels reaccionen sin tener referencia directa al servi
 2. `App.axaml.cs` aplica el idioma guardado en `AppSettings.Language`.
 3. `MainWindowViewModel` construye todos los servicios.
 4. Si no hay idioma elegido: `LanguageSetupView`.
-5. Si no hay vault: `VaultSetupView`.
+5. Si no hay vault, o ya está abierto en otra instancia (`VaultInstanceLock`): `VaultSetupView`.
 6. Si hay ambos: `InitializeShell` instancia todos los viewmodels de página.
 
 ---
