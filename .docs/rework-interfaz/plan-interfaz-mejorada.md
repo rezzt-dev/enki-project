@@ -239,3 +239,24 @@ Cuando una skill choca con la especificación, manda la especificación:
 El plegado automático de la barra lateral por debajo de 1100 px (§5) es un comportamiento que hoy no existe:
 se confirma como parte de la decisión 4. La paleta de comandos y su disparador ya existen y solo cambian de
 forma.
+
+---
+
+## 8. Estado
+
+Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` cambiando su primera línea.
+
+| Fase | Estado |
+| --- | --- |
+| 0 | Pendiente |
+| 1A | Pendiente |
+| 1B | Pendiente |
+| 2 | Pendiente |
+| 3 | Pendiente |
+| 4 | Pendiente |
+| 5 | Pendiente |
+| 6a, 6b, 6c, 6d, 6e | Pendiente |
+| 7a, 7b, 7c | Pendiente |
+| 8 | Pendiente |
+
+**Decisiones aprobadas:** ninguna todavía.

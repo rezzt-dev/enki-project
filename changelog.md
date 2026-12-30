@@ -10,6 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `.docs/rework-interfaz/prompt-fase.md`, un prompt para desarrollar una fase de la interfaz mejorada, y el estado de las fases en su plan
 - añadir `.docs/rework-interfaz/plan-interfaz-mejorada.md` con el plan por fases para construir la interfaz mejorada
 - añadir `scripts/run-test.sh` para ejecutar enki desde el código en modo de prueba, con datos aislados en `.devdata` y `--reset` para empezar de cero
 - añadir `ajustes > apariencia > diseño de la interfaz` para alternar entre la interfaz predeterminada y la mejorada, en desarrollo (`InterfaceDesignService`, `styles/Enhanced.axaml`, `InterfaceDesign`), incluida en el perfil de personalización
@@ -448,6 +449,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `.docs/rework-interfaz/prompt-fase.md`, a prompt to develop one phase of the enhanced interface, and the phase status in its plan
 - add `.docs/rework-interfaz/plan-interfaz-mejorada.md` with the phased plan to build the enhanced interface
 - add `scripts/run-test.sh` to run enki from source in test mode, with data isolated in `.devdata` and `--reset` to start over
 - add `settings > appearance > interface design` to switch between the default interface and the enhanced one, in development (`InterfaceDesignService`, `styles/Enhanced.axaml`, `InterfaceDesign`), included in the personalization profile
