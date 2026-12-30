@@ -1,0 +1,241 @@
+# Plan de implementación por fases: interfaz mejorada
+
+Plan para construir la opción `Ajustes › Apariencia › Diseño de la interfaz › Mejorada`. Sigue
+`rework-interfaz-enki.md` (en adelante, «la especificación») y conserva su numeración de fases y de apartados
+(§). Escrito el 30-12-2026 sobre `beta-v3.0` (`7353a9f`).
+
+**Orden de precedencia:** lo que pide el propietario, después `agents.md` y el código, después la
+especificación, después `skill-interfaces.md` y por último el resto de skills de `.docs/skills/`.
+
+**Fuera del alcance:** no se usa ningún análisis ni auditoría anterior (`ui-ux-audit.md`,
+`analisis-proyecto/`), aunque la especificación los cite. Los ocho problemas de su §2 se tratan como hipótesis
+y solo cuentan si se ven en capturas nuevas.
+
+---
+
+## 1. Por dónde empezar
+
+1. **Fase 0, preparación.** Fotografiar, medir e inventariar lo que hay. No cambia la interfaz.
+2. **Fase 1A, convivencia de las dos interfaces.** La base técnica para que la mejorada exista sin tocar la
+   predeterminada.
+3. **Fase 1B, dirección visual.** Tokens nuevos y solo dos pantallas: marco y editor de notas.
+4. **Parada obligatoria.** Sin la aprobación del propietario no se empieza la fase 2.
+
+---
+
+## 2. Lo que dice el código y condiciona el plan
+
+Comprobado el 30-12-2026. La especificación se escribió como un cambio que sustituye la interfaz; como opción
+seleccionable, estos datos cambian la forma de hacerlo.
+
+| Dato | Consecuencia |
+| --- | --- |
+| `InterfaceDesignService` carga `styles/Enhanced.axaml`, que está vacío | El interruptor ya existe; la predeterminada no puede cambiar |
+| 54 vistas `.axaml` (unas 26.700 líneas) y unas 13.300 líneas de código detrás de ellas | Es el grueso del trabajo; duplicar sin criterio sale caro |
+| Las vistas leen los tamaños de texto 1.353 veces con `{StaticResource}` | Cambiar la escala no llega a las vistas ya construidas: hay que reconstruirlas |
+| `UpperCaseConverter` se usa 1.342 veces | Hay que hacerlo depender del diseño, no borrarlo |
+| 124 textos de `Strings.es-ES.resx` ya están guardados en mayúsculas | Pasarlos a frase afecta también a la predeterminada: revisar uso por uso |
+| Los temas personalizados escriben en `Application.Resources` | Los colores nuevos van en un diccionario combinado, para que el tema del usuario siga mandando |
+| La shell se construye en código (`MainWindow.BuildShell`) y `SectionHost` guarda una vista por sección | Se puede reconstruir al cambiar de diseño sin reiniciar |
+| Los anchos 248 y 76 de la barra lateral están fijados en el ViewModel | El ancho plegado de 56 y el plegado automático necesitan cambiar ahí, solo en la mejorada |
+| `TypographyScaleTests` fija la escala de 9,5 a 34 | La escala nueva necesita su propia prueba; la antigua se mantiene |
+| `scripts/editor-benchmark/` mide el ViewModel y el analizador, no el dibujo | La puerta de rendimiento de la fase 4 necesita además una medida de dibujo |
+| `UiAuditCaptureTests` captura siempre en `es-ES` | Hay que añadir alemán y francés para el criterio de 980 × 620 |
+
+La compilación de partida (`dotnet build src/enki`) termina sin avisos ni errores. Las pruebas no se han
+ejecutado para escribir este plan.
+
+---
+
+## 3. Decisión de arquitectura (nueva, pendiente de aprobar)
+
+**Recomendación: vistas propias para la mejorada, ViewModels compartidos.**
+
+- `styles/enhanced/Tokens.axaml`: color, tipografía y medidas nuevas. `InterfaceDesignService` lo añade y lo
+  retira junto a `Enhanced.axaml`.
+- `views/enhanced/<módulo>/`: las pantallas cuya composición cambia, con el mismo ViewModel. Un único punto
+  elige la vista según `InterfaceDesignService.Current`.
+- El comportamiento que hoy está en el código detrás de una vista (arrastre, teclado, editor) se mueve a
+  `views/behaviors/` antes de que una segunda vista lo necesite. No se copia.
+- Al cambiar de diseño se reconstruyen la shell y las secciones. El estado vive en los ViewModels; el cursor y
+  el historial de deshacer del editor hay que comprobarlos en la fase 1A.
+- Sin condicionales de diseño repartidos por las vistas: variantes explícitas, como recomienda
+  `vercel-composition-patterns`.
+
+La alternativa (las mismas vistas con clases de estilo) no permite cambiar la composición, que es lo que exige
+el §0. El coste de la recomendada es mantener dos vistas por pantalla hasta que la mejorada sea la única.
+
+---
+
+## 4. Las fases
+
+| Fase | Contenido | Depende de | Puerta |
+| --- | --- | --- | --- |
+| 0 | Preparación | — | Inventario completo |
+| 1A | Convivencia de las dos interfaces | 0 | La predeterminada no cambia |
+| 1B | Dirección: marco y editor | 1A | **Aprobación del propietario** |
+| 2 | Componentes | 1B | Pruebas de contraste y estados |
+| 3 | Marco de la ventana | 2 | Barra lateral sin desplazamiento a 820 px |
+| 4 | Notas y editor | 3 | Barra de formato en una fila; rendimiento igual o mejor |
+| 5 | Inicio, arranque y captura | 4 | Disposiciones guardadas intactas |
+| 6 | Conocimiento y organización | 4 | Criterios del §13 |
+| 7 | Asistente, Ajustes y diálogos | 4 | Permisos y textos legales sin cambios de significado |
+| 8 | Pulido y cierre | 5, 6 y 7 | Criterios globales del §13 |
+
+Cada fase termina compilando, con las pruebas en verde, capturas, un resumen corto, su entrada en
+`changelog.md` y su integración en `beta-v3.0` con un merge commit.
+
+### Fase 0: preparación
+
+- `git status`; si hay cambios sin confirmar, preguntar antes de tocar nada.
+- Leer lo que indica el §1, sin `ui-ux-audit.md`.
+- Ejecutar las dos baterías de pruebas y anotar el resultado de partida.
+- Capturas «antes» a 980 × 620 y 1320 × 820, en claro y oscuro; añadir `de-DE` y `fr-FR`.
+- Medir: alto fijo sobre el contenido, filas de la barra de formato a 980 px, desplazamiento de la barra
+  lateral a 820 px y rendimiento del editor (benchmark y tiempo de dibujo).
+- Inventario de pantallas, widgets, los 16 ficheros con `modal-card`, menús, avisos y sus estados. Es la lista
+  contra la que se comprueba que no se pierde ninguna función.
+- Confirmar o descartar las ocho hipótesis del §2.
+
+**Entrega:** `.docs/rework-interfaz/inventario.md` y las capturas de partida.
+
+### Fase 1A: convivencia de las dos interfaces
+
+- Diccionario de tokens propio y selección de vista según el diseño (apartado 3).
+- Reconstrucción de la shell al cambiar, sin perder notas sin guardar, pestaña activa ni sección.
+- `UpperCaseConverter` devuelve el texto tal cual en la mejorada; los micro-rótulos usan un conversor aparte.
+  Al cambiar de diseño se refrescan los enlaces de texto.
+- Pruebas: ir y volver varias veces deja la predeterminada igual píxel a píxel; los temas personalizados siguen
+  mandando; un borrador sin guardar sobrevive al cambio.
+
+### Fase 1B: dirección visual «Cuaderno» (§3, §4, §5 y §7)
+
+- Tokens: colores del §4.1 con contraste calculado, ocho tamaños (11; 11,5; 12; 13; 14; 16; 20; 26), escala de
+  espacio 2-48, alturas y anchos del §4.3.
+- Solo dos pantallas: marco (franja de 44 y barra lateral de 248 o 56) y editor de notas (columna de 720).
+- Capturas en claro y oscuro a 980 × 620 y 1320 × 820, antes y después.
+- Autoevaluación con la tabla del §14 de `skill-interfaces.md`, objetivo 90/100, solo sobre lo capturado.
+- **Parar.** Antes de esta fase hacen falta las decisiones 1 a 4 del apartado 7.
+
+### Fase 2: componentes (§6)
+
+- Botones (principal, secundario, fantasma, peligroso y de icono), selector segmentado, campo de texto,
+  búsqueda, desplegable y menú, paleta, ayuda, teclas, interruptor y casilla, pestañas, etiqueta, marca de
+  estado, barra de progreso y tirador.
+- Contenedores y mensajes: sección, hoja, fila de lista, tarjeta, aviso en línea, aviso flotante, diálogo,
+  estado vacío, carga y error.
+- Todos los estados del §6.1, con foco a 3:1 y motivo visible cuando algo está desactivado.
+- Una galería de prueba que los muestre juntos en los cuatro temas base.
+
+### Fase 3: marco de la ventana (§5)
+
+- Franja superior con «Buscar o ejecutar», avisos, captura y botones de ventana; arrastre y doble clic.
+- Barra lateral agrupada con `Nav_Group_*`, respetando orden, visibilidad, nombres, perfiles y logotipo.
+- Plegado automático por debajo de 1100 px con un panel abierto, sin guardar la preferencia.
+- Paneles secundarios, avisos, contenedor de diálogos, paleta y búsqueda global.
+
+### Fase 4: notas y editor (§7)
+
+- Navegador (`FullNotesView`, `SimpleNotesView`), pestañas, columna de lectura, barra de formato en una fila
+  con «⋯», modos fuente, lectura y zen, panel lateral y estado de guardado.
+- No se toca `VaultService.WriteContentChecked`, las codificaciones ni las propiedades YAML.
+
+### Fase 5: Inicio, arranque y captura (§8.1 y §8.8)
+
+- Disposición de fábrica y todos los widgets, con muchas filas, ninguna y sin datos.
+- Quien ya tenga su disposición la conserva; la de fábrica nueva nunca sobrescribe la guardada.
+- Arranque, elección de idioma y almacén, y captura rápida completa sin ratón.
+
+### Fase 6: conocimiento y organización (§8.2 a §8.5)
+
+En cinco entregas, cada una integrada por separado:
+
+- **6a:** Archivos, Habilidades, Etiquetas y carpetas.
+- **6b:** Sesiones y grafo; solo marco y controles, el dibujo no cambia.
+- **6c:** Calendario.
+- **6d:** Kanban y tareas de Polar, con alternativa de teclado para todo arrastre.
+- **6e:** Recordatorios, Hábitos, Estadísticas, Notificaciones y Papelera, con el margen de 64 px.
+
+### Fase 7: Asistente, Ajustes y diálogos (§8.6, §8.7 y §8.9)
+
+- **7a:** Asistente: respuesta sobre el lienzo, pasos plegables, un solo recuadro de composición y revisión por
+  lotes. La sección y el panel comparten componentes.
+- **7b:** Ajustes en dos columnas, las 16 secciones, el editor de temas y el de la rejilla de Inicio.
+- **7c:** Todos los diálogos, uno por uno. Los textos de borrado, privacidad o permisos que cambien de redacción
+  se listan para revisión humana.
+
+### Fase 8: pulido y cierre
+
+- Siete recursos de idioma, todos los temas y alto contraste, forma redondeada, zoom, animaciones sutiles,
+  barra del sistema, paneles a ambos lados y teclado completo.
+- Actualizar `tema-diseno-estilo-enki.md`, `sistema-diseno-web.md`, `changelog.md` y las capturas de
+  `.docs/resources/program-screenshots/`.
+- Actualizar el aviso «en desarrollo» del ajuste cuando la mejorada esté completa.
+- Prueba final del §11: con el logotipo tapado, se sigue reconociendo Enki.
+
+---
+
+## 5. Comprobaciones de cada fase (§12 y §13)
+
+```bash
+cd enki
+dotnet build src/enki
+dotnet test tests/enki.Tests/enki.Tests.csproj
+dotnet test tests/enki.UITests/enki.UITests.csproj
+ENKI_UI_AUDIT=/tmp/enki-capturas ENKI_GRAPH_PREVIEW=/tmp/enki-grafo \
+  dotnet test tests/enki.UITests/enki.UITests.csproj --filter "FullyQualifiedName~UiAuditCaptureTests"
+```
+
+Las capturas se miran: que compile no significa que se vea bien. Por cada pantalla: responde a su pregunta de
+un vistazo, una sola acción rellena, un eje, sin cajas sobrantes, todos los estados, 0 y 500 elementos, texto
+de 300 caracteres, alemán y francés a 980 × 620, claro, oscuro, alto contraste, redondeado, teclado completo y
+ningún color, tamaño o radio suelto. No se debilita ni se borra una prueba para que pase.
+
+---
+
+## 6. Cómo se usan las skills
+
+| Skill | Uso | Fases |
+| --- | --- | --- |
+| `rework-interfaz/skill-interfaces.md` | Reconocimiento, inspección visual, iteración y autoevaluación | Todas |
+| `impeccable` | Registro `product`; referencias `shape` (1B), `layout` y `typeset` (1B a 4), `interaction-design` (2), `harden` (4 a 7), `clarify` (7), `polish` y `audit` de lo nuevo (8) | 1B a 8 |
+| `frontend-design` | Intención y un rasgo propio: el margen | 1B |
+| `web-design-guidelines` | Lista de revisión de foco, teclado, contenido largo y estados vacíos | 2 a 8 |
+| `writing-guidelines` | Voz activa y concisión en textos y documentación | 7 y 8 |
+| `vercel-composition-patterns` | Variantes explícitas en lugar de indicadores booleanos | 1A |
+| `vercel-react-view-transitions` | Solo el criterio de cuándo animar | 3 |
+| `shadcn` | Solo el principio de reutilizar y componer componentes existentes | 2 |
+| `csharp-developer`, `test-master`, `code-reviewer` | Implementación, pruebas y revisión antes de integrar | 1A a 8 |
+
+`vercel-react-best-practices` y el resto de skills no tratan diseño de escritorio con Avalonia. Las reglas de
+web (CSS, móvil, puntos de ruptura) se aplican solo como principio.
+
+Cuando una skill choca con la especificación, manda la especificación:
+
+| La skill dice | Se hace |
+| --- | --- |
+| Evitar Space Grotesk, añadir texturas, degradados o sombras (`frontend-design`) | Space Grotesk se queda; nada de eso (§3 y §11) |
+| Nunca una línea lateral de más de 1 px (`impeccable`) | Marca de selección de 2 px (§3.3) |
+| Títulos con cada palabra en mayúscula (`web-design-guidelines`) | Escritura en frase (§3.1) |
+| No pedir aprobaciones (`skill-interfaces.md`) | Parada obligatoria tras la fase 1B (§12) |
+| Ejecutar `.agents/skills/impeccable/scripts/` (`impeccable`) | La ruta no existe aquí; se usa la especificación como contexto |
+
+---
+
+## 7. Decisiones del propietario
+
+| Nº | Decisión | Antes de | Recomendación |
+| --- | --- | --- | --- |
+| 0 | Arquitectura del apartado 3 | 1A | Vistas propias, ViewModels compartidos |
+| 1 | Colores de los temas predeterminados (§4.1) | 1B | Sí, solo en la mejorada |
+| 2 | Escala tipográfica (§4.2) | 1B | Sí, solo en la mejorada |
+| 3 | Retirar mayúsculas de navegación y títulos (§4.2) | 1B | Sí, solo en la mejorada |
+| 4 | Agrupar la barra lateral y plegarla a 56 (§5) | 1B | Sí, solo en la mejorada |
+| 5 | Disposición de fábrica de Inicio (§8.1) | 5 | Cambiarla solo para quien no tenga la suya |
+| 6 | Cualquier función que hoy no exista | Cuando surja | Anotarla y preguntar |
+| 7 | Quitar una función o cambiar un texto legal, de borrado, privacidad o permisos | Cuando surja | No hacerlo sin permiso |
+| 8 | Qué hacer con `ui-ux-audit.md`, que la fase 8 pide actualizar | 8 | Sustituirlo por el resultado de las comprobaciones nuevas |
+
+El plegado automático de la barra lateral por debajo de 1100 px (§5) es un comportamiento que hoy no existe:
+se confirma como parte de la decisión 4. La paleta de comandos y su disparador ya existen y solo cambian de
+forma.
