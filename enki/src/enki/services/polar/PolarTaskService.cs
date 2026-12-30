@@ -530,6 +530,7 @@ public sealed class PolarTaskService
             PolarRecurrence.Monthly => local.AddMonths(1),
             PolarRecurrence.MonWed => NextMondayOrWednesday(local),
             PolarRecurrence.FirstDayMonth => new DateTime(local.Year, local.Month, 1, local.Hour, local.Minute, local.Second).AddMonths(1),
+            PolarRecurrence.Yearly => local.AddYears(1),
             _ => local
         };
 

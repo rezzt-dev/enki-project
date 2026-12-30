@@ -397,6 +397,7 @@ public sealed partial class KanbanViewModel : ViewModelBase
             .SelectMany(card => card.Tags)
             .Distinct(StringComparer.OrdinalIgnoreCase);
         TagFilter.Reload(allTags);
+        RefreshDependencies();
         ApplyFilters();
         ReloadArchive();
     }
@@ -422,6 +423,8 @@ public sealed partial class KanbanViewModel : ViewModelBase
         IsArchiveSortMenuOpen = IsSortMenuOpen = IsArchiveAllPending = false;
         CardPendingDelete = null;
         ColumnPendingDelete = null;
+        PendingBlockedMove = null;
+        IsListLayout = false;
         _returnToArchive = false;
         BoardHorizontalOffset = BoardVerticalOffset = 0;
         SortMode = KanbanCardSortMode.Manual;
@@ -435,6 +438,7 @@ public sealed partial class KanbanViewModel : ViewModelBase
 
         HasNoFilterMatches = TotalCards > 0 && Columns.All(c => c.VisibleCardCount == 0);
         OnPropertyChanged(nameof(HasActiveFilters));
+        RebuildListRows();
     }
 
     private KanbanColumnViewModel AddColumnViewModel(KanbanColumn column)
@@ -501,7 +505,14 @@ public sealed partial class KanbanViewModel : ViewModelBase
     public ScrollBarVisibility BoardHorizontalScrollBarVisibility =>
         ColumnsShareAvailableWidth ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
 
-    private void Persist() => _kanbanService.Save();
+    private void Persist()
+    {
+        _kanbanService.Save();
+        // Guardar es el único punto por el que pasa todo cambio del tablero (mover, completar, editar,
+        // borrar): terminar una tarjeta libera las que bloqueaba, así que las dependencias se vuelven a
+        // resolver aquí y no en cada sitio que pueda cambiarlas.
+        RefreshDependencies();
+    }
 
     [RelayCommand]
     private void AddColumn()
@@ -719,6 +730,10 @@ public sealed partial class KanbanViewModel : ViewModelBase
     /// <see cref="NavigateToBoard"/>: es el mismo camino que un clic en el selector, con su aviso de
     /// cambios sin guardar incluido. Antes de existir varios tableros bastaba con buscar entre las
     /// columnas dibujadas.</para>
+    /// <summary>Enseña un tablero por su id, por el mismo camino que un clic en el selector (con su aviso de
+    /// cambios sin guardar). Lo usa el asistente cuando el usuario le pide abrir un tablero.</summary>
+    public void OpenBoardById(string boardId) => NavigateToBoard(boardId);
+
     public void OpenCardById(string cardId)
     {
         if (_kanbanService.FindCardLocation(cardId) is not { } location) return;
@@ -949,6 +964,10 @@ public sealed partial class KanbanViewModel : ViewModelBase
         // afirmar que está terminada, así que se sella ahora — si no, quedaría archivada pero sin contar
         // como completada en el Calendario ni en las estadísticas de "completadas por semana".
         card.Card.CompletedAtUtc ??= DateTime.UtcNow;
+
+        // Una tarjeta recurrente creada directamente en «Hecho» nunca pasó por MoveCard: archivarla
+        // también la completa, así que la serie continúa aquí. La marca NextOccurrenceId evita duplicar.
+        SpawnNextOccurrence(card);
 
         column?.Cards.Remove(card);
         card.CanArchive = false;
@@ -1217,6 +1236,16 @@ public sealed partial class KanbanViewModel : ViewModelBase
         var sourceColumn = Columns.FirstOrDefault(c => c.Cards.Contains(card));
         if (sourceColumn is null || beforeCard == card) return;
 
+        // MED-07: terminar una tarjeta que sigue bloqueada pide confirmación; empezarla solo avisa.
+        if (!ReferenceEquals(sourceColumn, targetColumn) && GuardBlockedMove(card, targetColumn, beforeCard)) return;
+
+        MoveCardCore(card, sourceColumn, targetColumn, beforeCard);
+    }
+
+    private void MoveCardCore(KanbanCardViewModel card, KanbanColumnViewModel sourceColumn,
+        KanbanColumnViewModel targetColumn, KanbanCardViewModel? beforeCard)
+    {
+
         var sameColumn = ReferenceEquals(sourceColumn, targetColumn);
         var insertIndex = beforeCard is null ? targetColumn.Cards.Count : targetColumn.Cards.IndexOf(beforeCard);
         if (insertIndex < 0) insertIndex = targetColumn.Cards.Count;
@@ -1253,12 +1282,15 @@ public sealed partial class KanbanViewModel : ViewModelBase
         targetColumn.Cards.Insert(insertIndex, card);
         targetColumn.Column.Cards.Insert(modelIndex, card.Card);
 
+        KanbanRecurrenceSpawn? spawned = null;
         if (!sameColumn)
         {
             ApplySubtaskAutomation(card, targetColumn);
+            // FC-09: completar una tarjeta recurrente crea la siguiente ocurrencia en el mismo guardado.
+            if (targetColumn.Column.Role == CoreColumnRole.Done) spawned = SpawnNextOccurrence(card);
         }
 
-        Persist();
+        PersistWithSpawn(card, spawned);
     }
 
     /// <summary>Moving a card to the "Done" core column checks off every subtask; moving it back to the

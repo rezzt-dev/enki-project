@@ -11,13 +11,14 @@
              xmlns:services="clr-namespace:enki.Services"
              xmlns:views="clr-namespace:enki.Views"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+             Background="{DynamicResource AppBackgroundBrush}"
              x:Class="enki.Views.EditorView"
              x:DataType="vm:EditorViewModel">
   <UserControl.Styles>
     <Style Selector="Button.linked-card-row">
       <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     </Style>
     <Style Selector="Button.linked-card-row:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource Ink05}" />
@@ -91,7 +92,7 @@
              keystroke while typing a new title, hammering disk I/O and reloading the note grid mid-word.
              "ghost title-edit" layers a rename-specific affordance on top of the chrome-less ghost base
              (§ Styles.axaml) — a hairline underline that only shows on hover/focus. -->
-        <TextBox Classes="ghost title-edit" FontSize="{Binding TitleFontSize}" FontWeight="Bold"
+        <TextBox IsReadOnly="{Binding IsEditorReadOnly}" Classes="ghost title-edit" FontSize="{Binding TitleFontSize}" FontWeight="Bold"
                  LetterSpacing="-0.5"
                  Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                  PlaceholderText="{loc:Tr Editor_Title_Placeholder}" VerticalAlignment="Center"
@@ -115,7 +116,7 @@
 
         <Border Classes="card" Padding="9,5" VerticalAlignment="Center"
                 ToolTip.Tip="{loc:Tr Editor_DailyNote_DateTooltip}">
-          <TextBlock Text="{Binding DailyNoteDateLabel}" FontSize="11" FontWeight="Bold"
+          <TextBlock Text="{Binding DailyNoteDateLabel}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold"
                      FontFamily="{DynamicResource InterfaceLabelFontFamily}" VerticalAlignment="Center" />
         </Border>
 
@@ -150,7 +151,7 @@
                       ToolTip.Tip="{loc:Tr Editor_LinkedCards_Label}">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
             <mi:MaterialIcon Kind="LinkVariant" Width="14" Height="14" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding LinkedCards.Count}" FontSize="11" FontFamily="{DynamicResource InterfaceLabelFontFamily}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding LinkedCards.Count}" FontSize="{StaticResource FontSizeLabel}" FontFamily="{DynamicResource InterfaceLabelFontFamily}" VerticalAlignment="Center" />
             <mi:MaterialIcon Kind="ChevronDown" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{Binding !IsLinkedCardsExpanded}" />
             <mi:MaterialIcon Kind="ChevronUp" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{Binding IsLinkedCardsExpanded}" />
           </StackPanel>
@@ -160,7 +161,7 @@
                IsOpen="{Binding IsLinkedCardsExpanded, Mode=TwoWay}">
           <Border Classes="dropdown-popover" MinWidth="200" MaxWidth="320">
             <StackPanel Spacing="10">
-              <TextBlock Text="{loc:Tr Editor_LinkedCards_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
+              <TextBlock Text="{loc:Tr Editor_LinkedCards_Label, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
               <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding LinkedCards}">
                   <ItemsControl.ItemsPanel>
@@ -173,7 +174,7 @@
                       <Button Classes="linked-card-row" Padding="10,9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                               Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).OpenLinkedCardCommand}"
                               CommandParameter="{Binding Id}">
-                        <TextBlock Text="{Binding Title}" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                       </Button>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -197,7 +198,7 @@
         <Grid ColumnDefinitions="Auto,*">
           <mi:MaterialIcon Grid.Column="0" Kind="TagOutline" Width="14" Height="14" Margin="0,0,8,0"
                            Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-          <TextBox Grid.Column="1" Classes="search tag-input"
+          <TextBox IsReadOnly="{Binding IsEditorReadOnly}" Grid.Column="1" Classes="search tag-input"
                    MinWidth="0" VerticalAlignment="Center"
                    Text="{Binding TagsInput, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                    PlaceholderText="{loc:Tr Editor_Tags_Placeholder}"
@@ -264,14 +265,32 @@
              icono: la pestaña ya lleva su propio punto de "sin guardar", y esos ~70px de etiqueta son la
              diferencia entre que la cabecera quepa o no en un panel de editor estrecho. -->
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                    ToolTip.Tip="{Binding SaveStatus}">
+                    ToolTip.Tip="{Binding SaveStatusTooltip}">
           <mi:MaterialIcon Width="14" Height="14" Kind="CheckCircleOutline" Classes="severity-icon success"
                            IsVisible="{Binding ShowSavedIcon}" />
           <mi:MaterialIcon Width="14" Height="14" Kind="CircleMedium" Classes="severity-icon warning"
-                           IsVisible="{Binding !ShowSavedIcon}" />
-          <TextBlock Text="{Binding SaveStatus, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="11"
+                           IsVisible="{Binding ShowPendingIcon}" />
+          <mi:MaterialIcon Width="14" Height="14" Kind="AlertCircleOutline" Foreground="{DynamicResource DangerBrush}"
+                           IsVisible="{Binding HasSaveError}" />
+          <TextBlock x:Name="SaveStatusLabel" Text="{Binding SaveStatus, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}"
                      VerticalAlignment="Center" IsVisible="{Binding ShowFullViewChrome}" />
         </StackPanel>
+
+        <Button Classes="icon-btn" Command="{Binding SaveNowCommand}"
+                ToolTip.Tip="{loc:Tr Editor_SaveNow}" AutomationProperties.Name="{loc:Tr Editor_SaveNow}">
+          <mi:MaterialIcon Kind="ContentSaveOutline" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-btn" Command="{Binding ToggleSourceModeCommand}" Classes.active="{Binding IsSourceMode}"
+                ToolTip.Tip="{loc:Tr Editor_SourceMode}" AutomationProperties.Name="{loc:Tr Editor_SourceMode}">
+          <mi:MaterialIcon Kind="CodeBraces" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-btn" Command="{Binding ToggleReadingModeCommand}"
+                IsEnabled="{Binding CanToggleReadingMode}" Classes.active="{Binding IsReadingMode}"
+                ToolTip.Tip="{loc:Tr Editor_ReadingMode}" AutomationProperties.Name="{loc:Tr Editor_ReadingMode}">
+          <mi:MaterialIcon Kind="{Binding ReadingModeToggleIcon}" Width="16" Height="16" />
+        </Button>
+        <TextBlock IsVisible="{Binding IsEncodingProtected}" Text="{loc:Tr Editor_EncodingProtected}"
+                   TextWrapping="Wrap" MaxWidth="180" FontSize="{StaticResource FontSizeLabel}" Foreground="{DynamicResource DangerBrush}" />
 
         <!-- Barra de formato y panel lateral no existen en la vista simplificada de Notas (Ajustes ›
              Editor › Vista del editor), así que sus interruptores desaparecen con ellos en vez de
@@ -346,7 +365,7 @@
     <!-- Formatting toolbar — split into five independently collapsible groups (Fase 4 §"Editor de notas",
          gap 17). Each group's own chevron button stays put whether or not the group is expanded, so it's
          always where the user left it; only the ButtonsPanel underneath collapses/expands. -->
-    <StackPanel x:Name="FormattingToolbar" Grid.Row="1" Orientation="Horizontal" Spacing="2" Margin="0,0,0,16"
+    <WrapPanel IsEnabled="{Binding !IsEditorReadOnly}" x:Name="FormattingToolbar" Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16"
                 HorizontalAlignment="Center" IsVisible="{Binding ShowFormattingToolbar}">
       <StackPanel Orientation="Horizontal" Spacing="2">
         <Button Classes="icon-btn toolbar-group-toggle" Classes.active="{Binding !IsToolbarTextStyleExpanded}" Width="16" Height="26"
@@ -369,6 +388,45 @@
           <Button Classes="icon-btn" Click="OnStrikethroughClick" ToolTip.Tip="{loc:Tr Editor_Toolbar_Strikethrough_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_Strikethrough_Tooltip}">
             <mi:MaterialIcon Kind="FormatStrikethrough" Width="16" Height="16" />
+          </Button>
+          <Button x:Name="TextToolsButton"
+                  Classes="icon-btn"
+                  ToolTip.Tip="{loc:Tr Editor_Content_TextTools}"
+                  AutomationProperties.Name="{loc:Tr Editor_Content_TextTools}">
+            <mi:MaterialIcon Kind="FormatText" Width="16" Height="16" />
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="{loc:Tr Editor_Content_Underline, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Underline}" />
+                <Separator />
+                <MenuItem Header="{loc:Tr Editor_Content_Upper, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Upper}" />
+                <MenuItem Header="{loc:Tr Editor_Content_Lower, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Lower}" />
+                <MenuItem Header="{loc:Tr Editor_Content_Title, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.Title}" />
+                <MenuItem Header="{loc:Tr Editor_Content_ClearFormatting, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.ClearFormatting}" />
+                <Separator />
+                <MenuItem Header="{loc:Tr Editor_Content_TextLeft, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextLeft}" />
+                <MenuItem Header="{loc:Tr Editor_Content_TextCenter, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextCenter}" />
+                <MenuItem Header="{loc:Tr Editor_Content_TextRight, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextRight}" />
+                <MenuItem Header="{loc:Tr Editor_Content_TextJustify, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ContentTools.ExecuteCommand}"
+                        CommandParameter="{x:Static vm:ContentToolAction.TextJustify}" />
+              </MenuFlyout>
+            </Button.Flyout>
           </Button>
           <!-- Resaltado (==texto==): el live preview ya lo pintaba, pero no había forma de escribirlo sin
                saberse la sintaxis de memoria. -->
@@ -401,6 +459,18 @@
           <Button Classes="icon-btn" Click="OnH3Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H3_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_H3_Tooltip}">
             <mi:MaterialIcon Kind="FormatHeader3" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn" Click="OnH4Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H4_Tooltip}"
+                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_H4_Tooltip}">
+            <mi:MaterialIcon Kind="FormatHeader4" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn" Click="OnH5Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H5_Tooltip}"
+                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_H5_Tooltip}">
+            <mi:MaterialIcon Kind="FormatHeader5" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn" Click="OnH6Click" ToolTip.Tip="{loc:Tr Editor_Toolbar_H6_Tooltip}"
+                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_H6_Tooltip}">
+            <mi:MaterialIcon Kind="FormatHeader6" Width="16" Height="16" />
           </Button>
           <Button Classes="icon-btn" Click="OnQuoteClick" ToolTip.Tip="{loc:Tr Editor_Toolbar_Quote_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_Quote_Tooltip}">
@@ -464,10 +534,223 @@
                   AutomationProperties.Name="{loc:Tr Editor_Toolbar_Image_Tooltip}">
             <mi:MaterialIcon Kind="ImageOutline" Width="16" Height="16" />
           </Button>
-          <Button Classes="icon-btn" Click="OnTableClick" ToolTip.Tip="{loc:Tr Editor_Toolbar_Table_Tooltip}"
-                  AutomationProperties.Name="{loc:Tr Editor_Toolbar_Table_Tooltip}">
-            <mi:MaterialIcon Kind="Table" Width="16" Height="16" />
-          </Button>
+          <Panel>
+            <Button x:Name="ImageToolsButton"
+                    Classes="icon-btn"
+                    ToolTip.Tip="{loc:Tr Editor_Content_ImageTools}"
+                    AutomationProperties.Name="{loc:Tr Editor_Content_ImageTools}"
+                    Click="OnImageToolsClick">
+              <mi:MaterialIcon Kind="ImageSizeSelectLarge" Width="16" Height="16" />
+            </Button>
+            <Popup x:Name="ImageToolsPopup"
+                    PlacementTarget="{Binding #ImageToolsButton}"
+                    Placement="BottomEdgeAlignedLeft"
+                    VerticalOffset="4"
+                    IsLightDismissEnabled="True"
+                    IsOpen="{Binding ContentTools.IsImageOpen, Mode=TwoWay}"
+                    Opened="OnContentToolsOpening"
+                    controls:PopoverKeyboard.CloseOnEscape="True">
+              <Border Classes="dropdown-popover" Width="350" Padding="16">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="eyebrow"
+                          Text="{loc:Tr Editor_Content_ImageTools, Converter={StaticResource UpperCaseConverter}}" />
+                  <TextBlock Text="{loc:Tr Editor_Content_ImageHint}"
+                          TextWrapping="Wrap"
+                          Classes="muted"
+                          IsVisible="{Binding !ContentTools.HasImage}" />
+                  <StackPanel Spacing="8" IsEnabled="{Binding ContentTools.HasImage}">
+                    <TextBlock Text="{loc:Tr Editor_Content_Alt}" Classes="muted" />
+                    <TextBox x:Name="ImageAltInput"
+                            Text="{Binding ContentTools.ImageAlt, Mode=TwoWay}"
+                            IsEnabled="{Binding ContentTools.CanEditAlt}"
+                            AutomationProperties.Name="{loc:Tr Editor_Content_Alt}" />
+                    <TextBlock Text="{loc:Tr Editor_Content_WikiImage}"
+                            IsVisible="{Binding ContentTools.IsWikiImage}"
+                            TextWrapping="Wrap"
+                            Classes="muted" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                      <TextBlock Text="{loc:Tr Editor_Content_Width}" Classes="muted" />
+                      <TextBlock Grid.Column="1" Text="{loc:Tr Editor_Content_Height}" Classes="muted" />
+                      <NumericUpDown Grid.Row="1"
+                              Value="{Binding ContentTools.ImageWidth}"
+                              Minimum="0"
+                              Maximum="8192"
+                              Increment="10"
+                              FormatString="0"
+                              Margin="0,6,6,0"
+                              AutomationProperties.Name="{loc:Tr Editor_Content_Width}" />
+                      <NumericUpDown Grid.Row="1"
+                              Grid.Column="1"
+                              Value="{Binding ContentTools.ImageHeight}"
+                              IsEnabled="{Binding ContentTools.CanSetHeight}"
+                              Minimum="0"
+                              Maximum="8192"
+                              Increment="10"
+                              FormatString="0"
+                              Margin="6,6,0,0"
+                              AutomationProperties.Name="{loc:Tr Editor_Content_Height}" />
+                    </Grid>
+                    <TextBlock Text="{loc:Tr Editor_Content_SizeHint}" Classes="muted" TextWrapping="Wrap" />
+                    <Button Classes="pill pill-compact"
+                            Command="{Binding ContentTools.ExecuteCommand}"
+                            CommandParameter="{x:Static vm:ContentToolAction.ApplyImage}"
+                            Content="{loc:Tr Editor_Content_ApplyImage, Converter={StaticResource UpperCaseConverter}}" />
+                    <Button Classes="pill pill-compact"
+                            Command="{Binding ContentTools.ExecuteCommand}"
+                            CommandParameter="{x:Static vm:ContentToolAction.OriginalImageSize}"
+                            Content="{loc:Tr Editor_Content_OriginalImageSize, Converter={StaticResource UpperCaseConverter}}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding ContentTools.Status}"
+                          IsVisible="{Binding ContentTools.HasStatus}"
+                          Foreground="{DynamicResource DangerBrush}"
+                          TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Panel>
+          <Panel>
+            <Button x:Name="TableToolsButton"
+                    Classes="icon-btn"
+                    ToolTip.Tip="{loc:Tr Editor_Content_TableTools}"
+                    AutomationProperties.Name="{loc:Tr Editor_Content_TableTools}"
+                    Click="OnTableToolsClick">
+              <mi:MaterialIcon Kind="Table" Width="16" Height="16" />
+            </Button>
+            <Popup x:Name="TableToolsPopup"
+                    PlacementTarget="{Binding #TableToolsButton}"
+                    Placement="BottomEdgeAlignedLeft"
+                    VerticalOffset="4"
+                    IsLightDismissEnabled="True"
+                    IsOpen="{Binding ContentTools.IsTableOpen, Mode=TwoWay}"
+                    Opened="OnContentToolsOpening"
+                    controls:PopoverKeyboard.CloseOnEscape="True">
+              <Border Classes="dropdown-popover" Width="390" Padding="16">
+                <ScrollViewer MaxHeight="520" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="eyebrow"
+                            Text="{loc:Tr Editor_Content_TableTools, Converter={StaticResource UpperCaseConverter}}" />
+                    <StackPanel Spacing="12" IsVisible="{Binding !ContentTools.HasTable}">
+                      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="{loc:Tr Editor_Content_Rows}" Classes="muted" />
+                        <TextBlock Grid.Column="1" Text="{loc:Tr Editor_Content_Columns}" Classes="muted" />
+                        <NumericUpDown Grid.Row="1"
+                                Value="{Binding ContentTools.TableRows}"
+                                Minimum="1"
+                                Maximum="50"
+                                Increment="1"
+                                FormatString="0"
+                                Margin="0,6,6,0"
+                                AutomationProperties.Name="{loc:Tr Editor_Content_Rows}" />
+                        <NumericUpDown Grid.Row="1"
+                                Grid.Column="1"
+                                Value="{Binding ContentTools.TableColumns}"
+                                Minimum="1"
+                                Maximum="20"
+                                Increment="1"
+                                FormatString="0"
+                                Margin="6,6,0,0"
+                                AutomationProperties.Name="{loc:Tr Editor_Content_Columns}" />
+                      </Grid>
+                      <Button Classes="pill pill-compact"
+                              Command="{Binding ContentTools.ExecuteCommand}"
+                              CommandParameter="{x:Static vm:ContentToolAction.InsertTable}"
+                              Content="{loc:Tr Editor_Content_InsertTable, Converter={StaticResource UpperCaseConverter}}" />
+                      <Button Classes="pill pill-compact"
+                              Command="{Binding ContentTools.ExecuteCommand}"
+                              CommandParameter="{x:Static vm:ContentToolAction.ConvertToTable}"
+                              Content="{loc:Tr Editor_Content_ConvertToTable, Converter={StaticResource UpperCaseConverter}}"
+                              IsEnabled="{Binding ContentTools.CanConvertSelection}"
+                              ToolTip.Tip="{loc:Tr Editor_Content_TsvHint}" />
+                      <TextBlock Text="{loc:Tr Editor_Content_TableHint}"
+                              TextWrapping="Wrap"
+                              Classes="muted"
+                              IsVisible="{Binding !ContentTools.HasTable}" />
+                    </StackPanel>
+                    <StackPanel Spacing="8" IsVisible="{Binding ContentTools.HasTable}">
+                      <TextBlock Text="{loc:Tr Editor_Content_RowActions, Converter={StaticResource UpperCaseConverter}}"
+                              Classes="eyebrow" />
+                      <WrapPanel>
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowAbove}"
+                                Content="{loc:Tr Editor_Content_TableRowAbove, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowBelow}"
+                                Content="{loc:Tr Editor_Content_TableRowBelow, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowUp}"
+                                Content="{loc:Tr Editor_Content_TableRowUp, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveRowUp}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableRowDown}"
+                                Content="{loc:Tr Editor_Content_TableRowDown, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveRowDown}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableDeleteRow}"
+                                Content="{loc:Tr Editor_Content_TableDeleteRow, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanDeleteRow}" />
+                      </WrapPanel>
+                      <TextBlock Text="{loc:Tr Editor_Content_ColumnActions, Converter={StaticResource UpperCaseConverter}}"
+                              Classes="eyebrow" />
+                      <WrapPanel>
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnLeft}"
+                                Content="{loc:Tr Editor_Content_TableColumnLeft, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnRight}"
+                                Content="{loc:Tr Editor_Content_TableColumnRight, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnPrevious}"
+                                Content="{loc:Tr Editor_Content_TableColumnPrevious, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveColumnLeft}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableColumnNext}"
+                                Content="{loc:Tr Editor_Content_TableColumnNext, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanMoveColumnRight}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableDeleteColumn}"
+                                Content="{loc:Tr Editor_Content_TableDeleteColumn, Converter={StaticResource UpperCaseConverter}}"
+                                IsEnabled="{Binding ContentTools.CanDeleteColumn}" />
+                      </WrapPanel>
+                      <TextBlock Text="{loc:Tr Editor_Content_ColumnAlignment, Converter={StaticResource UpperCaseConverter}}"
+                              Classes="eyebrow" />
+                      <WrapPanel>
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableAlignLeft}"
+                                Content="{loc:Tr Editor_Content_TableAlignLeft, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableAlignCenter}"
+                                Content="{loc:Tr Editor_Content_TableAlignCenter, Converter={StaticResource UpperCaseConverter}}" />
+                        <Button Classes="pill pill-compact"
+                                Command="{Binding ContentTools.ExecuteCommand}"
+                                CommandParameter="{x:Static vm:ContentToolAction.TableAlignRight}"
+                                Content="{loc:Tr Editor_Content_TableAlignRight, Converter={StaticResource UpperCaseConverter}}" />
+                      </WrapPanel>
+                      <Button Classes="pill pill-compact"
+                              Command="{Binding ContentTools.ExecuteCommand}"
+                              CommandParameter="{x:Static vm:ContentToolAction.TableFormat}"
+                              Content="{loc:Tr Editor_Content_TableFormat, Converter={StaticResource UpperCaseConverter}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ContentTools.Status}"
+                            IsVisible="{Binding ContentTools.HasStatus}"
+                            TextWrapping="Wrap"
+                            Foreground="{DynamicResource DangerBrush}" />
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Panel>
         </StackPanel>
       </StackPanel>
       <Rectangle Width="1" Height="18" Fill="{DynamicResource Ink10}" Margin="6,0" />
@@ -496,7 +779,7 @@
           </Button>
         </StackPanel>
       </StackPanel>
-    </StackPanel>
+    </WrapPanel>
 
     <!-- Body -->
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
@@ -509,24 +792,32 @@
                   BorderThickness="0,0,0,1"
                   Padding="12,10"
                   IsVisible="{Binding FindReplace.IsOpen}">
-            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*">
               <TextBox Grid.Row="0" Grid.Column="0" x:Name="FindReplaceSearchTextBox"
                        Classes="search"
                        Text="{Binding FindReplace.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                       PlaceholderText="{loc:Tr Editor_FindReplace_SearchPlaceholder}" />
+                       AutomationProperties.Name="{loc:Tr Editor_FindReplace_SearchPlaceholder}"
+                       KeyDown="OnFindPanelKeyDown" PlaceholderText="{loc:Tr Editor_FindReplace_SearchPlaceholder}" />
               <TextBox Grid.Row="1" Grid.Column="0"
                        Classes="search"
                        Text="{Binding FindReplace.ReplaceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                       PlaceholderText="{loc:Tr Editor_FindReplace_ReplacePlaceholder}"
+                       AutomationProperties.Name="{loc:Tr Editor_FindReplace_ReplacePlaceholder}"
+                       IsEnabled="{Binding !IsEditorReadOnly}"
+                       KeyDown="OnFindPanelKeyDown" PlaceholderText="{loc:Tr Editor_FindReplace_ReplacePlaceholder}"
                        IsVisible="{Binding FindReplace.IsReplaceMode}"
                        Margin="0,8,0,0" />
 
-              <StackPanel Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
-                          Orientation="Horizontal" Spacing="6" Margin="12,0,0,0"
+              <WrapPanel Grid.Row="2"
+                          Orientation="Horizontal" Margin="0,8,0,0"
                           VerticalAlignment="Center">
                 <ToggleButton Classes="tag-chip"
                               IsChecked="{Binding FindReplace.MatchCase}"
-                              Content="Aa" />
+                              Content="Aa" ToolTip.Tip="{loc:Tr Editor_FindReplace_MatchCase}"
+                              AutomationProperties.Name="{loc:Tr Editor_FindReplace_MatchCase}" />
+                <ToggleButton Classes="tag-chip" IsChecked="{Binding FindReplace.WholeWord}" Content="{loc:Tr Editor_FindReplace_WholeWord}"
+                              ToolTip.Tip="{loc:Tr Editor_FindReplace_WholeWord}" AutomationProperties.Name="{loc:Tr Editor_FindReplace_WholeWord}" />
+                <ToggleButton Classes="tag-chip" IsChecked="{Binding FindReplace.UseRegex}" Content=".*"
+                              ToolTip.Tip="{loc:Tr Editor_FindReplace_Regex}" AutomationProperties.Name="{loc:Tr Editor_FindReplace_Regex}" />
                 <Button Classes="icon-btn" Command="{Binding FindReplace.FindPreviousCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_PreviousTooltip}"
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_PreviousTooltip}">
                   <mi:MaterialIcon Kind="ChevronUp" Width="16" Height="16" />
@@ -535,12 +826,12 @@
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_NextTooltip}">
                   <mi:MaterialIcon Kind="ChevronDown" Width="16" Height="16" />
                 </Button>
-                <Button Classes="icon-btn" Command="{Binding FindReplace.ReplaceCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceTooltip}"
+                <Button Classes="icon-btn" IsEnabled="{Binding !IsEditorReadOnly}" Command="{Binding FindReplace.ReplaceCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceTooltip}"
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_ReplaceTooltip}"
                         IsVisible="{Binding FindReplace.IsReplaceMode}">
                   <mi:MaterialIcon Kind="PencilOutline" Width="16" Height="16" />
                 </Button>
-                <Button Classes="icon-btn" Command="{Binding FindReplace.ReplaceAllCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceAllTooltip}"
+                <Button Classes="icon-btn" IsEnabled="{Binding !IsEditorReadOnly}" Command="{Binding FindReplace.ReplaceAllCommand}" ToolTip.Tip="{loc:Tr Editor_FindReplace_ReplaceAllTooltip}"
                         AutomationProperties.Name="{loc:Tr Editor_FindReplace_ReplaceAllTooltip}"
                         IsVisible="{Binding FindReplace.IsReplaceMode}">
                   <mi:MaterialIcon Kind="Autorenew" Width="16" Height="16" />
@@ -549,13 +840,13 @@
                         AutomationProperties.Name="{loc:Tr Common_Close}">
                   <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
                 </Button>
-              </StackPanel>
+              </WrapPanel>
 
-              <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2"
+              <TextBlock Grid.Row="3" TextWrapping="Wrap"
                          Text="{Binding FindReplace.StatusLabel}"
-                         Classes="faint" FontSize="10.5"
-                         VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                         Margin="12,8,0,0" />
+                         Classes="faint" FontSize="{StaticResource FontSizeMeta}"
+                         VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                         Margin="0,8,0,0" />
             </Grid>
           </Border>
 
@@ -580,7 +871,8 @@
                    code block's box is painted that far outside the text column on each side, into the left
                    and right padding, so the code text inside it clears the border on every
                    row - see EditorView.axaml.cs's UpdateCodeBlockBleed(). -->
-              <ae:TextEditor x:Name="Editor"
+              <ae:TextEditor x:Name="Editor" IsReadOnly="{Binding IsEditorReadOnly}"
+                             AutomationProperties.Name="{loc:Tr Settings_EditDocs_Title}"
                              Background="Transparent"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              FontSize="14.5"
@@ -605,45 +897,33 @@
         <Border Grid.Column="1" x:Name="SidePanel" Classes="card" Padding="0" Width="340"
                 Background="{DynamicResource AppBackgroundAltBrush}">
           <Grid RowDefinitions="Auto,*">
-            <!-- Barra de tabs con acento inferior. Cada opción ocupa un tercio del ancho para evitar
-                 que etiquetas largas choquen con el borde; el estilo .side-panel-tab dibuja solo la
+            <!-- Barra de tabs con acento inferior, solo con texto: con icono, las cuatro etiquetas no cabían en
+                 el ancho del panel y «ESTADÍSTICAS» se cortaba. Cada opción ocupa un cuarto; el estilo .side-panel-tab dibuja solo la
                  línea inferior, eliminando los bordes dobles del segmented control genérico. -->
             <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*">
               <RadioButton Grid.Column="0" Classes="side-panel-tab" GroupName="SidePanelTab"
                            IsChecked="{Binding ActiveSidePanelTab, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Outline}"
                            Command="{Binding SelectSidePanelTabCommand}" CommandParameter="Outline"
                            ToolTip.Tip="{loc:Tr Editor_Outline_Tooltip}">
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                  <mi:MaterialIcon Kind="FormatListBulleted" Width="13" Height="13" />
-                  <TextBlock Text="{loc:Tr Editor_Outline_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
-                </StackPanel>
+                <TextBlock Text="{loc:Tr Editor_Outline_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
               </RadioButton>
               <RadioButton Grid.Column="1" Classes="side-panel-tab" GroupName="SidePanelTab"
                            IsChecked="{Binding ActiveSidePanelTab, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Backlinks}"
                            Command="{Binding SelectSidePanelTabCommand}" CommandParameter="Backlinks"
                            ToolTip.Tip="{loc:Tr Editor_Backlinks_Tooltip}">
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                  <mi:MaterialIcon Kind="LinkVariant" Width="13" Height="13" />
-                  <TextBlock Text="{loc:Tr Editor_Backlinks_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
-                </StackPanel>
+                <TextBlock Text="{loc:Tr Editor_Backlinks_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
               </RadioButton>
               <RadioButton Grid.Column="2" Classes="side-panel-tab" GroupName="SidePanelTab"
                            IsChecked="{Binding ActiveSidePanelTab, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Stats}"
                            Command="{Binding SelectSidePanelTabCommand}" CommandParameter="Stats"
                            ToolTip.Tip="{loc:Tr Editor_Stats_Tooltip}">
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                  <mi:MaterialIcon Kind="ChartBoxOutline" Width="13" Height="13" />
-                  <TextBlock Text="{loc:Tr Editor_Stats_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
-                </StackPanel>
+                <TextBlock Text="{loc:Tr Editor_Stats_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
               </RadioButton>
               <RadioButton Grid.Column="3" Classes="side-panel-tab" GroupName="SidePanelTab"
                            IsChecked="{Binding ActiveSidePanelTab, Converter={StaticResource StringEqualsConverter}, ConverterParameter=History}"
                            Command="{Binding SelectSidePanelTabCommand}" CommandParameter="History"
                            ToolTip.Tip="{loc:Tr Editor_History_Tooltip}">
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                  <mi:MaterialIcon Kind="RestoreClock" Width="13" Height="13" />
-                  <TextBlock Text="{loc:Tr Editor_History_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
-                </StackPanel>
+                <TextBlock Text="{loc:Tr Editor_History_TabLabel, Converter={StaticResource UpperCaseConverter}}" />
               </RadioButton>
             </Grid>
 
@@ -666,7 +946,7 @@
                                 Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Outline.NavigateCommand}"
                                 CommandParameter="{Binding .}"
                                 Margin="{Binding Level, Converter={StaticResource OutlineIndentConverter}}">
-                          <TextBlock Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                         </Button>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -675,13 +955,13 @@
                   <Border IsVisible="{Binding !Outline.HasItems}" Classes="card" Padding="14">
                     <StackPanel Spacing="8" HorizontalAlignment="Center">
                       <mi:MaterialIcon Kind="FormatListBulleted" Width="22" Height="22" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
-                      <TextBlock Text="{loc:Tr Editor_Outline_Empty}" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" FontSize="11" />
+                      <TextBlock Text="{loc:Tr Editor_Outline_Empty}" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" FontSize="{StaticResource FontSizeLabel}" />
                     </StackPanel>
                   </Border>
                 </StackPanel>
 
                 <!-- Backlinks -->
-                <StackPanel IsVisible="{Binding ActiveSidePanelTab, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Backlinks}">
+                <StackPanel IsVisible="{Binding ActiveSidePanelTab, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Backlinks}" Spacing="16">
                   <ItemsControl ItemsSource="{Binding Backlinks.Items}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
@@ -695,8 +975,8 @@
                                 Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Backlinks.OpenCommand}"
                                 CommandParameter="{Binding .}">
                           <StackPanel Spacing="2">
-                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding Context}" Classes="muted" FontSize="10.5" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Context}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" />
                           </StackPanel>
                         </Button>
                       </DataTemplate>
@@ -706,9 +986,78 @@
                   <Border IsVisible="{Binding Backlinks.IsEmpty}" Classes="card" Padding="14">
                     <StackPanel Spacing="8" HorizontalAlignment="Center">
                       <mi:MaterialIcon Kind="LinkVariantOff" Width="22" Height="22" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
-                      <TextBlock Text="{loc:Tr Editor_Backlinks_Empty}" Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontSize="11" />
+                      <TextBlock Text="{loc:Tr Editor_Backlinks_Empty}" Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontSize="{StaticResource FontSizeLabel}" />
                     </StackPanel>
                   </Border>
+
+                  <!-- Notas relacionadas: etiquetas y enlaces compartidos, enlazables en un clic -->
+                  <StackPanel IsVisible="{Binding Backlinks.HasRelated}" Spacing="6">
+                    <TextBlock Text="{loc:Tr Editor_Related_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <ItemsControl ItemsSource="{Binding Backlinks.Related}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="1" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="models:RelatedNote">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <Button Grid.Column="0" Classes="nav-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Padding="10,9"
+                                    Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Backlinks.OpenRelatedCommand}"
+                                    CommandParameter="{Binding .}">
+                              <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Reason}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="icon-btn" Width="28" Height="28" VerticalAlignment="Center"
+                                    IsVisible="{Binding CanLink}"
+                                    Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Backlinks.LinkRelatedCommand}"
+                                    CommandParameter="{Binding .}"
+                                    ToolTip.Tip="{loc:Tr Editor_Related_Link_Tooltip}"
+                                    AutomationProperties.Name="{loc:Tr Editor_Related_Link_Tooltip}">
+                              <mi:MaterialIcon Kind="LinkPlus" Width="14" Height="14" />
+                            </Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <!-- Menciones sin enlazar: otras notas que nombran a esta en texto plano -->
+                  <StackPanel IsVisible="{Binding Backlinks.HasMentions}" Spacing="6">
+                    <TextBlock Text="{loc:Tr Editor_Mentions_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+                    <ItemsControl ItemsSource="{Binding Backlinks.Mentions}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="1" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="models:UnlinkedMention">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <Button Grid.Column="0" Classes="nav-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Padding="10,9"
+                                    Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Backlinks.OpenMentionCommand}"
+                                    CommandParameter="{Binding .}">
+                              <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Context}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" />
+                              </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="icon-btn" Width="28" Height="28" VerticalAlignment="Center"
+                                    Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Backlinks.LinkMentionCommand}"
+                                    CommandParameter="{Binding .}"
+                                    ToolTip.Tip="{loc:Tr Editor_Mentions_Link_Tooltip}"
+                                    AutomationProperties.Name="{loc:Tr Editor_Mentions_Link_Tooltip}">
+                              <mi:MaterialIcon Kind="LinkVariantPlus" Width="14" Height="14" />
+                            </Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
                 </StackPanel>
 
                 <!-- Stats -->
@@ -717,31 +1066,31 @@
                     <StackPanel Spacing="10">
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <mi:MaterialIcon Kind="BookOpenOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Editor_Stats_ReadingSectionLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_ReadingSectionLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                       </StackPanel>
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{loc:Tr Editor_Stats_WordsLabel}" Classes="muted" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="{Binding Stats.WordCount}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_WordsLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Stats.WordCount}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{loc:Tr Editor_Stats_CharsLabel}" Classes="muted" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="{Binding Stats.CharCount}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_CharsLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Stats.CharCount}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{loc:Tr Editor_Stats_CharsNoSpacesLabel}" Classes="muted" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="{Binding Stats.CharCountNoSpaces}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_CharsNoSpacesLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Stats.CharCountNoSpaces}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{loc:Tr Editor_Stats_ParagraphsLabel}" Classes="muted" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="{Binding Stats.ParagraphCount}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_ParagraphsLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Stats.ParagraphCount}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{loc:Tr Editor_Stats_LinesLabel}" Classes="muted" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="{Binding Stats.LineCount}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_LinesLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Stats.LineCount}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{loc:Tr Editor_Stats_ReadingTime_RowLabel}" Classes="muted" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="{Binding Stats.ReadingTimeLabel}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_ReadingTime_RowLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Stats.ReadingTimeLabel}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" />
                       </Grid>
                     </StackPanel>
                   </Border>
@@ -750,15 +1099,15 @@
                     <StackPanel Spacing="10">
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <mi:MaterialIcon Kind="FileClockOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Editor_Stats_FileSectionLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_FileSectionLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                       </StackPanel>
                       <StackPanel Spacing="2">
-                        <TextBlock Text="{loc:Tr Editor_Stats_CreatedLabel}" Classes="muted" FontSize="11" />
-                        <TextBlock Text="{Binding Stats.CreatedLabel}" FontSize="12" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_CreatedLabel}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" />
+                        <TextBlock Text="{Binding Stats.CreatedLabel}" FontSize="{StaticResource FontSizeRow}" />
                       </StackPanel>
                       <StackPanel Spacing="2">
-                        <TextBlock Text="{loc:Tr Editor_Stats_ModifiedLabel}" Classes="muted" FontSize="11" />
-                        <TextBlock Text="{Binding Stats.ModifiedLabel}" FontSize="12" />
+                        <TextBlock Text="{loc:Tr Editor_Stats_ModifiedLabel}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" />
+                        <TextBlock Text="{Binding Stats.ModifiedLabel}" FontSize="{StaticResource FontSizeRow}" />
                       </StackPanel>
                     </StackPanel>
                   </Border>
@@ -777,11 +1126,11 @@
                         <Border Classes="card" Padding="10,9">
                           <Grid ColumnDefinitions="*,Auto,Auto">
                             <StackPanel Grid.Column="0" Spacing="2">
-                              <TextBlock Text="{Binding CreatedLabel}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding CreatedLabel}" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                               <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="{Binding TriggerLabel}" Classes="muted" FontSize="10.5" />
-                                <TextBlock Text="•" Classes="muted" FontSize="10.5" />
-                                <TextBlock Text="{Binding SizeLabel}" Classes="muted" FontSize="10.5" />
+                                <TextBlock Text="{Binding TriggerLabel}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" />
+                                <TextBlock Text="•" Classes="muted" FontSize="{StaticResource FontSizeMeta}" />
+                                <TextBlock Text="{Binding SizeLabel}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" />
                               </StackPanel>
                             </StackPanel>
                             <Button Grid.Column="1" Classes="icon-btn" Width="26" Height="26"
@@ -805,7 +1154,7 @@
                   <Border IsVisible="{Binding History.IsEmpty}" Classes="card" Padding="14">
                     <StackPanel Spacing="8" HorizontalAlignment="Center">
                       <mi:MaterialIcon Kind="RestoreClock" Width="22" Height="22" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
-                      <TextBlock Text="{loc:Tr Editor_History_Empty}" Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontSize="11" />
+                      <TextBlock Text="{loc:Tr Editor_History_Empty}" Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontSize="{StaticResource FontSizeLabel}" />
                     </StackPanel>
                   </Border>
                 </StackPanel>
@@ -847,12 +1196,12 @@
                           Classes.active="{Binding IsSelected}"
                           Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).SlashCommands.SelectCommand}"
                           CommandParameter="{Binding .}">
-                    <Grid ColumnDefinitions="Auto,*">
+                    <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
                       <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="16" Height="16"
-                                        Margin="0,2,10,0" VerticalAlignment="Top" />
+                                        Margin="0,0,10,0" VerticalAlignment="Center" />
                       <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Text="{Binding Label, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="12" />
-                        <TextBlock Text="{Binding Key, StringFormat={}/{0}/}" Classes="faint" FontSize="10" />
+                        <TextBlock Text="{Binding Label, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" FontSize="{StaticResource FontSizeRow}" />
+                        <TextBlock Text="{Binding Key, StringFormat={}/{0}/}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
                       </StackPanel>
                     </Grid>
                   </Button>
@@ -904,7 +1253,7 @@
                           CommandParameter="{Binding .}"
                           ToolTip.Tip="{Binding Title}">
                     <StackPanel Spacing="1">
-                      <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Text="{Binding WorkspaceLabel}" Classes="faint" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                   </Button>
@@ -912,7 +1261,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <TextBlock Grid.Row="2" Text="{loc:Tr Kanban_NotePicker_NoResults}" Classes="muted" FontSize="11.5"
+          <TextBlock Grid.Row="2" Text="{loc:Tr Kanban_NotePicker_NoResults}" Classes="muted" FontSize="{StaticResource FontSizeLabel}"
                      Margin="12,8,12,12" IsVisible="{Binding !NoteLinkPicker.FilteredResults.Count}" />
         </Grid>
       </Border>
@@ -928,8 +1277,8 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Notes_DeleteNote_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Title}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Notes_DeleteNote_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Title}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">
@@ -955,11 +1304,11 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,10,0,14">
-            <TextBlock Text="{Binding History.SelectedVersion.CreatedLabel}" FontWeight="Bold" FontSize="13" />
+            <TextBlock Text="{Binding History.SelectedVersion.CreatedLabel}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" />
             <TextBlock Text="•" Classes="muted" />
-            <TextBlock Text="{Binding History.SelectedVersion.TriggerLabel}" Classes="muted" FontSize="12" />
+            <TextBlock Text="{Binding History.SelectedVersion.TriggerLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
             <TextBlock Text="•" Classes="muted" />
-            <TextBlock Text="{Binding History.SelectedVersion.SizeLabel}" Classes="muted" FontSize="12" />
+            <TextBlock Text="{Binding History.SelectedVersion.SizeLabel}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
           </StackPanel>
 
           <Border Grid.Row="2" Classes="card" Padding="2" MinHeight="220">
@@ -981,7 +1330,7 @@
                         <TextBlock Classes="diff-marker" Text="−"
                                    IsVisible="{Binding Kind, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Removed}" />
                         <TextBlock Classes="diff-text" Text="{Binding Text}"
-                                   FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                                   FontFamily="{DynamicResource MonoFontFamily}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                       </StackPanel>
                     </Border>
                   </DataTemplate>
@@ -1008,7 +1357,7 @@
               <mi:MaterialIcon Kind="AlertCircleOutline" Width="16" Height="16" Foreground="{DynamicResource DangerBrush}" />
               <TextBlock Text="{loc:Tr Editor_History_ConfirmRestore_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Text="{Binding History.ConfirmRestoreMessage}" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding History.ConfirmRestoreMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="*,Auto,Auto">
               <Button Grid.Column="1" Classes="ghost modal-cancel" Command="{Binding History.CancelRestoreCommand}" Margin="0,0,18,0">
                 <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
@@ -1040,14 +1389,14 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Spacing="6" Margin="0,12,0,14">
-            <TextBlock Text="{Binding ExternalConflictMessage}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:Tr Editor_External_Conflict_Reassurance}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ExternalConflictMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Editor_External_Conflict_Reassurance}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Border Grid.Row="2" Classes="card" Padding="2" MinHeight="180" IsVisible="{Binding IsExternalDiffVisible}">
             <ScrollViewer>
               <StackPanel Spacing="0">
-                <TextBlock Text="{loc:Tr Editor_External_Conflict_DiffLegend}" Classes="muted" FontSize="11" Margin="10,8" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Editor_External_Conflict_DiffLegend}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" Margin="10,8" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding ExternalDiffLines}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -1065,7 +1414,7 @@
                           <TextBlock Classes="diff-marker" Text="&#x2212;"
                                      IsVisible="{Binding Kind, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Removed}" />
                           <TextBlock Classes="diff-text" Text="{Binding Text}"
-                                     FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" TextWrapping="Wrap" />
+                                     FontFamily="{DynamicResource MonoFontFamily}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                         </StackPanel>
                       </Border>
                     </DataTemplate>
@@ -1085,6 +1434,9 @@
             <Button Grid.Column="3" Classes="pill-primary" Command="{Binding KeepMineCommand}">
               <TextBlock Text="{loc:Tr Editor_External_Conflict_KeepMine, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
+            <Button Classes="pill" Command="{Binding SaveMineAsCopyCommand}">
+              <TextBlock Text="{loc:Tr Editor_External_Conflict_SaveCopy}" />
+            </Button>
           </Grid>
         </Grid>
       </Border>
@@ -1103,8 +1455,8 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{Binding ExternalDeletedMessage}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:Tr Editor_External_Deleted_Hint}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ExternalDeletedMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Editor_External_Deleted_Hint}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">

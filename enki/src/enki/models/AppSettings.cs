@@ -10,6 +10,11 @@ public sealed class AppSettings
     /// <summary>Reduce los desplazamientos decorativos y acorta las transiciones de interfaz.</summary>
     public bool UseSubtleAnimations { get; set; }
 
+    /// <summary>Forma de las esquinas de la interfaz: <c>"Square"</c> (predeterminada, diseño original) o
+    /// <c>"Rounded"</c>. Texto plano, como <see cref="Theme"/>, porque <see cref="Services.ShapeService.Parse"/>
+    /// ya resuelve cualquier valor desconocido a Square. Independiente de la paleta de colores.</summary>
+    public string InterfaceCornerStyle { get; set; } = "Square";
+
     /// <summary>Acota las preferencias numéricas y migra las claves heredadas de sesión. Lo llama
     /// <see cref="Services.SettingsService"/> tras cada deserialización —carga, cambio de vault e
     /// importación— igual que <see cref="VaultSettings.Normalize"/> hace con las suyas.
@@ -38,6 +43,8 @@ public sealed class AppSettings
         EditorColumnWidth = Clamp(EditorColumnWidth, 480, 1400, 760);
         EditorTabSize = Clamp(EditorTabSize, 2, 8, 4);
         ReminderSoonWindowDays = Clamp(ReminderSoonWindowDays, 1, 30, 7);
+        ReminderAdvanceNoticeHours = Clamp(ReminderAdvanceNoticeHours, 0, Services.ReminderAttention.MaxLeadHours,
+            Services.ReminderAttention.DefaultLeadHours);
         NotificationSoundVolume = Clamp(NotificationSoundVolume, 0, 100, 70);
         SnoozePrimaryMinutes = Clamp(SnoozePrimaryMinutes, Services.SnoozeSchedule.MinMinutes, Services.SnoozeSchedule.MaxMinutes, 10);
         SnoozeSecondaryMinutes = Clamp(SnoozeSecondaryMinutes, Services.SnoozeSchedule.MinMinutes, Services.SnoozeSchedule.MaxMinutes, 60);
@@ -51,6 +58,7 @@ public sealed class AppSettings
 
         // La franja horaria laboral necesita además que el final sea posterior al principio: dos valores
         // individualmente válidos pero cruzados dejan el calendario sin ninguna hora que pintar.
+        CalendarPlannerDefaultMinutes = Clamp(CalendarPlannerDefaultMinutes, 5, 480, 30);
         CalendarWorkingHoursStart = Clamp(CalendarWorkingHoursStart, 0, 23, 9);
         CalendarWorkingHoursEnd = Clamp(CalendarWorkingHoursEnd, 1, 24, 18);
         if (CalendarWorkingHoursEnd <= CalendarWorkingHoursStart)
@@ -143,6 +151,9 @@ public sealed class AppSettings
     public string EditorColumnPosition { get; set; } = "Center";
     public bool EditorShowScrollbar { get; set; } = true;
 
+    /// <summary>Subrayar en el editor las palabras que el diccionario local del idioma no conoce.</summary>
+    public bool EditorSpellCheckEnabled { get; set; } = true;
+
     /// <summary>When true, Enki draws its own title bar (drag region + minimize/maximize/close) instead
     /// of the OS window decorations.</summary>
     public bool UseCustomTitleBar { get; set; } = true;
@@ -154,6 +165,16 @@ public sealed class AppSettings
     /// defecto activada (que es como se comportaba antes de existir el ajuste); apagarla solo oculta el
     /// raíl y el pulgar, el scroll con rueda/teclado sigue funcionando igual.</summary>
     public bool DashboardShowScrollbar { get; set; } = true;
+
+    /// <summary>Ancho máximo de la franja centrada del Dashboard (cabecera y secciones) — Ajustes ›
+    /// Dashboard: "Narrow" (1100 px), "Normal" (1200 px, por defecto), "Wide" (1320 px) o "Full" (sin
+    /// límite). Ver <see cref="ViewModels.DashboardViewModel.ResolveContentMaxWidth"/>.</summary>
+    public string DashboardContentWidth { get; set; } = "Normal";
+
+    /// <summary>Con alto de sobra, el Dashboard deja las secciones a su alto natural y centra el bloque
+    /// con aire arriba y abajo (por defecto); desactivado, las secciones se estiran hasta llenar la
+    /// ventana, como antes de existir el ajuste.</summary>
+    public bool DashboardFitToContent { get; set; } = true;
 
     /// <summary>Muestra la fila de filtro por etiquetas del tablero; ocultarla no borra los filtros
     /// aplicados ni toca las etiquetas de las tarjetas.</summary>
@@ -204,6 +225,10 @@ public sealed class AppSettings
     /// defecto se dibuja siempre cuadrado. Stored as a plain string for the same reason as
     /// <see cref="Theme"/>/<see cref="EditorColumnPosition"/>.</summary>
     public string BrandLogoShape { get; set; } = "Square";
+
+    /// <summary>Ajustes › Apariencia › Icono de la barra de tareas — <c>true</c> usa la imagen importada con
+    /// <see cref="Services.TaskbarIconService"/> en vez del icono de Enki. Es de la instalación, no del vault.</summary>
+    public bool UseCustomTaskbarIcon { get; set; }
 
     /// <summary>System font family name for the app UI. Null/empty means the bundled Space Grotesk.</summary>
     public string? InterfaceFontFamily { get; set; }
@@ -259,6 +284,12 @@ public sealed class AppSettings
     /// <summary>How many days ahead a kanban card's due date counts as "próxima a vencer" in the
     /// reminder inbox — see <c>ReminderInboxViewModel.Reload</c>.</summary>
     public int ReminderSoonWindowDays { get; set; } = 7;
+
+    /// <summary>Horas de antelación con las que un recordatorio propio empieza a avisar: emite el aviso
+    /// emergente de «próximo recordatorio» y pasa a contar en la insignia de «Recordatorios». De fábrica,
+    /// el día antes (24 h); 0 desactiva el aviso previo y el recordatorio solo avisa a su hora. Ver
+    /// <c>enki.Services.ReminderAttention</c>.</summary>
+    public int ReminderAdvanceNoticeHours { get; set; } = Services.ReminderAttention.DefaultLeadHours;
 
     // ===================== Aplazar recordatorios (T5) =====================
     // Valores rápidos del menú "Aplazar" de la bandeja de recordatorios y del centro de notificaciones.
@@ -324,6 +355,25 @@ public sealed class AppSettings
     /// la preferencia de movimiento reducido del sistema.</summary>
     public bool? SessionsGraphRotationEnabled { get; set; }
 
+    /// <summary>Filtros y opciones de visualización del grafo global de Sesiones, conservados entre arranques
+    /// (por vault, como el resto de preferencias). Los grupos se guardan como ocultos, de modo que una sesión
+    /// nueva aparece visible por defecto.</summary>
+    public string SessionsGraphSearchText { get; set; } = string.Empty;
+    public int SessionsGraphExplorationIndex { get; set; }
+    public string SessionsGraphClusterId { get; set; } = string.Empty;
+    public List<string> SessionsGraphHiddenGroups { get; set; } = [];
+    public List<string> SessionsGraphSelectedTags { get; set; } = [];
+    public bool SessionsGraphShowMesh { get; set; } = true;
+    public bool SessionsGraphShowLabels { get; set; } = true;
+    public double SessionsGraphNodeSize { get; set; } = 1;
+    public double SessionsGraphLinkThickness { get; set; } = 1;
+
+    /// <summary>Si los paneles laterales de Sesiones (lista de sesiones a la izquierda y «Sesiones visibles» a
+    /// la derecha del grafo) están desplegados. Estado de ventana: se guarda al pulsar sus botones de la barra
+    /// del grafo para que la página reabra tal como se dejó.</summary>
+    public bool SessionsListPanelVisible { get; set; } = true;
+    public bool SessionsGraphPanelVisible { get; set; } = true;
+
     /// <summary>Estado de despliegue de cada bloque lateral del calendario, conservado entre arranques.</summary>
     public bool CalendarMiniCalendarExpanded { get; set; } = true;
     public bool CalendarLayersExpanded { get; set; }
@@ -383,12 +433,31 @@ public sealed class AppSettings
 
     /// <summary>Working-hours band (0–23) highlighted in the Semana/Día hour grid and used as the initial
     /// scroll position on those views.</summary>
+    public bool CalendarCapacityEnabled { get; set; } = true;
+    public bool CalendarCapacityWarningsEnabled { get; set; } = true;
+    public int CalendarPlannerDefaultMinutes { get; set; } = 30;
+
     public int CalendarWorkingHoursStart { get; set; } = 9;
 
     public int CalendarWorkingHoursEnd { get; set; } = 18;
 
     /// <summary>24h vs. 12h AM/PM time labels in the hour grid/chips.</summary>
     public bool CalendarTimeFormat24h { get; set; } = true;
+
+    // ===================== Calendario: festivos (docs/calendar-feature/15-festivos-y-dias-no-laborables.md) =====================
+
+    /// <summary>Códigos ISO 3166-1 alfa-2 de los países cuyos festivos muestra el Calendario
+    /// (<c>Services.Holidays.HolidayService</c>), en el orden en que se activaron. Vacío por defecto: los
+    /// festivos se activan, no se suponen. Cada país es además una capa ("holidays:ES") que se puede ocultar
+    /// desde la barra lateral del Calendario sin perder la selección.</summary>
+    public List<string> CalendarHolidayCountries { get; set; } = [];
+
+    /// <summary>Muestra también los festivos regionales y los días señalados (Nochebuena, Día de la Madre…).
+    /// Nunca aclaran la casilla; solo añaden la etiqueta.</summary>
+    public bool CalendarShowSecondaryHolidays { get; set; } = true;
+
+    /// <summary>Aclara el fondo de las casillas de fin de semana y de los festivos nacionales activos.</summary>
+    public bool CalendarShadeNonWorkingDays { get; set; } = true;
 
     /// <summary>Shows/hides the "Calendario" entry in the main nav entirely — same spirit as
     /// <see cref="RemindersPanelEnabled"/>/<see cref="NotificationsPanelEnabled"/>, for whoever prefers not
@@ -429,6 +498,16 @@ public sealed class AppSettings
     /// <summary>Ancho en píxeles del panel lateral del modo árbol, arrastrable por su separador. Se acota
     /// al rango permitido al leerlo.</summary>
     public double SkillsTreeSidebarWidth { get; set; } = 272;
+
+    /// <summary>Addon de instalación en el sistema (.docs/project-info/ia-skills/instalacion-en-el-sistema.md):
+    /// permite copiar skills de la biblioteca a los directorios de usuario de Claude Code, Codex y Gemini
+    /// CLI para que esos asistentes las usen fuera de Enki. Desactivado por defecto porque escribe fuera
+    /// del vault.</summary>
+    public bool SkillSystemIntegrationEnabled { get; set; }
+
+    /// <summary>Al guardar una skill instalada, actualiza sus copias del sistema que sigan sin cambios
+    /// externos. Es lo que permite desarrollar una skill en Enki y probarla al momento en el asistente.</summary>
+    public bool SkillSystemAutoSync { get; set; } = true;
 
     // ===================== Asistente de IA (.docs/project-info/asistente-ia.md) =====================
 
@@ -487,11 +566,14 @@ public sealed class AppSettings
 
     public bool EditorAutoPairs { get; set; } = true;
 
+    /// <summary>Expandir snippets al escribir en el editor — Ajustes › Editor › Snippets (FC-04).</summary>
+    public bool EditorSnippetsEnabled { get; set; } = true;
+
     /// <summary>Si el editor descarga y dibuja las imágenes escritas con una URL http(s) — Ajustes ›
     /// Editor. Las imágenes del propio vault y las <c>data:</c> incrustadas se dibujan siempre; estas
     /// otras convierten abrir una nota en una petición a un servidor de terceros, así que se pueden
     /// apagar. Por defecto activo, como en cualquier editor Markdown.</summary>
-    public bool EditorRemoteImages { get; set; } = true;
+    public bool EditorRemoteImages { get; set; }
 
     /// <summary>Si Enki vigila el vault para enterarse de los cambios que otro programa (Syncthing,
     /// Dropbox, otro editor) haga sobre las notas abiertas — Ajustes › Editor. Apagarlo no deja el
@@ -638,6 +720,32 @@ public sealed class AppSettings
     /// apile una notificación idéntica en cada arranque: solo se avisa cuando cambia el gesto o el motivo.
     /// Ver <c>ViewModels.Shell.MainWindowViewModel.ApplyQuickCaptureHotkey</c>.</summary>
     public string? QuickCaptureHotkeyWarningSignature { get; set; }
+
+    // ===================== Captura con lenguaje natural (FC-03, Ajustes › General) =====================
+    // El interruptor general apaga el intérprete entero: sin vista previa, sin chips y sin el destino
+    // «recordatorio», que necesita una fecha entendida. Los otros tres eligen qué tipos se reconocen; un tipo
+    // apagado se queda como texto del título. Ver Services.NaturalLanguageCaptureParser.
+
+    // ===================== Búsquedas guardadas (FC-08) =====================
+
+    /// <summary>Calcular y enseñar cuántos resultados tiene cada búsqueda guardada (en el popup de búsqueda y
+    /// en las fijadas) y mantenerlo al día cuando cambian notas, tarjetas, tareas o recordatorios. Apagado,
+    /// las búsquedas siguen guardándose y abriéndose igual, pero no se recorre el vault para contarlas: útil
+    /// en vaults muy grandes o equipos lentos.</summary>
+    public bool SavedSearchLiveCounts { get; set; } = true;
+
+    /// <summary>Interpretar en la captura rápida lo que el usuario escribe en lenguaje natural.</summary>
+    public bool QuickCaptureNaturalLanguageEnabled { get; set; } = true;
+
+    /// <summary>Reconocer fechas y horas («mañana 10h», «el viernes»). También habilita el destino
+    /// «recordatorio».</summary>
+    public bool QuickCaptureParseDates { get; set; } = true;
+
+    /// <summary>Reconocer la prioridad (<c>!alta</c>, <c>!media</c>, <c>!baja</c>).</summary>
+    public bool QuickCaptureParsePriority { get; set; } = true;
+
+    /// <summary>Reconocer etiquetas (<c>#etiqueta</c>).</summary>
+    public bool QuickCaptureParseTags { get; set; } = true;
 
     // ===================== Temas personalizados (importación de temas, Ajustes › Apariencia) =====================
     // Cada tema importado se valida contra Services.ThemeCatalog antes de aceptarse (solo los valores de

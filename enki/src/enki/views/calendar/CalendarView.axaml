@@ -15,24 +15,29 @@
              Focusable="True" Loaded="CalendarView_Loaded" KeyDown="CalendarView_KeyDown">
 
   <UserControl.Styles>
-    <!-- Cabeceras plegables: solo el texto y la flecha reflejan la interacción. -->
+    <!-- Cabeceras plegables: solo el texto y la flecha reflejan la interacción. En reposo usan el texto
+         secundario: son controles, no metadatos, y TextMuted (pensado para lo inactivo) apenas se leía. -->
     <Style Selector="ToggleButton.calendar-section-toggle">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
       <Setter Property="FocusAdorner" Value="{x:Null}" />
       <Setter Property="Height" Value="34" />
       <Setter Property="Margin" Value="0" />
       <Setter Property="Padding" Value="8,4" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="ToggleButton.calendar-section-toggle /template/ ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- Foco de teclado con contorno: el cambio de secundario a principal no bastaba para distinguirlo. -->
+    <Style Selector="ToggleButton.calendar-section-toggle:focus-visible /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink60}" />
     </Style>
     <Style Selector="ToggleButton.calendar-section-toggle TextBlock">
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -64,6 +69,26 @@
   </UserControl.Styles>
 
   <UserControl.Resources>
+    <DataTemplate x:Key="CalendarCapacityTemplate" x:DataType="vm:CalendarCapacitySummary">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding FreeLabel}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Warning}" IsVisible="{Binding ShowWarning}"
+                   Foreground="{DynamicResource DangerBrush}" FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- Capacidad en las siete columnas de Semana: una cifra por día; el balance completo queda en la ayuda y en
+         el panel lateral. El aviso lleva icono además del color. -->
+    <DataTemplate x:Key="CalendarCapacityCompactTemplate" x:DataType="vm:CalendarCapacitySummary">
+      <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" Background="Transparent"
+                  ToolTip.Tip="{Binding Details}" AutomationProperties.Name="{Binding Details}">
+        <mi:MaterialIcon Kind="AlertOutline" Width="11" Height="11" Foreground="{DynamicResource DangerBrush}"
+                         VerticalAlignment="Center" IsVisible="{Binding ShowWarning}" />
+        <TextBlock Classes="faint" Classes.overdue="{Binding ShowWarning}" Text="{Binding CompactLabel}" FontSize="{StaticResource FontSizeMeta}"
+                   VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
 
     <!-- Fila del resumen de hoy (diálogo "Hoy"): barra de color de la capa, casilla de completar (o el
          icono de origen si el item no se puede completar, p. ej. una tarjeta de Kanban), título + origen
@@ -89,20 +114,20 @@
                   CommandParameter="{Binding}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{loc:Tr Common_Edit}">
             <StackPanel Spacing="3">
               <TextBlock Text="{Binding Title}" Classes="calendar-detail-title" Classes.completed="{Binding IsCompleted}"
-                         FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+                         FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" LetterSpacing="2" />
-                <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="10" IsVisible="{Binding HasParentContext}"
+                <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="2" />
+                <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding HasParentContext}"
                            TextTrimming="CharacterEllipsis" />
                 <mi:MaterialIcon Kind="Repeat" Width="9" Height="9" VerticalAlignment="Center"
                                  IsVisible="{Binding IsGhostOccurrence}" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{loc:Tr Calendar_Item_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="faint overdue" FontSize="9" IsVisible="{Binding IsPastDue}" />
+                <TextBlock Text="{loc:Tr Calendar_Item_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="faint overdue" FontSize="{StaticResource FontSizeMicro}" IsVisible="{Binding IsPastDue}" />
               </StackPanel>
             </StackPanel>
           </Button>
           <Panel Grid.Column="3" Margin="10,0,4,0" VerticalAlignment="Center">
-            <TextBlock Text="{Binding TimeLabel}" Classes="faint" FontSize="11" IsVisible="{Binding !IsAllDay}" />
-            <TextBlock Text="{loc:Tr Calendar_WeekView_AllDayRowLabel}" Classes="faint" FontSize="10" IsVisible="{Binding IsAllDay}" />
+            <TextBlock Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" IsVisible="{Binding !IsAllDay}" />
+            <TextBlock Text="{loc:Tr Calendar_WeekView_AllDayRowLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding IsAllDay}" />
           </Panel>
         </Grid>
       </Border>
@@ -115,30 +140,30 @@
     <DataTemplate x:Key="CalendarDetailBodyTemplate" x:DataType="vm:CalendarItemViewModel">
       <StackPanel Spacing="10">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Grid.Column="0" Text="{Binding SourceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10"
+          <TextBlock Grid.Column="0" Text="{Binding SourceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
                      VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{loc:Tr Calendar_Item_Completed, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9.5"
+          <TextBlock Grid.Column="1" Text="{loc:Tr Calendar_Item_Completed, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                      IsVisible="{Binding IsCompleted}" />
         </Grid>
 
         <TextBlock Text="{Binding Title}" Classes="calendar-detail-title" Classes.completed="{Binding IsCompleted}"
-                   FontWeight="Bold" FontSize="14" TextWrapping="Wrap" />
+                   FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
 
         <!-- Ocurrencia fantasma (docs/calendar-feature/03-glosario-y-modelo-de-datos.md §4): la fecha real
              se sustituye por la nota de previsualización, nunca se muestran ambas a la vez. -->
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsGhostOccurrence}">
-          <TextBlock Text="{Binding DueDateLabel}" Classes="faint" FontSize="10.5"
+          <TextBlock Text="{Binding DueDateLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                      Classes.overdue="{Binding IsPastDue}" />
-          <TextBlock Text="{loc:Tr Calendar_Item_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="faint overdue" FontSize="9.5" IsVisible="{Binding IsPastDue}" />
+          <TextBlock Text="{loc:Tr Calendar_Item_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="faint overdue" FontSize="{StaticResource FontSizeMicro}" IsVisible="{Binding IsPastDue}" />
         </StackPanel>
-        <TextBlock Text="{Binding GhostOccurrenceNoteLabel}" Classes="faint" FontSize="10.5"
+        <TextBlock Text="{Binding GhostOccurrenceNoteLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                    IsVisible="{Binding IsGhostOccurrence}" />
 
-        <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="10.5"
+        <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                    IsVisible="{Binding HasParentContext}" />
 
         <Rectangle Height="1" Fill="{DynamicResource Ink10}" IsVisible="{Binding HasDescription}" />
-        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap"
                    IsVisible="{Binding HasDescription}" />
 
         <!-- Subtareas de solo lectura salvo el checkbox — doc 06 §5. -->
@@ -159,7 +184,7 @@
                           AutomationProperties.Name="{loc:Tr Calendar_Item_MarkCompleted}">
                     <mi:MaterialIcon Kind="{Binding CheckIcon}" Width="13" Height="13" />
                   </Button>
-                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="11.5" VerticalAlignment="Center"
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                              Margin="4,0,0,0" TextWrapping="Wrap" Classes="faint" />
                 </Grid>
               </DataTemplate>
@@ -171,21 +196,21 @@
              se solapen en el ancho estrecho del popover (§la fila única los apretaba). -->
         <Rectangle Height="1" Fill="{DynamicResource Ink10}" />
         <StackPanel Spacing="8">
-          <Button Classes="ghost" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+          <Button Classes="ghost" Padding="8,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                   IsVisible="{Binding CanToggleComplete}"
                   Command="{Binding $parent[UserControl].((vm:CalendarViewModel)DataContext).ToggleCompleteItemCommand}"
                   CommandParameter="{Binding}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <mi:MaterialIcon Kind="{Binding CompletedToggleIcon}" Width="14" Height="14" />
-              <TextBlock Text="{Binding CompletedToggleLabel, Converter={StaticResource UpperCaseConverter}}" FontSize="10.5" />
+              <TextBlock Text="{Binding CompletedToggleLabel, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeMeta}" />
             </StackPanel>
           </Button>
           <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanEdit}">
-            <Button Grid.Column="0" Classes="ghost" Padding="0" HorizontalAlignment="Stretch"
+            <Button Grid.Column="0" Classes="ghost" Padding="8,4" HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Left"
                     Command="{Binding $parent[UserControl].((vm:CalendarViewModel)DataContext).RequestEditItemCommand}"
                     CommandParameter="{Binding}">
-              <TextBlock Text="{loc:Tr Common_Edit, Converter={StaticResource UpperCaseConverter}}" FontSize="10.5" />
+              <TextBlock Text="{loc:Tr Common_Edit, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeMeta}" />
             </Button>
             <Button Grid.Column="1" Classes="icon-btn icon-btn-danger" Width="28" Height="28" IsVisible="{Binding CanDelete}"
                     Command="{Binding $parent[UserControl].((vm:CalendarViewModel)DataContext).RequestDeleteItemCommand}"
@@ -207,24 +232,31 @@
                       Classes.ghost="{Binding IsGhostOccurrence}"
                       BorderBrush="{Binding EffectiveBorderColorHex, Converter={StaticResource HexColorToBrushConverter}, ConverterParameter=0.4}"
                       Background="{Binding ChipBackgroundColorHex, Converter={StaticResource HexColorToBrushConverter}, ConverterParameter=0.08}"
+                      ToolTip.Tip="{Binding ChipTooltip}"
                       Initialized="Chip_Initialized">
           <Panel>
-            <!-- Icono y texto en la misma línea óptica: la fuente mono asienta sus glifos en la mitad
-                 baja de la caja de línea (mucho más hueco por encima que por debajo), así que un icono
-                 centrado en la fila quedaba visiblemente por encima del texto. Un empujón de 1px hacia
-                 abajo en el icono lo alinea con la masa visible del texto. -->
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-              <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="9" Height="9" Margin="0,1,4,0"
+            <!-- El centro óptico se calcula con las métricas del texto, también al cambiar de fuente. -->
+            <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto,Auto">
+              <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="9" Height="9" Margin="0,0,4,0"
                                 VerticalAlignment="Center"
                                 Foreground="{Binding EffectiveBorderColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
-              <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="10.5" VerticalAlignment="Center"
+              <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" />
               <!-- Ocurrencia fantasma — doc 10 §4: glifo de repetición junto al título. -->
-              <mi:MaterialIcon Grid.Column="2" Kind="Repeat" Width="9" Height="9" Margin="4,1,0,0"
+              <mi:MaterialIcon Grid.Column="2" Kind="Repeat" Width="9" Height="9" Margin="4,0,0,0"
                                 VerticalAlignment="Center" IsVisible="{Binding IsGhostOccurrence}"
                                 Foreground="{DynamicResource Ink40}" />
-              <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="9"
-                         Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="{Binding !IsAllDay}" />
+              <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
+                         Margin="4,0,0,0" VerticalAlignment="Center">
+                <!-- En una celda estrecha del mes la hora dejaba el título en «Es…»: por debajo de 130 px se
+                     oculta y queda en la ayuda del chip. -->
+                <TextBlock.IsVisible>
+                  <MultiBinding Converter="{x:Static baseconv:BoolConverters.And}">
+                    <Binding Path="!IsAllDay" />
+                    <Binding ElementName="ChipToggle" Path="Bounds.Width" Converter="{x:Static motion:CalendarView.WideChipConverter}" />
+                  </MultiBinding>
+                </TextBlock.IsVisible>
+              </TextBlock>
             </Grid>
             <!-- Búsqueda activa (doc 07 §2): "resalta, no navega" — línea de acento inferior en vez de
                  tocar Background/BorderBrush, que ya están enlazados a LayerColor/EffectiveBorderColorHex. -->
@@ -276,17 +308,17 @@
                                 Foreground="{Binding EffectiveBorderColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
               <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center" Margin="0,12">
                 <TextBlock Text="{Binding Title}" Classes="calendar-detail-title" Classes.completed="{Binding IsCompleted}"
-                           FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+                           FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9" LetterSpacing="2" />
+                  <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="2" />
                   <mi:MaterialIcon Kind="Repeat" Width="9" Height="9" VerticalAlignment="Center"
                                     IsVisible="{Binding IsGhostOccurrence}" Foreground="{DynamicResource Ink40}" />
-                  <TextBlock Text="{loc:Tr Calendar_Item_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="faint overdue" FontSize="9" IsVisible="{Binding IsPastDue}" />
+                  <TextBlock Text="{loc:Tr Calendar_Item_Overdue, Converter={StaticResource UpperCaseConverter}}" Classes="faint overdue" FontSize="{StaticResource FontSizeMicro}" IsVisible="{Binding IsPastDue}" />
                 </StackPanel>
-                <TextBlock Text="{Binding Description}" Classes="muted" FontSize="11" TextWrapping="Wrap"
+                <TextBlock Text="{Binding Description}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                            MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDescription}" />
               </StackPanel>
-              <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="11"
+              <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                          Margin="10,14,14,14" VerticalAlignment="Center" IsVisible="{Binding !IsAllDay}" />
             </Grid>
             <Border Classes="calendar-chip-search-accent" IsVisible="{Binding IsSearchMatch}" />
@@ -335,25 +367,25 @@
                       Background="{Binding Item.ChipBackgroundColorHex, Converter={StaticResource HexColorToBrushConverter}, ConverterParameter=0.14}"
                       Initialized="TimedChip_Initialized">
           <Panel>
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <Grid Classes="icon-text-row" VerticalAlignment="Top" ColumnDefinitions="Auto,*,Auto">
               <!-- Franja horaria (doc 10 §4): aquí arriba solo la hora de INICIO — la de fin va anclada
                    abajo (más abajo en este mismo Panel), para que ambas queden donde realmente ocurren en
                    vez de las dos apretadas en una sola línea. Para un item sin duración esto sigue
                    mostrando exactamente lo mismo que antes (una hora sola). -->
               <TextBlock Grid.Column="0" Text="{Binding Item.MomentLocal, StringFormat={}{0:HH:mm}}"
-                         Classes="faint" FontSize="9.5" IsVisible="{Binding !Item.IsAllDay}"
-                         Margin="0,0,5,0" VerticalAlignment="Top" />
-              <TextBlock Grid.Column="1" Text="{Binding Item.Title}" FontSize="11.5" FontWeight="Medium"
-                         TextTrimming="CharacterEllipsis" VerticalAlignment="Top" />
+                         Classes="faint" FontSize="{StaticResource FontSizeMicro}" IsVisible="{Binding !Item.IsAllDay}"
+                         Margin="0,0,5,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Item.Title}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Medium"
+                         TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               <mi:MaterialIcon Grid.Column="2" Kind="Repeat" Width="10" Height="10" Margin="4,0,0,0"
-                                VerticalAlignment="Top" IsVisible="{Binding Item.IsGhostOccurrence}"
+                                VerticalAlignment="Center" IsVisible="{Binding Item.IsGhostOccurrence}"
                                 Foreground="{DynamicResource Ink40}" />
             </Grid>
 
             <!-- Hora de FIN, anclada al borde inferior del bloque, justo encima del asa de redimensionado
                  — junto con la hora de inicio de arriba, deja "empieza aquí / termina aquí" visible de un
                  vistazo tanto en Semana como en Día (ambas comparten este mismo template). -->
-            <TextBlock Text="{Binding Item.EndTimeLabel}" Classes="faint calendar-chip-end-time" FontSize="9.5"
+            <TextBlock Text="{Binding Item.EndTimeLabel}" Classes="faint calendar-chip-end-time" FontSize="{StaticResource FontSizeMicro}"
                        IsVisible="{Binding Item.HasDuration}"
                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,2" />
 
@@ -396,6 +428,18 @@
         </Popup>
       </Panel>
     </DataTemplate>
+    <!-- Festivo en la Agenda: marca con el color de la capa del país, nombre y tipo (nacional, regional o
+         día especial). Sin interacción: un festivo no se edita, mueve ni borra. -->
+    <DataTemplate x:Key="CalendarHolidayRowTemplate" x:DataType="vm:CalendarHolidayViewModel">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,2" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+        <Border Grid.Column="0" Classes="calendar-holiday-mark"
+                Background="{Binding ColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
+        <TextBlock Grid.Column="1" Classes="calendar-holiday-label" FontSize="{StaticResource FontSizeLabel}" Text="{Binding Label}"
+                   Opacity="{Binding LabelOpacity}" />
+        <TextBlock Grid.Column="2" Classes="faint" FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,0" VerticalAlignment="Center"
+                   Text="{Binding KindLabel, Converter={StaticResource UpperCaseConverter}}" />
+      </Grid>
+    </DataTemplate>
   </UserControl.Resources>
 
   <Grid Margin="36,30,36,26">
@@ -409,20 +453,89 @@
       </Border>
     </Canvas>
 
-    <!-- La cabecera ocupa solo la columna lateral; el calendario aprovecha toda la altura. -->
-    <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
+    <!-- Cabecera a todo el ancho (fila 0) y, debajo, el panel lateral y la vista activa (fila 2). La fila 1
+         queda vacía: antes alojaba la barra, repartida ahora entre la cabecera y la fila de navegación
+         temporal encima de la retícula. -->
+    <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="Auto,*">
 
-      <StackPanel Grid.Row="0" Grid.Column="0" Width="320" Spacing="6" Margin="0,0,0,22"
-                  IsVisible="{Binding !IsSidebarCollapsed}">
-        <TextBlock Text="{loc:Tr Calendar_PageEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Calendar_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Calendar_PageSubtitle}"
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): titular a la izquierda y, a su derecha en la
+           misma fila, «Hoy», el selector de vista, exportar y crear; explicación debajo. La cabecera ocupa
+           todo el ancho y no desaparece al plegar el panel lateral. -->
+      <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,18"
+            ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Planning, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Calendar_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <!-- Navegación temporal + selector de vista — docs/calendar-feature/04-vistas-y-navegacion.md
+             §9 (◀/▶/Hoy comunes a las cuatro vistas) y §1/10-diseno-visual-y-componentes.md §6
+             (segmented control, reutilizando literalmente RadioButton.segment). -->
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="14" LineSpacing="10" Margin="24,0,0,0">
+          <!-- Tres grupos independientes: si no caben en una línea, el de exportar y crear baja a la siguiente en
+               vez de salirse de la ventana. -->
+          <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+            <!-- "Hoy": abre el resumen del día como diálogo modal (ver "Diálogo: resumen de hoy" al final). -->
+            <Button Classes="pill calendar-toolbar-btn" Command="{Binding OpenTodayPopoverCommand}">
+              <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Month, Converter={StaticResource UpperCaseConverter}}"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Month}" />
+            <RadioButton Classes="segment-detached segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Week, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Week}" />
+            <RadioButton Classes="segment-detached segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Day, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Day, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Day}" />
+            <RadioButton Classes="segment-detached segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Agenda, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
+                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Agenda, Mode=OneWay}"
+                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Agenda}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <!-- Exportar la vista actual a PNG/PDF (T8): lo que se exporta es exactamente el rango, las
+                 capas y los filtros que hay ahora en pantalla. -->
+            <Button Classes="icon-btn calendar-toolbar-btn"
+                    ToolTip.Tip="{loc:Tr Export_MenuTooltip}" AutomationProperties.Name="{loc:Tr Export_MenuTooltip}">
+              <mi:MaterialIcon Kind="TrayArrowDown" Width="17" Height="17" />
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Header="{loc:Tr Export_ToPng, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPngCommand}">
+                    <MenuItem.Icon>
+                      <mi:MaterialIcon Kind="ImageOutline" Width="14" Height="14" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Tr Export_ToPdf, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPdfCommand}">
+                    <MenuItem.Icon>
+                      <mi:MaterialIcon Kind="FilePdfBox" Width="14" Height="14" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Tr Export_ToIcs, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportIcsCommand}">
+                    <MenuItem.Icon>
+                      <mi:MaterialIcon Kind="CalendarExportOutline" Width="14" Height="14" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+
+            <!-- Creación rápida — docs/calendar-feature/06-creacion-y-edicion-de-items.md §1. -->
+            <Button x:Name="CreateItemButton" Classes="pill-primary" Height="36" Command="{Binding OpenQuickCreateForReferenceDateCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Common_Create, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{loc:Tr Calendar_PageSubtitle}"
                    Classes="page-subtitle" />
-      </StackPanel>
+      </Grid>
+
 
       <!-- ===================== Sidebar: mini-calendario (§7) ===================== -->
-      <Border Grid.Row="1" Grid.Column="0" Classes="calendar-sidebar" Width="320" VerticalAlignment="Stretch"
-              IsVisible="{Binding !IsSidebarCollapsed}">
+      <Border Grid.Row="2" Grid.Column="0" Classes="calendar-sidebar" Width="320" VerticalAlignment="Stretch"
+              IsVisible="{Binding IsSidebarVisible}">
         <ScrollViewer VerticalScrollBarVisibility="{Binding SidebarScrollBarVisibility}" Margin="0,0,-14,0" Padding="0,0,14,0">
         <StackPanel Spacing="22">
         <StackPanel Spacing="14">
@@ -437,8 +550,8 @@
                           HorizontalContentAlignment="Stretch" IsChecked="{Binding IsMiniCalendarExpanded, Mode=TwoWay}"
                           AutomationProperties.Name="{Binding MiniCalendarLabel}">
               <Grid ColumnDefinitions="14,*,14" VerticalAlignment="Center">
-                <TextBlock Grid.Column="1" Text="{Binding MiniCalendarLabel}" Classes="eyebrow"
-                           FontSize="10" LineHeight="14" LetterSpacing="3"
+                <TextBlock Grid.Column="1" Text="{Binding MiniCalendarLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow"
+                           FontSize="{StaticResource FontSizeMeta}" LineHeight="14" LetterSpacing="3"
                            HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <Panel Grid.Column="2" Width="14" Height="14" VerticalAlignment="Center">
                   <mi:MaterialIcon Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsMiniCalendarExpanded}" />
@@ -478,9 +591,12 @@
               <DataTemplate x:DataType="vm:CalendarMiniDayViewModel">
                 <Button Classes="calendar-day" Classes.outside="{Binding !IsCurrentMonth}"
                         Classes.today="{Binding IsToday}" Classes.selected="{Binding IsSelected}"
+                        Classes.non-working="{Binding Holiday.IsNonWorkingDay}"
+                        ToolTip.Tip="{Binding Holiday.TooltipOrNull}"
                         Command="{Binding $parent[ItemsControl].((vm:CalendarViewModel)DataContext).SelectMiniDayCommand}"
                         CommandParameter="{Binding}"
-                        AutomationProperties.Name="{Binding Date, StringFormat={}{0:D}}">
+                        AutomationProperties.Name="{Binding Date, StringFormat={}{0:D}}"
+                        AutomationProperties.HelpText="{Binding Holiday.TooltipOrNull}">
                   <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
                     <TextBlock Text="{Binding DayLabel}" HorizontalAlignment="Center" />
                     <Border Classes="calendar-mini-dot" IsVisible="{Binding HasItems}" />
@@ -491,6 +607,37 @@
           </ItemsControl>
         </StackPanel>
 
+        <StackPanel x:Name="CapacityPanel" Spacing="8" IsVisible="{Binding CapacityEnabled}">
+          <TextBlock Text="{loc:Tr Calendar_Capacity_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+          <TextBlock Text="{Binding CapacityDateLabel}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+          <ContentControl Content="{Binding DayCapacity}" ContentTemplate="{StaticResource CalendarCapacityTemplate}" />
+          <Button x:Name="ProposeCapacityPlanButton" Classes="pill" Command="{Binding ProposeCapacityPlanCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  ToolTip.Tip="{loc:Tr Calendar_Capacity_Hint}" AutomationProperties.HelpText="{loc:Tr Calendar_Capacity_Hint}">
+            <TextBlock Text="{loc:Tr Calendar_Capacity_Propose, Converter={StaticResource UpperCaseConverter}}" />
+          </Button>
+          <StackPanel IsVisible="{Binding HasCapacityPlan}" Spacing="8">
+            <TextBlock Text="{Binding CapacityPlanStatus}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeLabel}" />
+            <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding CapacityPlan}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CalendarPlanEntryViewModel">
+                    <CheckBox Theme="{StaticResource RectangularCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{Binding Label}">
+                      <TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeLabel}" />
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Button x:Name="ApplyCapacityPlanButton" Classes="pill-primary" Command="{Binding ApplyCapacityPlanCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+              <TextBlock Text="{loc:Tr Calendar_Capacity_Apply, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Classes="ghost" Command="{Binding ClearCapacityPlanCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+              <TextBlock Text="{loc:Tr Common_Cancel}" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+
         <!-- ===================== Capas por origen — docs/calendar-feature/
              07-filtros-busqueda-y-capas.md §1 ===================== -->
         <StackPanel Spacing="8">
@@ -498,8 +645,8 @@
                         HorizontalContentAlignment="Stretch" Padding="8,4"
                         IsChecked="{Binding IsLayersExpanded, Mode=TwoWay}"
                         AutomationProperties.Name="{loc:Tr Calendar_Sidebar_LayersHeader}">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{loc:Tr Calendar_Sidebar_LayersHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+            <Grid Classes="icon-text-row" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr Calendar_Sidebar_LayersHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsLayersExpanded}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronUp" Width="14" Height="14" IsVisible="{Binding IsLayersExpanded}" />
             </Grid>
@@ -532,7 +679,7 @@
                                      Fill="{Binding ColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
                           </ToggleButton>
                         </Panel>
-                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="10.5" Margin="8,0,6,0"
+                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="{StaticResource FontSizeMeta}" Margin="8,0,6,0"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    Opacity="{Binding LabelOpacity}" />
                         <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsActive}" OnContent="" OffContent=""
@@ -550,8 +697,8 @@
                             <StackPanel Spacing="10">
                               <StackPanel Spacing="3">
                                 <TextBlock Text="{loc:Tr Calendar_Layers_ColorTitle, Converter={StaticResource UpperCaseConverter}}"
-                                           Classes="eyebrow" FontSize="9" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="Bold"
+                                           Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
                                            TextWrapping="Wrap" />
                               </StackPanel>
 
@@ -573,14 +720,14 @@
                               </ItemsControl>
 
                               <StackPanel Spacing="6">
-                                <TextBlock Text="{loc:Tr ColorPicker_Hex, Converter={StaticResource UpperCaseConverter}}" Classes="muted" FontSize="11" />
+                                <TextBlock Text="{loc:Tr ColorPicker_Hex, Converter={StaticResource UpperCaseConverter}}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" />
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                   <controls:LocalizedColorPicker Color="{Binding ColorDraft, Mode=TwoWay}"
-                                                                 IsAlphaEnabled="False" CornerRadius="0"
+                                                                 IsAlphaEnabled="False" CornerRadius="{DynamicResource RadiusControlS}"
                                                                  AutomationProperties.Name="{loc:Tr ColorPicker_Spectrum}" />
                                   <TextBox Grid.Column="1"
                                            Text="{Binding ColorDraftHex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                           Classes="search" FontFamily="{StaticResource MonoFontFamily}" FontSize="12"
+                                           Classes="search" FontFamily="{StaticResource MonoFontFamily}" FontSize="{StaticResource FontSizeRow}"
                                            PlaceholderText="#RRGGBB"
                                            AutomationProperties.Name="{loc:Tr ColorPicker_Hex}">
                                     <TextBox.KeyBindings>
@@ -596,17 +743,17 @@
 
                               <!-- "Automático" solo aparece cuando hay un color elegido a mano que
                                    deshacer; si no, no hay nada que restablecer. -->
-                              <Button Classes="ghost" HorizontalAlignment="Left" Padding="0"
+                              <Button Classes="ghost" HorizontalAlignment="Left" Padding="8,4"
                                       IsVisible="{Binding HasCustomColor}"
                                       Command="{Binding UseAutomaticColorCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                   <mi:MaterialIcon Kind="AutoFix" Width="12" Height="12" />
                                   <TextBlock Text="{loc:Tr Calendar_Layers_ColorAutomatic, Converter={StaticResource UpperCaseConverter}}"
-                                             FontSize="9.5" />
+                                             FontSize="{StaticResource FontSizeMicro}" />
                                 </StackPanel>
                               </Button>
 
-                              <TextBlock Text="{loc:Tr Calendar_Layers_ColorHint}" Classes="faint" FontSize="9"
+                              <TextBlock Text="{loc:Tr Calendar_Layers_ColorHint}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                                          TextWrapping="Wrap" />
                             </StackPanel>
                           </Border>
@@ -617,6 +764,18 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </Border>
+            <!-- Los países con festivos se eligen en Ajustes › Calendario; cada uno aparece arriba como
+                 una capa más (docs/calendar-feature/15-festivos-y-dias-no-laborables.md). -->
+            <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4"
+                    IsVisible="{Binding CanOpenHolidaySettings}"
+                    Command="{Binding OpenHolidaySettingsCommand}"
+                    AutomationProperties.Name="{loc:Tr Calendar_Sidebar_ManageHolidays}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="CalendarStar" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Calendar_Sidebar_ManageHolidays, Converter={StaticResource UpperCaseConverter}}"
+                           FontSize="{StaticResource FontSizeMicro}" />
+              </StackPanel>
+            </Button>
           </StackPanel>
         </StackPanel>
 
@@ -627,8 +786,8 @@
                         HorizontalContentAlignment="Stretch" Padding="8,4"
                         IsChecked="{Binding IsSearchExpanded, Mode=TwoWay}"
                         AutomationProperties.Name="{loc:Tr Calendar_Sidebar_SearchHeader}">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{loc:Tr Calendar_Sidebar_SearchHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+            <Grid Classes="icon-text-row" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr Calendar_Sidebar_SearchHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsSearchExpanded}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronUp" Width="14" Height="14" IsVisible="{Binding IsSearchExpanded}" />
             </Grid>
@@ -644,8 +803,8 @@
                         HorizontalContentAlignment="Stretch" Padding="8,4"
                         IsChecked="{Binding IsFiltersExpanded, Mode=TwoWay}"
                         AutomationProperties.Name="{loc:Tr Calendar_Sidebar_FiltersHeader}">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{loc:Tr Calendar_Sidebar_FiltersHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+            <Grid Classes="icon-text-row" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr Calendar_Sidebar_FiltersHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsFiltersExpanded}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronUp" Width="14" Height="14" IsVisible="{Binding IsFiltersExpanded}" />
             </Grid>
@@ -653,24 +812,24 @@
           <StackPanel x:Name="FiltersSectionContent" Spacing="8" IsVisible="{Binding IsFiltersExpanded}">
 
             <StackPanel Spacing="4">
-              <TextBlock Text="{loc:Tr Calendar_Sidebar_PriorityHeader, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" />
+              <TextBlock Text="{loc:Tr Calendar_Sidebar_PriorityHeader, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" />
               <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
-                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_High, Converter={StaticResource UpperCaseConverter}}" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_High, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding PriorityFilterHigh}" OnContent="" OffContent=""
                               AutomationProperties.Name="{loc:Tr Polar_Priority_High}" />
               </Grid>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_Medium, Converter={StaticResource UpperCaseConverter}}" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_Medium, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding PriorityFilterMedium}" OnContent="" OffContent=""
                               AutomationProperties.Name="{loc:Tr Polar_Priority_Medium}" />
               </Grid>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_Low, Converter={StaticResource UpperCaseConverter}}" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_Low, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding PriorityFilterLow}" OnContent="" OffContent=""
                               AutomationProperties.Name="{loc:Tr Polar_Priority_Low}" />
               </Grid>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_None, Converter={StaticResource UpperCaseConverter}}" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0" Text="{loc:Tr Polar_Priority_None, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding PriorityFilterNone}" OnContent="" OffContent=""
                               AutomationProperties.Name="{loc:Tr Polar_Priority_None}" />
               </Grid>
@@ -678,7 +837,7 @@
 
             <!-- Etiquetas (doc §3/§5): solo si Polar está vinculado y hay al menos una etiqueta en uso. -->
             <StackPanel Spacing="4" IsVisible="{Binding IsPolarLinked}">
-              <TextBlock Text="{loc:Tr Calendar_Sidebar_TagsHeader, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9" Margin="0,6,0,0"
+              <TextBlock Text="{loc:Tr Calendar_Sidebar_TagsHeader, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" Margin="0,6,0,0"
                          IsVisible="{Binding TagFilters.Count, Converter={StaticResource CountToBoolConverter}}" />
               <ItemsControl ItemsSource="{Binding TagFilters}">
                 <ItemsControl.ItemsPanel>
@@ -689,7 +848,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CalendarTagFilterViewModel">
                     <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Grid.Column="0" Text="{Binding Tag}" FontSize="11" VerticalAlignment="Center"
+                      <TextBlock Grid.Column="0" Text="{Binding Tag}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis" />
                       <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsActive}" OnContent="" OffContent=""
                                     AutomationProperties.Name="{Binding Tag}" />
@@ -702,12 +861,12 @@
             <Rectangle Height="1" Fill="{DynamicResource Ink10}" Margin="0,4,0,0" />
 
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_Sidebar_HideCompleted, Converter={StaticResource UpperCaseConverter}}" FontSize="11" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_Sidebar_HideCompleted, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
               <ToggleSwitch Grid.Column="1" IsChecked="{Binding HideCompletedItems}" OnContent="" OffContent=""
                             AutomationProperties.Name="{loc:Tr Calendar_Sidebar_HideCompleted}" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_Sidebar_HideGhostOccurrences, Converter={StaticResource UpperCaseConverter}}" FontSize="11" VerticalAlignment="Center"
+              <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_Sidebar_HideGhostOccurrences, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                          TextWrapping="Wrap" />
               <ToggleSwitch Grid.Column="1" IsChecked="{Binding HideGhostOccurrences}" OnContent="" OffContent=""
                             AutomationProperties.Name="{loc:Tr Calendar_Sidebar_HideGhostOccurrences}" />
@@ -722,8 +881,8 @@
                         HorizontalContentAlignment="Stretch" Padding="8,4"
                         IsChecked="{Binding IsUnscheduledExpanded, Mode=TwoWay}"
                         AutomationProperties.Name="{loc:Tr Calendar_Sidebar_UnscheduledHeader}">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{loc:Tr Calendar_Sidebar_UnscheduledHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+            <Grid Classes="icon-text-row" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr Calendar_Sidebar_UnscheduledHeader, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronDown" Width="14" Height="14" IsVisible="{Binding !IsUnscheduledExpanded}" />
               <mi:MaterialIcon Grid.Column="1" Kind="ChevronUp" Width="14" Height="14" IsVisible="{Binding IsUnscheduledExpanded}" />
             </Grid>
@@ -739,13 +898,13 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CalendarUnscheduledItemViewModel">
                     <Border Classes="calendar-unscheduled-item" Initialized="UnscheduledItem_Initialized">
-                      <Grid ColumnDefinitions="Auto,*">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
                         <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="10" Height="10"
-                                          Margin="0,2,6,0" VerticalAlignment="Top"
+                                          Margin="0,0,6,0" VerticalAlignment="Center"
                                           Foreground="{Binding EffectiveCalendarColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
                         <StackPanel Grid.Column="1" Spacing="1">
-                          <TextBlock Text="{Binding Title}" FontSize="11" TextWrapping="Wrap" />
-                          <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="9"
+                          <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding ParentContextLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
                                      IsVisible="{Binding HasParentContext}" />
                         </StackPanel>
                       </Grid>
@@ -754,7 +913,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </Border>
-            <TextBlock Text="{loc:Tr Calendar_Sidebar_UnscheduledHint}" Classes="faint" FontSize="9.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Calendar_Sidebar_UnscheduledHint}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" TextWrapping="Wrap" />
           </StackPanel>
         </StackPanel>
 
@@ -763,79 +922,32 @@
   </Border>
 
       <!-- ===================== Contenido: barra superior + vista activa ===================== -->
-      <Grid Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" RowDefinitions="Auto,*" Margin="20,0,0,0">
+      <Grid Grid.Row="2" Grid.Column="1" RowDefinitions="Auto,*" Margin="20,0,0,0">
 
-        <!-- Navegación temporal + selector de vista — docs/calendar-feature/04-vistas-y-navegacion.md
-             §9 (◀/▶/Hoy comunes a las cuatro vistas) y §1/10-diseno-visual-y-componentes.md §6
-             (segmented control, reutilizando literalmente RadioButton.segment). -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,0,0,18">
-          <Button Grid.Column="0" Classes="icon-btn calendar-toolbar-btn" Command="{Binding ToggleSidebarCommand}" Margin="0,0,10,0"
+        <!-- Navegación temporal (plegar panel, periodo anterior/siguiente y periodo visible) encima de la
+             retícula a la que afecta; las acciones de la sección van en la cabecera. -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
+          <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding ToggleSidebarCommand}" Margin="0,0,10,0"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_ToggleSidebarTooltip}"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_ToggleSidebarTooltip}">
             <Panel>
-              <mi:MaterialIcon Kind="ChevronDoubleLeft" Width="17" Height="17" IsVisible="{Binding !IsSidebarCollapsed}" />
-              <mi:MaterialIcon Kind="ChevronDoubleRight" Width="17" Height="17" IsVisible="{Binding IsSidebarCollapsed}" />
+              <mi:MaterialIcon Kind="ChevronDoubleLeft" Width="17" Height="17" IsVisible="{Binding IsSidebarVisible}" />
+              <mi:MaterialIcon Kind="ChevronDoubleRight" Width="17" Height="17" IsVisible="{Binding !IsSidebarVisible}" />
             </Panel>
           </Button>
-          <Button Grid.Column="1" Classes="icon-btn calendar-toolbar-btn" Command="{Binding PreviousPeriodCommand}"
+          <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding PreviousPeriodCommand}"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_PreviousPeriodTooltip}"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_PreviousPeriodTooltip}">
             <mi:MaterialIcon Kind="ChevronLeft" Width="18" Height="18" />
           </Button>
-          <Button Grid.Column="2" Classes="icon-btn calendar-toolbar-btn" Command="{Binding NextPeriodCommand}"
+          <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding NextPeriodCommand}"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_NextPeriodTooltip}" Margin="2,0,0,0"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_NextPeriodTooltip}">
             <mi:MaterialIcon Kind="ChevronRight" Width="18" Height="18" />
           </Button>
-          <TextBlock Grid.Column="3" Text="{Binding PeriodLabel}" Classes="section-title" FontSize="15"
+          <TextBlock Text="{Binding PeriodLabel}" Classes="section-title" FontSize="{StaticResource FontSizeSubtitle}"
                      VerticalAlignment="Center" Margin="16,0,0,0" />
-
-          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-            <!-- "Hoy": abre el resumen del día como diálogo modal (ver "Diálogo: resumen de hoy" al final). -->
-            <Button Classes="pill calendar-toolbar-btn" Command="{Binding OpenTodayPopoverCommand}" Margin="0,0,14,0">
-              <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" />
-            </Button>
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Month, Converter={StaticResource UpperCaseConverter}}"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Month}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Week, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Week}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Day, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Day, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Day}" />
-            <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Agenda, Converter={StaticResource UpperCaseConverter}}" Margin="6,0,0,0"
-                         IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Agenda, Mode=OneWay}"
-                         Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Agenda}" />
-
-            <!-- Exportar la vista actual a PNG/PDF (T8): lo que se exporta es exactamente el rango, las
-                 capas y los filtros que hay ahora en pantalla. -->
-            <Button Classes="icon-btn calendar-toolbar-btn" Margin="14,0,0,0"
-                    ToolTip.Tip="{loc:Tr Export_MenuTooltip}" AutomationProperties.Name="{loc:Tr Export_MenuTooltip}">
-              <mi:MaterialIcon Kind="TrayArrowDown" Width="17" Height="17" />
-              <Button.Flyout>
-                <MenuFlyout Placement="BottomEdgeAlignedRight">
-                  <MenuItem Header="{loc:Tr Export_ToPng, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPngCommand}">
-                    <MenuItem.Icon>
-                      <mi:MaterialIcon Kind="ImageOutline" Width="14" Height="14" />
-                    </MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="{loc:Tr Export_ToPdf, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ExportViewAsPdfCommand}">
-                    <MenuItem.Icon>
-                      <mi:MaterialIcon Kind="FilePdfBox" Width="14" Height="14" />
-                    </MenuItem.Icon>
-                  </MenuItem>
-                </MenuFlyout>
-              </Button.Flyout>
-            </Button>
-
-            <!-- Creación rápida — docs/calendar-feature/06-creacion-y-edicion-de-items.md §1. -->
-            <Button Classes="icon-btn calendar-toolbar-btn" Margin="6,0,0,0" Command="{Binding OpenQuickCreateForReferenceDateCommand}"
-                    ToolTip.Tip="{loc:Tr Common_Create}" AutomationProperties.Name="{loc:Tr Common_Create}">
-              <mi:MaterialIcon Kind="Plus" Width="18" Height="18" />
-            </Button>
-          </StackPanel>
-        </Grid>
+        </StackPanel>
 
         <!-- Región exportable (T8): la cabecera de días de la semana y la vista activa, sin la barra
              de navegación de arriba — un PNG/PDF del calendario no debe llevar botones de interfaz.
@@ -878,12 +990,17 @@
                             Classes.calendar-last-col="{Binding IsLastColumn}"
                             Classes.calendar-last-row="{Binding IsLastRow}">
                       <Grid>
+                        <!-- Fin de semana o festivo nacional: fondo aclarado bajo todo lo demás (no recibe
+                             clics, ver Border.calendar-nonworking-fill en Styles.axaml). -->
+                        <Border Classes="calendar-nonworking-fill" IsVisible="{Binding Holiday.IsNonWorkingDay}" />
                         <!-- Capa de clic vacío — doc 05 §3: crea un item con la fecha de esta celda. Se
                              sienta por debajo del contenido real en el z-order de este Grid. -->
                         <Button Classes="calendar-cell-click-layer"
                                 Command="{Binding $parent[ItemsControl].((vm:CalendarViewModel)DataContext).OpenQuickCreateForDayCommand}"
                                 CommandParameter="{Binding Date}"
-                                AutomationProperties.Name="{Binding Date, StringFormat={}{0:D}}">
+                                ToolTip.Tip="{Binding Holiday.TooltipOrNull}"
+                                AutomationProperties.Name="{Binding Date, StringFormat={}{0:D}}"
+                                AutomationProperties.HelpText="{Binding Holiday.TooltipOrNull}">
                           <Button.ContextMenu>
                             <ContextMenu>
                               <MenuItem Header="{loc:Tr Calendar_ContextMenu_CreateKanbanHere, Converter={StaticResource UpperCaseConverter}}"
@@ -901,18 +1018,31 @@
                         </Button>
 
                         <Grid RowDefinitions="Auto,*" Margin="6">
-                          <Border Grid.Row="0" Classes="calendar-day-badge" Classes.today="{Binding IsToday}"
-                                  Classes.selected="{Binding IsSelected}" HorizontalAlignment="Left">
-                            <TextBlock Text="{Binding DayLabel}" Classes="calendar-day-number"
-                                       Classes.today="{Binding IsToday}" Classes.outside="{Binding !IsCurrentMonth}" />
-                     </Border>
+                          <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                            <Border Grid.Column="0" Classes="calendar-day-badge" Classes.today="{Binding IsToday}"
+                                    Classes.selected="{Binding IsSelected}" HorizontalAlignment="Left">
+                              <TextBlock Text="{Binding DayLabel}" Classes="calendar-day-number"
+                                         Classes.today="{Binding IsToday}" Classes.outside="{Binding !IsCurrentMonth}" />
+                            </Border>
+                            <!-- Festivo principal del día (+N si hay más); la lista completa sale en la
+                                 descripción emergente de la casilla. Sin clics: pasan a la capa de debajo. -->
+                            <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" Margin="6,0,0,0"
+                                  IsHitTestVisible="False" IsVisible="{Binding Holiday.HasHolidays}">
+                              <Border Grid.Column="0" Classes="calendar-holiday-mark"
+                                      Background="{Binding Holiday.PrimaryColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
+                              <TextBlock Grid.Column="1" Classes="calendar-holiday-label" Text="{Binding Holiday.PrimaryLabel}"
+                                         Opacity="{Binding Holiday.PrimaryLabelOpacity}" />
+                              <TextBlock Grid.Column="2" Classes="faint" FontSize="{StaticResource FontSizeMicro}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                         Text="{Binding Holiday.ExtraCountLabel}" IsVisible="{Binding Holiday.HasExtraHolidays}" />
+                            </Grid>
+                          </Grid>
 
                           <StackPanel Grid.Row="1" Spacing="2" Margin="0,4,0,0">
                             <ItemsControl ItemsSource="{Binding VisibleItems}" ItemTemplate="{StaticResource CalendarChipTemplate}" />
 
                             <ToggleButton x:Name="OverflowToggle" Classes="calendar-overflow-trigger"
                                           IsVisible="{Binding HasOverflow}">
-                              <TextBlock Text="{Binding OverflowLabel}" Classes="faint" FontSize="9.5" />
+                              <TextBlock Text="{Binding OverflowLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" />
                             </ToggleButton>
 
                             <Popup PlacementTarget="{Binding #OverflowToggle}" Placement="Right" VerticalOffset="0"
@@ -920,7 +1050,7 @@
                                    IsOpen="{Binding #OverflowToggle.IsChecked, Mode=TwoWay}">
                               <Border Classes="dropdown-popover" Width="260">
                                 <StackPanel Spacing="8">
-                                  <TextBlock Text="{Binding OverflowPopoverHeaderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="10" />
+                                  <TextBlock Text="{Binding OverflowPopoverHeaderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
                                   <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource CalendarChipTemplate}" />
                                 </StackPanel>
                          </Border>
@@ -951,9 +1081,28 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CalendarWeekColumnViewModel">
-                    <Border Classes="calendar-week-header" Classes.today="{Binding IsToday}">
-                      <TextBlock Text="{Binding DayLabel}" Classes="eyebrow calendar-week-header-label"
-                                 Classes.today="{Binding IsToday}" FontSize="11.5" HorizontalAlignment="Center" />
+                    <Border Classes="calendar-week-header" Classes.today="{Binding IsToday}"
+                            Classes.non-working="{Binding Holiday.IsNonWorkingDay}"
+                            ToolTip.Tip="{Binding Holiday.TooltipOrNull}">
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding DayLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow calendar-week-header-label"
+                                   Classes.today="{Binding IsToday}" FontSize="{StaticResource FontSizeLabel}" LetterSpacing="1.5" HorizontalAlignment="Center" />
+                        <ContentControl Content="{Binding Capacity}" ContentTemplate="{StaticResource CalendarCapacityTemplate}"
+                                        HorizontalAlignment="Center" TextBlock.TextAlignment="Center"
+                                        IsVisible="{Binding $parent[UserControl].((vm:CalendarViewModel)DataContext).ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Day}" />
+                        <ContentControl Content="{Binding Capacity}" ContentTemplate="{StaticResource CalendarCapacityCompactTemplate}"
+                                        HorizontalAlignment="Center"
+                                        IsVisible="{Binding $parent[UserControl].((vm:CalendarViewModel)DataContext).ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week}" />
+                        <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center" Margin="6,0"
+                              IsVisible="{Binding Holiday.HasHolidays}">
+                          <Border Grid.Column="0" Classes="calendar-holiday-mark"
+                                  Background="{Binding Holiday.PrimaryColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
+                          <TextBlock Grid.Column="1" Classes="calendar-holiday-label" Text="{Binding Holiday.PrimaryLabel}"
+                                     Opacity="{Binding Holiday.PrimaryLabelOpacity}" />
+                          <TextBlock Grid.Column="2" Classes="faint" FontSize="{StaticResource FontSizeMicro}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                     Text="{Binding Holiday.ExtraCountLabel}" IsVisible="{Binding Holiday.HasExtraHolidays}" />
+                        </Grid>
+                      </StackPanel>
                </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -963,7 +1112,7 @@
             <!-- Franja "todo el día" — docs/calendar-feature/04-vistas-y-navegacion.md §3: los items sin
                  hora no ocupan franja horaria, se quedan arriba. -->
             <Grid Grid.Row="1" ColumnDefinitions="56,*" Margin="0,6,0,6">
-              <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_WeekView_AllDayRowLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="8.5" HorizontalAlignment="Center"
+              <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_WeekView_AllDayRowLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                          VerticalAlignment="Top" Margin="0,4,0,0" />
               <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekColumns}">
                 <ItemsControl.ItemsPanel>
@@ -974,6 +1123,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CalendarWeekColumnViewModel">
                     <Border Classes="calendar-week-column" Padding="4,0" MinHeight="20"
+                            Classes.non-working="{Binding Holiday.IsNonWorkingDay}"
                             PointerPressed="AllDayColumn_PointerPressed">
                       <Border.ContextMenu>
                         <ContextMenu>
@@ -999,7 +1149,7 @@
             <!-- Grilla de horas (00:00–23:00) — docs/calendar-feature/10-diseno-visual-y-componentes.md
                  §3: separadores White05, franja de horario laboral resaltada, línea de "ahora" en rojo
                  solo en la columna de hoy. -->
-            <ScrollViewer Grid.Row="2">
+            <ScrollViewer x:Name="HourScroll" Grid.Row="2">
               <Grid ColumnDefinitions="56,*">
                 <ItemsControl Grid.Column="0" ItemsSource="{Binding HourRows}">
                   <ItemsControl.ItemsPanel>
@@ -1009,7 +1159,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:CalendarHourRowViewModel">
-                      <TextBlock Text="{Binding Label}" Classes="faint" FontSize="10" Height="60" Padding="0,2,8,0"
+                      <TextBlock Text="{Binding Label}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" Height="60" Padding="0,2,8,0"
                                  HorizontalAlignment="Right" VerticalAlignment="Top" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -1023,7 +1173,8 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:CalendarWeekColumnViewModel">
-                      <Border Classes="calendar-week-column calendar-time-column">
+                      <Border Classes="calendar-week-column calendar-time-column"
+                              Classes.non-working="{Binding Holiday.IsNonWorkingDay}">
                         <Grid>
                           <ItemsControl ItemsSource="{Binding $parent[UserControl].((vm:CalendarViewModel)DataContext).HourRows}">
                             <ItemsControl.ItemsPanel>
@@ -1071,8 +1222,10 @@
                   <DataTemplate x:DataType="vm:CalendarAgendaGroupViewModel">
                     <Border Classes="calendar-agenda-day" Background="Transparent" Margin="0,0,0,26">
                     <StackPanel Spacing="8">
-                      <TextBlock Text="{Binding HeaderLabel}" Classes="eyebrow" />
+                      <TextBlock Text="{Binding HeaderLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
                       <Rectangle Height="1" Fill="{DynamicResource Ink10}" Margin="0,0,0,4" />
+                      <ItemsControl ItemsSource="{Binding Holidays}" ItemTemplate="{StaticResource CalendarHolidayRowTemplate}"
+                                    IsVisible="{Binding HasHolidays}" />
                       <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource CalendarAgendaItemTemplate}" />
                     </StackPanel>
                     </Border>
@@ -1108,7 +1261,7 @@
 
           <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
             <TextBlock Text="{loc:Tr Calendar_QuickCreate_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr Calendar_QuickCreate_Title}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" />
+            <TextBlock Text="{loc:Tr Calendar_QuickCreate_Title}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-14,0" Padding="0,0,14,0">
@@ -1116,7 +1269,7 @@
 
               <!-- Título -->
               <StackPanel Spacing="6">
-                <TextBlock Text="{loc:Tr Calendar_QuickCreate_TitleFieldLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <TextBlock Text="{loc:Tr Calendar_QuickCreate_TitleFieldLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                 <TextBox Name="QuickCreateTitleBox" Classes="search" Text="{Binding Title}"
                           KeyDown="QuickCreateTitleBox_KeyDown"
                           PlaceholderText="{loc:Tr Calendar_QuickCreate_TitlePlaceholder}" />
@@ -1124,29 +1277,29 @@
 
               <!-- Selector de tipo — doc 06 §1, punto 2. -->
               <StackPanel Spacing="6">
-                <TextBlock Text="{loc:Tr Calendar_QuickCreate_TypeLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <TextBlock Text="{loc:Tr Calendar_QuickCreate_TypeLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                 <!-- WrapPanel y no un StackPanel horizontal, por el mismo motivo documentado en el
                      selector de recurrencia de KanbanView: un StackPanel horizontal mide a sus hijos con
                      ancho infinito, así que las tres opciones nunca envuelven y la última se sale del
                      modal en cuanto el idioma activo alarga las etiquetas (el popover está acotado a
                      MaxWidth="420"). -->
                 <WrapPanel>
-                  <RadioButton Classes="segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Kanban, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                  <RadioButton Classes="segment-detached segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Kanban, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
                                IsChecked="{Binding SelectedType, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Kanban, Mode=OneWay}"
                                Command="{Binding SelectTypeCommand}" CommandParameter="Kanban" />
-                  <RadioButton Classes="segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Source_PolarTask, Converter={StaticResource UpperCaseConverter}}" IsVisible="{Binding IsPolarAvailable}" Margin="0,0,8,8"
+                  <RadioButton Classes="segment-detached segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Source_PolarTask, Converter={StaticResource UpperCaseConverter}}" IsVisible="{Binding IsPolarAvailable}" Margin="0,0,8,8"
                                IsChecked="{Binding SelectedType, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=PolarTask, Mode=OneWay}"
                                Command="{Binding SelectTypeCommand}" CommandParameter="PolarTask" />
-                  <RadioButton Classes="segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Reminder, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
+                  <RadioButton Classes="segment-detached segment" GroupName="QuickCreateType" Content="{loc:Tr Calendar_Label_Reminder, Converter={StaticResource UpperCaseConverter}}" Margin="0,0,8,8"
                                IsChecked="{Binding SelectedType, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Reminder, Mode=OneWay}"
                                Command="{Binding SelectTypeCommand}" CommandParameter="Reminder" />
                 </WrapPanel>
-                <TextBlock Text="{loc:Tr Calendar_QuickCreate_TypeHint}" Classes="body-small" Foreground="{DynamicResource Ink40}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Calendar_QuickCreate_TypeHint}" FontSize="{StaticResource FontSizeLabel}" MaxWidth="376" HorizontalAlignment="Left" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" />
               </StackPanel>
 
               <!-- Destino: columna Kanban o lista Polar, según el tipo elegido — doc 06 §1, puntos 4–5. -->
               <StackPanel Spacing="6" IsVisible="{Binding IsKanbanType}">
-                <TextBlock Text="{loc:Tr Calendar_QuickCreate_ColumnLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <TextBlock Text="{loc:Tr Calendar_QuickCreate_ColumnLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                 <ComboBox ItemsSource="{Binding Boards}" SelectedItem="{Binding SelectedBoard}" IsVisible="{Binding HasMultipleBoards}"
                           HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Tr Kanban_Multi_Boards}">
                   <ComboBox.ItemTemplate><DataTemplate x:DataType="models:KanbanBoard"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
@@ -1162,7 +1315,7 @@
               </StackPanel>
 
               <StackPanel Spacing="6" IsVisible="{Binding IsPolarType}">
-                <TextBlock Text="{loc:Tr Calendar_QuickCreate_ListLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <TextBlock Text="{loc:Tr Calendar_QuickCreate_ListLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                 <ComboBox ItemsSource="{Binding PolarLists}" SelectedItem="{Binding SelectedPolarList}"
                           HorizontalAlignment="Stretch">
                   <ComboBox.ItemTemplate>
@@ -1175,7 +1328,7 @@
 
               <!-- Fecha/hora — doc 06 §1, punto 3. -->
               <StackPanel Spacing="6">
-                <TextBlock Text="{loc:Tr Calendar_QuickCreate_DateLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
+                <TextBlock Text="{loc:Tr Calendar_QuickCreate_DateLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
 
                 <Button Name="QuickCreateDateTrigger" Classes="date-picker-trigger"
                         Command="{Binding ToggleCalendarCommand}">
@@ -1200,7 +1353,7 @@
                                 AutomationProperties.Name="{loc:Tr Calendar_MiniCalendar_PreviousMonthTooltip}">
                           <mi:MaterialIcon Kind="ChevronLeft" Width="15" Height="15" />
                         </Button>
-                        <TextBlock Grid.Column="1" Text="{Binding CalendarMonthLabel}" Classes="eyebrow" FontSize="10.5"
+                        <TextBlock Grid.Column="1" Text="{Binding CalendarMonthLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Button Grid.Column="2" Classes="icon-btn calendar-nav" Command="{Binding NextMonthCommand}"
                                 ToolTip.Tip="{loc:Tr Calendar_MiniCalendar_NextMonthTooltip}"
@@ -1251,7 +1404,7 @@
                       <StackPanel Spacing="8">
                         <Rectangle Height="1" Fill="{DynamicResource Ink10}" />
                         <Grid ColumnDefinitions="*,Auto">
-                          <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_QuickCreate_AddTimeLabel, Converter={StaticResource UpperCaseConverter}}" FontSize="12" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_QuickCreate_AddTimeLabel, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
                           <ToggleSwitch Grid.Column="1" IsChecked="{Binding HasTime}" OnContent="" OffContent=""
                                         AutomationProperties.Name="{loc:Tr Calendar_QuickCreate_AddTimeLabel}" />
                         </Grid>
@@ -1271,7 +1424,7 @@
                       <StackPanel Spacing="8" IsVisible="{Binding CanShowDuration}">
                         <Rectangle Height="1" Fill="{DynamicResource Ink10}" />
                         <Grid ColumnDefinitions="*,Auto">
-                          <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_QuickCreate_DurationLabel, Converter={StaticResource UpperCaseConverter}}" FontSize="12" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_QuickCreate_DurationLabel, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
                           <ToggleSwitch Grid.Column="1" IsChecked="{Binding HasDuration}" OnContent="" OffContent=""
                                         AutomationProperties.Name="{loc:Tr Calendar_QuickCreate_DurationLabel}" />
                         </Grid>
@@ -1341,15 +1494,15 @@
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
             <StackPanel Grid.Column="0" Spacing="6">
               <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-              <TextBlock Text="{Binding TodayPopoverHeaderLabel}" FontSize="19" FontWeight="Bold" LetterSpacing="-0.3" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding TodayPopoverHeaderLabel}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,4,0,0">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding TodayPendingCount}" FontFamily="{StaticResource MonoFontFamily}" FontWeight="Bold" FontSize="12" />
-                  <TextBlock Text="{loc:Tr Calendar_TodayPopover_Pending, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9.5" LetterSpacing="2" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding TodayPendingCount}" FontFamily="{StaticResource MonoFontFamily}" FontWeight="Bold" FontSize="{StaticResource FontSizeRow}" />
+                  <TextBlock Text="{loc:Tr Calendar_TodayPopover_Pending, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="2" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding TodayCompletedCount}" FontFamily="{StaticResource MonoFontFamily}" FontWeight="Bold" FontSize="12" />
-                  <TextBlock Text="{loc:Tr Calendar_TodayPopover_Completed, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="9.5" LetterSpacing="2" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding TodayCompletedCount}" FontFamily="{StaticResource MonoFontFamily}" FontWeight="Bold" FontSize="{StaticResource FontSizeRow}" />
+                  <TextBlock Text="{loc:Tr Calendar_TodayPopover_Completed, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="2" VerticalAlignment="Center" />
                 </StackPanel>
               </StackPanel>
             </StackPanel>
@@ -1365,16 +1518,16 @@
             <StackPanel Spacing="20">
               <StackPanel Spacing="10" IsVisible="{Binding HasNoTodayItems}" Margin="0,24" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="CalendarCheckOutline" Width="28" Height="28" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{loc:Tr Calendar_TodayPopover_Empty}" Classes="muted" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr Calendar_TodayPopover_Empty}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextAlignment="Center" TextWrapping="Wrap" />
               </StackPanel>
 
               <StackPanel Spacing="4" IsVisible="{Binding HasTodayPendingItems}">
-                <TextBlock Text="{loc:Tr Calendar_TodayPopover_Pending, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" Margin="0,0,0,4" />
+                <TextBlock Text="{loc:Tr Calendar_TodayPopover_Pending, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="0,0,0,4" />
                 <ItemsControl ItemsSource="{Binding TodayPendingItems}" ItemTemplate="{StaticResource CalendarTodayItemTemplate}" />
               </StackPanel>
 
               <StackPanel Spacing="4" IsVisible="{Binding HasTodayCompletedItems}">
-                <TextBlock Text="{loc:Tr Calendar_TodayPopover_Completed, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" Margin="0,0,0,4" />
+                <TextBlock Text="{loc:Tr Calendar_TodayPopover_Completed, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="0,0,0,4" />
                 <ItemsControl ItemsSource="{Binding TodayCompletedItems}" ItemTemplate="{StaticResource CalendarTodayItemTemplate}" />
               </StackPanel>
             </StackPanel>
@@ -1406,8 +1559,8 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Calendar_DeleteDialog_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Title}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Calendar_DeleteDialog_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Title}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,Auto,Auto">

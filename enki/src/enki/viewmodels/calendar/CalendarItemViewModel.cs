@@ -59,7 +59,8 @@ public sealed record CalendarItemViewModel
     /// looked up via <c>Application.Current.Resources</c> on purpose — this record has no Avalonia
     /// dependency today (it's built and compared in xUnit tests without a running Application), and a
     /// resource lookup here would introduce one just for a color that never actually needs to change at
-    /// runtime.</summary>
+    /// runtime. It is the dark-theme value; the light theme uses a darker red for text contrast, and this
+    /// constant only paints chip borders and icons.</summary>
     private const string DangerColorHex = "#F87171";
 
     public required string SourceId { get; init; }
@@ -105,6 +106,9 @@ public sealed record CalendarItemViewModel
     /// calendar-feature/04-vistas-y-navegacion.md §5). <c>null</c> means "sin duración", drawn with the
     /// same fixed minimum visual height every timed item used before this field existed.</summary>
     public int? DurationMinutes { get; init; }
+
+    /// <summary>Estimación del origen, también sin hora; no modifica la altura visual del calendario.</summary>
+    public int? EstimatedDurationMinutes { get; init; }
 
     /// <summary>Which layer toggle (docs/calendar-feature/07-filtros-busqueda-y-capas.md §1) this item
     /// belongs to: <c>"kanban"</c>, <c>"reminder"</c>, or a <c>PolarTaskList.Id</c> for Polar tasks/
@@ -220,6 +224,10 @@ public sealed record CalendarItemViewModel
     /// pinned to the top edge, end pinned to the bottom edge) instead of both crammed into one string at
     /// the top, which stopped being legible once the block is taller than a couple of lines.</summary>
     public bool HasDuration => !IsAllDay && DurationMinutes is > 0;
+
+    /// <summary>Hora y título completos para la ayuda del chip, que recorta el título y oculta la hora cuando
+    /// la celda es estrecha.</summary>
+    public string ChipTooltip => IsAllDay ? Title : $"{TimeLabel} · {Title}";
 
     /// <summary>"HH:mm" of <see cref="MomentLocal"/> plus <see cref="DurationMinutes"/> — empty when
     /// <see cref="HasDuration"/> is false.</summary>

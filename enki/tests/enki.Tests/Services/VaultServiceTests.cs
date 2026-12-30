@@ -52,6 +52,21 @@ public class VaultServiceTests : IDisposable
         Assert.Contains("Contenido", note.Preview);
     }
 
+    [Theory]
+    [InlineData("Con **negrita**, *cursiva* y un [[Plan de diseño]].", "Con negrita, cursiva y un Plan de diseño.")]
+    [InlineData("Ver [la guía](https://example.com/guia) y [[Destino|el alias]].", "Ver la guía y el alias.")]
+    [InlineData("Un auto-guardado con snake_case y `código`.", "Un auto-guardado con snake_case y código.")]
+    [InlineData("- [ ] Revisar la tipografía\n- [x] Ajustar el contraste", "Revisar la tipografía Ajustar el contraste")]
+    [InlineData("> Cita breve\n\n## Subtítulo\n\n1. Paso uno", "Cita breve Subtítulo Paso uno")]
+    [InlineData("Antes\n\n```csharp\nvar x = 1;\n```\n\n| A | B |\n| --- | --- |\n| 1 | 2 |", "Antes A B 1 2")]
+    public void ReadNoteMetadata_PreviewIsReadableTextWithoutMarkdownMarks(string body, string expected)
+    {
+        var vault = CreateVault();
+        File.WriteAllText(Path.Combine(_vaultPath, "Extracto.md"), "# Extracto\n\n" + body);
+
+        Assert.Equal(expected, vault.GetNotes().Single().Preview);
+    }
+
     [Fact]
     public void InitializeVault_SeedsWelcomeNoteOnlyWhenRequestedAndVaultIsEmpty()
     {

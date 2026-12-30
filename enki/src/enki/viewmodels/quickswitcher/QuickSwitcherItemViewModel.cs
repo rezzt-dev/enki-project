@@ -10,6 +10,9 @@ public sealed partial class QuickSwitcherItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
+    /// <summary>La nota está fijada (FC-01): se marca con una chincheta en la lista.</summary>
+    public bool IsPinned { get; init; }
+
     public string Title => Note.Title;
     public string Preview => Note.Preview;
 

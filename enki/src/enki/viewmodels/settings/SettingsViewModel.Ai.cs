@@ -232,6 +232,10 @@ public sealed partial class SettingsViewModel
     [ObservableProperty]
     private bool _aiAllowReadAccessByDefault;
 
+    /// <summary>Enseñar en el chat los tokens de cada respuesta y el total de la conversación.</summary>
+    [ObservableProperty]
+    private bool _aiShowUsage;
+
     [ObservableProperty]
     private bool _isClearAiHistoryConfirmOpen;
 
@@ -273,6 +277,8 @@ public sealed partial class SettingsViewModel
                 OnPropertyChanged(nameof(AiHistoryCountLabel));
                 OnPropertyChanged(nameof(HasAiHistory));
             };
+        InitializeAiPersona();
+        OnPropertyChanged(nameof(CanEditAiPersona));
         LoadAiSettings();
     }
 
@@ -296,6 +302,7 @@ public sealed partial class SettingsViewModel
             AiConfirmBeforeSending = ai.ConfirmBeforeSendingContext;
             AiAllowVaultChanges = ai.AllowVaultChanges;
             AiAllowReadAccessByDefault = ai.AllowReadAccessByDefault;
+            AiShowUsage = ai.ShowUsage;
         }
         finally
         {
@@ -437,6 +444,15 @@ public sealed partial class SettingsViewModel
         _settingsService.Save();
     }
 
+    /// <summary>Se aplica en caliente: el chat abierto deja de enseñar (o vuelve a enseñar) las cifras, que se
+    /// siguen guardando con cada respuesta.</summary>
+    partial void OnAiShowUsageChanged(bool value)
+    {
+        if (_loadingAiSettings) return;
+        _settingsService.Settings.Ai.ShowUsage = value;
+        _settingsService.Save();
+    }
+
     /// <summary>Se aplica en caliente sin convertir el permiso heredado en un permiso permanente del chat.</summary>
     partial void OnAiAllowReadAccessByDefaultChanged(bool value)
     {
@@ -500,5 +516,6 @@ public sealed partial class SettingsViewModel
         AiCliStatus?.RefreshLocalizedLabels();
         OnPropertyChanged(nameof(AiHistoryCountLabel));
         RefreshAiWebLocalizedLabels();
+        RefreshAiSemanticLocalizedLabels();
     }
 }

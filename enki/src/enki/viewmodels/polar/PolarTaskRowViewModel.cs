@@ -26,6 +26,12 @@ public sealed partial class PolarTaskRowViewModel : ObservableObject
     public bool HasDescription => !string.IsNullOrWhiteSpace(Task.Description);
     public bool Completed => Task.Completed;
 
+    /// <summary>Ayuda y nombre accesible de la casilla de la fila según su estado: antes decía siempre
+    /// «Marcar como completada», también sobre una tarea ya completada.</summary>
+    public string ToggleCompletedLabel => Completed
+        ? LocalizationService.Instance["Activity_MarkPending"]
+        : LocalizationService.Instance["Polar_TaskDetail_MarkCompleted"];
+
     public int Priority => Task.Priority;
     public bool HasPriority => Task.Priority > 0;
     public string PriorityLabel => Task.Priority switch
@@ -60,6 +66,14 @@ public sealed partial class PolarTaskRowViewModel : ObservableObject
     public int SubtaskDoneCount => _taskService.Store.Subtasks.Count(s => s.TaskId == Task.Id && !s.IsDeleted && s.Completed);
     public bool HasSubtasks => SubtaskCount > 0;
     public string SubtaskProgressLabel => $"{SubtaskDoneCount}/{SubtaskCount}";
+
+    /// <summary>El feed de «Inicio» despliega las subtareas en la propia fila; la vista «Listas» enseña
+    /// solo el resumen «1/3». Una sola plantilla de fila sirve a las dos vistas (antes había dos copias
+    /// que ya divergían: Inicio no mostraba la recurrencia y su casilla no reflejaba el estado).</summary>
+    public bool ShowSubtasksInline { get; init; }
+
+    public bool HasInlineSubtasks => ShowSubtasksInline && HasSubtasks;
+    public bool HasSubtaskSummary => !ShowSubtasksInline && HasSubtasks;
 
     public bool IsBlocked => _taskService.IsTaskBlocked(Task);
 

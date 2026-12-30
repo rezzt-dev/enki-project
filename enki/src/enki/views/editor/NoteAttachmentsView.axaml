@@ -6,7 +6,7 @@
              x:Class="enki.Views.NoteAttachmentsView" x:DataType="vm:EditorViewModel" Focusable="True">
   <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" MinHeight="300">
     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-      <TextBlock Text="{loc:Tr Editor_Attachments_Title}" Classes="eyebrow" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:Tr Editor_Attachments_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
       <Button Grid.Column="1" Classes="ghost" Command="{Binding RequestAttachmentPickerCommand}" Content="{loc:Tr Editor_Attachments_Add, Converter={StaticResource UpperCaseConverter}}" />
       <Button Grid.Column="2" Classes="icon-btn" Command="{Binding CloseAttachmentsCommand}" AutomationProperties.Name="{loc:Tr Editor_Attachments_Close}" ToolTip.Tip="{loc:Tr Editor_Attachments_Close}">
         <mi:MaterialIcon Kind="Close" Width="18" Height="18" />
@@ -23,7 +23,7 @@
                   <Grid ColumnDefinitions="*,Auto">
                     <ToggleButton Classes="tag-chip" IsChecked="{Binding IsSelected, Mode=OneWay}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                             Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).PreviewAttachmentCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Target}">
-                      <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" MaxWidth="122" FontSize="12" />
+                      <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" MaxWidth="122" FontSize="{StaticResource FontSizeRow}" />
                     </ToggleButton>
                     <Button Grid.Column="1" Classes="icon-btn" Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).RemoveAttachmentReferenceCommand}" CommandParameter="{Binding}"
                             ToolTip.Tip="{loc:Tr Editor_Attachments_Remove}" AutomationProperties.Name="{loc:Tr Editor_Attachments_Remove}">
@@ -36,13 +36,13 @@
           </ItemsControl>
         </StackPanel>
       </ScrollViewer>
-      <Border Grid.Column="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Background="{DynamicResource AppBackgroundBrush}" Padding="12">
+      <Border CornerRadius="{DynamicResource RadiusSurface}" Grid.Column="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Background="{DynamicResource AppBackgroundBrush}" Padding="12">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
           <TextBlock x:Name="SelectAttachmentHint" Text="{loc:Tr Editor_Attachments_Select}" IsVisible="{Binding !HasAttachmentPreview}" TextWrapping="Wrap" Classes="muted" />
           <Grid IsVisible="{Binding HasAttachmentPreview}" ColumnDefinitions="*,Auto">
             <StackPanel>
               <TextBlock Text="{Binding AttachmentPreview.FileName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding AttachmentPreview.KindMetaLabel}" Classes="muted" FontSize="11" />
+              <TextBlock Text="{Binding AttachmentPreview.KindMetaLabel}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" />
             </StackPanel>
             <Button Grid.Column="1" Classes="icon-btn" Command="{Binding OpenAttachmentExternallyCommand}"
                     ToolTip.Tip="{loc:Tr Editor_Attachments_Open}" AutomationProperties.Name="{loc:Tr Editor_Attachments_Open}">
@@ -84,6 +84,6 @@
         </Grid>
       </Border>
     </Grid>
-    <TextBlock Grid.Row="2" Text="{loc:Tr Editor_Attachments_Hint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="2" Text="{loc:Tr Editor_Attachments_Hint}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
   </Grid>
 </UserControl>

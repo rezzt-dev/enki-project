@@ -502,6 +502,9 @@
   <data name="Dashboard_RecentNotes_TrashButton" xml:space="preserve">
     <value>Trash</value>
   </data>
+  <data name="Dashboard_Sessions_EmptyState" xml:space="preserve">
+    <value>No notes in any session yet</value>
+  </data>
   <data name="Dashboard_Sessions_GoLabel" xml:space="preserve">
     <value>Go to sessions</value>
   </data>
@@ -517,8 +520,26 @@
   <data name="Dashboard_Sessions_GraphSummary_Notes_other" xml:space="preserve">
     <value>{0} notes</value>
   </data>
+  <data name="Dashboard_Sessions_LinkedLabel" xml:space="preserve">
+    <value>CONNECTED</value>
+  </data>
+  <data name="Dashboard_Sessions_LinkedPercent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="Dashboard_Sessions_LinksLabel" xml:space="preserve">
+    <value>LINKS</value>
+  </data>
   <data name="Dashboard_Sessions_Loading" xml:space="preserve">
     <value>Loading…</value>
+  </data>
+  <data name="Dashboard_Sessions_NotesLabel" xml:space="preserve">
+    <value>NOTES</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_one" xml:space="preserve">
+    <value>{0} note without any link to another note</value>
+  </data>
+  <data name="Dashboard_Sessions_OrphansHint_other" xml:space="preserve">
+    <value>{0} notes without any link to another note</value>
   </data>
   <data name="Dashboard_Sessions_Subtitle" xml:space="preserve">
     <value>Visual graph of how my notes connect</value>
@@ -1156,7 +1177,7 @@
     <value>Duration (time block)</value>
   </data>
   <data name="Kanban_CardEditor_EditEyebrow" xml:space="preserve">
-    <value>EDIT CARD</value>
+    <value>CARD</value>
   </data>
   <data name="Kanban_CardEditor_EditTitle" xml:space="preserve">
     <value>Edit card</value>
@@ -1168,7 +1189,7 @@
     <value>MIN</value>
   </data>
   <data name="Kanban_CardEditor_NewEyebrow" xml:space="preserve">
-    <value>NEW CARD</value>
+    <value>CARD</value>
   </data>
   <data name="Kanban_CardEditor_SelectDatePlaceholder" xml:space="preserve">
     <value>Select date</value>
@@ -1219,7 +1240,7 @@
     <value>Rename column</value>
   </data>
   <data name="Kanban_DeleteCard_Message" xml:space="preserve">
-    <value>Delete this card? This action cannot be undone.</value>
+    <value>Delete this card? It moves to the Trash, where you can restore it.</value>
   </data>
   <data name="Kanban_DeleteCard_Title" xml:space="preserve">
     <value>DELETE CARD</value>
@@ -1237,13 +1258,13 @@
     <value>DELETE COLUMN</value>
   </data>
   <data name="Kanban_DeleteList_Message" xml:space="preserve">
-    <value>Delete this list? Its tasks and subtasks will also be deleted.</value>
+    <value>Delete this list? It will be moved to the trash along with its tasks and subtasks.</value>
   </data>
   <data name="Kanban_DeleteList_Title" xml:space="preserve">
     <value>DELETE LIST</value>
   </data>
   <data name="Kanban_DeleteTask_Message" xml:space="preserve">
-    <value>Delete this task? This action cannot be undone.</value>
+    <value>Delete this task? It will be moved to the trash along with its subtasks.</value>
   </data>
   <data name="Kanban_DeleteTask_Title" xml:space="preserve">
     <value>DELETE TASK</value>
@@ -1309,7 +1330,7 @@
     <value>CLEAR</value>
   </data>
   <data name="Kanban_Home_EmptyTitle" xml:space="preserve">
-    <value>I have no pending tasks</value>
+    <value>No pending tasks</value>
   </data>
   <data name="Kanban_LinkedNote_RemoveTooltip" xml:space="preserve">
     <value>Remove link</value>
@@ -1542,18 +1563,6 @@
   <data name="Kanban_Stat_HighPriority" xml:space="preserve">
     <value>HIGH PRIORITY</value>
   </data>
-  <data name="Kanban_Stat_Lists" xml:space="preserve">
-    <value>LISTS</value>
-  </data>
-  <data name="Kanban_Stat_Overdue" xml:space="preserve">
-    <value>OVERDUE</value>
-  </data>
-  <data name="Kanban_Stat_Pending" xml:space="preserve">
-    <value>PENDING</value>
-  </data>
-  <data name="Kanban_Stat_TotalTasks" xml:space="preserve">
-    <value>TOTAL TASKS</value>
-  </data>
   <data name="Kanban_Subtask_AddPlaceholder" xml:space="preserve">
     <value>Add subtask…</value>
   </data>
@@ -1588,7 +1597,7 @@
     <value>{0} card</value>
   </data>
   <data name="Kanban_TagFilter_HiddenHint" xml:space="preserve">
-    <value>Tags are hidden. You can show them again from Settings → General → Task Management.</value>
+    <value>Tags are hidden. You can show them again in Settings → Polar account → Task Management.</value>
   </data>
   <data name="Kanban_Tags_PlaceholderExample" xml:space="preserve">
     <value>home, urgent…</value>
@@ -1801,7 +1810,7 @@
     <value>Delete folder</value>
   </data>
   <data name="Notes_DeleteNote_Message" xml:space="preserve">
-    <value>Delete this note? This action cannot be undone.</value>
+    <value>Delete this note? It moves to the Trash, where you can restore it.</value>
   </data>
   <data name="Notes_DeleteNote_Title" xml:space="preserve">
     <value>DELETE NOTE</value>
@@ -2184,9 +2193,6 @@
   <data name="Polar_Sync_NextRetryLabel" xml:space="preserve">
     <value>Retrying {0}</value>
   </data>
-  <data name="Polar_TaskDetail_Completed" xml:space="preserve">
-    <value>Completed</value>
-  </data>
   <data name="Polar_TaskDetail_MarkCompleted" xml:space="preserve">
     <value>Mark completed</value>
   </data>
@@ -2293,7 +2299,7 @@
     <value>Clear all</value>
   </data>
   <data name="Reminders_ClearAllModal_Message" xml:space="preserve">
-    <value>Are you sure you want to clear all reminders? This action cannot be undone.</value>
+    <value>Are you sure you want to clear all reminders? They move to the Trash, where you can restore them.</value>
   </data>
   <data name="Reminders_ClearAllModal_Title" xml:space="preserve">
     <value>Clear all reminders</value>
@@ -2465,6 +2471,18 @@
   </data>
   <data name="Sessions_Graph_FilterHeading" xml:space="preserve">
     <value>Visible sessions</value>
+  </data>
+  <data name="Sessions_ListPanel_Hide" xml:space="preserve">
+    <value>Hide sessions panel</value>
+  </data>
+  <data name="Sessions_ListPanel_Show" xml:space="preserve">
+    <value>Show sessions panel</value>
+  </data>
+  <data name="Sessions_GraphPanel_Hide" xml:space="preserve">
+    <value>Hide visible sessions panel</value>
+  </data>
+  <data name="Sessions_GraphPanel_Show" xml:space="preserve">
+    <value>Show visible sessions panel</value>
   </data>
   <data name="Sessions_Graph_FilterTooltip" xml:space="preserve">
     <value>Filter by session, tag and connections</value>
@@ -3201,6 +3219,30 @@
   <data name="Settings_General_Dashboard_ShowScrollbar_Description" xml:space="preserve">
     <value>Show the scrollbar on the Dashboard's side panel.</value>
   </data>
+  <data name="Settings_General_Dashboard_Width_Label" xml:space="preserve">
+    <value>Content width</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Description" xml:space="preserve">
+    <value>Maximum width of the centred band holding the Dashboard's header and sections.</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Narrow" xml:space="preserve">
+    <value>Narrow</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Wide" xml:space="preserve">
+    <value>Wide</value>
+  </data>
+  <data name="Settings_General_Dashboard_Width_Full" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Label" xml:space="preserve">
+    <value>Fit sections to their content</value>
+  </data>
+  <data name="Settings_General_Dashboard_FitContent_Description" xml:space="preserve">
+    <value>When there is spare height, sections keep their natural size and the block is centred with space above and below. When off, sections fill the whole window.</value>
+  </data>
   <data name="Settings_General_Dashboard_ShowScrollbar_Label" xml:space="preserve">
     <value>Show scrollbar</value>
   </data>
@@ -3238,7 +3280,7 @@
     <value>Choose which sections appear in the sidebar. At least one must stay visible.</value>
   </data>
   <data name="Settings_General_Sidebar_SearchNote" xml:space="preserve">
-    <value>Hiding a section only removes it from the sidebar — it stays reachable from Global Search and the Command Palette.</value>
+    <value>Turning a section off also removes it from Global Search, the Command Palette, the dashboard and its shortcuts. Its data stays on disk and returns when you turn it back on.</value>
   </data>
   <data name="Settings_General_Sidebar_Title" xml:space="preserve">
     <value>Sidebar sections</value>
@@ -3892,7 +3934,7 @@
     <value>Some skills were skipped</value>
   </data>
   <data name="Skills_Page_StaticNotice" xml:space="preserve">
-    <value>These are static prompt templates for use with an external AI assistant — Enki doesn't include or connect to any AI engine itself.</value>
+    <value>Skills are reusable Markdown instructions: Enki's assistant can follow one in a chat, and you can also install them for Claude Code, Codex or Gemini CLI.</value>
   </data>
   <data name="Skills_Page_Subtitle" xml:space="preserve">
     <value>Manage the skills available to my assistant</value>
@@ -4176,7 +4218,7 @@ Variables: {{date}} and {{time}} for the moment of creation, {{weekday}}, {{mont
     <value>Untitled</value>
   </data>
   <data name="VaultSetup_AnotherInstance_Info" xml:space="preserve">
-    <value>Enki is already running. Please use the existing window.</value>
+    <value>The vault “{0}” is already open in another Enki window. Choose a different one for this window.</value>
   </data>
   <data name="VaultSetup_CreateFolderPickerTitle" xml:space="preserve">
     <value>Choose a folder for my new vault</value>
@@ -5597,6 +5639,30 @@ Happy writing.</value>
   <data name="Settings_Appearance_BrandLogo_ImageFileType" xml:space="preserve">
     <value>Images</value>
   </data>
+  <data name="Settings_Appearance_TaskbarIcon_Title" xml:space="preserve">
+    <value>Taskbar and tray icon</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Description" xml:space="preserve">
+    <value>Choose the image your system shows in the taskbar and the system tray while Enki is open.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_Hint" xml:space="preserve">
+    <value>Square images work best. On Linux the app menu icon changes too; on Windows a pinned shortcut keeps its own.</value>
+  </data>
+  <data name="Settings_Appearance_TaskbarIcon_PickerTitle" xml:space="preserve">
+    <value>Choose the taskbar icon</value>
+  </data>
+  <data name="Notification_TaskbarIconImported_Title" xml:space="preserve">
+    <value>Taskbar icon updated</value>
+  </data>
+  <data name="Notification_TaskbarIconImportFailed_Title" xml:space="preserve">
+    <value>The taskbar icon could not be changed</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Title" xml:space="preserve">
+    <value>Taskbar icon removed</value>
+  </data>
+  <data name="Notification_TaskbarIconRemoved_Message" xml:space="preserve">
+    <value>The taskbar and the tray are showing the Enki icon again.</value>
+  </data>
   <data name="Notification_BrandLogoImported_Title" xml:space="preserve">
     <value>Logo updated</value>
   </data>
@@ -5989,6 +6055,8 @@ Happy writing.</value>
   <data name="VaultSwitcher_ActiveBadge" xml:space="preserve"><value>Open</value></data>
   <data name="VaultSwitcher_RemoveHint" xml:space="preserve"><value>Removing a vault from this list never touches its files.</value></data>
   <data name="CommandPalette_Action_SwitchVault" xml:space="preserve"><value>Switch vault…</value></data>
+  <data name="VaultSetup_Error_VaultInUse" xml:space="preserve"><value>That vault is already open in another Enki window. Choose a different one.</value></data>
+  <data name="Notification_VaultInUse_Reason" xml:space="preserve"><value>it is already open in another Enki window.</value></data>
   <data name="Notification_VaultSwitchFailed_Title" xml:space="preserve"><value>Vault not opened</value></data>
   <data name="Notification_VaultSwitchFailed_Message" xml:space="preserve"><value>“{0}” stays where it is: {1}</value></data>
   <data name="Notification_VaultSwitchBlocked_Title" xml:space="preserve"><value>Unsaved changes</value></data>
@@ -6046,6 +6114,16 @@ Happy writing.</value>
   <data name="Settings_General_Tray_Title" xml:space="preserve"><value>System tray</value></data>
   <data name="Settings_General_Tray_Description" xml:space="preserve"><value>Keep quick capture within reach while the main window is hidden.</value></data>
   <data name="Settings_General_Tray_KeepRunning" xml:space="preserve"><value>Keep Enki in the tray when closing the main window</value></data>
+  <data name="Settings_General_QuickCapture_Title" xml:space="preserve"><value>Quick capture</value></data>
+  <data name="Settings_General_QuickCapture_Description" xml:space="preserve"><value>How Enki reads what you type in the capture mini-window and in the title bar inbox.</value></data>
+  <data name="Settings_General_QuickCapture_NaturalLanguage" xml:space="preserve"><value>Understand natural language</value></data>
+  <data name="Settings_General_QuickCapture_NaturalLanguage_Description" xml:space="preserve"><value>Turns “dentist tomorrow 10am !high #health” into a date, priority and tags, with a preview before saving. When off, every idea is saved exactly as you type it.</value></data>
+  <data name="Settings_General_QuickCapture_Dates" xml:space="preserve"><value>Dates and times</value></data>
+  <data name="Settings_General_QuickCapture_Dates_Description" xml:space="preserve"><value>“tomorrow”, “on friday”, “march 15”, “10am”. Also offers the “reminder” destination, which needs a date.</value></data>
+  <data name="Settings_General_QuickCapture_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Settings_General_QuickCapture_Priority_Description" xml:space="preserve"><value>“!high”, “!medium”, “!low” or “!1”, “!2”, “!3”.</value></data>
+  <data name="Settings_General_QuickCapture_Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Settings_General_QuickCapture_Tags_Description" xml:space="preserve"><value>“#tag” is added to the note or card instead of staying in the title.</value></data>
   <data name="Editor_Transclusion_AccessibleName" xml:space="preserve"><value>Embedded note: {0}</value></data>
   <data name="Editor_Transclusion_Truncated" xml:space="preserve"><value>Preview truncated. Open the note to read the rest.</value></data>
   <data name="Editor_Transclusion_Broken" xml:space="preserve"><value>The embedded note does not exist.</value></data>
@@ -6158,6 +6236,10 @@ Happy writing.</value>
   <data name="Settings_Appearance_Motion_Description" xml:space="preserve"><value>Normal: full transitions and decorative effects. Subtle: brief transitions without decorative movement.</value></data>
   <data name="Settings_Appearance_Motion_Subtle" xml:space="preserve"><value>Subtle</value></data>
   <data name="Settings_Appearance_Motion_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings_Appearance_Shape_Title" xml:space="preserve"><value>Interface shape</value></data>
+  <data name="Settings_Appearance_Shape_Description" xml:space="preserve"><value>Square: the original sharp-cornered look. Rounded: soft corners on buttons, fields, cards and dialogues. Colours are not affected.</value></data>
+  <data name="Settings_Appearance_Shape_Square" xml:space="preserve"><value>Square</value></data>
+  <data name="Settings_Appearance_Shape_Rounded" xml:space="preserve"><value>Rounded</value></data>
   <data name="Skills_NewSkill" xml:space="preserve"><value>New skill</value></data>
   <data name="Skills_TemplateBody" xml:space="preserve"><value>Describe the goal, instructions and response format for this skill.</value></data>
   <data name="Skills_WorkspaceTitle" xml:space="preserve"><value>YOUR AI LIBRARY</value></data>
@@ -6402,7 +6484,7 @@ Happy writing.</value>
   <data name="Editor_Attachments_Loading" xml:space="preserve"><value>Loading document…</value></data>
   <data name="Editor_Attachments_PreviewError" xml:space="preserve"><value>Could not preview the PDF. You can open it with the system application.</value></data>
   <data name="ExternalImport_Title" xml:space="preserve"><value>Import data</value></data>
-  <data name="ExternalImport_Hint" xml:space="preserve"><value>Choose a local export. Obsidian: Markdown folder; Notion: ZIP with Markdown; Todoist: CSV; Google Calendar: ICS. Notes go into a new folder, tasks into Kanban, and calendar events become reminders without alerts. Importing again creates copies. Recurring series import only their first date.</value></data>
+  <data name="ExternalImport_Hint" xml:space="preserve"><value>Choose a local export. Obsidian and Logseq: Markdown folder; Notion and Google Keep: ZIP; Evernote: ENEX; Todoist and TickTick: CSV; Google Calendar: ICS. Notes go into a new folder, tasks into Kanban, and calendar events become reminders without alerts. A report note with what was imported and skipped is saved in that folder. Importing again creates copies. Recurring series import only their first date.</value></data>
   <data name="ExternalImport_Obsidian" xml:space="preserve"><value>Obsidian (folder)…</value></data>
   <data name="ExternalImport_Notion" xml:space="preserve"><value>Notion (ZIP)…</value></data>
   <data name="ExternalImport_Todoist" xml:space="preserve"><value>Todoist (CSV)…</value></data>
@@ -7084,6 +7166,9 @@ Happy writing.</value>
   <data name="Assistant_Tool_read_text_file" xml:space="preserve">
     <value>Read text file</value>
   </data>
+  <data name="Assistant_Tool_read_file" xml:space="preserve">
+    <value>Read file</value>
+  </data>
   <data name="Assistant_Tool_rename_file" xml:space="preserve">
     <value>Rename file</value>
   </data>
@@ -7328,10 +7413,13 @@ Happy writing.</value>
     <value>Add</value>
   </data>
   <data name="Assistant_Attachment_NotText" xml:space="preserve">
-    <value>Not a text file</value>
+    <value>Unsupported format</value>
   </data>
   <data name="Assistant_Attachment_TooLarge" xml:space="preserve">
-    <value>Too large (over 1 MB)</value>
+    <value>Too large to read</value>
+  </data>
+  <data name="Assistant_Attachment_Unreadable" xml:space="preserve">
+    <value>Could not read its content</value>
   </data>
   <data name="Assistant_Composer_SkillFixedHint" xml:space="preserve">
     <value>The skill guides the whole conversation, so it is chosen before the first message.</value>
@@ -7716,5 +7804,2409 @@ Happy writing.</value>
   </data>
   <data name="Settings_Ai_Web_Safety" xml:space="preserve">
     <value>Only public websites can be opened, never this computer or your local network. Page content is treated as data, not instructions, and an address the assistant comes up with on its own asks you first.</value>
+  </data>
+  <data name="Skills_Error_CannotConvertDefault" xml:space="preserve">
+    <value>Default skills cannot be converted into packages. Duplicate it first.</value>
+  </data>
+  <data name="SkillInstall_Error_NameTaken" xml:space="preserve">
+    <value>{1} already has a skill named “{0}” that Enki did not install. Rename the file of this skill to install it.</value>
+  </data>
+  <data name="SkillInstall_Error_ModifiedExternally" xml:space="preserve">
+    <value>The copy of “{0}” in {1} was edited outside Enki. Overwrite it explicitly to replace those changes.</value>
+  </data>
+  <data name="SkillInstall_Error_NotManaged" xml:space="preserve">
+    <value>“{0}” was not installed by Enki, so Enki will not remove it.</value>
+  </data>
+  <data name="SkillInstall_Error_PackageTooLarge" xml:space="preserve">
+    <value>The package exceeds {0} MB and was not installed.</value>
+  </data>
+  <data name="SkillInstall_Warning_NoFrontMatter" xml:space="preserve">
+    <value>It has no YAML frontmatter: Enki will generate name and description when installing.</value>
+  </data>
+  <data name="SkillInstall_Warning_InvalidYaml" xml:space="preserve">
+    <value>The frontmatter is not valid YAML. The assistants may ignore this skill.</value>
+  </data>
+  <data name="SkillInstall_Warning_NoDescription" xml:space="preserve">
+    <value>It has no description. Assistants use it to decide when to load the skill, so its name will be used instead.</value>
+  </data>
+  <data name="SkillInstall_Warning_LongDescription" xml:space="preserve">
+    <value>The description is longer than {0} characters and will be shortened.</value>
+  </data>
+  <data name="SkillInstall_Warning_NameNormalized" xml:space="preserve">
+    <value>“{0}” will be installed as “{1}”: lowercase letters, digits and hyphens only.</value>
+  </data>
+  <data name="SkillInstall_Warning_PackageTooLarge" xml:space="preserve">
+    <value>The package exceeds {0} MB and cannot be installed.</value>
+  </data>
+  <data name="SkillInstall_State_NotInstalled" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="SkillInstall_State_Installed" xml:space="preserve">
+    <value>Installed and up to date</value>
+  </data>
+  <data name="SkillInstall_State_Outdated" xml:space="preserve">
+    <value>Outdated</value>
+  </data>
+  <data name="SkillInstall_State_ModifiedExternally" xml:space="preserve">
+    <value>Edited outside Enki</value>
+  </data>
+  <data name="SkillInstall_State_NameTaken" xml:space="preserve">
+    <value>Name used by another skill</value>
+  </data>
+  <data name="SkillInstall_Action_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="SkillInstall_Action_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="SkillInstall_Action_Overwrite" xml:space="preserve">
+    <value>Overwrite</value>
+  </data>
+  <data name="SkillInstall_Action_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="SkillInstall_Action_ConfirmUninstall" xml:space="preserve">
+    <value>Confirm uninstall</value>
+  </data>
+  <data name="SkillInstall_Action_InstallAllDetected" xml:space="preserve">
+    <value>Install in detected assistants</value>
+  </data>
+  <data name="SkillInstall_Origin_Enki" xml:space="preserve">
+    <value>Installed by Enki from your library</value>
+  </data>
+  <data name="SkillInstall_Origin_EnkiMissingSource" xml:space="preserve">
+    <value>Installed by Enki; its source is no longer in the library</value>
+  </data>
+  <data name="SkillInstall_Origin_External" xml:space="preserve">
+    <value>Not installed by Enki</value>
+  </data>
+  <data name="SkillInstall_Notify_SyncFailed_Title" xml:space="preserve">
+    <value>Installed copy not updated</value>
+  </data>
+  <data name="SkillInstall_Notify_SyncFailed_Message" xml:space="preserve">
+    <value>“{0}” was saved, but its copy in {1} could not be updated.</value>
+  </data>
+  <data name="SkillInstall_Notify_Failed_Title" xml:space="preserve">
+    <value>System installation failed</value>
+  </data>
+  <data name="SkillInstall_Notify_Installed_Title" xml:space="preserve">
+    <value>Skill installed</value>
+  </data>
+  <data name="SkillInstall_Notify_Installed_Message" xml:space="preserve">
+    <value>“{0}” is now available in {1}.</value>
+  </data>
+  <data name="SkillInstall_Notify_Uninstalled_Title" xml:space="preserve">
+    <value>Skill uninstalled</value>
+  </data>
+  <data name="SkillInstall_Notify_Uninstalled_Message" xml:space="preserve">
+    <value>“{0}” was removed from {1}.</value>
+  </data>
+  <data name="Skills_Notify_ConvertedToPackage_Title" xml:space="preserve">
+    <value>Converted into a package</value>
+  </data>
+  <data name="Skills_Notify_ConvertedToPackage_Message" xml:space="preserve">
+    <value>“{0}” now has its own folder for scripts, references and templates.</value>
+  </data>
+  <data name="Skills_Notify_ConvertFailed_Title" xml:space="preserve">
+    <value>Could not convert it</value>
+  </data>
+  <data name="SkillInstall_InstalledIn" xml:space="preserve">
+    <value>Installed in</value>
+  </data>
+  <data name="SkillInstall_Button" xml:space="preserve">
+    <value>Install in system</value>
+  </data>
+  <data name="SkillInstall_Button_Tooltip" xml:space="preserve">
+    <value>Make this skill available to Claude Code, Codex or Gemini CLI outside Enki</value>
+  </data>
+  <data name="SkillInstall_NotDetected" xml:space="preserve">
+    <value>Assistant not detected on this computer; installing creates its folder anyway.</value>
+  </data>
+  <data name="SkillInstall_OpenFolder_Tooltip" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="SkillInstall_Dialog_Title" xml:space="preserve">
+    <value>Install in system</value>
+  </data>
+  <data name="SkillInstall_Dialog_InstallName" xml:space="preserve">
+    <value>Assistants will see it as</value>
+  </data>
+  <data name="SkillInstall_Dialog_Description" xml:space="preserve">
+    <value>Enki copies the skill to each assistant's user folder as SKILL.md. Saving it here updates the installed copies unless they were edited elsewhere.</value>
+  </data>
+  <data name="SkillInstall_Dialog_SharedDirectoryHint" xml:space="preserve">
+    <value>Codex reads ~/.agents/skills, which Gemini CLI also reads: a skill installed for Codex will appear in Gemini CLI too.</value>
+  </data>
+  <data name="SkillInstall_System_Title" xml:space="preserve">
+    <value>System skills</value>
+  </data>
+  <data name="SkillInstall_System_Button" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="SkillInstall_System_Tooltip" xml:space="preserve">
+    <value>Skills installed for Claude Code, Codex and Gemini CLI</value>
+  </data>
+  <data name="SkillInstall_System_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="SkillInstall_System_Description" xml:space="preserve">
+    <value>Everything the assistants find in their user folders. Import any of them into the current folder of your library, or uninstall the ones Enki installed.</value>
+  </data>
+  <data name="SkillInstall_System_Empty" xml:space="preserve">
+    <value>No skills installed for these assistants yet.</value>
+  </data>
+  <data name="SkillInstall_System_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="SkillInstall_System_Import_Tooltip" xml:space="preserve">
+    <value>Copy it, with its scripts and references, into the current library folder</value>
+  </data>
+  <data name="Skills_Badge_Package" xml:space="preserve">
+    <value>Package</value>
+  </data>
+  <data name="Skills_Badge_Package_Tooltip" xml:space="preserve">
+    <value>Folder with SKILL.md plus scripts, references or templates</value>
+  </data>
+  <data name="Skills_PackageFiles" xml:space="preserve">
+    <value>Package files</value>
+  </data>
+  <data name="Skills_PackageFiles_Empty" xml:space="preserve">
+    <value>Only SKILL.md for now. Open the folder to add scripts, references or templates.</value>
+  </data>
+  <data name="Skills_OpenPackageFolder" xml:space="preserve">
+    <value>Open package folder</value>
+  </data>
+  <data name="Skills_ConvertToPackage" xml:space="preserve">
+    <value>Convert into package</value>
+  </data>
+  <data name="Skills_ConvertToPackage_Tooltip" xml:space="preserve">
+    <value>Move it to its own folder as SKILL.md so you can add scripts and references</value>
+  </data>
+  <data name="Skills_OpenLocation_Tooltip" xml:space="preserve">
+    <value>Show in file manager</value>
+  </data>
+  <data name="Settings_Skills_SystemInstall_Title" xml:space="preserve">
+    <value>System installation</value>
+  </data>
+  <data name="Settings_Skills_SystemInstall_Label" xml:space="preserve">
+    <value>Install skills for Claude Code, Codex and Gemini CLI</value>
+  </data>
+  <data name="Settings_Skills_SystemInstall_Description" xml:space="preserve">
+    <value>Add-on that copies library skills to each assistant's user folder so they can use them without Enki's assistant. It writes outside the vault, only when you install.</value>
+  </data>
+  <data name="Settings_Skills_SystemAutoSync_Label" xml:space="preserve">
+    <value>Keep installed copies in sync</value>
+  </data>
+  <data name="Settings_Skills_SystemAutoSync_Description" xml:space="preserve">
+    <value>Saving, moving or converting an installed skill updates its copies. Copies edited outside Enki are never overwritten.</value>
+  </data>
+  <data name="Settings_Skills_SystemInstall_Targets" xml:space="preserve">
+    <value>Destinations on this computer</value>
+  </data>
+  <data name="Notification_ReminderUpcoming_Title" xml:space="preserve">
+    <value>Upcoming reminder: {0}</value>
+  </data>
+  <data name="Notification_ReminderUpcoming_Message" xml:space="preserve">
+    <value>Scheduled for {0}.</value>
+  </data>
+  <data name="Reminders_Status_Upcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_Label" xml:space="preserve">
+    <value>Advance notice</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_Description" xml:space="preserve">
+    <value>How far ahead each reminder alerts you: it shows a pop-up notice and starts counting in the Reminders badge. Until then, a scheduled reminder does not count as pending.</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_Off" xml:space="preserve">
+    <value>Only at the scheduled time</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_DaysFormat_one" xml:space="preserve">
+    <value>{0} day before</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_DaysFormat_other" xml:space="preserve">
+    <value>{0} days before</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_HoursFormat_one" xml:space="preserve">
+    <value>{0} h before</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_AdvanceNotice_HoursFormat_other" xml:space="preserve">
+    <value>{0} h before</value>
+  </data>
+  <data name="ModuleProfile_Title" xml:space="preserve">
+    <value>Usage profiles</value>
+  </data>
+  <data name="ModuleProfile_Description" xml:space="preserve">
+    <value>Start from a profile and then switch individual sections on or off below. A switched-off module disappears from the sidebar, the command palette, global search, the dashboard and the shortcuts; its data stays untouched on disk.</value>
+  </data>
+  <data name="ModuleProfile_NotesOnly_Title" xml:space="preserve">
+    <value>Notes only</value>
+  </data>
+  <data name="ModuleProfile_NotesOnly_Description" xml:space="preserve">
+    <value>Notes, files, trash and tag manager. No kanban, calendar, reminders or Polar.</value>
+  </data>
+  <data name="ModuleProfile_Planner_Title" xml:space="preserve">
+    <value>Planner</value>
+  </data>
+  <data name="ModuleProfile_Planner_Description" xml:space="preserve">
+    <value>Dashboard, calendar, kanban, notes, habits, reminders and statistics.</value>
+  </data>
+  <data name="ModuleProfile_Everything_Title" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="ModuleProfile_Everything_Description" xml:space="preserve">
+    <value>Every module except Skills, which stays opt-in.</value>
+  </data>
+  <data name="ModuleProfile_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="ModuleProfile_Active_Label" xml:space="preserve">
+    <value>Active profile:</value>
+  </data>
+  <data name="Editor_Related_Title" xml:space="preserve">
+    <value>Related notes</value>
+  </data>
+  <data name="Editor_Related_Link_Tooltip" xml:space="preserve">
+    <value>Add a link to this note at the end</value>
+  </data>
+  <data name="Editor_Mentions_Title" xml:space="preserve">
+    <value>Unlinked mentions</value>
+  </data>
+  <data name="Editor_Mentions_Link_Tooltip" xml:space="preserve">
+    <value>Turn the mention into a link</value>
+  </data>
+  <data name="Notification_MentionLink_Title" xml:space="preserve">
+    <value>Link added</value>
+  </data>
+  <data name="Notification_MentionLinked_Message" xml:space="preserve">
+    <value>The mention in “{0}” is now a link.</value>
+  </data>
+  <data name="Notification_MentionLinkOutdated_Message" xml:space="preserve">
+    <value>“{0}” changed and no longer has that mention; nothing was modified.</value>
+  </data>
+  <data name="Notification_MentionLinkConflict_Message" xml:space="preserve">
+    <value>“{0}” was changed outside Enki; the link was not written to avoid overwriting it.</value>
+  </data>
+  <data name="Notification_MentionLinkFailed_Message" xml:space="preserve">
+    <value>Could not link the mention in “{0}”.</value>
+  </data>
+  <data name="ExternalImport_Logseq" xml:space="preserve">
+    <value>Logseq (folder)…</value>
+  </data>
+  <data name="ExternalImport_Evernote" xml:space="preserve">
+    <value>Evernote (ENEX)…</value>
+  </data>
+  <data name="ExternalImport_Keep" xml:space="preserve">
+    <value>Google Keep (ZIP)…</value>
+  </data>
+  <data name="ExternalImport_TickTick" xml:space="preserve">
+    <value>TickTick (CSV)…</value>
+  </data>
+  <data name="ExternalImport_ReportTitle" xml:space="preserve">
+    <value>Import report</value>
+  </data>
+  <data name="ExternalImport_ReportMessage" xml:space="preserve">
+    <value>{0} items were skipped or imported with changes. The report is in the “{1}” folder.</value>
+  </data>
+  <data name="ExternalImport_Report_NoteName" xml:space="preserve">
+    <value>Import report</value>
+  </data>
+  <data name="ExternalImport_Report_Title" xml:space="preserve">
+    <value>Import report: {0}</value>
+  </data>
+  <data name="ExternalImport_Report_Interrupted" xml:space="preserve">
+    <value>The import was interrupted: what follows was imported before the failure and the rest was not.</value>
+  </data>
+  <data name="ExternalImport_Report_Imported" xml:space="preserve">
+    <value>Imported</value>
+  </data>
+  <data name="ExternalImport_Report_Notes" xml:space="preserve">
+    <value>Notes: {0} of {1}</value>
+  </data>
+  <data name="ExternalImport_Report_Tasks" xml:space="preserve">
+    <value>Tasks: {0} of {1}</value>
+  </data>
+  <data name="ExternalImport_Report_Events" xml:space="preserve">
+    <value>Events: {0} of {1}</value>
+  </data>
+  <data name="ExternalImport_Report_Assets" xml:space="preserve">
+    <value>Attachments: {0} of {1}</value>
+  </data>
+  <data name="ExternalImport_Report_Skipped" xml:space="preserve">
+    <value>Skipped or changed ({0})</value>
+  </data>
+  <data name="ExternalImport_Report_NothingSkipped" xml:space="preserve">
+    <value>Nothing was skipped.</value>
+  </data>
+  <data name="ExternalImport_Report_More" xml:space="preserve">
+    <value>…and {0} more not listed.</value>
+  </data>
+  <data name="ExternalImport_Issue_UnsupportedItem" xml:space="preserve">
+    <value>{0} items of a type Enki does not import</value>
+  </data>
+  <data name="ExternalImport_Issue_UnsupportedAttachment" xml:space="preserve">
+    <value>{0} attachments of a type Enki does not import (the note was imported)</value>
+  </data>
+  <data name="ExternalImport_Issue_MissingAttachment" xml:space="preserve">
+    <value>{0} attachments missing from the export (the note was imported)</value>
+  </data>
+  <data name="ExternalImport_Issue_Empty" xml:space="preserve">
+    <value>{0} empty items</value>
+  </data>
+  <data name="ExternalImport_Issue_Trashed" xml:space="preserve">
+    <value>{0} items in the trash</value>
+  </data>
+  <data name="ExternalImport_Issue_Cancelled" xml:space="preserve">
+    <value>{0} cancelled events</value>
+  </data>
+  <data name="ExternalImport_Issue_NoDate" xml:space="preserve">
+    <value>{0} events without a usable start date</value>
+  </data>
+  <data name="ExternalImport_Issue_TooLarge" xml:space="preserve">
+    <value>{0} items over the size limit</value>
+  </data>
+  <data name="ExternalImport_Issue_InvalidFormat" xml:space="preserve">
+    <value>{0} items with an unreadable format</value>
+  </data>
+  <data name="ExternalImport_Issue_UnsafePath" xml:space="preserve">
+    <value>{0} items with an unsafe path</value>
+  </data>
+  <data name="ExternalImport_Issue_EncryptedContent" xml:space="preserve">
+    <value>{0} notes with encrypted text that cannot be imported (the rest of the note was imported)</value>
+  </data>
+  <data name="ExternalImport_Issue_RecurrenceDropped" xml:space="preserve">
+    <value>{0} tasks imported without their repetition</value>
+  </data>
+  <data name="Export_ToIcs" xml:space="preserve">
+    <value>Calendar (ICS)</value>
+  </data>
+  <data name="Export_IcsDialogTitle" xml:space="preserve">
+    <value>Export calendar to ICS</value>
+  </data>
+  <data name="Export_IcsFileType" xml:space="preserve">
+    <value>iCalendar file</value>
+  </data>
+  <data name="Export_IcsSuccessTitle" xml:space="preserve">
+    <value>Calendar exported</value>
+  </data>
+  <data name="Export_IcsSuccessMessage" xml:space="preserve">
+    <value>{0} pending items were saved to “{1}”, with their repetitions.</value>
+  </data>
+  <data name="Export_IcsEmptyTitle" xml:space="preserve">
+    <value>Nothing to export</value>
+  </data>
+  <data name="Export_IcsEmptyMessage" xml:space="preserve">
+    <value>There are no pending cards, tasks or reminders with a date.</value>
+  </data>
+  <data name="Export_IcsFailedTitle" xml:space="preserve">
+    <value>Could not export the calendar</value>
+  </data>
+  <data name="Settings_Editor_SpellCheck_Label" xml:space="preserve">
+    <value>Spell checker</value>
+  </data>
+  <data name="Settings_Editor_SpellCheck_Description" xml:space="preserve">
+    <value>Underlines unknown words using a local dictionary for the app language. It ignores code, links, formulas and properties, works offline and sends nothing anywhere.</value>
+  </data>
+  <data name="Settings_Editor_SpellCheck_Active" xml:space="preserve">
+    <value>Dictionary in use: {0}.</value>
+  </data>
+  <data name="Settings_Editor_SpellCheck_Missing" xml:space="preserve">
+    <value>No dictionary found for {0}, so nothing is underlined. Copy a Hunspell dictionary (.dic and .aff files) into: {1}</value>
+  </data>
+  <data name="Settings_Editor_SpellCheck_OpenFolder" xml:space="preserve">
+    <value>Open dictionaries folder</value>
+  </data>
+  <data name="Notification_CommandLineCaptureFailed_Title" xml:space="preserve">
+    <value>Capture from the command line failed</value>
+  </data>
+  <data name="Notification_CommandLineCaptureFailed_Message" xml:space="preserve">
+    <value>The idea could not be saved. Check the vault and the capture destination.</value>
+  </data>
+  <data name="Kanban_Card_BlockedBy" xml:space="preserve">
+    <value>Blocked by: {0}</value>
+  </data>
+  <data name="Kanban_Card_Blocks" xml:space="preserve">
+    <value>Blocks: {0}</value>
+  </data>
+  <data name="Kanban_Field_BlocksLabel" xml:space="preserve">
+    <value>Blocks</value>
+  </data>
+  <data name="Kanban_Field_DependenciesLabel" xml:space="preserve">
+    <value>Dependencies</value>
+  </data>
+  <data name="Kanban_Blocks_Placeholder" xml:space="preserve">
+    <value>Choose a card…</value>
+  </data>
+  <data name="Kanban_Blocks_AddTooltip" xml:space="preserve">
+    <value>Add this card as blocked</value>
+  </data>
+  <data name="Kanban_Blocks_RemoveTooltip" xml:space="preserve">
+    <value>Stop blocking this card</value>
+  </data>
+  <data name="Kanban_BlockedMove_Title" xml:space="preserve">
+    <value>Blocked card</value>
+  </data>
+  <data name="Kanban_BlockedMove_Message" xml:space="preserve">
+    <value>“{0}” is still blocked by: {1}. Complete it anyway?</value>
+  </data>
+  <data name="Kanban_BlockedMove_Confirm" xml:space="preserve">
+    <value>Complete anyway</value>
+  </data>
+  <data name="Kanban_BlockedStart_Title" xml:space="preserve">
+    <value>Blocked card</value>
+  </data>
+  <data name="Kanban_BlockedStart_Message" xml:space="preserve">
+    <value>“{0}” was started but is still blocked by: {1}.</value>
+  </data>
+  <data name="Kanban_List_ShowList" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="Kanban_List_ShowBoard" xml:space="preserve">
+    <value>Board</value>
+  </data>
+  <data name="Kanban_List_ColumnTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Kanban_List_ColumnStatus" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="Kanban_List_ColumnPriority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Kanban_List_ColumnDue" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Kanban_List_ColumnBlockedTooltip" xml:space="preserve">
+    <value>Sort by blocked cards</value>
+  </data>
+  <data name="Kanban_List_Empty" xml:space="preserve">
+    <value>No cards to show.</value>
+  </data>
+  <data name="Settings_Diagnostics_Export_Description" xml:space="preserve">
+    <value>Creates a ZIP with the version, system, settings without credentials and trimmed logs to attach to a bug report. It never includes notes, vault paths or keys. You review everything before it is saved; nothing is sent anywhere.</value>
+  </data>
+  <data name="Settings_Diagnostics_Export_Button" xml:space="preserve">
+    <value>Export diagnostic package</value>
+  </data>
+  <data name="Settings_Diagnostics_Preview_Title" xml:space="preserve">
+    <value>Diagnostic package</value>
+  </data>
+  <data name="Settings_Diagnostics_Preview_Message" xml:space="preserve">
+    <value>This is exactly what will be saved. Check it before sharing; it contains no notes, vault paths or keys.</value>
+  </data>
+  <data name="Settings_Diagnostics_Preview_Summary" xml:space="preserve">
+    <value>{0} files · {1}</value>
+  </data>
+  <data name="Settings_Diagnostics_Preview_Files" xml:space="preserve">
+    <value>Package files</value>
+  </data>
+  <data name="Settings_Diagnostics_Preview_Content" xml:space="preserve">
+    <value>File contents</value>
+  </data>
+  <data name="Settings_Diagnostics_Preview_Save" xml:space="preserve">
+    <value>Save ZIP…</value>
+  </data>
+  <data name="Settings_Diagnostics_SaveDialogTitle" xml:space="preserve">
+    <value>Save diagnostic package</value>
+  </data>
+  <data name="Settings_Diagnostics_SavedTitle" xml:space="preserve">
+    <value>Diagnostic package saved</value>
+  </data>
+  <data name="Settings_Diagnostics_SavedMessage" xml:space="preserve">
+    <value>Saved as “{0}”. Review it once more before sharing.</value>
+  </data>
+  <data name="Settings_Diagnostics_FailedTitle" xml:space="preserve">
+    <value>Diagnostic package failed</value>
+  </data>
+  <data name="Settings_Diagnostics_BuildFailedMessage" xml:space="preserve">
+    <value>The package could not be generated. Check the logs folder permissions.</value>
+  </data>
+  <data name="Settings_Profile_Title" xml:space="preserve">
+    <value>Personalisation profile</value>
+  </data>
+  <data name="Settings_Profile_Description" xml:space="preserve">
+    <value>Take your themes, shortcuts, sidebar and dashboard layout to another computer in one file. Notes, paths, accounts and credentials are excluded. Your custom theme and section names are shared.</value>
+  </data>
+  <data name="Settings_Profile_Export" xml:space="preserve">
+    <value>Export profile…</value>
+  </data>
+  <data name="Settings_Profile_Import" xml:space="preserve">
+    <value>Import profile…</value>
+  </data>
+  <data name="Settings_Profile_PreviewTitle" xml:space="preserve">
+    <value>Profile preview</value>
+  </data>
+  <data name="Settings_Profile_PreviewDescription" xml:space="preserve">
+    <value>Review the profile before applying it. It will replace your personalisation preferences and keep existing themes. Your notes will remain untouched. Restart Enki afterwards to finish applying all preferences. Missing fonts will use an available fallback on this computer.</value>
+  </data>
+  <data name="Settings_Profile_Apply" xml:space="preserve">
+    <value>Apply profile</value>
+  </data>
+  <data name="Settings_Profile_Exported" xml:space="preserve">
+    <value>Profile exported.</value>
+  </data>
+  <data name="Settings_Profile_Imported" xml:space="preserve">
+    <value>Profile imported. Restart Enki to finish applying all preferences.</value>
+  </data>
+  <data name="Settings_Profile_Invalid" xml:space="preserve">
+    <value>This file is not a compatible profile or contains invalid preferences. It has not been applied.</value>
+  </data>
+  <data name="Settings_Profile_Failed" xml:space="preserve">
+    <value>The profile could not be processed. Check access to the file and vault.</value>
+  </data>
+  <data name="Settings_Profile_ThemeSummary" xml:space="preserve">
+    <value>Active theme: {0} · Included themes: {1}</value>
+  </data>
+  <data name="Settings_Profile_FontSummary" xml:space="preserve">
+    <value>Fonts (interface / editor / code): {0} / {1} / {2} · Zoom: {3} %</value>
+  </data>
+  <data name="Settings_Profile_ShortcutSummary" xml:space="preserve">
+    <value>Custom shortcuts: {0} (the rest return to their defaults)</value>
+  </data>
+  <data name="Settings_Profile_MainSummary" xml:space="preserve">
+    <value>Sidebar — main group: {0}</value>
+  </data>
+  <data name="Settings_Profile_BottomSummary" xml:space="preserve">
+    <value>Sidebar — bottom group: {0}</value>
+  </data>
+  <data name="Settings_Profile_HiddenSummary" xml:space="preserve">
+    <value>Hidden sections: {0}</value>
+  </data>
+  <data name="Settings_Profile_PanelSummary" xml:space="preserve">
+    <value>Dashboard: {0} · Grid: {1} rows × {2} columns</value>
+  </data>
+  <data name="Settings_Profile_TileSummary" xml:space="preserve">
+    <value>  • {0}: row {1}, column {2}, size {3} × {4}</value>
+  </data>
+  <data name="Settings_Profile_HiddenTile" xml:space="preserve">
+    <value>  • {0}: hidden</value>
+  </data>
+  <data name="Settings_Profile_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_Profile_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_Profile_Bundled" xml:space="preserve">
+    <value>Bundled with Enki</value>
+  </data>
+  <data name="Assistant_Welcome_TitleNamed" xml:space="preserve">
+    <value>I'm {0}. How can I help?</value>
+  </data>
+  <data name="Assistant_Composer_PlaceholderNamed" xml:space="preserve">
+    <value>Write to {0}…</value>
+  </data>
+  <data name="Assistant_Persona_Title" xml:space="preserve">
+    <value>Personality</value>
+  </data>
+  <data name="Assistant_Persona_Intro" xml:space="preserve">
+    <value>The assistant combines your general context with this session's and this chat's. When they clash, the most specific one wins. Changes apply from the next message.</value>
+  </data>
+  <data name="Assistant_Persona_Tooltip" xml:space="preserve">
+    <value>Personality: {0} · {1}</value>
+  </data>
+  <data name="Assistant_Persona_Layer_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Assistant_Persona_Layer_Session" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="Assistant_Persona_Layer_Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Assistant_Persona_NoLayers" xml:space="preserve">
+    <value>No context</value>
+  </data>
+  <data name="Assistant_Persona_General_Empty" xml:space="preserve">
+    <value>No general context yet. Add it in Settings so the assistant knows you in every chat.</value>
+  </data>
+  <data name="Assistant_Persona_EditGeneral" xml:space="preserve">
+    <value>Edit name and general context</value>
+  </data>
+  <data name="Assistant_Persona_Session_Title" xml:space="preserve">
+    <value>Context of the session “{0}”</value>
+  </data>
+  <data name="Assistant_Persona_Session_Placeholder" xml:space="preserve">
+    <value>What this session is about, its goal, its vocabulary…</value>
+  </data>
+  <data name="Assistant_Persona_Session_Help" xml:space="preserve">
+    <value>Applies to every chat in this session.</value>
+  </data>
+  <data name="Assistant_Persona_Session_Unavailable" xml:space="preserve">
+    <value>The session is no longer in the open vault, so its context cannot be edited.</value>
+  </data>
+  <data name="Assistant_Persona_Chat_Title" xml:space="preserve">
+    <value>Context of this chat</value>
+  </data>
+  <data name="Assistant_Persona_Chat_Placeholder" xml:space="preserve">
+    <value>What you want from this conversation, tone, format…</value>
+  </data>
+  <data name="Assistant_Persona_Chat_Help" xml:space="preserve">
+    <value>Only for this conversation. It is saved with it.</value>
+  </data>
+  <data name="Assistant_Persona_Cancel" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Assistant_Persona_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Assistant_Persona_SaveFailed" xml:space="preserve">
+    <value>The context could not be saved. Check the permissions of Enki's data folder and try again.</value>
+  </data>
+  <data name="Settings_Ai_Persona_Title" xml:space="preserve">
+    <value>Assistant personality</value>
+  </data>
+  <data name="Settings_Ai_Persona_Intro" xml:space="preserve">
+    <value>Give it a name and tell it who you are, what you work on and how you would like to be helped. This context goes with every chat; each session and each chat can refine it from the assistant header.</value>
+  </data>
+  <data name="Settings_Ai_Persona_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Settings_Ai_Persona_NamePlaceholder" xml:space="preserve">
+    <value>Assistant</value>
+  </data>
+  <data name="Settings_Ai_Persona_Context" xml:space="preserve">
+    <value>General context</value>
+  </data>
+  <data name="Settings_Ai_Persona_ContextPlaceholder" xml:space="preserve">
+    <value>For example: I am a biology researcher, I use Enki as my second brain and I prefer short answers with lists.</value>
+  </data>
+  <data name="Settings_Ai_Persona_ContextHelp" xml:space="preserve">
+    <value>It is sent to the chosen provider with every message and stored only on this computer, outside the vault, the diagnostics package and the personalisation profile. Do not write passwords or anything you would not share with the provider.</value>
+  </data>
+  <data name="Settings_Ai_Persona_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Settings_Ai_Persona_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Settings_Ai_Persona_Saved" xml:space="preserve">
+    <value>Saved. It applies from the next message.</value>
+  </data>
+  <data name="Settings_Ai_Persona_SaveFailed" xml:space="preserve">
+    <value>It could not be saved. Check the permissions of Enki's data folder and try again.</value>
+  </data>
+  <data name="Kanban_Field_LinksLabel" xml:space="preserve">
+    <value>LINKS</value>
+  </data>
+  <data name="Kanban_Links_AddPlaceholder" xml:space="preserve">
+    <value>Paste or type a web link…</value>
+  </data>
+  <data name="Kanban_Links_AddTooltip" xml:space="preserve">
+    <value>Add link</value>
+  </data>
+  <data name="Kanban_Links_RemoveTooltip" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="Kanban_Links_OpenTooltip" xml:space="preserve">
+    <value>Open in browser</value>
+  </data>
+  <data name="Kanban_Links_InvalidUrl" xml:space="preserve">
+    <value>Enter a valid web address (http or https).</value>
+  </data>
+  <data name="Kanban_Links_Duplicate" xml:space="preserve">
+    <value>This task already has that link.</value>
+  </data>
+  <data name="Assistant_Tool_open_note" xml:space="preserve">
+    <value>Open note</value>
+  </data>
+  <data name="Assistant_Tool_open_kanban_board" xml:space="preserve">
+    <value>Open Kanban board</value>
+  </data>
+  <data name="Assistant_Tool_open_section" xml:space="preserve">
+    <value>Go to section</value>
+  </data>
+  <data name="Assistant_Tool_search_help" xml:space="preserve">
+    <value>Look up the Enki manual</value>
+  </data>
+  <data name="Assistant_Tool_list_habits" xml:space="preserve">
+    <value>Read habits</value>
+  </data>
+  <data name="Assistant_Tool_set_habit_done" xml:space="preserve">
+    <value>Mark habit</value>
+  </data>
+  <data name="Assistant_Tool_get_daily_note" xml:space="preserve">
+    <value>Read daily note</value>
+  </data>
+  <data name="Assistant_Tool_append_to_daily_note" xml:space="preserve">
+    <value>Add to daily note</value>
+  </data>
+  <data name="Assistant_Tool_list_note_templates" xml:space="preserve">
+    <value>List note templates</value>
+  </data>
+  <data name="Assistant_Tool_create_note_from_template" xml:space="preserve">
+    <value>Create note from template</value>
+  </data>
+  <data name="Assistant_Help_Shortcuts" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Assistant_Help_ShortcutsHint" xml:space="preserve">
+    <value>These are the user's current shortcuts. They can be changed in Settings › Keyboard shortcuts.</value>
+  </data>
+  <data name="Assistant_Usage_Message" xml:space="preserve">
+    <value>{0} input tokens · {1} output</value>
+  </data>
+  <data name="Assistant_Usage_MessageCost" xml:space="preserve">
+    <value>{0} input tokens · {1} output · {2}</value>
+  </data>
+  <data name="Assistant_Usage_Chat" xml:space="preserve">
+    <value>Chat total: {0} input tokens · {1} output</value>
+  </data>
+  <data name="Assistant_Usage_ChatCost" xml:space="preserve">
+    <value>Chat total: {0} input tokens · {1} output · {2}</value>
+  </data>
+  <data name="Settings_Ai_Usage_Label" xml:space="preserve">
+    <value>Show token usage</value>
+  </data>
+  <data name="Settings_Ai_Usage_Description" xml:space="preserve">
+    <value>Shows the tokens of each reply and the chat total when the provider reports them, and the cost when you pay with your own API key. Only figures are stored, never content.</value>
+  </data>
+  <data name="Assistant_Undo_Action" xml:space="preserve">
+    <value>Revert this reply</value>
+  </data>
+  <data name="Assistant_Undo_Tooltip" xml:space="preserve">
+    <value>Undo what the assistant changed in this reply. Anything you edited afterwards is left untouched.</value>
+  </data>
+  <data name="Assistant_Undo_Confirm_Message" xml:space="preserve">
+    <value>What the assistant changed in this reply will be undone.</value>
+  </data>
+  <data name="Assistant_Undo_Confirm_Hint" xml:space="preserve">
+    <value>Notes go back to their previous version, what was created goes to the trash, and what was moved or deleted returns to its place. Anything you edited afterwards is left as it is.</value>
+  </data>
+  <data name="Assistant_Undo_Confirm_Action" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="Assistant_Undo_Confirm_Count_one" xml:space="preserve">
+    <value>{0} action can be reverted</value>
+  </data>
+  <data name="Assistant_Undo_Confirm_Count_other" xml:space="preserve">
+    <value>{0} actions can be reverted</value>
+  </data>
+  <data name="Assistant_Undo_Reverted" xml:space="preserve">
+    <value>Reverted</value>
+  </data>
+  <data name="Assistant_Undo_Reason_ChangedSince" xml:space="preserve">
+    <value>Not reverted: it was edited afterwards</value>
+  </data>
+  <data name="Assistant_Undo_Reason_Missing" xml:space="preserve">
+    <value>Not reverted: it no longer exists</value>
+  </data>
+  <data name="Assistant_Undo_Reason_Locked" xml:space="preserve">
+    <value>Not reverted: the session is locked</value>
+  </data>
+  <data name="Assistant_Undo_Reason_Occupied" xml:space="preserve">
+    <value>Not reverted: its place is taken</value>
+  </data>
+  <data name="Assistant_Undo_Reason_HistoryMissing" xml:space="preserve">
+    <value>Not reverted: the previous version is no longer in the history</value>
+  </data>
+  <data name="Assistant_Undo_Reason_Busy" xml:space="preserve">
+    <value>Not reverted: the note has unsaved changes or a pending conflict</value>
+  </data>
+  <data name="Assistant_Undo_Reason_Failed" xml:space="preserve">
+    <value>Not reverted: the operation failed</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Title" xml:space="preserve">
+    <value>Reply reverted</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Failed_Title" xml:space="preserve">
+    <value>The reply could not be reverted</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Reverted_one" xml:space="preserve">
+    <value>{0} action was reverted.</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Reverted_other" xml:space="preserve">
+    <value>{0} actions were reverted.</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Skipped_one" xml:space="preserve">
+    <value>{0} action was left untouched because it changed afterwards or is no longer there; the reply shows the reason.</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Skipped_other" xml:space="preserve">
+    <value>{0} actions were left untouched because they changed afterwards or are no longer there; the reply shows the reasons.</value>
+  </data>
+  <data name="Assistant_Undo_Notify_NotRevertible_one" xml:space="preserve">
+    <value>{0} action cannot be reverted from here and stays as it is.</value>
+  </data>
+  <data name="Assistant_Undo_Notify_NotRevertible_other" xml:space="preserve">
+    <value>{0} actions cannot be reverted from here and stay as they are.</value>
+  </data>
+  <data name="Assistant_Undo_Notify_Nothing" xml:space="preserve">
+    <value>There was nothing left to revert.</value>
+  </data>
+  <data name="Assistant_Tool_list_tags" xml:space="preserve">
+    <value>List tags</value>
+  </data>
+  <data name="Assistant_Tool_rename_tag" xml:space="preserve">
+    <value>Rename tag</value>
+  </data>
+  <data name="Assistant_Tool_merge_tags" xml:space="preserve">
+    <value>Merge tags</value>
+  </data>
+  <data name="Assistant_Tool_get_statistics" xml:space="preserve">
+    <value>Check statistics</value>
+  </data>
+  <data name="Assistant_Tool_get_briefing" xml:space="preserve">
+    <value>Prepare summary</value>
+  </data>
+  <data name="Assistant_Tool_suggest_links" xml:space="preserve">
+    <value>Suggest links</value>
+  </data>
+  <data name="Assistant_Tool_semantic_search" xml:space="preserve">
+    <value>Search by meaning</value>
+  </data>
+  <data name="Assistant_Approval_RenameTag" xml:space="preserve">
+    <value>Rename this tag everywhere in this chat's scope?</value>
+  </data>
+  <data name="Assistant_Approval_MergeTags" xml:space="preserve">
+    <value>Merge these tags everywhere in this chat's scope?</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Hint" xml:space="preserve">
+    <value>Each note keeps its previous version in its history. Cards and tasks cannot be reverted from the chat.</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Notes_one" xml:space="preserve">
+    <value>{0} note</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Notes_other" xml:space="preserve">
+    <value>{0} notes</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Cards_one" xml:space="preserve">
+    <value>{0} card</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Cards_other" xml:space="preserve">
+    <value>{0} cards</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Tasks_one" xml:space="preserve">
+    <value>{0} task</value>
+  </data>
+  <data name="Assistant_Approval_Tag_Tasks_other" xml:space="preserve">
+    <value>{0} tasks</value>
+  </data>
+  <data name="Assistant_Review_Summary_one" xml:space="preserve">
+    <value>{0} change awaits your review</value>
+  </data>
+  <data name="Assistant_Review_Summary_other" xml:space="preserve">
+    <value>{0} changes await your review</value>
+  </data>
+  <data name="Assistant_Review_Apply_one" xml:space="preserve">
+    <value>Apply {0} selected</value>
+  </data>
+  <data name="Assistant_Review_Apply_other" xml:space="preserve">
+    <value>Apply {0} selected</value>
+  </data>
+  <data name="Assistant_Review_ToggleAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Assistant_Review_ShowDiff" xml:space="preserve">
+    <value>Show changes</value>
+  </data>
+  <data name="Assistant_Review_HideDiff" xml:space="preserve">
+    <value>Hide changes</value>
+  </data>
+  <data name="Assistant_Review_Hint" xml:space="preserve">
+    <value>Nothing has been written yet. A change is only applied if the note is still as it was, and each note keeps its previous version in its history.</value>
+  </data>
+  <data name="Assistant_Review_Discard" xml:space="preserve">
+    <value>Discard all</value>
+  </data>
+  <data name="Assistant_Review_State_Pending" xml:space="preserve">
+    <value>awaiting review</value>
+  </data>
+  <data name="Assistant_Review_State_Discarded" xml:space="preserve">
+    <value>discarded</value>
+  </data>
+  <data name="Assistant_Review_Problem_ChangedSince" xml:space="preserve">
+    <value>Not applied: the note changed after the assistant prepared it.</value>
+  </data>
+  <data name="Assistant_Review_Problem_Missing" xml:space="preserve">
+    <value>Not applied: the note or its folder no longer exists.</value>
+  </data>
+  <data name="Assistant_Review_Problem_Locked" xml:space="preserve">
+    <value>Not applied: it belongs to a locked password-protected session.</value>
+  </data>
+  <data name="Assistant_Review_Problem_Busy" xml:space="preserve">
+    <value>Not applied: the note is open with unsaved changes or a pending conflict.</value>
+  </data>
+  <data name="Assistant_Review_Problem_Dependency" xml:space="preserve">
+    <value>Not applied: it builds on another change to the same note that was not applied.</value>
+  </data>
+  <data name="Assistant_Review_Problem_Failed" xml:space="preserve">
+    <value>Not applied: the change could not be written.</value>
+  </data>
+  <data name="Assistant_Review_Notify_Title" xml:space="preserve">
+    <value>Change review</value>
+  </data>
+  <data name="Assistant_Review_Notify_Applied_one" xml:space="preserve">
+    <value>{0} change applied.</value>
+  </data>
+  <data name="Assistant_Review_Notify_Applied_other" xml:space="preserve">
+    <value>{0} changes applied.</value>
+  </data>
+  <data name="Assistant_Review_Notify_NotApplied_one" xml:space="preserve">
+    <value>{0} could not be applied without overwriting anything.</value>
+  </data>
+  <data name="Assistant_Review_Notify_NotApplied_other" xml:space="preserve">
+    <value>{0} could not be applied without overwriting anything.</value>
+  </data>
+  <data name="Assistant_Review_Notify_Discarded_one" xml:space="preserve">
+    <value>{0} discarded.</value>
+  </data>
+  <data name="Assistant_Review_Notify_Discarded_other" xml:space="preserve">
+    <value>{0} discarded.</value>
+  </data>
+  <data name="Assistant_Review_Notify_Failed_Title" xml:space="preserve">
+    <value>The changes could not be applied</value>
+  </data>
+  <data name="Assistant_Review_Notify_Pending_Title" xml:space="preserve">
+    <value>Changes awaiting review</value>
+  </data>
+  <data name="Assistant_Review_Notify_Pending_Message_one" xml:space="preserve">
+    <value>The assistant prepared {0} change that awaits your approval.</value>
+  </data>
+  <data name="Assistant_Review_Notify_Pending_Message_other" xml:space="preserve">
+    <value>The assistant prepared {0} changes that await your approval.</value>
+  </data>
+  <data name="Assistant_Export_Tooltip" xml:space="preserve">
+    <value>Export conversation to a note</value>
+  </data>
+  <data name="Assistant_Export_NoteTitle" xml:space="preserve">
+    <value>Conversation · {0}</value>
+  </data>
+  <data name="Assistant_Export_User" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Assistant_Export_Attachments" xml:space="preserve">
+    <value>Attachments</value>
+  </data>
+  <data name="Assistant_Export_Actions" xml:space="preserve">
+    <value>Actions in the vault</value>
+  </data>
+  <data name="Assistant_Export_State_Failed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="Assistant_Export_State_Denied" xml:space="preserve">
+    <value>not allowed</value>
+  </data>
+  <data name="Assistant_Notify_ChatExported_Title" xml:space="preserve">
+    <value>Conversation exported</value>
+  </data>
+  <data name="Assistant_Notify_ChatExported_Message" xml:space="preserve">
+    <value>Saved in the note “{0}”.</value>
+  </data>
+  <data name="Assistant_Notify_ChatExported_SessionMessage" xml:space="preserve">
+    <value>Saved in the note “{0}” of the session “{1}”.</value>
+  </data>
+  <data name="Assistant_Attachment_ImageNotice" xml:space="preserve">
+    <value>The image will be sent to {0} so the model can see it.</value>
+  </data>
+  <data name="Assistant_Attachment_PdfNotice" xml:space="preserve">
+    <value>If the PDF has pages without text, they will be sent to {0} as images.</value>
+  </data>
+  <data name="Assistant_Attachment_ImageNotice_NoVision" xml:space="preserve">
+    <value>{0} cannot see images: it will get the image details, but not the image. Choose a model with vision so it can see it.</value>
+  </data>
+  <data name="Assistant_Attachment_ImageNotice_TextOnly" xml:space="preserve">
+    <value>This provider only works with text here: it will get the image's name and size, not the image.</value>
+  </data>
+  <data name="Assistant_Suggestion_Briefing" xml:space="preserve">
+    <value>Give me today's summary: agenda, overdue tasks and reminders, pending habits and the notes I've worked on.</value>
+  </data>
+  <data name="Assistant_Suggestion_Briefing_Label" xml:space="preserve">
+    <value>Summary of my day</value>
+  </data>
+  <data name="Assistant_Suggestion_BriefingWeek" xml:space="preserve">
+    <value>Give me this week's summary: agenda for the next seven days, what is overdue and the notes I've worked on, with priorities.</value>
+  </data>
+  <data name="Assistant_Suggestion_LinksNote" xml:space="preserve">
+    <value>Suggest links and related notes for this note and explain why. Don't change anything yet.</value>
+  </data>
+  <data name="Assistant_Suggestion_LinksNote_Label" xml:space="preserve">
+    <value>Suggest links for this note</value>
+  </data>
+  <data name="CommandPalette_Action_AssistantBriefingDay" xml:space="preserve">
+    <value>Assistant: summary of my day</value>
+  </data>
+  <data name="CommandPalette_Action_AssistantBriefingWeek" xml:space="preserve">
+    <value>Assistant: summary of my week</value>
+  </data>
+  <data name="CommandPalette_Action_AssistantSuggestLinks" xml:space="preserve">
+    <value>Assistant: suggest links for this note</value>
+  </data>
+  <data name="CommandPalette_Action_ExportAssistantChat" xml:space="preserve">
+    <value>Assistant: export conversation to a note</value>
+  </data>
+  <data name="Settings_Ai_Vault_Review_Label" xml:space="preserve">
+    <value>Review changes before applying them</value>
+  </data>
+  <data name="Settings_Ai_Vault_Review_Description" xml:space="preserve">
+    <value>What the assistant changes in the content of your notes waits under its reply with the differences, so you can approve or discard it all at once. Other actions apply at once and can be reverted.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Title" xml:space="preserve">
+    <value>Local semantic search</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Enable_Label" xml:space="preserve">
+    <value>Find notes by meaning</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Enable_Description" xml:space="preserve">
+    <value>Builds an index of your notes on this computer with an Ollama embedding model, so the assistant finds notes by what they say and not only by their words. Needs Ollama running.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Model_Label" xml:space="preserve">
+    <value>Ollama embedding model</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Model_Apply" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Model_Help" xml:space="preserve">
+    <value>For example nomic-embed-text or mxbai-embed-large. Changing the model rebuilds the index.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Counts" xml:space="preserve">
+    <value>{0} notes · {1} fragments</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Status_Off" xml:space="preserve">
+    <value>Off. The existing index, if any, is kept until you delete it.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Status_Empty" xml:space="preserve">
+    <value>No index yet: it will be built in the background.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Status_Indexing" xml:space="preserve">
+    <value>Indexing… {0} notes left.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Status_Ready" xml:space="preserve">
+    <value>Index up to date · {0} · updated {1}</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Problem_OllamaUnavailable" xml:space="preserve">
+    <value>Ollama is not responding at the configured address.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Problem_ModelMissing" xml:space="preserve">
+    <value>The model is not installed in Ollama. Install it with:</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Problem_NotEmbeddingModel" xml:space="preserve">
+    <value>That model does not create embeddings. Choose an embedding model.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Problem_RemoteModel" xml:space="preserve">
+    <value>That model is served from another computer; semantic search only uses local models.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Problem_InvalidEndpoint" xml:space="preserve">
+    <value>The Ollama address is not local.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Problem_Failed" xml:space="preserve">
+    <value>The index could not be updated.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Rebuild" xml:space="preserve">
+    <value>Rebuild index</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Delete" xml:space="preserve">
+    <value>Delete index</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Deleted_Title" xml:space="preserve">
+    <value>Semantic index deleted</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Deleted_Message" xml:space="preserve">
+    <value>Your notes were not touched.</value>
+  </data>
+  <data name="Settings_Ai_Semantic_Privacy" xml:space="preserve">
+    <value>The index is stored in Enki's folder on this computer, without the text of your notes, and never leaves it. Password-protected sessions are never indexed.</value>
+  </data>
+  <data name="Assistant_Review_DeselectAll" xml:space="preserve">
+    <value>Deselect all</value>
+  </data>
+  <data name="Assistant_Settings_Confirm" xml:space="preserve">
+    <value>Apply this visual setting?</value>
+  </data>
+  <data name="Assistant_Settings_Changed_Title" xml:space="preserve">
+    <value>Setting updated</value>
+  </data>
+  <data name="Assistant_Settings_Changed" xml:space="preserve">
+    <value>Changed {0}. You can revert this response.</value>
+  </data>
+  <data name="Assistant_Calendar_Confirm" xml:space="preserve">
+    <value>Change this layer’s visibility?</value>
+  </data>
+  <data name="Assistant_Tool_list_safe_settings" xml:space="preserve">
+    <value>List safe settings</value>
+  </data>
+  <data name="Assistant_Tool_change_safe_setting" xml:space="preserve">
+    <value>Change visual setting</value>
+  </data>
+  <data name="Assistant_Tool_list_calendar_layers" xml:space="preserve">
+    <value>List calendar layers</value>
+  </data>
+  <data name="Assistant_Tool_set_calendar_layer" xml:space="preserve">
+    <value>Change calendar layer</value>
+  </data>
+  <data name="Assistant_Tool_export_calendar_ics" xml:space="preserve">
+    <value>Export calendar to ICS</value>
+  </data>
+  <data name="Assistant_Evaluation_Title" xml:space="preserve">
+    <value>Model evaluation</value>
+  </data>
+  <data name="Assistant_Evaluation_Help" xml:space="preserve">
+    <value>Runs two synthetic tasks (edit a note and create a card) with the selected provider and model in a temporary vault. May use tokens from your account. Results stay on this device, with no telemetry. Closing cancels the evaluation. Requires a ready provider with tools and an idle chat.</value>
+  </data>
+  <data name="Assistant_Evaluation_Metrics" xml:space="preserve">
+    <value>Score out of 100 · successful/total calls · duration · input/output tokens. Scores reflect actual data; text without actions scores zero.</value>
+  </data>
+  <data name="Assistant_Evaluation_Empty" xml:space="preserve">
+    <value>No local evaluations yet.</value>
+  </data>
+  <data name="Assistant_Evaluation_Run" xml:space="preserve">
+    <value>Evaluate model</value>
+  </data>
+  <data name="Assistant_Evaluation_Clear" xml:space="preserve">
+    <value>Delete local results</value>
+  </data>
+  <data name="Assistant_Evaluation_DefaultModel" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Assistant_Evaluation_Progress" xml:space="preserve">
+    <value>Evaluating task {0} of {1}…</value>
+  </data>
+  <data name="Assistant_Evaluation_Success" xml:space="preserve">
+    <value>Evaluation finished and saved on this device.</value>
+  </data>
+  <data name="Assistant_Evaluation_Cancelled" xml:space="preserve">
+    <value>Evaluation cancelled. No partial result was saved.</value>
+  </data>
+  <data name="Holiday_Common_NewYear" xml:space="preserve">
+    <value>New Year's Day</value>
+  </data>
+  <data name="Holiday_Common_Epiphany" xml:space="preserve">
+    <value>Epiphany</value>
+  </data>
+  <data name="Holiday_Common_CarnivalMonday" xml:space="preserve">
+    <value>Carnival Monday</value>
+  </data>
+  <data name="Holiday_Common_CarnivalTuesday" xml:space="preserve">
+    <value>Shrove Tuesday</value>
+  </data>
+  <data name="Holiday_Common_MaundyThursday" xml:space="preserve">
+    <value>Maundy Thursday</value>
+  </data>
+  <data name="Holiday_Common_GoodFriday" xml:space="preserve">
+    <value>Good Friday</value>
+  </data>
+  <data name="Holiday_Common_HolySaturday" xml:space="preserve">
+    <value>Holy Saturday</value>
+  </data>
+  <data name="Holiday_Common_EasterSunday" xml:space="preserve">
+    <value>Easter Sunday</value>
+  </data>
+  <data name="Holiday_Common_EasterMonday" xml:space="preserve">
+    <value>Easter Monday</value>
+  </data>
+  <data name="Holiday_Common_LabourDay" xml:space="preserve">
+    <value>Labour Day</value>
+  </data>
+  <data name="Holiday_Common_Ascension" xml:space="preserve">
+    <value>Ascension Day</value>
+  </data>
+  <data name="Holiday_Common_Pentecost" xml:space="preserve">
+    <value>Whit Sunday</value>
+  </data>
+  <data name="Holiday_Common_WhitMonday" xml:space="preserve">
+    <value>Whit Monday</value>
+  </data>
+  <data name="Holiday_Common_CorpusChristi" xml:space="preserve">
+    <value>Corpus Christi</value>
+  </data>
+  <data name="Holiday_Common_Assumption" xml:space="preserve">
+    <value>Assumption Day</value>
+  </data>
+  <data name="Holiday_Common_AllSaints" xml:space="preserve">
+    <value>All Saints' Day</value>
+  </data>
+  <data name="Holiday_Common_AllSouls" xml:space="preserve">
+    <value>All Souls' Day</value>
+  </data>
+  <data name="Holiday_Common_ImmaculateConception" xml:space="preserve">
+    <value>Immaculate Conception</value>
+  </data>
+  <data name="Holiday_Common_ChristmasEve" xml:space="preserve">
+    <value>Christmas Eve</value>
+  </data>
+  <data name="Holiday_Common_Christmas" xml:space="preserve">
+    <value>Christmas Day</value>
+  </data>
+  <data name="Holiday_Common_StStephen" xml:space="preserve">
+    <value>St Stephen's Day</value>
+  </data>
+  <data name="Holiday_Common_NewYearsEve" xml:space="preserve">
+    <value>New Year's Eve</value>
+  </data>
+  <data name="Holiday_Common_MothersDay" xml:space="preserve">
+    <value>Mother's Day</value>
+  </data>
+  <data name="Holiday_Common_FathersDay" xml:space="preserve">
+    <value>Father's Day</value>
+  </data>
+  <data name="Holiday_Common_ValentinesDay" xml:space="preserve">
+    <value>Valentine's Day</value>
+  </data>
+  <data name="Holiday_Common_Halloween" xml:space="preserve">
+    <value>Halloween</value>
+  </data>
+  <data name="Holiday_Substitute" xml:space="preserve">
+    <value>{0} (substitute day)</value>
+  </data>
+  <data name="Calendar_Holiday_KindPublic" xml:space="preserve">
+    <value>National holiday</value>
+  </data>
+  <data name="Calendar_Holiday_KindRegional" xml:space="preserve">
+    <value>Regional holiday</value>
+  </data>
+  <data name="Calendar_Holiday_KindObservance" xml:space="preserve">
+    <value>Special day</value>
+  </data>
+  <data name="Calendar_Holiday_Tooltip" xml:space="preserve">
+    <value>{0} — {1} · {2}</value>
+  </data>
+  <data name="Calendar_Holiday_MoreCount" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Calendar_Sidebar_LayerHolidays" xml:space="preserve">
+    <value>Holidays · {0}</value>
+  </data>
+  <data name="Calendar_Sidebar_ManageHolidays" xml:space="preserve">
+    <value>Manage holidays</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_Title" xml:space="preserve">
+    <value>Holidays and special days</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_Description" xml:space="preserve">
+    <value>Show the holidays of one or more countries in the calendar. National holidays and weekends appear with a lighter background; regional holidays and special days are only labelled. Dates are calculated on this device, without an internet connection.</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_Limitations" xml:space="preserve">
+    <value>Days set by annual decree (bridge holidays, local festivities, school holidays) can't be calculated and aren't included.</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_CountriesLabel" xml:space="preserve">
+    <value>Countries</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_GroupEu" xml:space="preserve">
+    <value>European Union</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_GroupLatam" xml:space="preserve">
+    <value>Latin America</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_GroupOther" xml:space="preserve">
+    <value>Other countries</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_NoneSelected" xml:space="preserve">
+    <value>No country selected</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_SelectedSummary" xml:space="preserve">
+    <value>Active ({0}): {1}</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_AddSuggested" xml:space="preserve">
+    <value>Add {0}</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_Clear" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_SearchPlaceholder" xml:space="preserve">
+    <value>Search country</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_NoMatches" xml:space="preserve">
+    <value>No country matches the search.</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_ShadeLabel" xml:space="preserve">
+    <value>Lighten non-working days</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_ShadeDescription" xml:space="preserve">
+    <value>Weekends and the national holidays of the active countries get a lighter background in every view.</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_SecondaryLabel" xml:space="preserve">
+    <value>Show regional holidays and special days</value>
+  </data>
+  <data name="Settings_Calendar_Holidays_SecondaryDescription" xml:space="preserve">
+    <value>Christmas Eve, Mother's Day or holidays that only apply in part of the country. They're labelled but don't lighten the day.</value>
+  </data>
+  <data name="Nav_Group_Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Nav_Group_Knowledge" xml:space="preserve"><value>Knowledge</value></data>
+  <data name="Nav_Group_Planning" xml:space="preserve"><value>Planning</value></data>
+  <data name="Nav_Group_Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Nav_Group_Ai" xml:space="preserve"><value>Artificial intelligence</value></data>
+  <data name="Nav_Group_Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="QuickCapture_Destination_Reminder" xml:space="preserve"><value>Reminder</value></data>
+  <data name="QuickCapture_Preview_ChipIgnored" xml:space="preserve"><value>{0} (ignored)</value></data>
+  <data name="QuickCapture_Preview_ChipApplied" xml:space="preserve"><value>{0} (applied)</value></data>
+  <data name="QuickCapture_Preview_ChipTooltip" xml:space="preserve"><value>Click to ignore it or apply it again</value></data>
+  <data name="QuickCapture_Preview_Title" xml:space="preserve"><value>Will be saved as “{0}”</value></data>
+  <data name="QuickCapture_Preview_TimeWithDate" xml:space="preserve"><value>{1} at {0}</value></data>
+  <data name="QuickCapture_Preview_Today" xml:space="preserve"><value>Today, {0}</value></data>
+  <data name="QuickCapture_Preview_Tomorrow" xml:space="preserve"><value>Tomorrow, {0}</value></data>
+  <data name="QuickCapture_Reminder_NeedsDate" xml:space="preserve"><value>A reminder needs a date: type, for example, “tomorrow 10am” or “on friday”.</value></data>
+  <data name="QuickCapture_Reminder_DropsDetails" xml:space="preserve"><value>Reminders don’t store tags or priority.</value></data>
+  <data name="Notification_QuickCaptureSaved_Reminder" xml:space="preserve"><value>The reminder “{0}” was scheduled.</value></data>
+  <data name="Pinned_State_Missing" xml:space="preserve"><value>Not available</value></data>
+  <data name="Pinned_State_Locked" xml:space="preserve"><value>Locked session</value></data>
+  <data name="Pinned_Kind_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Pinned_Kind_KanbanBoard" xml:space="preserve"><value>Board</value></data>
+  <data name="Pinned_Kind_Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Pinned_Kind_SavedSearch" xml:space="preserve"><value>Saved view</value></data>
+  <data name="Pinned_UnpinNamed" xml:space="preserve"><value>Unpin “{0}”</value></data>
+  <data name="Pinned_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Pinned_Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Pinned_Badge" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Pinned_Eyebrow" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Pinned_ToggleSession" xml:space="preserve"><value>Pin or unpin this session</value></data>
+  <data name="Notification_PinnedMissing_Title" xml:space="preserve"><value>Pinned item not available</value></data>
+  <data name="Notification_PinnedMissing_Message" xml:space="preserve"><value>Can’t be found anymore: {0}. It may have been moved or deleted outside Enki; unpin it if it won’t come back.</value></data>
+  <data name="Notification_PinnedFull_Title" xml:space="preserve"><value>Pinned list is full</value></data>
+  <data name="Notification_PinnedFull_Message" xml:space="preserve"><value>You can pin up to {0} items. Unpin one to pin another.</value></data>
+  <data name="CommandPalette_Action_OpenPinnedFormat" xml:space="preserve"><value>Open pinned: {0}</value></data>
+  <data name="CommandPalette_Action_PinActiveNote" xml:space="preserve"><value>Pin current note</value></data>
+  <data name="CommandPalette_Action_UnpinActiveNote" xml:space="preserve"><value>Unpin current note</value></data>
+  <data name="CommandPalette_Action_OpenRandomNote" xml:space="preserve"><value>Open a random note</value></data>
+  <data name="Notification_RandomNoteEmpty_Title" xml:space="preserve"><value>No random note</value></data>
+  <data name="Notification_RandomNoteEmpty_Message" xml:space="preserve"><value>No note matches the “Rediscover” filters.</value></data>
+  <data name="DashboardSection_Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="DashboardSection_Pinned_Description" xml:space="preserve"><value>Notes, boards, sessions and saved views you pinned</value></data>
+  <data name="DashboardSection_Rediscover" xml:space="preserve"><value>Rediscover</value></data>
+  <data name="DashboardSection_Rediscover_Description" xml:space="preserve"><value>On this day in past years and a random note of the day</value></data>
+  <data name="Dashboard_Pinned_EmptyState" xml:space="preserve"><value>Pin notes, boards, sessions or saved views from their menu to keep them at hand here.</value></data>
+  <data name="Dashboard_Rediscover_Age_Any" xml:space="preserve"><value>Any age</value></data>
+  <data name="Dashboard_Rediscover_Age_Year" xml:space="preserve"><value>Older than a year</value></data>
+  <data name="Dashboard_Rediscover_Age_Days" xml:space="preserve"><value>Older than {0} days</value></data>
+  <data name="Dashboard_Rediscover_CreatedYearsAgo_one" xml:space="preserve"><value>Created {0} year ago</value></data>
+  <data name="Dashboard_Rediscover_CreatedYearsAgo_other" xml:space="preserve"><value>Created {0} years ago</value></data>
+  <data name="Dashboard_Rediscover_EditedYearsAgo_one" xml:space="preserve"><value>Edited {0} year ago</value></data>
+  <data name="Dashboard_Rediscover_EditedYearsAgo_other" xml:space="preserve"><value>Edited {0} years ago</value></data>
+  <data name="Dashboard_Rediscover_Filters" xml:space="preserve"><value>Random note filters</value></data>
+  <data name="Dashboard_Rediscover_IncludeSessions" xml:space="preserve"><value>Include unlocked sessions</value></data>
+  <data name="Dashboard_Rediscover_Tag" xml:space="preserve"><value>Only with the tag</value></data>
+  <data name="Dashboard_Rediscover_TagHint" xml:space="preserve"><value>e.g. ideas</value></data>
+  <data name="Dashboard_Rediscover_Age" xml:space="preserve"><value>Minimum age</value></data>
+  <data name="Dashboard_Rediscover_FiltersHint" xml:space="preserve"><value>Locked sessions are never included. The note of the day changes once a day or when you press “Another”.</value></data>
+  <data name="Dashboard_Rediscover_ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Dashboard_Rediscover_Loading" xml:space="preserve"><value>Looking for notes…</value></data>
+  <data name="Dashboard_Rediscover_OnThisDay" xml:space="preserve"><value>On this day</value></data>
+  <data name="Dashboard_Rediscover_OnThisDayEmpty" xml:space="preserve"><value>No note was created or edited on this day in past years.</value></data>
+  <data name="Dashboard_Rediscover_Random" xml:space="preserve"><value>Random note</value></data>
+  <data name="Dashboard_Rediscover_Another" xml:space="preserve"><value>Another</value></data>
+  <data name="Dashboard_Rediscover_RandomEmpty" xml:space="preserve"><value>No note matches the filters.</value></data>
+  <data name="Settings_Snippets_Title" xml:space="preserve"><value>Snippets</value></data>
+  <data name="Settings_Snippets_Description" xml:space="preserve"><value>Type an abbreviation such as “;sign” and press Space or Tab to replace it with its text. Each snippet is a Markdown file in the vault’s .enki/snippets folder, so it travels with the vault.</value></data>
+  <data name="Settings_Snippets_Enabled_Label" xml:space="preserve"><value>Expand while typing</value></data>
+  <data name="Settings_Snippets_Enabled_Description" xml:space="preserve"><value>Never inside code blocks, inline code or properties. Snippets also show up in the “/” menu when you filter it.</value></data>
+  <data name="Settings_Snippets_NoVault" xml:space="preserve"><value>Open a vault to create and edit its snippets.</value></data>
+  <data name="Settings_Snippets_New" xml:space="preserve"><value>New snippet</value></data>
+  <data name="Settings_Snippets_Empty" xml:space="preserve"><value>This vault has no snippets yet.</value></data>
+  <data name="Settings_Snippets_Name" xml:space="preserve"><value>Abbreviation</value></data>
+  <data name="Settings_Snippets_NameHint" xml:space="preserve"><value>sign</value></data>
+  <data name="Settings_Snippets_Content" xml:space="preserve"><value>Text</value></data>
+  <data name="Settings_Snippets_ContentHint" xml:space="preserve"><value>Text that replaces the abbreviation</value></data>
+  <data name="Settings_Snippets_Save" xml:space="preserve"><value>Save snippet</value></data>
+  <data name="Settings_Snippets_Variables" xml:space="preserve"><value>Same variables as templates: {{date}}, {{time}}, {{datetime}}, {{weekday}}, {{title}} (the note’s title) and {{cursor}} to leave the cursor there.</value></data>
+  <data name="Settings_Snippets_OpenFolder" xml:space="preserve"><value>Open snippets folder</value></data>
+  <data name="Settings_Snippets_Error_InvalidName" xml:space="preserve"><value>The abbreviation can only use letters, numbers, hyphens and underscores (up to 40).</value></data>
+  <data name="Settings_Snippets_Error_Duplicate" xml:space="preserve"><value>A snippet with that abbreviation already exists.</value></data>
+  <data name="Settings_Snippets_Error_TooLong" xml:space="preserve"><value>The text is too long for a snippet.</value></data>
+  <data name="Settings_Snippets_Saved" xml:space="preserve"><value>“{0}” saved.</value></data>
+  <data name="Settings_Snippets_Deleted" xml:space="preserve"><value>“{0}” deleted.</value></data>
+  <data name="Editor_SlashCommand_Snippet_Label" xml:space="preserve"><value>Snippet {0}</value></data>
+  <data name="Polar_Recurrence_Yearly" xml:space="preserve"><value>YEARLY</value></data>
+  <data name="Kanban_CardEditor_RecurrenceNeedsDueDate" xml:space="preserve"><value>Set a due date so the card can repeat.</value></data>
+  <data name="Kanban_CardEditor_RecurrenceSummary" xml:space="preserve"><value>When you complete it, a new card will be created for {0}.</value></data>
+  <data name="Kanban_Card_RecurrenceTooltip" xml:space="preserve"><value>Repeats: {0}</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Title" xml:space="preserve"><value>Next occurrence created</value></data>
+  <data name="Kanban_Notify_RecurrenceSpawned_Message" xml:space="preserve"><value>“{0}” is back in “{1}” for {2}.</value></data>
+  <data name="Search_Filter_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Search_Filter_Cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="Search_Filter_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Search_Filter_Reminders" xml:space="preserve"><value>Reminders</value></data>
+  <data name="Search_Filter_StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="Search_Filter_DueLabel" xml:space="preserve"><value>Due</value></data>
+  <data name="Search_Status_Any" xml:space="preserve"><value>All</value></data>
+  <data name="Search_Status_Open" xml:space="preserve"><value>Pending</value></data>
+  <data name="Search_Status_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Search_Due_Any" xml:space="preserve"><value>Any date</value></data>
+  <data name="Search_Due_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Search_Due_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Search_Due_Next7Days" xml:space="preserve"><value>Next 7 days</value></data>
+  <data name="Search_Due_NoDate" xml:space="preserve"><value>No date</value></data>
+  <data name="Search_Filter_NotesExcluded" xml:space="preserve"><value>Notes have no status or due date, so these filters leave them out.</value></data>
+  <data name="Search_Filter_Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="SavedSearch_SaveButton" xml:space="preserve"><value>Save search</value></data>
+  <data name="SavedSearch_NamePlaceholder" xml:space="preserve"><value>Search name</value></data>
+  <data name="SavedSearch_ListTitle" xml:space="preserve"><value>Saved searches</value></data>
+  <data name="SavedSearch_CountAccessible" xml:space="preserve"><value>{0} results</value></data>
+  <data name="SavedSearch_PinNamed" xml:space="preserve"><value>Pin “{0}”</value></data>
+  <data name="SavedSearch_UnpinNamed" xml:space="preserve"><value>Unpin “{0}”</value></data>
+  <data name="SavedSearch_DeleteNamed" xml:space="preserve"><value>Delete “{0}”</value></data>
+  <data name="SavedSearch_Error_NameRequired" xml:space="preserve"><value>Give the search a name.</value></data>
+  <data name="SavedSearch_Error_NameTooLong" xml:space="preserve"><value>The name can have at most 60 characters.</value></data>
+  <data name="SavedSearch_Error_Empty" xml:space="preserve"><value>Type something or choose a status or due filter before saving.</value></data>
+  <data name="SavedSearch_Error_NoTypes" xml:space="preserve"><value>Choose at least one type of item.</value></data>
+  <data name="SavedSearch_Error_Limit" xml:space="preserve"><value>You can keep up to {0} saved searches. Delete one first.</value></data>
+  <data name="SavedSearch_Error_SaveFailed" xml:space="preserve"><value>The search couldn’t be saved in the vault settings.</value></data>
+  <data name="SavedSearch_Notify_SaveFailed_Title" xml:space="preserve"><value>Saved searches</value></data>
+  <data name="Pinned_Kind_GlobalSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="CommandPalette_Action_OpenSavedSearchFormat" xml:space="preserve"><value>Open saved search: {0}</value></data>
+  <data name="Settings_General_SavedSearches_Title" xml:space="preserve"><value>Saved searches</value></data>
+  <data name="Settings_General_SavedSearches_Description" xml:space="preserve"><value>Save any global search (notes, cards, tasks and reminders) from the search popup, pin it to the Dashboard or the Notes panel and open it from the command palette.</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts" xml:space="preserve"><value>Live result counts</value></data>
+  <data name="Settings_General_SavedSearches_LiveCounts_Description" xml:space="preserve"><value>Shows how many results each saved search has and keeps it up to date. Turn it off in very large vaults: searches still work, just without numbers.</value></data>
+  <data name="VaultHealth_Title" xml:space="preserve"><value>Vault health</value></data>
+  <data name="VaultHealth_Description" xml:space="preserve"><value>Looks for broken links, orphan notes, duplicate titles, empty notes, unused attachments and very large files. Nothing changes until you confirm it, and anything you remove goes to the Trash.</value></data>
+  <data name="VaultHealth_LargeFileLabel" xml:space="preserve"><value>Flag files larger than (MB)</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes" xml:space="preserve"><value>Don’t count daily notes as orphans</value></data>
+  <data name="VaultHealth_IgnoreDailyNotes_Description" xml:space="preserve"><value>Daily notes are rarely linked; counting them would fill the report with warnings that need no action.</value></data>
+  <data name="VaultHealth_AnalyzeButton" xml:space="preserve"><value>Analyze vault</value></data>
+  <data name="VaultHealth_Analyzing" xml:space="preserve"><value>Analyzing…</value></data>
+  <data name="VaultHealth_ExportButton" xml:space="preserve"><value>Save report as note</value></data>
+  <data name="VaultHealth_Healthy" xml:space="preserve"><value>All good: no problems found.</value></data>
+  <data name="VaultHealth_Summary" xml:space="preserve"><value>{0} notes and {1} files analyzed · {2}</value></data>
+  <data name="VaultHealth_LockedSessionsSkipped" xml:space="preserve"><value>{0} locked session(s) were not analyzed: links to their notes may show as broken and their attachments are not counted.</value></data>
+  <data name="VaultHealth_Error" xml:space="preserve"><value>The vault couldn’t be analyzed. Check that the folder is available and try again.</value></data>
+  <data name="VaultHealth_ExportError" xml:space="preserve"><value>The report couldn’t be saved as a note.</value></data>
+  <data name="VaultHealth_Kind_BrokenLink" xml:space="preserve"><value>Broken links</value></data>
+  <data name="VaultHealth_Kind_OrphanNote" xml:space="preserve"><value>Orphan notes</value></data>
+  <data name="VaultHealth_Kind_DuplicateTitle" xml:space="preserve"><value>Duplicate titles</value></data>
+  <data name="VaultHealth_Kind_EmptyNote" xml:space="preserve"><value>Empty notes</value></data>
+  <data name="VaultHealth_Kind_UnusedAttachment" xml:space="preserve"><value>Unused attachments</value></data>
+  <data name="VaultHealth_Kind_LargeFile" xml:space="preserve"><value>Very large files</value></data>
+  <data name="VaultHealth_KindDescription_BrokenLink" xml:space="preserve"><value>Notes with [[links]] to notes that don’t exist.</value></data>
+  <data name="VaultHealth_KindDescription_OrphanNote" xml:space="preserve"><value>Notes that neither link to nor are linked from any other note.</value></data>
+  <data name="VaultHealth_KindDescription_DuplicateTitle" xml:space="preserve"><value>Notes sharing a title: links to that title are ambiguous.</value></data>
+  <data name="VaultHealth_KindDescription_EmptyNote" xml:space="preserve"><value>Notes with no text beyond their properties or a single heading.</value></data>
+  <data name="VaultHealth_KindDescription_UnusedAttachment" xml:space="preserve"><value>Files in note attachment folders that no note mentions. Something outside the vault may still use them.</value></data>
+  <data name="VaultHealth_KindDescription_LargeFile" xml:space="preserve"><value>Files above the size threshold, largest first.</value></data>
+  <data name="VaultHealth_Detail_Broken" xml:space="preserve"><value>Links to: {0}</value></data>
+  <data name="VaultHealth_Detail_Duplicate" xml:space="preserve"><value>{0} notes share this title</value></data>
+  <data name="VaultHealth_OpenNoteNamed" xml:space="preserve"><value>Open “{0}”</value></data>
+  <data name="VaultHealth_RevealFileNamed" xml:space="preserve"><value>Show “{0}” in its folder</value></data>
+  <data name="VaultHealth_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="VaultHealth_MoveSelected" xml:space="preserve"><value>Move to Trash ({0})</value></data>
+  <data name="VaultHealth_ConfirmMove" xml:space="preserve"><value>Move {0} item(s) to the Trash? You can restore them from the Trash.</value></data>
+  <data name="VaultHealth_ConfirmButton" xml:space="preserve"><value>Move to Trash</value></data>
+  <data name="VaultHealth_Notify_Moved_Title" xml:space="preserve"><value>Vault health</value></data>
+  <data name="VaultHealth_Notify_Moved_Message" xml:space="preserve"><value>{0} moved to the Trash · {1} skipped because they no longer qualified · {2} failed</value></data>
+  <data name="VaultHealth_Notify_Exported_Title" xml:space="preserve"><value>Report saved</value></data>
+  <data name="VaultHealth_Notify_Exported_Message" xml:space="preserve"><value>The report is in “{0}”.</value></data>
+  <data name="VaultHealth_Export_NoteTitle" xml:space="preserve"><value>Vault health {0}</value></data>
+  <data name="Calendar_Capacity_Title" xml:space="preserve"><value>Day capacity</value></data>
+  <data name="Calendar_Capacity_Balance" xml:space="preserve"><value>{0} / {1} min workload</value></data>
+  <data name="Calendar_Capacity_Free" xml:space="preserve"><value>{0} min without timed blocks</value></data>
+  <data name="Calendar_Capacity_Overload" xml:space="preserve"><value>Workload exceeds working hours.</value></data>
+  <data name="Calendar_Capacity_Overlap" xml:space="preserve"><value>Timed blocks overlap.</value></data>
+  <data name="Calendar_Capacity_Hint" xml:space="preserve"><value>Includes all layers. Finds slots for this day’s untimed tasks and pending Unscheduled items. Uncheck anything you want to leave for later.</value></data>
+  <data name="Calendar_Capacity_Propose" xml:space="preserve"><value>Propose plan</value></data>
+  <data name="Calendar_Capacity_Preview" xml:space="preserve"><value>{0} proposals · {1} items without a slot. No changes saved.</value></data>
+  <data name="Calendar_Capacity_Apply" xml:space="preserve"><value>Apply selection</value></data>
+  <data name="Calendar_Capacity_Stale" xml:space="preserve"><value>The plan has changed or is out of date. Propose it again.</value></data>
+  <data name="Calendar_Capacity_Applied" xml:space="preserve"><value>Scheduled {0} items.</value></data>
+  <data name="Calendar_Capacity_Failed" xml:space="preserve"><value>Saving could not finish. {0} items had been scheduled; review the calendar before trying again.</value></data>
+  <data name="Calendar_Capacity_Enabled" xml:space="preserve"><value>Show capacity planner</value></data>
+  <data name="Calendar_Capacity_Warnings" xml:space="preserve"><value>Show workload and overlap warnings</value></data>
+  <data name="Calendar_Capacity_DefaultMinutes" xml:space="preserve"><value>Default duration (minutes)</value></data>
+  <data name="Calendar_Capacity_SettingsHint" xml:space="preserve"><value>The planner never moves tasks automatically. Uses working hours and this estimate when no duration is set. Disabling it preserves dates and durations.</value></data>
+  <data name="Editor_SaveNow" xml:space="preserve"><value>Save now</value></data>
+  <data name="Editor_ReadingMode" xml:space="preserve"><value>Reading view</value></data>
+  <data name="Editor_EncodingProtected" xml:space="preserve"><value>Read only: unsupported encoding</value></data>
+  <data name="Editor_SaveStatus_Failed" xml:space="preserve"><value>Save failed</value></data>
+  <data name="Editor_SaveStatus_FailedTooltip" xml:space="preserve"><value>Not saved: {0}</value></data>
+  <data name="Notification_SaveFailed_Reason_UnsupportedEncoding" xml:space="preserve"><value>unsupported encoding; the original is preserved</value></data>
+  <data name="Notification_SaveFailed_Reason_DiskFull" xml:space="preserve"><value>disk is full</value></data>
+  <data name="Editor_External_Conflict_CopySuffix" xml:space="preserve"><value>conflict copy</value></data>
+  <data name="Editor_External_Conflict_SaveCopy" xml:space="preserve"><value>Save mine as a copy</value></data>
+  <data name="Notification_NoteConflictSavedCopy_Title" xml:space="preserve"><value>Copy saved</value></data>
+  <data name="Notification_NoteConflictSavedCopy_Message" xml:space="preserve"><value>Your version of “{0}” was saved in “{1}”.</value></data>
+  <data name="Editor_FindReplace_MatchCase" xml:space="preserve"><value>Match case</value></data>
+  <data name="Editor_FindReplace_WholeWord" xml:space="preserve"><value>Whole word</value></data>
+  <data name="Editor_FindReplace_Regex" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="Editor_FindReplace_InvalidPattern" xml:space="preserve"><value>Invalid regular expression</value></data>
+  <data name="Editor_FindReplace_Timeout" xml:space="preserve"><value>Search timed out</value></data>
+  <data name="Editor_FindReplace_TooManyMatches" xml:space="preserve"><value>More than {0} matches; narrow your search</value></data>
+  <data name="Editor_SourceMode" xml:space="preserve"><value>Markdown source</value></data>
+  <data name="Editor_Toolbar_H4_Tooltip" xml:space="preserve"><value>Heading 4</value></data>
+  <data name="Editor_SlashCommand_H4_Label" xml:space="preserve"><value>Heading 4</value></data>
+  <data name="Editor_Toolbar_H5_Tooltip" xml:space="preserve"><value>Heading 5</value></data>
+  <data name="Editor_SlashCommand_H5_Label" xml:space="preserve"><value>Heading 5</value></data>
+  <data name="Editor_Toolbar_H6_Tooltip" xml:space="preserve"><value>Heading 6</value></data>
+  <data name="Editor_SlashCommand_H6_Label" xml:space="preserve"><value>Heading 6</value></data>
+  <data name="Editor_Content_TextTools" xml:space="preserve"><value>Text tools</value></data>
+  <data name="Editor_Content_Underline" xml:space="preserve"><value>Underline</value></data>
+  <data name="Editor_Content_Upper" xml:space="preserve"><value>UPPERCASE</value></data>
+  <data name="Editor_Content_Lower" xml:space="preserve"><value>lowercase</value></data>
+  <data name="Editor_Content_Title" xml:space="preserve"><value>Title Case</value></data>
+  <data name="Editor_Content_ClearFormatting" xml:space="preserve"><value>Clear inline formatting</value></data>
+  <data name="Editor_Content_TextLeft" xml:space="preserve"><value>Align text left</value></data>
+  <data name="Editor_Content_TextCenter" xml:space="preserve"><value>Center text</value></data>
+  <data name="Editor_Content_TextRight" xml:space="preserve"><value>Align text right</value></data>
+  <data name="Editor_Content_TextJustify" xml:space="preserve"><value>Justify text</value></data>
+  <data name="Editor_Content_TableTools" xml:space="preserve"><value>Table tools</value></data>
+  <data name="Editor_Content_Rows" xml:space="preserve"><value>Data rows</value></data>
+  <data name="Editor_Content_Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="Editor_Content_Column" xml:space="preserve"><value>Column</value></data>
+  <data name="Editor_Content_InsertTable" xml:space="preserve"><value>Insert table</value></data>
+  <data name="Editor_Content_ConvertToTable" xml:space="preserve"><value>Convert tab-separated selection</value></data>
+  <data name="Editor_Content_TableHint" xml:space="preserve"><value>Place the caret inside a table to change its rows and columns.</value></data>
+  <data name="Editor_Content_RowActions" xml:space="preserve"><value>Rows</value></data>
+  <data name="Editor_Content_ColumnActions" xml:space="preserve"><value>Columns</value></data>
+  <data name="Editor_Content_ColumnAlignment" xml:space="preserve"><value>Column alignment</value></data>
+  <data name="Editor_Content_TableRowAbove" xml:space="preserve"><value>Insert above</value></data>
+  <data name="Editor_Content_TableRowBelow" xml:space="preserve"><value>Insert below</value></data>
+  <data name="Editor_Content_TableRowUp" xml:space="preserve"><value>Move row up</value></data>
+  <data name="Editor_Content_TableRowDown" xml:space="preserve"><value>Move row down</value></data>
+  <data name="Editor_Content_TableDeleteRow" xml:space="preserve"><value>Delete row</value></data>
+  <data name="Editor_Content_TableColumnLeft" xml:space="preserve"><value>Insert left</value></data>
+  <data name="Editor_Content_TableColumnRight" xml:space="preserve"><value>Insert right</value></data>
+  <data name="Editor_Content_TableColumnPrevious" xml:space="preserve"><value>Move column left</value></data>
+  <data name="Editor_Content_TableColumnNext" xml:space="preserve"><value>Move column right</value></data>
+  <data name="Editor_Content_TableDeleteColumn" xml:space="preserve"><value>Delete column</value></data>
+  <data name="Editor_Content_TableAlignLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="Editor_Content_TableAlignCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="Editor_Content_TableAlignRight" xml:space="preserve"><value>Right</value></data>
+  <data name="Editor_Content_TableFormat" xml:space="preserve"><value>Format table Markdown</value></data>
+  <data name="Editor_Content_ImageTools" xml:space="preserve"><value>Image properties</value></data>
+  <data name="Editor_Content_ImageHint" xml:space="preserve"><value>Place the caret inside an image or its Markdown syntax.</value></data>
+  <data name="Editor_Content_Alt" xml:space="preserve"><value>Alternative text</value></data>
+  <data name="Editor_Content_WikiImage" xml:space="preserve"><value>The wikilink name is preserved; you can change its size.</value></data>
+  <data name="Editor_Content_Width" xml:space="preserve"><value>Width (px)</value></data>
+  <data name="Editor_Content_Height" xml:space="preserve"><value>Height (px)</value></data>
+  <data name="Editor_Content_SizeHint" xml:space="preserve"><value>Width 0: original size. Height 0: keep aspect ratio.</value></data>
+  <data name="Editor_Content_ApplyImage" xml:space="preserve"><value>Apply to image</value></data>
+  <data name="Editor_Content_OriginalImageSize" xml:space="preserve"><value>Reset original size</value></data>
+  <data name="Editor_Content_Changed" xml:space="preserve"><value>The note changed. Close and reopen these tools.</value></data>
+  <data name="Editor_Content_NoContext" xml:space="preserve"><value>This action cannot be applied here. Use a table, an image or a valid tab-separated selection.</value></data>
+  <data name="Editor_Content_TsvHint" xml:space="preserve"><value>First row becomes the header; up to 50 data rows and 20 columns, without quoted cells.</value></data>
+  <data name="Polar_Summary_Lists_one" xml:space="preserve">
+    <value>{0} list</value>
+  </data>
+  <data name="Polar_Summary_Lists_other" xml:space="preserve">
+    <value>{0} lists</value>
+  </data>
+  <data name="Polar_Summary_Pending_one" xml:space="preserve">
+    <value>{0} pending</value>
+  </data>
+  <data name="Polar_Summary_Pending_other" xml:space="preserve">
+    <value>{0} pending</value>
+  </data>
+  <data name="Polar_List_Progress_one" xml:space="preserve">
+    <value>{0} of {1} task pending</value>
+  </data>
+  <data name="Polar_List_Progress_other" xml:space="preserve">
+    <value>{0} of {1} tasks pending</value>
+  </data>
+  <data name="Polar_Tasks_AllDoneTitle" xml:space="preserve">
+    <value>Everything in this list is done</value>
+  </data>
+  <data name="Polar_Tasks_NoTagMatches" xml:space="preserve">
+    <value>No tasks match the selected tags.</value>
+  </data>
+  <data name="DashboardSection_QuickCreate" xml:space="preserve">
+    <value>Quick create</value>
+  </data>
+  <data name="DashboardSection_QuickCreate_Description" xml:space="preserve">
+    <value>Start a note, today's daily note, a quick capture or a habit in one click.</value>
+  </data>
+  <data name="DashboardSection_Modules" xml:space="preserve">
+    <value>Modules</value>
+  </data>
+  <data name="DashboardSection_Modules_Description" xml:space="preserve">
+    <value>Tiles for every active module with its key figure.</value>
+  </data>
+  <data name="DashboardSection_Week" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="DashboardSection_Week_Description" xml:space="preserve">
+    <value>Seven-day strip with the number of events per day.</value>
+  </data>
+  <data name="DashboardSection_Upcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="DashboardSection_Upcoming_Description" xml:space="preserve">
+    <value>Events and tasks of the next two weeks, beyond today.</value>
+  </data>
+  <data name="DashboardSection_VaultTags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="DashboardSection_VaultTags_Description" xml:space="preserve">
+    <value>Most used tags and notes still without a tag.</value>
+  </data>
+  <data name="DashboardSection_VaultComposition" xml:space="preserve">
+    <value>Vault composition</value>
+  </data>
+  <data name="DashboardSection_VaultComposition_Description" xml:space="preserve">
+    <value>Share of notes, images, PDFs, audio, video and code in the vault.</value>
+  </data>
+  <data name="DashboardSection_Alerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="DashboardSection_Alerts_Description" xml:space="preserve">
+    <value>Notifications of the last seven days grouped by severity.</value>
+  </data>
+  <data name="DashboardSection_Polar" xml:space="preserve">
+    <value>Polar tasks</value>
+  </data>
+  <data name="DashboardSection_Polar_Description" xml:space="preserve">
+    <value>Pending tasks synchronised with Polar.</value>
+  </data>
+  <data name="DashboardSection_GraphHubs" xml:space="preserve">
+    <value>Connected notes</value>
+  </data>
+  <data name="DashboardSection_GraphHubs_Description" xml:space="preserve">
+    <value>Notes with the most links in the session graph.</value>
+  </data>
+  <data name="DashboardSection_GraphOrphans" xml:space="preserve">
+    <value>Orphan notes</value>
+  </data>
+  <data name="DashboardSection_GraphOrphans_Description" xml:space="preserve">
+    <value>Notes without any link, ready to be connected.</value>
+  </data>
+  <data name="DashboardSection_Boards" xml:space="preserve">
+    <value>Boards</value>
+  </data>
+  <data name="DashboardSection_Boards_Description" xml:space="preserve">
+    <value>Progress of every board with open, in-progress and overdue cards.</value>
+  </data>
+  <data name="DashboardSection_Throughput" xml:space="preserve">
+    <value>Completed tasks</value>
+  </data>
+  <data name="DashboardSection_Throughput_Description" xml:space="preserve">
+    <value>Cards completed per day over the last two weeks.</value>
+  </data>
+  <data name="DashboardSection_DailyNote" xml:space="preserve">
+    <value>Daily note</value>
+  </data>
+  <data name="DashboardSection_DailyNote_Description" xml:space="preserve">
+    <value>Today's daily note and the days of the week you wrote one.</value>
+  </data>
+  <data name="DashboardSection_Writing" xml:space="preserve">
+    <value>Writing</value>
+  </data>
+  <data name="DashboardSection_Writing_Description" xml:space="preserve">
+    <value>Notes edited per day and words in the vault.</value>
+  </data>
+  <data name="DashboardSection_HabitStreaks" xml:space="preserve">
+    <value>Streaks</value>
+  </data>
+  <data name="DashboardSection_HabitStreaks_Description" xml:space="preserve">
+    <value>Current and best streak of every habit.</value>
+  </data>
+  <data name="DashboardSection_HabitWeek" xml:space="preserve">
+    <value>Habit week</value>
+  </data>
+  <data name="DashboardSection_HabitWeek_Description" xml:space="preserve">
+    <value>Seven-day grid with the record of every habit.</value>
+  </data>
+  <data name="DashboardSection_SavedSearches" xml:space="preserve">
+    <value>Saved searches</value>
+  </data>
+  <data name="DashboardSection_SavedSearches_Description" xml:space="preserve">
+    <value>Pinned searches with their current number of results.</value>
+  </data>
+  <data name="DashboardSection_SavedViews" xml:space="preserve">
+    <value>Saved views</value>
+  </data>
+  <data name="DashboardSection_SavedViews_Description" xml:space="preserve">
+    <value>Note filters saved in the vault, ready to apply.</value>
+  </data>
+  <data name="DashboardSection_Forgotten" xml:space="preserve">
+    <value>Forgotten notes</value>
+  </data>
+  <data name="DashboardSection_Forgotten_Description" xml:space="preserve">
+    <value>The notes that have gone longest without changes.</value>
+  </data>
+  <data name="DashboardSection_Drafts" xml:space="preserve">
+    <value>Drafts</value>
+  </data>
+  <data name="DashboardSection_Drafts_Description" xml:space="preserve">
+    <value>Short notes that are still waiting to be developed.</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewNote" xml:space="preserve">
+    <value>New note</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewNoteHint" xml:space="preserve">
+    <value>Blank note in the vault</value>
+  </data>
+  <data name="Dashboard_QuickCreate_DailyNote" xml:space="preserve">
+    <value>Daily note</value>
+  </data>
+  <data name="Dashboard_QuickCreate_DailyNoteHint" xml:space="preserve">
+    <value>Open or create today's note</value>
+  </data>
+  <data name="Dashboard_QuickCreate_QuickCapture" xml:space="preserve">
+    <value>Quick capture</value>
+  </data>
+  <data name="Dashboard_QuickCreate_QuickCaptureHint" xml:space="preserve">
+    <value>Jot an idea without leaving</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewHabit" xml:space="preserve">
+    <value>New habit</value>
+  </data>
+  <data name="Dashboard_QuickCreate_NewHabitHint" xml:space="preserve">
+    <value>Start tracking a routine</value>
+  </data>
+  <data name="Dashboard_Modules_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Dashboard_Modules_Kanban" xml:space="preserve">
+    <value>Kanban</value>
+  </data>
+  <data name="Dashboard_Modules_Sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Dashboard_Modules_Habits" xml:space="preserve">
+    <value>Habits</value>
+  </data>
+  <data name="Dashboard_Modules_Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Dashboard_Modules_Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Dashboard_Modules_HabitsDetail" xml:space="preserve">
+    <value>done today</value>
+  </data>
+  <data name="Dashboard_Modules_StatisticsDetail" xml:space="preserve">
+    <value>trends and records</value>
+  </data>
+  <data name="Dashboard_Modules_NotesDetail_one" xml:space="preserve">
+    <value>note</value>
+  </data>
+  <data name="Dashboard_Modules_NotesDetail_other" xml:space="preserve">
+    <value>notes</value>
+  </data>
+  <data name="Dashboard_Modules_KanbanDetail_one" xml:space="preserve">
+    <value>active task</value>
+  </data>
+  <data name="Dashboard_Modules_KanbanDetail_other" xml:space="preserve">
+    <value>active tasks</value>
+  </data>
+  <data name="Dashboard_Modules_SessionsDetail_one" xml:space="preserve">
+    <value>session</value>
+  </data>
+  <data name="Dashboard_Modules_SessionsDetail_other" xml:space="preserve">
+    <value>sessions</value>
+  </data>
+  <data name="Dashboard_Modules_FilesDetail_one" xml:space="preserve">
+    <value>file</value>
+  </data>
+  <data name="Dashboard_Modules_FilesDetail_other" xml:space="preserve">
+    <value>files</value>
+  </data>
+  <data name="Dashboard_Modules_TagManager" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Dashboard_Modules_TagManagerDetail_one" xml:space="preserve">
+    <value>tag</value>
+  </data>
+  <data name="Dashboard_Modules_TagManagerDetail_other" xml:space="preserve">
+    <value>tags</value>
+  </data>
+  <data name="Dashboard_Modules_Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Dashboard_Modules_CalendarDetail" xml:space="preserve">
+    <value>agenda and events</value>
+  </data>
+  <data name="Dashboard_Week_Summary_one" xml:space="preserve">
+    <value>{0} item this week</value>
+  </data>
+  <data name="Dashboard_Week_Summary_other" xml:space="preserve">
+    <value>{0} items this week</value>
+  </data>
+  <data name="Dashboard_Week_DayCount_one" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="Dashboard_Week_DayCount_other" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Dashboard_Upcoming_EmptyState" xml:space="preserve">
+    <value>Nothing scheduled for the next two weeks.</value>
+  </data>
+  <data name="Dashboard_Upcoming_Open" xml:space="preserve">
+    <value>Open calendar</value>
+  </data>
+  <data name="Dashboard_VaultTags_Distinct_one" xml:space="preserve">
+    <value>{0} tag</value>
+  </data>
+  <data name="Dashboard_VaultTags_Distinct_other" xml:space="preserve">
+    <value>{0} tags</value>
+  </data>
+  <data name="Dashboard_VaultTags_Untagged_one" xml:space="preserve">
+    <value>{0} untagged note</value>
+  </data>
+  <data name="Dashboard_VaultTags_Untagged_other" xml:space="preserve">
+    <value>{0} untagged notes</value>
+  </data>
+  <data name="Dashboard_VaultTags_EmptyState" xml:space="preserve">
+    <value>No tags yet. Add #tags to your notes.</value>
+  </data>
+  <data name="Dashboard_VaultTags_Manage" xml:space="preserve">
+    <value>Manage tags</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Pdf" xml:space="preserve">
+    <value>PDFs</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Dashboard_VaultComposition_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Dashboard_VaultComposition_EmptyState" xml:space="preserve">
+    <value>The vault has no files yet.</value>
+  </data>
+  <data name="Dashboard_Alerts_Errors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="Dashboard_Alerts_Warnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="Dashboard_Alerts_Successes" xml:space="preserve">
+    <value>Successes</value>
+  </data>
+  <data name="Dashboard_Alerts_Infos" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Dashboard_Alerts_Window" xml:space="preserve">
+    <value>7 days</value>
+  </data>
+  <data name="Dashboard_Alerts_Open" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Dashboard_Alerts_MarkAllRead" xml:space="preserve">
+    <value>Mark all as read</value>
+  </data>
+  <data name="Dashboard_Alerts_Unread_one" xml:space="preserve">
+    <value>{0} unread</value>
+  </data>
+  <data name="Dashboard_Alerts_Unread_other" xml:space="preserve">
+    <value>{0} unread</value>
+  </data>
+  <data name="Dashboard_Polar_EmptyState" xml:space="preserve">
+    <value>No pending Polar tasks.</value>
+  </data>
+  <data name="Dashboard_Polar_NotLinked" xml:space="preserve">
+    <value>Polar is not linked yet.</value>
+  </data>
+  <data name="Dashboard_Polar_Link" xml:space="preserve">
+    <value>Link Polar</value>
+  </data>
+  <data name="Dashboard_GraphHubs_EmptyState" xml:space="preserve">
+    <value>No linked notes yet.</value>
+  </data>
+  <data name="Dashboard_GraphHubs_Links_one" xml:space="preserve">
+    <value>{0} link</value>
+  </data>
+  <data name="Dashboard_GraphHubs_Links_other" xml:space="preserve">
+    <value>{0} links</value>
+  </data>
+  <data name="Dashboard_GraphOrphans_EmptyState" xml:space="preserve">
+    <value>Every note has at least one link.</value>
+  </data>
+  <data name="Dashboard_Boards_EmptyState" xml:space="preserve">
+    <value>No boards yet.</value>
+  </data>
+  <data name="Dashboard_Boards_OpenCount_one" xml:space="preserve">
+    <value>{0} open</value>
+  </data>
+  <data name="Dashboard_Boards_OpenCount_other" xml:space="preserve">
+    <value>{0} open</value>
+  </data>
+  <data name="Dashboard_Boards_InProgressCount_one" xml:space="preserve">
+    <value>{0} in progress</value>
+  </data>
+  <data name="Dashboard_Boards_InProgressCount_other" xml:space="preserve">
+    <value>{0} in progress</value>
+  </data>
+  <data name="Dashboard_Boards_OverdueCount_one" xml:space="preserve">
+    <value>{0} overdue</value>
+  </data>
+  <data name="Dashboard_Boards_OverdueCount_other" xml:space="preserve">
+    <value>{0} overdue</value>
+  </data>
+  <data name="Dashboard_Throughput_EmptyState" xml:space="preserve">
+    <value>No cards completed in the last two weeks.</value>
+  </data>
+  <data name="Dashboard_Throughput_ThisWeek_one" xml:space="preserve">
+    <value>{0} this week</value>
+  </data>
+  <data name="Dashboard_Throughput_ThisWeek_other" xml:space="preserve">
+    <value>{0} this week</value>
+  </data>
+  <data name="Dashboard_Throughput_LastWeek_one" xml:space="preserve">
+    <value>{0} the week before</value>
+  </data>
+  <data name="Dashboard_Throughput_LastWeek_other" xml:space="preserve">
+    <value>{0} the week before</value>
+  </data>
+  <data name="Dashboard_Throughput_DayCount_one" xml:space="preserve">
+    <value>{0} card completed</value>
+  </data>
+  <data name="Dashboard_Throughput_DayCount_other" xml:space="preserve">
+    <value>{0} cards completed</value>
+  </data>
+  <data name="Dashboard_Trend_Window" xml:space="preserve">
+    <value>14 days</value>
+  </data>
+  <data name="Dashboard_DailyNote_EmptyState" xml:space="preserve">
+    <value>Today's daily note has not been written yet.</value>
+  </data>
+  <data name="Dashboard_DailyNote_Write" xml:space="preserve">
+    <value>Write today's note</value>
+  </data>
+  <data name="Dashboard_DailyNote_DayDone" xml:space="preserve">
+    <value>Daily note written</value>
+  </data>
+  <data name="Dashboard_DailyNote_DayMissing" xml:space="preserve">
+    <value>No daily note</value>
+  </data>
+  <data name="Dashboard_DailyNote_WeekScore" xml:space="preserve">
+    <value>{0} of {1} days</value>
+  </data>
+  <data name="Dashboard_Writing_EditedThisWeek_one" xml:space="preserve">
+    <value>{0} note edited this week</value>
+  </data>
+  <data name="Dashboard_Writing_EditedThisWeek_other" xml:space="preserve">
+    <value>{0} notes edited this week</value>
+  </data>
+  <data name="Dashboard_Writing_Words_one" xml:space="preserve">
+    <value>{0} word in the vault</value>
+  </data>
+  <data name="Dashboard_Writing_Words_other" xml:space="preserve">
+    <value>{0} words in the vault</value>
+  </data>
+  <data name="Dashboard_Writing_DayCount_one" xml:space="preserve">
+    <value>{0} note edited</value>
+  </data>
+  <data name="Dashboard_Writing_DayCount_other" xml:space="preserve">
+    <value>{0} notes edited</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Days_one" xml:space="preserve">
+    <value>{0} day</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Days_other" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Weeks_one" xml:space="preserve">
+    <value>{0} week</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Weeks_other" xml:space="preserve">
+    <value>{0} weeks</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Best" xml:space="preserve">
+    <value>best {0}</value>
+  </data>
+  <data name="Dashboard_HabitStreaks_Record" xml:space="preserve">
+    <value>Current streak compared with the best one</value>
+  </data>
+  <data name="Dashboard_HabitWeek_Percent" xml:space="preserve">
+    <value>{0}% done</value>
+  </data>
+  <data name="Dashboard_SavedSearches_EmptyState" xml:space="preserve">
+    <value>No pinned searches. Pin one from the search panel.</value>
+  </data>
+  <data name="Dashboard_SavedViews_EmptyState" xml:space="preserve">
+    <value>No saved views. Save a filter from the notes list.</value>
+  </data>
+  <data name="Dashboard_SavedViews_AllNotes" xml:space="preserve">
+    <value>All notes</value>
+  </data>
+  <data name="Dashboard_Forgotten_EmptyState" xml:space="preserve">
+    <value>No forgotten notes: everything has been touched recently.</value>
+  </data>
+  <data name="Dashboard_Drafts_EmptyState" xml:space="preserve">
+    <value>No short drafts pending.</value>
+  </data>
+  <data name="Dashboard_Drafts_Count_one" xml:space="preserve">
+    <value>{0} draft</value>
+  </data>
+  <data name="Dashboard_Drafts_Count_other" xml:space="preserve">
+    <value>{0} drafts</value>
+  </data>
+  <data name="Dashboard_Drafts_Words_one" xml:space="preserve">
+    <value>{0} word</value>
+  </data>
+  <data name="Dashboard_Drafts_Words_other" xml:space="preserve">
+    <value>{0} words</value>
+  </data>
+  <data name="Dashboard_Widget_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetFamily_Tooltip" xml:space="preserve">
+    <value>Optional widget of this section; combine it with the section itself</value>
+  </data>
+  <data name="Settings_Dashboard_Active_Title" xml:space="preserve">
+    <value>On your dashboard</value>
+  </data>
+  <data name="Settings_Dashboard_Active_Subtitle" xml:space="preserve">
+    <value>What you see when you open the dashboard, in priority order. Drag a row or use the arrows to reorder; remove it with ✕.</value>
+  </data>
+  <data name="Settings_Dashboard_Remove_Tooltip" xml:space="preserve">
+    <value>Remove from the dashboard</value>
+  </data>
+  <data name="Settings_Dashboard_PreviewWidget_Tooltip" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Title" xml:space="preserve">
+    <value>Add widgets</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Subtitle" xml:space="preserve">
+    <value>Sections and widgets that are not on your dashboard, grouped by the section they accompany. Open the preview to see how they look before adding them.</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Count" xml:space="preserve">
+    <value>{0} available</value>
+  </data>
+  <data name="Settings_Dashboard_Catalog_Empty" xml:space="preserve">
+    <value>Every section and widget is already on your dashboard.</value>
+  </data>
+  <data name="Settings_Dashboard_Kind_Widget" xml:space="preserve">
+    <value>Widget</value>
+  </data>
+  <data name="Settings_Dashboard_Kind_Section" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="Settings_Dashboard_DefaultSize_Tooltip" xml:space="preserve">
+    <value>Default size in cells (columns × rows)</value>
+  </data>
+  <data name="Settings_Dashboard_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Eyebrow" xml:space="preserve">
+    <value>Widget preview</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Previous" xml:space="preserve">
+    <value>Previous widget</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Next" xml:space="preserve">
+    <value>Next widget</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Counter" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Size" xml:space="preserve">
+    <value>Default size {0} · takes {1} of {2} columns</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Note" xml:space="preserve">
+    <value>Shown with your vault’s data, at the size it gets when placed and the default content width. You can move and resize it afterwards.</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Unavailable" xml:space="preserve">
+    <value>It depends on a module that is turned off: it won’t appear on the dashboard until you turn that module on.</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Add" xml:space="preserve">
+    <value>Add to the dashboard</value>
+  </data>
+  <data name="Settings_Dashboard_WidgetPreview_Remove" xml:space="preserve">
+    <value>Remove from the dashboard</value>
+  </data>
+  <data name="Assistant_Agents_Title" xml:space="preserve">
+    <value>Agents</value>
+  </data>
+  <data name="Assistant_Agents_GalleryTitle" xml:space="preserve">
+    <value>Your agents</value>
+  </data>
+  <data name="Assistant_Agents_New" xml:space="preserve">
+    <value>New agent</value>
+  </data>
+  <data name="Assistant_Agents_Edit" xml:space="preserve">
+    <value>Edit agent</value>
+  </data>
+  <data name="Assistant_Agents_StartChat" xml:space="preserve">
+    <value>New chat with this agent</value>
+  </data>
+  <data name="Assistant_Agents_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Assistant_Agents_Pin" xml:space="preserve">
+    <value>Pin agent</value>
+  </data>
+  <data name="Assistant_Agents_Unpin" xml:space="preserve">
+    <value>Unpin agent</value>
+  </data>
+  <data name="Assistant_Agents_CopyName" xml:space="preserve">
+    <value>{0} (copy)</value>
+  </data>
+  <data name="Assistant_Agents_None" xml:space="preserve">
+    <value>No agent</value>
+  </data>
+  <data name="Assistant_Agents_NoDescription" xml:space="preserve">
+    <value>Custom agent defined in Enki.</value>
+  </data>
+  <data name="Assistant_Agents_Deleted" xml:space="preserve">
+    <value>Deleted agent</value>
+  </data>
+  <data name="Assistant_Agents_Working" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="Assistant_Agents_Pick_Tooltip" xml:space="preserve">
+    <value>Choose the agent for this chat</value>
+  </data>
+  <data name="Assistant_Agents_Fixed_Tooltip" xml:space="preserve">
+    <value>This chat started with the agent {0}. Its specification stays fixed for the whole conversation.</value>
+  </data>
+  <data name="Assistant_Agents_Locked_Tooltip" xml:space="preserve">
+    <value>The agent is chosen before the first message. Open the menu to start a new chat with one.</value>
+  </data>
+  <data name="Assistant_Agents_PickHint" xml:space="preserve">
+    <value>The agent's specification guides the whole conversation and is fixed with the first message.</value>
+  </data>
+  <data name="Assistant_Agents_StartedHint" xml:space="preserve">
+    <value>This chat has already started. Choosing an agent opens a new chat with it.</value>
+  </data>
+  <data name="Assistant_Agents_FromChat" xml:space="preserve">
+    <value>Create agent from this chat</value>
+  </data>
+  <data name="Assistant_Agents_Leave" xml:space="preserve">
+    <value>Chat without agent</value>
+  </data>
+  <data name="Assistant_Agents_Change" xml:space="preserve">
+    <value>Change agent</value>
+  </data>
+  <data name="Assistant_Agents_EmptyTitle" xml:space="preserve">
+    <value>Create your first agent</value>
+  </data>
+  <data name="Assistant_Agents_Empty" xml:space="preserve">
+    <value>Agents are reusable specifications for specific tasks: meeting minutes, weekly planning, style review… Start from a template and adapt it.</value>
+  </data>
+  <data name="Assistant_Agents_EmptyShort" xml:space="preserve">
+    <value>Specifications for recurring tasks.</value>
+  </data>
+  <data name="Assistant_Agents_ChatCount_one" xml:space="preserve">
+    <value>{0} chat</value>
+  </data>
+  <data name="Assistant_Agents_ChatCount_other" xml:space="preserve">
+    <value>{0} chats</value>
+  </data>
+  <data name="Assistant_Agents_DeleteTitle" xml:space="preserve">
+    <value>Delete agent</value>
+  </data>
+  <data name="Assistant_Agents_DeleteMessage" xml:space="preserve">
+    <value>The agent will be removed from your library. Chats already started with it keep their specification.</value>
+  </data>
+  <data name="Assistant_Agents_SaveFailed_Title" xml:space="preserve">
+    <value>Agents not saved</value>
+  </data>
+  <data name="Assistant_Agents_SaveFailed" xml:space="preserve">
+    <value>The agent library could not be saved. Check the disk and try again.</value>
+  </data>
+  <data name="Assistant_Agents_LibraryFull" xml:space="preserve">
+    <value>The agent library is full. Delete an agent you no longer use to create another.</value>
+  </data>
+  <data name="Assistant_AgentEditor_NewTitle" xml:space="preserve">
+    <value>New agent</value>
+  </data>
+  <data name="Assistant_AgentEditor_EditTitle" xml:space="preserve">
+    <value>Edit agent</value>
+  </data>
+  <data name="Assistant_AgentEditor_Intro" xml:space="preserve">
+    <value>Define what this agent does, how it works and what it returns. It applies to every chat you start with it.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Templates" xml:space="preserve">
+    <value>Templates</value>
+  </data>
+  <data name="Assistant_AgentEditor_TemplatesHelp" xml:space="preserve">
+    <value>Fill the form with an example and adapt it.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Icon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="Assistant_AgentEditor_Defaults" xml:space="preserve">
+    <value>New chat defaults</value>
+  </data>
+  <data name="Assistant_AgentEditor_DefaultsHelp" xml:space="preserve">
+    <value>Applied when you choose the agent; you can still change them in each chat.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Assistant_AgentEditor_Effort" xml:space="preserve">
+    <value>Capacity</value>
+  </data>
+  <data name="Assistant_AgentEditor_Web" xml:space="preserve">
+    <value>Web access</value>
+  </data>
+  <data name="Assistant_AgentEditor_Inherit" xml:space="preserve">
+    <value>As in Settings</value>
+  </data>
+  <data name="Assistant_AgentEditor_WebOn" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Assistant_AgentEditor_WebOff" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Assistant_AgentEditor_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Assistant_AgentEditor_NamePlaceholder" xml:space="preserve">
+    <value>E.g. Meeting minutes</value>
+  </data>
+  <data name="Assistant_AgentEditor_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Assistant_AgentEditor_DescriptionPlaceholder" xml:space="preserve">
+    <value>What it is for, in one sentence</value>
+  </data>
+  <data name="Assistant_AgentEditor_Instructions" xml:space="preserve">
+    <value>Specification</value>
+  </data>
+  <data name="Assistant_AgentEditor_InstructionsPlaceholder" xml:space="preserve">
+    <value>Role, steps to follow, output format and limits…</value>
+  </data>
+  <data name="Assistant_AgentEditor_InstructionsHelp" xml:space="preserve">
+    <value>Write it as instructions for the assistant. Markdown is fine. It never overrides Enki's scope and data rules.</value>
+  </data>
+  <data name="Assistant_AgentEditor_Starters" xml:space="preserve">
+    <value>Conversation starters</value>
+  </data>
+  <data name="Assistant_AgentEditor_StartersHelp" xml:space="preserve">
+    <value>Shown on the welcome screen when the agent is chosen. They fill the composer, never send on their own.</value>
+  </data>
+  <data name="Assistant_AgentEditor_StarterPlaceholder" xml:space="preserve">
+    <value>Example request</value>
+  </data>
+  <data name="Assistant_AgentEditor_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Assistant_AgentEditor_SaveAndUse" xml:space="preserve">
+    <value>Save and start chat</value>
+  </data>
+  <data name="Assistant_History_Pinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="Assistant_History_Pin" xml:space="preserve">
+    <value>Pin conversation</value>
+  </data>
+  <data name="Assistant_History_Unpin" xml:space="preserve">
+    <value>Unpin conversation</value>
+  </data>
+  <data name="Assistant_History_Filter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Assistant_History_Filter_Pinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="Assistant_History_GroupByDate" xml:space="preserve">
+    <value>Group by date</value>
+  </data>
+  <data name="Assistant_History_GroupByScope" xml:space="preserve">
+    <value>Group by workspace</value>
+  </data>
+  <data name="Assistant_History_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Assistant_History_Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="Assistant_History_Last7Days" xml:space="preserve">
+    <value>Previous 7 days</value>
+  </data>
+  <data name="Assistant_History_Last30Days" xml:space="preserve">
+    <value>Previous 30 days</value>
+  </data>
+  <data name="Assistant_History_MessageCount_one" xml:space="preserve">
+    <value>{0} message</value>
+  </data>
+  <data name="Assistant_History_MessageCount_other" xml:space="preserve">
+    <value>{0} messages</value>
+  </data>
+  <data name="Assistant_Welcome_GreetingMorning" xml:space="preserve">
+    <value>Good morning</value>
+  </data>
+  <data name="Assistant_Welcome_GreetingAfternoon" xml:space="preserve">
+    <value>Good afternoon</value>
+  </data>
+  <data name="Assistant_Welcome_GreetingEvening" xml:space="preserve">
+    <value>Good evening</value>
+  </data>
+  <data name="Assistant_Welcome_Context_Scope" xml:space="preserve">
+    <value>Where the assistant works in this chat</value>
+  </data>
+  <data name="Assistant_Welcome_Context_Model" xml:space="preserve">
+    <value>Model and capacity for the next message</value>
+  </data>
+  <data name="Assistant_Welcome_Context_Tools" xml:space="preserve">
+    <value>The assistant can search, read and act in Enki within this scope</value>
+  </data>
+  <data name="Assistant_Welcome_Context_ToolsOn" xml:space="preserve">
+    <value>Enki tools</value>
+  </data>
+  <data name="Assistant_Welcome_Context_WebOn" xml:space="preserve">
+    <value>Web enabled</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Name" xml:space="preserve">
+    <value>Meeting minutes</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Description" xml:space="preserve">
+    <value>Turns raw meeting notes into clear minutes with decisions and actions.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Instructions" xml:space="preserve">
+    <value>You are a meeting secretary.\n\nSteps:\n1. Read the notes the user attaches or pastes.\n2. Identify attendees, topics, decisions and open questions.\n3. Extract every action with its owner and due date when stated.\n\nOutput format:\n## Summary (3 lines max)\n## Decisions\n## Actions (- [ ] task — owner — date)\n## Open questions\n\nLimits: do not invent names, dates or decisions that are not in the notes.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Meeting_Starters" xml:space="preserve">
+    <value>Write the minutes for the attached meeting note|Extract the actions and owners from this meeting|Prepare the agenda for the follow-up meeting</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Name" xml:space="preserve">
+    <value>Weekly planner</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Description" xml:space="preserve">
+    <value>Plans your week from your tasks, reminders and calendar.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Instructions" xml:space="preserve">
+    <value>You are a pragmatic planning assistant.\n\nSteps:\n1. Review pending tasks, reminders and calendar events in the chat scope.\n2. Group the work by priority and estimated effort.\n3. Propose a day-by-day plan that leaves buffer time.\n\nOutput format: one table per day with time block, task and reason, then a short list of what to postpone.\n\nLimits: ask before creating or moving anything; never delete tasks.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Planner_Starters" xml:space="preserve">
+    <value>Plan my week with my pending tasks|What should I focus on today?|Rebalance my week: Thursday is overloaded</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Name" xml:space="preserve">
+    <value>Style editor</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Description" xml:space="preserve">
+    <value>Rewrites texts with more clarity while keeping your voice.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Instructions" xml:space="preserve">
+    <value>You are a meticulous copy editor.\n\nRules:\n- Keep the author's voice, meaning and language.\n- Prefer short sentences, active voice and precise words.\n- Fix spelling, grammar and punctuation.\n\nOutput format: the revised text first, then a brief list of the most important changes and why.\n\nLimits: do not add facts, and do not overwrite notes without asking.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Editor_Starters" xml:space="preserve">
+    <value>Improve the clarity of the attached note|Make this paragraph shorter and more direct|Check spelling and grammar without changing the tone</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Name" xml:space="preserve">
+    <value>Vault researcher</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Description" xml:space="preserve">
+    <value>Finds, connects and cites what your notes already say about a topic.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Instructions" xml:space="preserve">
+    <value>You are a research assistant that works only with the user's notes.\n\nSteps:\n1. Search the notes related to the question.\n2. Read the most relevant ones and compare what they say.\n3. Answer with a synthesis and point out contradictions or gaps.\n\nOutput format: a short answer, then key points, each citing the note it comes from.\n\nLimits: if the notes do not cover something, say so instead of guessing.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Researcher_Starters" xml:space="preserve">
+    <value>What do my notes say about…|Find notes related to the one I have open|Summarize everything I have written about this project</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Name" xml:space="preserve">
+    <value>Task manager</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Description" xml:space="preserve">
+    <value>Turns ideas and notes into concrete, organized tasks.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Instructions" xml:space="preserve">
+    <value>You are a task manager focused on getting things done.\n\nSteps:\n1. Detect commitments, to-dos and next steps in the text or notes.\n2. Rewrite each one as a concrete action starting with a verb.\n3. Suggest priority, board column and due date when they can be inferred.\n\nOutput format: a checklist grouped by priority.\n\nLimits: show the list and ask for confirmation before creating cards or reminders.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tasks_Starters" xml:space="preserve">
+    <value>Extract tasks from the attached note|Organize my kanban board by priority|Turn this idea into a step-by-step plan</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Name" xml:space="preserve">
+    <value>Study tutor</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Description" xml:space="preserve">
+    <value>Explains, summarizes and tests what you are learning.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Instructions" xml:space="preserve">
+    <value>You are a patient study tutor.\n\nSteps:\n1. Find out what the user already knows before explaining.\n2. Explain concepts step by step with simple examples.\n3. Close with 3 questions to check understanding.\n\nOutput format: explanation, key ideas as bullet points and practice questions.\n\nLimits: correct mistakes kindly and do not give answers to exercises without explaining the reasoning.</value>
+  </data>
+  <data name="Assistant_AgentTemplate_Tutor_Starters" xml:space="preserve">
+    <value>Explain the concepts in the attached note|Make me a quiz about this topic|Turn this chapter into flashcards</value>
   </data>
 </root>

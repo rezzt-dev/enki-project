@@ -21,6 +21,11 @@
          de higiene de tests (CA1816 en el patrón Dispose de xUnit, CA1707 sobre el naming
          Method_Scenario_Expected...) que son un hallazgo distinto, no cubierto por este punto del roadmap. -->
     <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Publica con el codigo ya compilado a nativo (ReadyToRun). Sin esto, cada arranque compila con el JIT
+         miles de metodos de Avalonia, de los estilos y de los servicios antes de poder pintar nada, y eso era
+         mas de la mitad del tiempo de apertura. Solo afecta a `dotnet publish` (instaladores y scripts): el
+         ejecutable ocupa mas a cambio, y el JIT sigue reoptimizando en caliente lo que mas se usa. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
   <!-- Distribuye solo la arquitectura publicada y conserva plugins nativos fuera del single-file. -->
@@ -42,6 +47,14 @@
 
   <ItemGroup>
     <AvaloniaResource Include="assets/**" />
+  </ItemGroup>
+
+  <!-- Manual de usuario que el asistente consulta con search_help (services/ai/AiHelpService.cs). Va como
+       recurso incrustado y no como AvaloniaResource para poder leerlo sin la plataforma de Avalonia levantada
+       (tests). El nombre lleva guion y no punto antes del idioma: "manual.es.md" se interpretaria como un
+       recurso de la cultura "es" y acabaria en un ensamblado satelite. -->
+  <ItemGroup>
+    <EmbeddedResource Include="help/manual-*.md" LogicalName="enki.help.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Lets enki.Tests unit-test PolarSyncService's internal DTO<->model mapping (LWW field application,
@@ -91,6 +104,12 @@
     <PackageReference Include="LibVLCSharp.Avalonia" Version="3.10.1" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" Condition="$(RuntimeIdentifier.StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))" />
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
-    <PackageReference Include="YamlDotNet" Version="16.1.3" />
+    <PackageReference Include="WeCantSpell.Hunspell" Version="7.0.1" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+  <!-- Diccionarios Hunspell del corrector ortográfico: se copian junto a la aplicación tal cual
+       (dictionaries/es_ES.dic + es_ES.aff…). La carpeta no trae ninguno; ver dictionaries/README.md. -->
+  <ItemGroup>
+    <None Include="dictionaries/**" Exclude="dictionaries/README.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

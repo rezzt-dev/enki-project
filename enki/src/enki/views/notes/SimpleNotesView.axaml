@@ -62,6 +62,22 @@
                   <mi:MaterialIcon Kind="FolderPlusOutline" Width="14" Height="14" />
                 </MenuItem.Icon>
               </MenuItem>
+              <MenuItem Header="{loc:Tr Pinned_Pin, Converter={StaticResource UpperCaseConverter}}"
+                        IsVisible="{Binding CanPin}"
+                        Command="{Binding $parent[UserControl].((vm:NotesViewModel)DataContext).TogglePinNoteCommand}"
+                        CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{loc:Tr Pinned_Unpin, Converter={StaticResource UpperCaseConverter}}"
+                        IsVisible="{Binding CanUnpin}"
+                        Command="{Binding $parent[UserControl].((vm:NotesViewModel)DataContext).TogglePinNoteCommand}"
+                        CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="PinOffOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
               <MenuItem Header="{loc:Tr Notes_RenameMenuItem, Converter={StaticResource UpperCaseConverter}}" Command="{Binding BeginRenameCommand}">
                 <MenuItem.Icon>
                   <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" />
@@ -97,10 +113,10 @@
                              IsVisible="{Binding IsNote}"
                              Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
 
-            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="13"
+            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}"
                        TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" Margin="0,0,10,0" />
             <TextBox Grid.Column="2" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
-                     VerticalAlignment="Center" FontSize="13" Padding="4,2" Margin="0,0,10,0"
+                     VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}" Padding="4,2" Margin="0,0,10,0"
                      KeyDown="TreeNameEdit_KeyDown" LostFocus="TreeNameEdit_LostFocus"
                      Initialized="TreeNameEdit_Initialized"
                      PropertyChanged="TreeNameEdit_PropertyChanged" />
@@ -145,7 +161,7 @@
                   Command="{Binding ToggleSimpleSidebarCommand}"
                   ToolTip.Tip="{loc:Tr Notes_SimpleView_ShowSidebar_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Notes_SimpleView_ShowSidebar_Tooltip}">
-            <mi:MaterialIcon Classes="panel-chevron" Kind="ChevronDoubleRight" Width="17" Height="17" />
+            <mi:MaterialIcon Classes="panel-chevron panel-expand" Width="17" Height="17" />
           </Button>
         </Border>
 
@@ -210,7 +226,7 @@
         <Border Classes="dropdown-popover" MinWidth="240" Padding="10">
           <StackPanel Spacing="2">
             <TextBlock Text="{loc:Tr Notes_SimpleView_Session_Tooltip, Converter={StaticResource UpperCaseConverter}}"
-                       Classes="eyebrow" FontSize="9.5" Margin="6,2,6,8" />
+                       Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="6,2,6,8" />
             <ItemsControl ItemsSource="{Binding SessionOptions}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -226,7 +242,7 @@
                       <mi:MaterialIcon Width="14" Height="14" VerticalAlignment="Center"
                                        Foreground="{DynamicResource Ink40}"
                                        Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}" />
-                      <TextBlock Text="{Binding DisplayName}" FontSize="12.5" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding DisplayName}" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
                 </DataTemplate>
@@ -320,7 +336,7 @@
                     Command="{Binding ToggleSimpleSidebarCommand}"
                     ToolTip.Tip="{loc:Tr Notes_SimpleView_HideSidebar_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Notes_SimpleView_HideSidebar_Tooltip}">
-              <mi:MaterialIcon Classes="panel-chevron" Kind="ChevronDoubleLeft" Width="17" Height="17" />
+              <mi:MaterialIcon Classes="panel-chevron panel-collapse" Width="17" Height="17" />
             </Button>
             <Button Grid.Column="3" Classes="icon-btn" IsVisible="{Binding IsSimpleNavigatorOpen}"
                     Command="{Binding ToggleSimpleSidebarCommand}"
@@ -427,16 +443,19 @@
               </ContextMenu>
             </Grid.ContextMenu>
             <ScrollViewer Padding="0,0,0,10">
-              <ItemsControl ItemsSource="{Binding SimpleTreeRoots}" Margin="8,0,0,0">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <StackPanel />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-              </ItemsControl>
+              <StackPanel>
+                <views:PinnedPanelView DataContext="{Binding PinnedList}" Margin="8,4,8,0" />
+                <ItemsControl ItemsSource="{Binding SimpleTreeRoots}" Margin="8,0,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
             </ScrollViewer>
 
-            <TextBlock Text="{loc:Tr Notes_SimpleView_EmptyTree}" Classes="muted" FontSize="12"
+            <TextBlock Text="{loc:Tr Notes_SimpleView_EmptyTree}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="24,0"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        IsVisible="{Binding !HasSimpleTreeItems}" />
@@ -483,8 +502,8 @@
                       <mi:MaterialIcon Grid.Column="0" Kind="FileDocumentOutline" Width="15" Height="15"
                                        Margin="6,0,8,0" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Preview}" Classes="faint" FontSize="10.5"
+                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Preview}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                                    TextTrimming="CharacterEllipsis" MaxLines="1" />
                       </StackPanel>
                     </Grid>
@@ -494,7 +513,7 @@
             </ItemsControl>
           </ScrollViewer>
 
-          <TextBlock Grid.Row="1" Text="{loc:Tr Notes_SimpleView_SearchEmpty}" Classes="muted" FontSize="12"
+          <TextBlock Grid.Row="1" Text="{loc:Tr Notes_SimpleView_SearchEmpty}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                      HorizontalAlignment="Center" VerticalAlignment="Center"
                      IsVisible="{Binding ShowSimpleSearchEmptyState}" />
         </Grid>
@@ -511,7 +530,7 @@
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <mi:MaterialIcon Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,8,0"
                                  Kind="{Binding SelectedSessionOption.IsVault, Converter={StaticResource SessionIconConverter}}" />
-                <TextBlock Text="{Binding SelectedSessionOption.DisplayName}" FontSize="12"
+                <TextBlock Text="{Binding SelectedSessionOption.DisplayName}" FontSize="{StaticResource FontSizeRow}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="200" />
               </StackPanel>
               <mi:MaterialIcon Kind="UnfoldMoreHorizontal" Width="13" Height="13"

@@ -84,6 +84,31 @@ public class SessionsViewModelGraphRotationTests : IDisposable
     }
 
     [Fact]
+    public async Task SidePanels_AreVisibleByDefault_AndTheirToggleIsRememberedAcrossRuns()
+    {
+        var settings = new SettingsService(_storageDirectory);
+        var vm = await CreateViewModelAsync(settings);
+        Assert.True(vm.IsSessionsListPanelVisible);
+        Assert.True(vm.IsGraphSessionPanelVisible);
+        var listTooltipBefore = vm.SessionsListPanelTooltip;
+        var graphTooltipBefore = vm.GraphSessionPanelTooltip;
+
+        vm.ToggleSessionsListPanelCommand.Execute(null);
+        vm.ToggleGraphSessionPanelCommand.Execute(null);
+
+        Assert.False(vm.IsSessionsListPanelVisible);
+        Assert.False(vm.IsGraphSessionPanelVisible);
+        Assert.NotEqual(listTooltipBefore, vm.SessionsListPanelTooltip);
+        Assert.NotEqual(graphTooltipBefore, vm.GraphSessionPanelTooltip);
+        var reloaded = await CreateViewModelAsync(new SettingsService(_storageDirectory));
+        Assert.False(reloaded.IsSessionsListPanelVisible);
+        Assert.False(reloaded.IsGraphSessionPanelVisible);
+
+        reloaded.ToggleSessionsListPanelCommand.Execute(null);
+        Assert.True(new SettingsService(_storageDirectory).Settings.SessionsListPanelVisible);
+    }
+
+    [Fact]
     public async Task ClickingASphere_SelectsItsSession_AndIgnoresUnknownGroups()
     {
         var vm = await CreateViewModelAsync(new SettingsService(_storageDirectory));

@@ -6,6 +6,7 @@ using Avalonia.Media.Immutable;
 using Avalonia.Media.TextFormatting;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using enki.Services;
 
 namespace enki.Views.Editor.Markdown;
 
@@ -28,6 +29,11 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
     public void Draw(TextView textView, DrawingContext drawingContext)
     {
         if (textView.Document is null) return;
+        if (_state.IsSourceMode)
+        {
+            if (textView.VisualLinesValid && textView.VisualLines.Count > 0) DrawSearchHighlights(textView, drawingContext);
+            return;
+        }
         var width = textView.Bounds.Width;
         if (width <= 0) return;
 
@@ -62,8 +68,8 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
         // as a stack of separate boxes. Fill and border are both deferred to the flush so the box closes
         // at the block's real top and bottom.
         //
-        // Esquinas rectas, como el resto de la interfaz: el sistema de diseño no tiene radios de esquina
-        // salvo en indicadores circulares (agents.md, "Diseño visual").
+        // Esquinas: las del token RadiusControl (0 en modo Cuadrado, 15 en Redondeado), leído al pintar para
+        // que el cambio de forma se vea al repintar (EditorView lo pide con ShapeService.Changed).
         double? codeBlockTop = null;
         double codeBlockBottom = 0;
 
@@ -72,7 +78,8 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
             if (codeBlockTop is not { } t) return;
             var top = Snap(t);
             var rect = new Rect(codeBoxLeft, top, codeBoxRight - codeBoxLeft, Snap(codeBlockBottom) - top);
-            drawingContext.DrawRectangle(_style.CodeBlockBackground, codeBorderPen, rect);
+            var radius = ShapeService.CurrentRadius("RadiusControl");
+            drawingContext.DrawRectangle(_style.CodeBlockBackground, codeBorderPen, rect, radius, radius);
             codeBlockTop = null;
         }
 
@@ -234,6 +241,16 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
         var top = Snap(rows[0].Top);
         var bottom = Snap(rows[^1].Bottom);
 
+        // Con esquinas redondeadas (token RadiusControl) solo se curvan las de la tabla completa: si en
+        // pantalla falta su primera o su última fila, ese lado sigue recto para no dibujar una esquina
+        // donde la tabla continúa. El contenido se recorta a la silueta y el contorno se traza una vez.
+        var radius = ShapeService.CurrentRadius("RadiusControl");
+        var isTop = rows[0].LineNumber == table.StartLine;
+        var isBottom = rows[^1].LineNumber == table.EndLine;
+        var rounded = radius > 0 && isTop && isBottom;
+        var outline = new Rect(left, top, right - left, bottom - top);
+        DrawingContext.PushedState? clip = rounded ? drawingContext.PushClip(new RoundedRect(outline, radius)) : null;
+
         // El encabezado y la banda de la fila separadora comparten fondo: así el texto del encabezado no
         // acaba en seco justo debajo de sus letras, sino con el mismo aire que tiene por arriba.
         foreach (var row in rows)
@@ -255,11 +272,18 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
             drawingContext.DrawLine(pen, new Point(x, top), new Point(x, bottom));
         }
 
+        clip?.Dispose();
+        if (rounded)
+        {
+            drawingContext.DrawRectangle(null, pen, outline, radius, radius);
+            return;
+        }
+
         drawingContext.DrawLine(pen, new Point(left, top), new Point(left, bottom));
         drawingContext.DrawLine(pen, new Point(right, top), new Point(right, bottom));
-        if (rows[0].LineNumber == table.StartLine)
+        if (isTop)
             drawingContext.DrawLine(pen, new Point(left, top), new Point(right, top));
-        if (rows[^1].LineNumber == table.EndLine)
+        if (isBottom)
             drawingContext.DrawLine(pen, new Point(left, bottom), new Point(right, bottom));
     }
 
@@ -273,24 +297,17 @@ public sealed class MarkdownBackgroundRenderer : IBackgroundRenderer
     /// (same cost class as the fence/blockquote loop above), not the whole document.</summary>
     private void DrawSearchHighlights(TextView textView, DrawingContext drawingContext)
     {
-        var searchText = _state.SearchHighlightText;
-        if (string.IsNullOrEmpty(searchText)) return;
-
-        var comparison = _state.SearchHighlightMatchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var builder = new BackgroundGeometryBuilder { AlignToWholePixels = true, CornerRadius = 2 };
+        if (_state.SearchMatches.Count == 0) return;
+        var builder = new BackgroundGeometryBuilder { AlignToWholePixels = true, CornerRadius = 0 };
         var hasMatch = false;
-
-        foreach (var visualLine in textView.VisualLines)
+        var first = textView.VisualLines[0].FirstDocumentLine.Offset;
+        var last = textView.VisualLines[^1].LastDocumentLine.EndOffset;
+        foreach (var match in _state.SearchMatches)
         {
-            var docLine = visualLine.FirstDocumentLine;
-            var text = textView.Document.GetText(docLine);
-            var index = 0;
-            while ((index = text.IndexOf(searchText, index, comparison)) != -1)
-            {
-                builder.AddSegment(textView, new SimpleSegment(docLine.Offset + index, searchText.Length));
-                hasMatch = true;
-                index += searchText.Length;
-            }
+            if (match.End <= first) continue;
+            if (match.Start > last) break;
+            builder.AddSegment(textView, new SimpleSegment(match.Start, match.Length));
+            hasMatch = true;
         }
 
         if (!hasMatch) return;

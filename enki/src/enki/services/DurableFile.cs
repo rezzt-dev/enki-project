@@ -7,8 +7,9 @@ namespace enki.Services;
 /// al dispositivo antes del renombrado y solo entonces sustituye al destino.</summary>
 internal static class DurableFile
 {
-    internal static void WriteAllBytesAtomic(string path, byte[] content, bool privateFile = false) =>
-        WriteAtomic(path, stream => stream.Write(content), privateFile);
+    internal static void WriteAllBytesAtomic(string path, byte[] content, bool privateFile = false,
+        Action? beforeCommit = null, bool overwrite = true) =>
+        WriteAtomic(path, stream => stream.Write(content), privateFile, beforeCommit, overwrite);
 
     internal static void WriteAllTextAtomic(string path, string content, bool privateFile = false) =>
         WriteAtomic(path, stream =>
@@ -21,7 +22,8 @@ internal static class DurableFile
     internal static void CopyAtomic(string path, Stream source, long maxBytes, bool privateFile = false) =>
         WriteAtomic(path, destination => CopyBounded(source, destination, maxBytes), privateFile);
 
-    private static void WriteAtomic(string path, Action<FileStream> write, bool privateFile)
+    private static void WriteAtomic(string path, Action<FileStream> write, bool privateFile,
+        Action? beforeCommit = null, bool overwrite = true)
     {
         var temporary = $"{path}.tmp-{Guid.NewGuid():N}";
         try
@@ -42,7 +44,8 @@ internal static class DurableFile
                 stream.Flush(flushToDisk: true);
             }
 
-            File.Move(temporary, path, overwrite: true);
+            beforeCommit?.Invoke();
+            File.Move(temporary, path, overwrite);
             if (privateFile) PrivateDataPermissions.EnsurePrivateFile(path);
         }
         catch

@@ -42,6 +42,18 @@ public partial class SessionsView : UserControl
     }
 
     private readonly Func<bool> _isWebEngineAvailable;
+
+    /// <summary>Ancho mínimo del lienzo para mostrar «Sesiones visibles» sin comprimir el grafo.</summary>
+    private const double GraphSessionPanelMinHostWidth = 900;
+    private bool _graphSessionPanelFits = true;
+
+    /// <summary>El panel se ve solo si cabe y el usuario no lo ha plegado; su botón desaparece cuando no cabe,
+    /// porque entonces no tendría efecto visible.</summary>
+    private void UpdateGraphSessionPanelVisibility()
+    {
+        GraphSessionPanel.IsVisible = _graphSessionPanelFits && (Vm?.IsGraphSessionPanelVisible ?? true);
+        GraphSessionPanelToggle.IsVisible = _graphSessionPanelFits;
+    }
     /// <summary>Geometría de las esferas compartida por el documento web y el visor nativo: filtrar, recargar
     /// el documento o cambiar de renderizador conserva la forma y la posición de cada sesión.</summary>
     private readonly SessionSphereLayout _sphereLayout = new();
@@ -64,7 +76,11 @@ public partial class SessionsView : UserControl
         InitializeComponent();
         // El panel lateral nunca comprime el lienzo en ventanas pequeñas; Filtrar conserva
         // todas las acciones de visibilidad cuando el panel no cabe.
-        GraphHostPanel.SizeChanged += (_, e) => GraphSessionPanel.IsVisible = e.NewSize.Width >= 900;
+        GraphHostPanel.SizeChanged += (_, e) =>
+        {
+            _graphSessionPanelFits = e.NewSize.Width >= GraphSessionPanelMinHostWidth;
+            UpdateGraphSessionPanelVisibility();
+        };
         DataContextChanged += OnDataContextChanged;
         AttachedToVisualTree += (_, _) =>
         {
@@ -152,6 +168,7 @@ public partial class SessionsView : UserControl
         _subscribedVm.PendingLinkChanged += OnPendingLinkChanged;
         _subscribedVm.GraphRotationChanged += OnGraphRotationChanged;
         _subscribedVm.PropertyChanged += OnVmPropertyChanged;
+        UpdateGraphSessionPanelVisibility();
 
         // The VM already computed (and raised) its initial graph before this view existed to hear it —
         // re-issue it now that something is finally subscribed, instead of leaving the panel blank.
@@ -176,6 +193,11 @@ public partial class SessionsView : UserControl
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(SessionsViewModel.IsGraphSessionPanelVisible))
+        {
+            UpdateGraphSessionPanelVisibility();
+            return;
+        }
         if (e.PropertyName == nameof(SessionsViewModel.SelectedSession))
         {
             ApplySelectedSession();
@@ -344,8 +366,8 @@ public partial class SessionsView : UserControl
     private void OnGraphReady(SessionGraph graph)
     {
         _currentGraph = graph;
-        // Una recarga completa sin filtros contiene todas las sesiones: las que ya no existen dejan de
-        // reservar hueco. Con filtros activos se conservan, porque solo están ocultas.
+        // Una recarga completa sin filtros contiene todas las sesiones: se olvida la forma de las que ya no
+        // existen. Con filtros activos se conserva, porque solo están ocultas (el anillo ya cierra su hueco).
         if (Vm is { IsGraphFiltered: false })
             _sphereLayout.Retain(graph.Nodes.Select(n => n.SessionId).ToHashSet(StringComparer.Ordinal));
         if (_nativeGraph is not null)

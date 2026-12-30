@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
@@ -68,6 +69,16 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isTasksEmpty;
 
+    /// <summary>La lista tiene tareas pero ninguna pendiente: el panel dice «todo hecho» en vez de
+    /// quedarse con una sola fila plegada de completadas que parecía un error de carga.</summary>
+    [ObservableProperty]
+    private bool _isListAllDone;
+
+    /// <summary>Hay etiquetas seleccionadas y ninguna fila de la vista actual las cumple. Mismo aviso
+    /// con salida que <see cref="KanbanViewModel.HasNoFilterMatches"/> en el tablero.</summary>
+    [ObservableProperty]
+    private bool _hasNoTagMatches;
+
     [ObservableProperty]
     private bool _hasCompletedTasks;
 
@@ -129,6 +140,26 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
     [ObservableProperty]
     private bool _lastSyncNowWasSkipped;
 
+    /// <summary>Línea de estado bajo el titular, igual que <see cref="KanbanViewModel.BoardSummaryLabel"/>:
+    /// sustituye a la rejilla de cuatro cifras que el tablero ya retiró y que aquí gastaba ~110 px de alto.
+    /// Solo vuelve a ser la frase explicativa cuando todavía no hay listas.</summary>
+    public string SummaryLabel
+    {
+        get
+        {
+            if (TotalLists == 0) return LocalizationService.Instance["Kanban_TaskMgmt_Subtitle"];
+
+            var parts = new List<string>
+            {
+                Plural.Get("Polar_Summary_Lists", TotalLists, TotalLists),
+                Plural.Get("Polar_Summary_Pending", PendingTasks, PendingTasks)
+            };
+            if (OverdueTasks > 0) parts.Add(Plural.Get("Kanban_Summary_Overdue", OverdueTasks, OverdueTasks));
+
+            return string.Join(" · ", parts);
+        }
+    }
+
     [ObservableProperty]
     private int _totalLists;
 
@@ -171,6 +202,7 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
         OnPropertyChanged(nameof(CompletedSectionHeaderLabel));
         OnPropertyChanged(nameof(SyncErrorDisplayLabel));
         OnPropertyChanged(nameof(LastSyncedDisplayLabel));
+        OnPropertyChanged(nameof(SummaryLabel));
         RefreshSyncStatus();
         Reload();
         // Reload() rehace listas y filas, pero no los overlays abiertos: se refrescan en el sitio para no
@@ -216,6 +248,7 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
         TotalTasks = activeTasks.Count;
         PendingTasks = activeTasks.Count(t => !t.Completed);
         OverdueTasks = activeTasks.Count(t => !t.Completed && t.DueDateUtc is { } due && KanbanCard.IsPastDue(due));
+        OnPropertyChanged(nameof(SummaryLabel));
     }
 
     private void HandleSyncCompleted(bool tasksChanged, bool remindersChanged)
@@ -287,6 +320,7 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
         }
 
         IsTasksEmpty = PendingTaskRows.Count == 0 && CompletedTaskRows.Count == 0;
+        IsListAllDone = PendingTaskRows.Count == 0 && CompletedTaskRows.Count > 0;
         HasCompletedTasks = CompletedTaskRows.Count > 0;
         if (!HasCompletedTasks) IsCompletedExpanded = false;
         OnPropertyChanged(nameof(CompletedSectionHeaderLabel));
@@ -316,7 +350,15 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
         foreach (var row in PendingTaskRows) row.IsVisible = row.MatchesTags(selectedTags);
         foreach (var row in CompletedTaskRows) row.IsVisible = row.MatchesTags(selectedTags);
         foreach (var row in HomeGroups.SelectMany(g => g.Tasks)) row.IsVisible = row.MatchesTags(selectedTags);
+
+        var rowsInView = ViewMode == PolarTaskManagementViewMode.Home
+            ? HomeGroups.SelectMany(g => g.Tasks)
+            : PendingTaskRows.Concat(CompletedTaskRows);
+        HasNoTagMatches = selectedTags.Count > 0 && rowsInView.Any() && !rowsInView.Any(r => r.IsVisible);
     }
+
+    [RelayCommand]
+    private void ClearTagFilter() => TagFilter.ClearSelection();
 
     /// <summary>Rebuilds <see cref="HomeGroups"/> from every non-deleted list's pending tasks, skipping
     /// lists with none so the feed only ever shows what's actually left to do — matching the "hide fully
@@ -333,7 +375,7 @@ public sealed partial class PolarTaskManagementViewModel : ViewModelBase
             var pendingTasks = _taskService.Store.Tasks
                 .Where(t => t.ListId == list.Id && !t.IsDeleted && !t.Completed)
                 .OrderBy(t => t.OrderIndex)
-                .Select(t => new PolarTaskRowViewModel(_taskService, t));
+                .Select(t => new PolarTaskRowViewModel(_taskService, t) { ShowSubtasksInline = true });
 
             var group = new PolarHomeGroupViewModel(list, pendingTasks);
             if (group.Tasks.Count > 0) HomeGroups.Add(group);

@@ -25,34 +25,52 @@
   <controls:SidePanelGrid ColumnDefinitions="Auto,*" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.AssistantOnRight, FallbackValue=False}">
 
     <!-- ===================== Historial ===================== -->
-    <Grid x:Name="HistoryPanel" Grid.Column="0" Width="280" IsVisible="{Binding !IsHistoryCollapsed}"
-          RowDefinitions="Auto,*,Auto" Background="{DynamicResource AppBackgroundAltBrush}">
-      <Border Classes="panel-seam" Grid.Row="0" Grid.RowSpan="3" Width="1"
+    <Grid x:Name="HistoryPanel" Grid.Column="0" Width="292" IsVisible="{Binding !IsHistoryCollapsed}"
+          RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource AppBackgroundAltBrush}">
+      <Border Classes="panel-seam" Grid.Row="0" Grid.RowSpan="4" Width="1"
               Background="{DynamicResource Ink10}" IsHitTestVisible="False" />
 
       <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
               Background="{DynamicResource AppBackgroundBrush}" Padding="16,0,8,0">
-        <Grid ColumnDefinitions="*,Auto,Auto">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
           <TextBlock Grid.Column="0" Text="{loc:Tr Assistant_History_Title, Converter={StaticResource UpperCaseConverter}}"
-                     Classes="eyebrow" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="icon-btn" Command="{Binding NewChatCommand}"
+                     Classes="eyebrow" LetterSpacing="1.5" VerticalAlignment="Center" />
+          <!-- Total de conversaciones del vault abierto. -->
+          <Border Grid.Column="1" Margin="8,0,0,0" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                  CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource Ink05}"
+                  BorderBrush="{DynamicResource Ink10}" BorderThickness="1">
+            <TextBlock Text="{Binding HistoryCountLabel}" FontSize="{StaticResource FontSizeMeta}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          </Border>
+          <Button Grid.Column="2" Classes="icon-btn" Command="{Binding ToggleHistoryGroupingCommand}"
+                  ToolTip.Tip="{Binding HistoryGroupingTooltip}" AutomationProperties.Name="{Binding HistoryGroupingTooltip}">
+            <Panel>
+              <mi:MaterialIcon Kind="SortCalendarDescending" Width="16" Height="16" IsVisible="{Binding !HistoryGroupByDate}" />
+              <mi:MaterialIcon Kind="ViewList" Width="16" Height="16" IsVisible="{Binding HistoryGroupByDate}" />
+            </Panel>
+          </Button>
+          <Button Grid.Column="3" Classes="icon-btn" Command="{Binding NewChatCommand}"
                   IsEnabled="{Binding CanStartNewChat}"
                   ToolTip.Tip="{loc:Tr Assistant_NewChat_Tooltip}" AutomationProperties.Name="{loc:Tr Assistant_NewChat_Tooltip}">
             <mi:MaterialIcon Kind="MessagePlusOutline" Width="17" Height="17" />
           </Button>
-          <Button x:Name="CollapseHistoryButton" Grid.Column="2" Classes="icon-btn"
+          <Button x:Name="CollapseHistoryButton" Grid.Column="4" Classes="icon-btn"
                   Command="{Binding ToggleHistoryCommand}"
                   ToolTip.Tip="{loc:Tr Assistant_History_Hide_Tooltip}"
                   AutomationProperties.Name="{loc:Tr Assistant_History_Hide_Tooltip}">
-            <mi:MaterialIcon Classes="panel-chevron" Kind="ChevronDoubleLeft" Width="17" Height="17" />
+            <mi:MaterialIcon Classes="panel-chevron panel-collapse" Width="17" Height="17" />
           </Button>
         </Grid>
       </Border>
 
-      <views:AssistantHistoryList Grid.Row="1" />
+      <!-- Agentes: especificaciones para tareas concretas, con las que empezar un chat de un clic. -->
+      <Border Grid.Row="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1">
+        <views:AssistantAgentShelf />
+      </Border>
+
+      <views:AssistantHistoryList Grid.Row="2" />
 
       <!-- Pie del historial desplegado: proveedor, estado y cuenta con los que se está hablando. -->
-      <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Padding="14,10,8,10">
+      <Border Grid.Row="3" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Padding="14,10,8,10">
         <StackPanel Spacing="8">
           <ComboBox x:Name="ProviderPicker" ItemsSource="{Binding ProviderOptions}" SelectedItem="{Binding SelectedProvider}"
                     HorizontalAlignment="Stretch" IsEnabled="{Binding !IsSending}"
@@ -63,8 +81,8 @@
             <Ellipse Grid.Column="0" Width="7" Height="7" Margin="0,0,10,0" VerticalAlignment="Center"
                      Fill="{DynamicResource Ink30}" IsVisible="{Binding !Cli.IsReady}" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-              <TextBlock Text="{Binding Cli.StateLabel}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding Cli.AccountLabel}" Classes="faint" FontSize="10" TextTrimming="CharacterEllipsis"
+              <TextBlock Text="{Binding Cli.StateLabel}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Cli.AccountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
                          IsVisible="{Binding Cli.HasAccount}" ToolTip.Tip="{Binding Cli.VersionLabel}" />
             </StackPanel>
             <Button Grid.Column="2" Classes="icon-btn" Width="28" Height="28" Command="{Binding OpenSettingsCommand}"
@@ -87,7 +105,7 @@
                 Command="{Binding ToggleHistoryCommand}"
                 ToolTip.Tip="{loc:Tr Assistant_History_Show_Tooltip}"
                 AutomationProperties.Name="{loc:Tr Assistant_History_Show_Tooltip}">
-          <mi:MaterialIcon Classes="panel-chevron" Kind="ChevronDoubleRight" Width="17" Height="17" />
+          <mi:MaterialIcon Classes="panel-chevron panel-expand" Width="17" Height="17" />
         </Button>
       </Border>
       <Button Grid.Row="1" Classes="icon-btn" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0"
@@ -95,6 +113,11 @@
               ToolTip.Tip="{loc:Tr Assistant_NewChat_Tooltip}"
               AutomationProperties.Name="{loc:Tr Assistant_NewChat_Tooltip}">
         <mi:MaterialIcon Kind="MessagePlusOutline" Width="17" Height="17" />
+      </Button>
+      <Button Grid.Row="1" Classes="icon-btn" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,50,0,0"
+              Command="{Binding NewAgentCommand}"
+              ToolTip.Tip="{loc:Tr Assistant_Agents_New}" AutomationProperties.Name="{loc:Tr Assistant_Agents_New}">
+        <mi:MaterialIcon Kind="AccountGroupOutline" Width="17" Height="17" />
       </Button>
       <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Padding="0,10">
         <StackPanel Spacing="8" HorizontalAlignment="Center">
@@ -114,46 +137,52 @@
     <!-- ===================== Conversación ===================== -->
     <Grid Grid.Column="1" RowDefinitions="Auto,*">
 
-      <!-- Cabecera: título (renombrable), skill del chat, ámbito, modelo, capacidad y paso al panel lateral. -->
-      <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1" Padding="24,0,16,0">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
-          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" ClipToBounds="True">
-            <TextBlock Text="{Binding ChatTitle}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis" MaxWidth="420" IsVisible="{Binding !IsRenamingTitle}"
+      <!-- Cabecera: título (renombrable), skill del chat, agente, personalidad, ámbito, modelo, capacidad y paso al
+           panel lateral. -->
+      <Border Grid.Row="0" MinHeight="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1" Padding="20,10,16,10">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="12">
+          <Grid Grid.Column="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center" ClipToBounds="True">
+            <TextBlock Text="{Binding ChatTitle}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="Bold" VerticalAlignment="Center"
+                       HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" MaxWidth="420" IsVisible="{Binding !IsRenamingTitle}"
                        ToolTip.Tip="{Binding ChatTitle}" />
-            <TextBox x:Name="TitleEditor" Text="{Binding TitleDraft}" IsVisible="{Binding IsRenamingTitle}"
-                     Classes="title-edit" Width="360" FontSize="14" VerticalAlignment="Center"
+            <TextBox Grid.Column="0" x:Name="TitleEditor" Text="{Binding TitleDraft}" IsVisible="{Binding IsRenamingTitle}"
+                     Classes="title-edit" MaxWidth="360" HorizontalAlignment="Left" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
                      AutomationProperties.Name="{loc:Tr Assistant_Rename_Tooltip}"
                      KeyDown="TitleEditor_KeyDown" LostFocus="TitleEditor_LostFocus" />
-            <Button Classes="icon-btn" Width="28" Height="28" Command="{Binding BeginRenameCommand}"
+            <Button Grid.Column="1" Classes="icon-btn" Width="28" Height="28" Command="{Binding BeginRenameCommand}"
                     IsVisible="{Binding !IsDraft}"
                     ToolTip.Tip="{loc:Tr Assistant_Rename_Tooltip}" AutomationProperties.Name="{loc:Tr Assistant_Rename_Tooltip}">
               <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" />
             </Button>
-            <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
+            <Border Grid.Column="2" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                     Padding="8,3" VerticalAlignment="Center" IsVisible="{Binding HasActiveSkill}"
                     ToolTip.Tip="{loc:Tr Assistant_Skill_Tooltip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <mi:MaterialIcon Kind="Brain" Width="12" Height="12" Foreground="{DynamicResource Ink50}" />
-                <TextBlock Text="{Binding ActiveSkillName}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                <TextBlock Text="{Binding ActiveSkillName}" FontSize="{StaticResource FontSizeLabel}" Foreground="{DynamicResource TextSecondaryBrush}"
                            MaxWidth="200" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Border>
-          </StackPanel>
+          </Grid>
 
-          <views:AssistantScopeButton Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Cli.IsReady}" />
+          <WrapPanel Grid.Row="1" Grid.ColumnSpan="4" ItemSpacing="8" LineSpacing="8" IsVisible="{Binding Cli.IsReady}">
+            <views:AssistantAgentButton />
+            <views:AssistantPersonaButton />
+            <views:AssistantScopeButton />
+            <views:AssistantModelControls />
+          </WrapPanel>
 
-          <TextBlock Grid.Column="2" Text="{loc:Tr Assistant_Model_Label, Converter={StaticResource UpperCaseConverter}}"
-                     Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Margin="16,0,10,0"
-                     IsVisible="{Binding Cli.IsReady}" />
-          <views:AssistantModelControls Grid.Column="3" IsVisible="{Binding Cli.IsReady}" />
-
-          <Button Grid.Column="4" Classes="icon-btn" Width="32" Height="32" Margin="8,0,0,0"
+          <Button Grid.Column="1" x:Name="ExportChatButton" Classes="icon-btn" Width="32" Height="32" Margin="8,0,0,0"
+                  Command="{Binding ExportConversationCommand}" IsVisible="{Binding !IsDraft}" IsEnabled="{Binding CanExportConversation}"
+                  ToolTip.Tip="{loc:Tr Assistant_Export_Tooltip}" AutomationProperties.Name="{loc:Tr Assistant_Export_Tooltip}">
+            <mi:MaterialIcon Kind="FileExportOutline" Width="16" Height="16" />
+          </Button>
+          <Button Grid.Column="2" Classes="icon-btn" Width="32" Height="32" Margin="2,0,0,0"
                   Command="{Binding NewChatCommand}" IsEnabled="{Binding CanStartNewChat}"
                   ToolTip.Tip="{loc:Tr Assistant_NewChat_Tooltip}" AutomationProperties.Name="{loc:Tr Assistant_NewChat_Tooltip}">
             <mi:MaterialIcon Kind="MessagePlusOutline" Width="16" Height="16" />
           </Button>
-          <Button Grid.Column="5" x:Name="ShowAsPanelButton" Classes="icon-btn" Width="32" Height="32" Margin="2,0,0,0"
+          <Button Grid.Column="3" x:Name="ShowAsPanelButton" Classes="icon-btn" Width="32" Height="32" Margin="2,0,0,0"
                   Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowAssistantAsPanelCommand, FallbackValue={x:Null}}"
                   ToolTip.Tip="{loc:Tr Assistant_Panel_ShowAsPanel}" AutomationProperties.Name="{loc:Tr Assistant_Panel_ShowAsPanel}">
             <mi:MaterialIcon Kind="DockRight" Width="16" Height="16" />

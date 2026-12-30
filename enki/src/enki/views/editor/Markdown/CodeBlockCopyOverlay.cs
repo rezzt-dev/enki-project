@@ -91,6 +91,8 @@ internal sealed class CodeBlockCopyOverlay
 
     /// <summary>Recoloca los botones sobre los bloques que hay ahora mismo en pantalla. Recorre solo las
     /// líneas visibles (mismo coste que el bucle del fondo) y reutiliza los botones ya creados.</summary>
+    public void Stop() => ClearFeedback();
+
     private void Update()
     {
         var used = 0;

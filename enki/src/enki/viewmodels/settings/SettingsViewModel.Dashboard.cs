@@ -23,10 +23,7 @@ public sealed partial class SettingsViewModel
 
     /// <summary>Default order of dashboard sections, used when <see cref="Models.VaultSettings.DashboardSectionOrder"/>
     /// is empty or when a reset is requested.</summary>
-    private static readonly string[] DefaultDashboardSectionOrder =
-    [
-        "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits"
-    ];
+    private static IReadOnlyList<string> DefaultDashboardSectionOrder => Services.DashboardLayoutEngine.DefaultSectionOrder;
 
     /// <summary>Icon shown per dashboard section in the Ajustes › Dashboard list and its live preview —
     /// the exact same glyph <see cref="Views.DashboardView"/> renders in that section's own header, so
@@ -40,12 +37,34 @@ public sealed partial class SettingsViewModel
         ["Sessions"] = MaterialIconKind.SitemapOutline,
         ["BoardTasks"] = MaterialIconKind.ViewColumnOutline,
         ["RecentNotes"] = MaterialIconKind.NoteTextOutline,
-        ["Habits"] = MaterialIconKind.ClipboardCheckOutline
+        ["Habits"] = MaterialIconKind.ClipboardCheckOutline,
+        ["Pinned"] = MaterialIconKind.PinOutline,
+        ["Rediscover"] = MaterialIconKind.History,
+        ["QuickCreate"] = MaterialIconKind.PlusBoxOutline,
+        ["Modules"] = MaterialIconKind.Apps,
+        ["Week"] = MaterialIconKind.CalendarWeekOutline,
+        ["Upcoming"] = MaterialIconKind.CalendarArrowRight,
+        ["VaultTags"] = MaterialIconKind.TagMultipleOutline,
+        ["VaultComposition"] = MaterialIconKind.ChartDonut,
+        ["Alerts"] = MaterialIconKind.AlertCircleOutline,
+        ["Polar"] = MaterialIconKind.SyncCircle,
+        ["GraphHubs"] = MaterialIconKind.Hub,
+        ["GraphOrphans"] = MaterialIconKind.LinkVariantOff,
+        ["Boards"] = MaterialIconKind.ViewDashboardVariantOutline,
+        ["Throughput"] = MaterialIconKind.ChartBar,
+        ["DailyNote"] = MaterialIconKind.CalendarToday,
+        ["Writing"] = MaterialIconKind.Pencil,
+        ["HabitStreaks"] = MaterialIconKind.Fire,
+        ["HabitWeek"] = MaterialIconKind.TableLarge,
+        ["SavedSearches"] = MaterialIconKind.Magnify,
+        ["SavedViews"] = MaterialIconKind.FilterVariant,
+        ["Forgotten"] = MaterialIconKind.ClockAlertOutline,
+        ["Drafts"] = MaterialIconKind.FileDocumentEditOutline
     };
 
     /// <summary>Total number of configurable dashboard sections — the denominator in
     /// <see cref="DashboardVisibilitySummary"/> ("N of 7 visible").</summary>
-    private static int DashboardSectionCount => DefaultDashboardSectionOrder.Length;
+    private static int DashboardSectionCount => Services.DashboardLayoutEngine.AllSectionKeys.Count;
 
     /// <summary>"N of 7 visible" summary shown above the section list — recomputed by
     /// <see cref="RefreshDashboardSummary"/> after every build/reorder/toggle instead of a computed
@@ -135,6 +154,32 @@ public sealed partial class SettingsViewModel
         _onDashboardShowScrollbarChanged(value);
     }
 
+    /// <summary>Ajustes › Dashboard "Ancho del contenido": "Narrow", "Normal", "Wide" o "Full". Solo
+    /// cambia desde <see cref="SetDashboardContentWidth"/> (segmento de cuatro botones).</summary>
+    [ObservableProperty]
+    private string _dashboardContentWidth = "Normal";
+
+    partial void OnDashboardContentWidthChanged(string value)
+    {
+        _settingsService.Settings.DashboardContentWidth = value;
+        _settingsService.Save();
+        _onDashboardFrameChanged?.Invoke();
+    }
+
+    [RelayCommand]
+    private void SetDashboardContentWidth(string width) => DashboardContentWidth = width;
+
+    /// <summary>Ajustes › Dashboard "Ajustar las secciones a su contenido".</summary>
+    [ObservableProperty]
+    private bool _dashboardFitToContent = true;
+
+    partial void OnDashboardFitToContentChanged(bool value)
+    {
+        _settingsService.Settings.DashboardFitToContent = value;
+        _settingsService.Save();
+        _onDashboardFrameChanged?.Invoke();
+    }
+
     /// <summary>Builds <see cref="DashboardSections"/> from the per-vault settings. Missing sections are
     /// appended in their default order and unknown/stale keys are ignored.</summary>
     private void BuildDashboardSections()
@@ -143,13 +188,9 @@ public sealed partial class SettingsViewModel
         var order = settings.DashboardSectionOrder;
         var hidden = settings.DashboardHiddenSections;
 
-        if (order is null || order.Count == 0)
-            order = DefaultDashboardSectionOrder.ToList();
-
-        var result = order
-            .Concat(DefaultDashboardSectionOrder.Except(order))
-            .Where(DefaultDashboardSectionOrder.Contains)
-            .ToList();
+        // Mismo orden y misma regla de visibilidad que el propio Dashboard: los widgets complementarios
+        // aparecen junto a su sección y ocultos hasta que se activan.
+        var result = Services.DashboardLayoutEngine.ResolveOrder(order);
 
         DashboardSections.Clear();
         foreach (var key in result)
@@ -160,7 +201,10 @@ public sealed partial class SettingsViewModel
                 Title = LocalizationService.Instance[$"DashboardSection_{key}"],
                 Description = LocalizationService.Instance[$"DashboardSection_{key}_Description"],
                 Icon = DashboardSectionIcons.TryGetValue(key, out var icon) ? icon : MaterialIconKind.ViewDashboardOutline,
-                IsVisible = hidden is null || !hidden.Contains(key)
+                IsVisible = Services.DashboardLayoutEngine.IsShown(key, order, hidden),
+                IsOptional = Services.DashboardLayoutEngine.IsOptional(key),
+                DefaultColumnSpan = Services.DashboardLayoutEngine.DefaultSpanFor(key, Services.DashboardLayoutEngine.DefaultColumns),
+                FamilyTitle = LocalizationService.Instance[$"DashboardSection_{Services.DashboardLayoutEngine.FamilyOf(key)}"]
             });
         }
 
@@ -203,6 +247,7 @@ public sealed partial class SettingsViewModel
             visible, DashboardSectionCount);
 
         RefreshDashboardGridEditor();
+        RefreshDashboardCatalog();
     }
 
     /// <summary>Persists the current dashboard section order and visibility to the vault settings.</summary>

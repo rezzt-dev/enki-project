@@ -527,6 +527,7 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
 
     public override int GetFirstInterestedOffset(int startOffset)
     {
+        if (_state.IsSourceMode) return -1;
         var line = CurrentContext.Document.GetLineByOffset(startOffset);
         foreach (var zone in GetZones(line.LineNumber))
         {
@@ -686,7 +687,6 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
                 Background = _style.CodeInlineBackground,
                 BorderBrush = _style.CodeBlockBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(0),
                 Padding = new Thickness(7, 2),
                 Child = new TextBlock
                 {
@@ -696,7 +696,7 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
                     Foreground = _style.TextMuted
                 },
                 IsHitTestVisible = false
-            };
+            }.WithRadius("RadiusControl");
         }
 
         control.Margin = new Thickness(leadingWidth, span.IsDisplayMath ? 5 : 0, 0, span.IsDisplayMath ? 5 : 0);
@@ -747,7 +747,6 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
             Background = _style.CodeBlockBackground,
             BorderBrush = _style.CodeBlockBorder,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(0),
             Padding = new Thickness(12, 9),
             Margin = new Thickness(0, 5),
             Child = new TextBlock
@@ -758,7 +757,7 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
                 Foreground = _style.TextMuted
             },
             IsHitTestVisible = false
-        };
+        }.WithRadius("RadiusControl");
         loading.Measure(Size.Infinity);
         TextBlock.SetBaselineOffset(loading, loading.DesiredSize.Height);
         return loading;
@@ -874,10 +873,9 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
             Background = _style.CodeBlockBackground,
             BorderBrush = _style.CodeBlockBorder,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(0),
             Child = content,
             IsHitTestVisible = false
-        };
+        }.WithRadius("RadiusControl");
         SetImageBaseline(placeholder, layout.Height);
         return placeholder;
     }

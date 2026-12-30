@@ -158,3 +158,19 @@ en la siguiente se queda como texto literal en vez de emitir una etiqueta a medi
   separadora desaparece plegada, que las filas ganan aire vertical, que el cursor dentro devuelve el
   Markdown en crudo, y que `Tab`/`Intro` mueven y crean filas donde deben. Son medidas de tipografía real,
   así que solo tienen sentido con una plataforma Avalonia levantada.
+
+## Edición estructural desde la barra (diciembre de 2026)
+
+El botón de tabla distingue creación y edición contextual. Fuera de una tabla ofrece dimensiones y
+conversión de una selección tabulada; dentro ofrece insertar, mover y eliminar filas/columnas, cambiar
+la alineación de la columna y ordenar su Markdown. Una columna se mueve con todas sus celdas y su
+alineación. La última columna y el encabezado están protegidos de las acciones de eliminación.
+
+`MarkdownTableEditing` trabaja sobre el `TextDocument` real y consulta el parser actualizado al ejecutar
+cada acción: no depende del escaneo diferido de la vista. Las filas irregulares se completan sin perder
+celdas adicionales; los escapes y el contenido fuera de la tabla se conservan. La edición estructural
+normaliza la separación de celdas y los saltos interiores al de la tabla. Cada acción se deshace en un paso.
+
+El creador admite 1–50 filas de datos y 1–20 columnas. La conversión de texto tabulado usa la primera fila
+como encabezado y rechaza datos entrecomillados o excesivos sin modificar la selección. Los detalles de
+uso están en [Herramientas de contenido](editor-markdown.md#herramientas-de-contenido-en-la-barra).

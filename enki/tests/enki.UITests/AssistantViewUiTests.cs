@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -7,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -63,7 +65,9 @@ public sealed class AssistantViewUiTests : IDisposable
     }
 
     private (AssistantView View, AssistantViewModel Vm, Window Window, AiChatService Chats) Create(string cliPath,
-        Action<AiChatService, SettingsService>? seed = null, Func<SettingsService, VaultService, EnkiMcpServer>? vaultTools = null)
+        Action<AiChatService, SettingsService>? seed = null, Func<SettingsService, VaultService, EnkiMcpServer>? vaultTools = null,
+        Func<IReadOnlyList<AiToolActivity>, AiRevertReport>? revertActivities = null,
+        Func<AiChangeReview, IReadOnlyCollection<AiReviewChange>, AiReviewReport>? resolveReview = null)
     {
         var settings = new SettingsService(_directory);
         settings.Settings.Ai.ClaudeCliPath = cliPath;
@@ -75,7 +79,7 @@ public sealed class AssistantViewUiTests : IDisposable
         seed?.Invoke(chats, settings);
         var cli = new ClaudeCliService(settings, _directory);
         var vm = new AssistantViewModel(cli, chats, settings, vault, new NotificationService(settings, _directory),
-            vaultTools: vaultTools?.Invoke(settings, vault));
+            vaultTools: vaultTools?.Invoke(settings, vault), revertActivities: revertActivities, resolveReview: resolveReview);
         var view = new AssistantView { DataContext = vm };
         var window = new Window { Content = view, Width = 1280, Height = 860, Background = new SolidColorBrush(Color.Parse("#121212")) };
         window.Show();
@@ -131,6 +135,46 @@ public sealed class AssistantViewUiTests : IDisposable
     }
 
     [Fact]
+    public void Agents_AppearInShelfAndGallery_AndPickingOneShowsItsStarters()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var (view, vm, window, _) = Create(FakeCli(loggedIn: true), (chats, _) =>
+        {
+            chats.Agents.Save(new AiAgent
+            {
+                Name = "Actas de reunión", Description = "Convierte apuntes en actas claras.", Icon = "ClipboardTextOutline",
+                Instructions = "Eres el secretario de la reunión.", Starters = ["Redacta el acta de la reunión adjunta", "Extrae las acciones"]
+            });
+            chats.Agents.Save(new AiAgent { Name = "Planificador semanal", Icon = "CalendarCheckOutline", Instructions = "Planifica." });
+        });
+        try
+        {
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            var text = RenderedText(view);
+            Assert.Contains("Actas de reunión", text, StringComparison.Ordinal);
+            Assert.Contains("Planificador semanal", text, StringComparison.Ordinal);
+            Assert.Contains(vm.WelcomeGreeting.ToUpper(LocalizationService.Instance.CurrentCulture), text, StringComparison.Ordinal);
+            SavePreview(view, "assistant-agents-welcome");
+
+            vm.PickAgentCommand.Execute(vm.AgentItems.First(a => a.Name == "Actas de reunión"));
+            Pump(() =>
+            {
+                window.GetLayoutManager()!.ExecuteLayoutPass();
+                return RenderedText(view).Contains("Extrae las acciones", StringComparison.Ordinal);
+            });
+            text = RenderedText(view);
+            Assert.Contains("Redacta el acta de la reunión adjunta", text, StringComparison.Ordinal);
+            Assert.Contains("Convierte apuntes en actas claras.", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Planificador semanal", RenderedText(Find<AssistantWelcomeView>(view, "Welcome")), StringComparison.Ordinal);
+            SavePreview(view, "assistant-agent-selected");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [Fact]
     public void SelectedChatText_UsesContrastingColors_AndUpdatesWithTheme()
     {
         if (OperatingSystem.IsWindows()) return;
@@ -174,6 +218,42 @@ public sealed class AssistantViewUiTests : IDisposable
             }
         }
         finally { window.Close(); Application.Current!.RequestedThemeVariant = previousTheme; }
+    }
+
+    [Fact]
+    public void Persona_NameShowsInTheHeaderAndWelcome_AndTheMenuEditsTheChatContext()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var (view, vm, window, chats) = Create(FakeCli(loggedIn: true),
+            (chats, _) => chats.Persona.SetIdentity("Ada", "Uso Enki como segundo cerebro."));
+        try
+        {
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            var trigger = Find<Button>(view, "PersonaTrigger");
+            Assert.True(trigger.IsEffectivelyVisible);
+            var text = RenderedText(view);
+            Assert.Contains(vm.WelcomeTitle, text, StringComparison.Ordinal);
+            Assert.Contains("Ada", vm.WelcomeTitle, StringComparison.Ordinal);
+            Assert.Equal(vm.ComposerPlaceholder, Find<TextBox>(view, "ComposerBox").PlaceholderText);
+            SavePreview(view, "assistant-persona");
+
+            trigger.Command!.Execute(null);
+            Pump(() => Find<Popup>(view, "PersonaPopup").IsOpen);
+            Assert.True(Find<Popup>(view, "PersonaPopup").IsOpen);
+            var chatBox = Find<TextBox>(view, "PersonaChatContextBox");
+            Assert.True(chatBox.IsEnabled);
+            // Un chat del vault no enseña el campo de la sesión.
+            Assert.False(Find<TextBox>(view, "PersonaSessionContextBox").IsEffectivelyVisible);
+
+            chatBox.Text = "Responde en tono cercano.";
+            Assert.True(vm.SavePersonaCommand.CanExecute(null));
+            vm.SavePersonaCommand.Execute(null);
+            Pump(() => !Find<Popup>(view, "PersonaPopup").IsOpen);
+            Assert.False(vm.IsPersonaEditorOpen);
+            Assert.True(vm.HasPersonaContext);
+            Assert.Equal("Ada", chats.Persona.Name);
+        }
+        finally { window.Close(); }
     }
 
     [Fact]
@@ -626,7 +706,9 @@ public sealed class AssistantViewUiTests : IDisposable
             vm.AiEnabled = true;
             Dispatcher.UIThread.RunJobs();
             Assert.True(vm.IsAiConsentDialogOpen);
-            SavePreview(view, "settings-ai-consent", 1280, 1100);
+            var consent = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(view).OfType<ModalOverlayHost>().Single(m => m.IsOpen);
+            var consentCard = (Border)consent.Content!;
+            SavePreview(consentCard, "settings-ai-consent", (int)Math.Ceiling(consentCard.Bounds.Width), (int)Math.Ceiling(consentCard.Bounds.Height));
             vm.AcceptAiConsentCommand.Execute(null);
             Pump(() => vm.AiCliStatus!.IsKnown && !vm.AiCliStatus.IsChecking);
             window.GetLayoutManager()!.ExecuteLayoutPass();
@@ -643,12 +725,178 @@ public sealed class AssistantViewUiTests : IDisposable
             Assert.True(vm.AiAllowReadAccessByDefault);
             Assert.True(settings.Settings.Ai.AllowReadAccessByDefault);
             SavePreview(view, "settings-ai-default-access", 1280, 1100);
+            var previousTheme = Application.Current!.RequestedThemeVariant;
+            var previousLanguage = LocalizationService.Instance.CurrentCulture.Name;
+            try
+            {
+                LocalizationService.Instance.SetLanguage("es-ES");
+                window.Width = 960;
+                window.Height = 720;
+                foreach (var light in new[] { false, true })
+                {
+                    Application.Current.RequestedThemeVariant = light ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
+                    window.Background = new SolidColorBrush(light ? Color.Parse("#F5F5F5") : Color.Parse("#121212"));
+                    foreach (var key in new[] { "Settings_Ai_Persona_Title", "Ai_Provider", "Settings_Ai_Cli_Title", "Settings_Ai_Chat_Title", "Settings_Ai_Vault_Title", "Settings_Ai_Web_Engine_Label", "Settings_Ai_History_Title" })
+                    {
+                        vm.SearchText = LocalizationService.Instance[key];
+                        Dispatcher.UIThread.RunJobs();
+                        window.GetLayoutManager()!.ExecuteLayoutPass();
+                        SavePreview(view, $"{key}-{(light ? "light" : "dark")}", 960, 720);
+                    }
+                }
+            }
+            finally
+            {
+                Application.Current.RequestedThemeVariant = previousTheme;
+                LocalizationService.Instance.SetLanguage(previousLanguage);
+            }
+
         }
         finally
         {
             window.Close();
         }
     }
+    [Fact]
+    public void RevertAndUsage_ShowOnTheReply_ConfirmFirst_AndExplainWhatWasLeftAlone()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var created = new AiToolActivity
+        {
+            Tool = "create_note", Target = "Plan semanal", State = AiToolActivityState.Succeeded,
+            Undo = new AiToolUndo { Kind = AiUndoKind.NoteCreated, Target = "plan" }
+        };
+        var edited = new AiToolActivity
+        {
+            Tool = "edit_note", Target = "Diario", State = AiToolActivityState.Succeeded,
+            Undo = new AiToolUndo { Kind = AiUndoKind.NoteEdited, Target = "diario" }
+        };
+        SettingsService? appSettings = null;
+        var (view, vm, window, _) = Create(FakeCli(loggedIn: true), (chats, settings) =>
+        {
+            appSettings = settings;
+            var chat = new AiChatSession { Title = "Organizar" };
+            chat.Messages.Add(new AiChatMessage { Role = AiChatRole.User, Text = "Organiza mis notas" });
+            chat.Messages.Add(new AiChatMessage
+            {
+                Role = AiChatRole.Assistant, Text = "Hecho.", Activities = [created, edited,
+                    new AiToolActivity { Tool = "list_notes", State = AiToolActivityState.Succeeded }],
+                Usage = new AiTokenUsage { InputTokens = 1500, OutputTokens = 80 }
+            });
+            chat.VaultId = VaultId;
+            chats.Save(chat);
+            settings.Settings.Ai.LastChatByVault[VaultId] = chat.Id;
+        }, revertActivities: activities =>
+        {
+            activities[0].Undo!.State = AiUndoState.Reverted;
+            activities[1].Undo!.State = AiUndoState.Skipped;
+            activities[1].Undo!.Reason = AiUndoSkipReason.ChangedSince;
+            return new AiRevertReport(1, 1, 0);
+        });
+        try
+        {
+            var reply = vm.Messages.Last();
+            Button RevertButton() => view.GetVisualDescendants().OfType<Button>()
+                .Single(button => button.Name == "RevertButton" && ReferenceEquals(button.DataContext, reply));
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            Assert.True(RevertButton().IsEffectivelyVisible);
+            var text = RenderedText(view);
+            Assert.Contains(reply.UsageLabel, text);
+            Assert.Contains(vm.ChatUsageLabel, text);
+            Assert.Contains("1,500", reply.UsageLabel);
+            SavePreview(view, "assistant-revert-available");
+
+            RevertButton().Command!.Execute(reply);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            Assert.Same(reply, vm.PendingRevertMessage);
+            Assert.Equal(AiUndoState.Available, created.Undo!.State);
+            // El diálogo lo monta el shell (AssistantDialogs), no esta vista: aquí basta con lo que enseñará.
+            Assert.Equal("2 actions can be reverted", vm.PendingRevertSummary);
+
+            vm.ConfirmRevertMessageCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            text = RenderedText(view);
+            Assert.False(RevertButton().IsEffectivelyVisible);
+            Assert.Contains(reply.Activities[0].RevertNote, text);
+            Assert.Contains(reply.Activities[1].RevertNote, text);
+            Assert.NotEqual(reply.Activities[0].RevertNote, reply.Activities[1].RevertNote);
+            Assert.DoesNotContain("[[", text);
+            SavePreview(view, "assistant-revert-done");
+
+            // Ocultar el consumo en Ajustes lo retira de la respuesta y del pie del chat.
+            appSettings!.Settings.Ai.ShowUsage = false;
+            appSettings.Save();
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            Assert.DoesNotContain(reply.UsageLabel, RenderedText(view));
+        }
+        finally { window.Close(); }
+    }
+
+    [Fact]
+    public void ReviewCard_ShowsTheQueuedChanges_WithTheirDiff_AndAppliesTheSelected()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var queued = new AiToolActivity { Tool = "edit_note", Target = "Diario", State = AiToolActivityState.Pending };
+        IReadOnlyCollection<AiReviewChange>? approved = null;
+        var (view, vm, window, _) = Create(FakeCli(loggedIn: true), (chats, settings) =>
+        {
+            var chat = new AiChatSession { Title = "Diario", VaultId = VaultId };
+            chat.Messages.Add(new AiChatMessage { Role = AiChatRole.User, Text = "Ordena mi diario" });
+            chat.Messages.Add(new AiChatMessage { Role = AiChatRole.Assistant, Text = "Preparado.", Activities = [queued] });
+            chats.Save(chat);
+            settings.Settings.Ai.LastChatByVault[VaultId] = chat.Id;
+        }, resolveReview: (review, selected) =>
+        {
+            approved = selected;
+            foreach (var change in review.Changes) change.State = AiReviewChangeState.Applied;
+            queued.State = AiToolActivityState.Succeeded;
+            return new AiReviewReport(selected.Count, 0, 0);
+        });
+        try
+        {
+            var reply = vm.Messages.Last();
+            var review = new AiChangeReview();
+            review.Stage(new AiReviewChange
+            {
+                Kind = AiReviewChangeKind.Edit, Activity = queued, FullPath = Path.Combine(_directory, "vault", "Diario.md"),
+                Title = "Diario", WorkspaceName = "Vault", RelativePath = "Diario.md",
+                OriginalContent = "# Diario\n\nLunes\n", ProposedContent = "# Diario\n\nLunes\nMartes\n", BaselineHash = "x"
+            });
+            queued.State = AiToolActivityState.Pending;
+            reply.Review = new AiChangeReviewViewModel(review);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+
+            var card = view.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "ReviewCard" && ReferenceEquals(b.DataContext, reply));
+            Assert.True(card.IsEffectivelyVisible);
+            var text = RenderedText(card);
+            Assert.Contains("1 CHANGE AWAITS YOUR REVIEW", text);
+            Assert.Contains("+1 −0", text);
+            Assert.Contains("Diario.md", text);
+            Assert.True(Find<Button>(view, "ExportChatButton").IsEffectivelyVisible);
+
+            reply.Review.Items.Single().ToggleExpandedCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            Assert.Contains("Martes", RenderedText(card));
+            SavePreview(view, "assistant-review-card");
+
+            var apply = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ApplyReviewButton" && ReferenceEquals(b.DataContext, reply));
+            Assert.True(apply.IsEffectivelyEnabled);
+            apply.Command!.Execute(reply);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+
+            Assert.Single(approved!);
+            Assert.False(card.IsEffectivelyVisible);
+            Assert.Null(reply.Review);
+        }
+        finally { window.Close(); }
+    }
+
     [Fact]
     public void ToolActivityAndApproval_RenderInsideTheResponse()
     {
@@ -930,4 +1178,113 @@ public sealed class AssistantViewUiTests : IDisposable
         }
         finally { window.Close(); }
     }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HeaderPopovers_FitSmallWindows_RestoreConstraints_AndCloseWithEscape(bool light)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var theme = Application.Current!.RequestedThemeVariant;
+        var language = LocalizationService.Instance.CurrentCulture.Name;
+        var (view, vm, window, _) = Create(FakeCli(loggedIn: true));
+        try
+        {
+            LocalizationService.Instance.SetLanguage("es-ES");
+            Application.Current.RequestedThemeVariant = light ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
+            window.Width = 760;
+            window.Height = 540;
+            vm.ToggleHistoryCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            SavePreview(view, $"assistant-header-{(light ? "light" : "dark")}-760", 760, 540);
+            foreach (var (triggerName, popupName) in new[]
+            {
+                ("PersonaTrigger", "PersonaPopup"), ("ScopeTrigger", "ScopePopup"), ("EffortTrigger", "EffortPopup")
+            })
+            {
+                var trigger = Find<Button>(view, triggerName);
+                var popup = Find<Popup>(view, popupName);
+                var card = (Border)popup.Child!;
+                var originalHeight = card.MaxHeight;
+                Assert.True(trigger.IsEffectivelyVisible);
+                Assert.True(trigger.Bounds.Height >= 36);
+                trigger.Command!.Execute(null);
+                Pump(() => popup.IsOpen);
+                window.GetLayoutManager()!.ExecuteLayoutPass();
+                Assert.True(popup.IsOpen);
+                Assert.True(card.Bounds.Width <= window.Bounds.Width - 32);
+                Assert.True(card.Bounds.Height <= window.Bounds.Height - 32);
+                SavePreview(card, $"{popupName}-{(light ? "light" : "dark")}", (int)Math.Ceiling(card.Bounds.Width), (int)Math.Ceiling(card.Bounds.Height));
+
+                window.Height = 380;
+                window.Width = 320;
+                Dispatcher.UIThread.RunJobs();
+                window.GetLayoutManager()!.ExecuteLayoutPass();
+                Assert.True(card.MaxHeight <= 348);
+                Assert.True(card.MaxWidth <= 288);
+                card.RaiseEvent(new Avalonia.Input.KeyEventArgs
+                {
+                    RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape
+                });
+                Dispatcher.UIThread.RunJobs();
+                Assert.False(popup.IsOpen);
+                Assert.Equal(originalHeight, card.MaxHeight);
+                Assert.True(trigger.IsFocused);
+                window.Height = 540;
+                window.Width = 760;
+            }
+        }
+        finally
+        {
+            vm.CancelAll();
+            window.Close();
+            Application.Current.RequestedThemeVariant = theme;
+            LocalizationService.Instance.SetLanguage(language);
+        }
+    }
+
+    [Fact]
+    public void EvaluationDialog_ShowsLocalOnlyNotice_AndDisablesUnavailableActions()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var (view, vm, window, _) = Create(FakeCli(loggedIn: true));
+        try
+        {
+            var dialogs = new AssistantDialogs { DataContext = vm };
+            window.Content = null;
+            window.Content = new Grid { Children = { view, dialogs } };
+            vm.OpenEvaluationCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            Assert.True(dialogs.FindControl<ModalOverlayHost>("EvaluationModal")!.IsOpen);
+            Assert.False(dialogs.FindControl<Button>("EvaluationRunButton")!.IsEffectivelyEnabled);
+            Assert.False(dialogs.FindControl<Button>("EvaluationClearButton")!.IsEffectivelyEnabled);
+            Assert.Empty(vm.EvaluationResults);
+            Assert.False(vm.IsEvaluating);
+            var card = (Border)dialogs.FindControl<ModalOverlayHost>("EvaluationModal")!.Content!;
+            window.Width = 640;
+            window.Height = 380;
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            Assert.True(card.Bounds.Height <= 348);
+            var close = card.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("modal-cancel"));
+            Assert.True(close.IsEffectivelyVisible);
+            var run = dialogs.FindControl<Button>("EvaluationRunButton")!;
+            Assert.True(run.TranslatePoint(new Point(0, run.Bounds.Height), card)!.Value.Y <= card.Bounds.Height);
+            SavePreview(card, "assistant-evaluation-small", (int)Math.Ceiling(card.Bounds.Width), (int)Math.Ceiling(card.Bounds.Height));
+            window.Height = 860;
+            Dispatcher.UIThread.RunJobs();
+            window.GetLayoutManager()!.ExecuteLayoutPass();
+            card.Measure(new Size(640, 720));
+            card.Arrange(new Rect(0, 0, 640, 720));
+            Assert.Contains(LocalizationService.Instance["Assistant_Evaluation_Help"],
+                card.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+            SavePreview(card, "assistant-evaluation", 640, 720);
+            vm.CloseEvaluationCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(dialogs.FindControl<ModalOverlayHost>("EvaluationModal")!.IsOpen);
+        }
+        finally { vm.CancelAll(); window.Close(); }
+    }
+
 }

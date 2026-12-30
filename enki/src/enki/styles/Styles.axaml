@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         xmlns:controls="clr-namespace:enki.Controls"
+        xmlns:views="clr-namespace:enki.Views"
         xmlns:charts="clr-namespace:enki.Controls.Charts">
 
   <!-- ===================================================================
@@ -43,15 +44,15 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="6" />
     <Setter Property="FontFamily" Value="{DynamicResource DisplayFontFamily}" />
   </Style>
   <Style Selector="MenuItem">
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="MinHeight" Value="36" />
     <Setter Property="FontFamily" Value="{DynamicResource DisplayFontFamily}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LetterSpacing" Value="0.6" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -61,25 +62,52 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
 
+  <!-- Las filas horizontales comparten un centro vertical calculado por el layout.
+       El alto real del texto (fuente, tamaño y número de líneas) determina la fila;
+       no compensar iconos con márgenes o desplazamientos ligados a una fuente.
+       En Grid, icon-text-row aplica el mismo criterio dentro de cada celda.
+       Los valores locales Stretch conservan separadores y fondos de alto completo. -->
+  <Style Selector="StackPanel[Orientation=Horizontal] > :is(Control), Grid.icon-text-row > :is(Control)">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="mi|MaterialIcon, controls|LoadingSpinner">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="views:IconTextAlignment.IsEnabled" Value="True" />
+  </Style>
+
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
 
   <Style Selector="TextBlock.faint">
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+  </Style>
+
+  <!-- Contador de resultados de una cabecera de página ("4 notas", "0 de 0"): texto informativo junto a la
+       búsqueda, nunca dentro de una caja con borde, que se leía como un botón deshabilitado. Mismo pincel que
+       los metadatos (TextFaintBrush) y alineado al centro de la fila de controles de 36. -->
+  <Style Selector="TextBlock.result-count">
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+    <Setter Property="LetterSpacing" Value="0.5" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxLines" Value="1" />
   </Style>
 
   <!-- Titular gigante: negro/black (peso máximo disponible), mayúsculas, tracking apretado -->
   <Style Selector="TextBlock.page-title">
-    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="-1" />
   </Style>
 
   <Style Selector="TextBlock.page-subtitle">
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="LetterSpacing" Value="0.1" />
   </Style>
@@ -87,14 +115,14 @@
   <!-- "Eyebrow": el micro-label más distintivo del sistema (§2.2) -->
   <Style Selector="TextBlock.eyebrow">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="4" />
-    <Setter Property="Foreground" Value="{DynamicResource Ink40}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
   </Style>
 
   <Style Selector="TextBlock.section-title">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.5" />
   </Style>
@@ -103,8 +131,26 @@
   <Style Selector="TextBox">
     <Setter Property="SelectionBrush" Value="{DynamicResource SelectionBackgroundBrush}" />
     <Setter Property="SelectionForegroundBrush" Value="{DynamicResource SelectionForegroundBrush}" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+  </Style>
+  <!-- Fluent pinta el fondo del campo en la propia plantilla al pasar el ratón, enfocar o deshabilitar: con
+       el foco se volvía negro (o blanco) puro y, deshabilitado, una losa gris. El fondo sigue siendo el que
+       declara cada variante (search, ghost, title-edit…); el estado lo cuenta solo el borde. -->
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
+  </Style>
+  <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
   </Style>
 
   <!-- El texto seleccionable también invierte ambos colores: conservar el primer plano normal
@@ -164,7 +210,11 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Padding" Value="13,10" />
-    <Setter Property="CornerRadius" Value="0" />
+    <!-- La barra de 3px del activo ocupa su sitio también en reposo (transparente): si solo existiera en
+         :active, el icono y el texto se desplazarían 3px al cambiar de sección. -->
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <!-- The hover/active setters below animate the ContentPresenter template part (that's what
@@ -184,6 +234,8 @@
     <Setter Property="Background" Value="{DynamicResource Ink10}" />
   </Style>
   <Style Selector="Button.nav-item.active /template/ ContentPresenter">
+    <!-- La barra de 3px es un acento recto en el borde interior: el lado izquierdo no se curva. -->
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlAccentRow}" />
     <Setter Property="Background" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="3,0,0,0" />
@@ -196,9 +248,16 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="Button.nav-item TextBlock">
-    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.5" />
+  </Style>
+  <!-- Nombre de una lista de Polar en la barra lateral de la gestión de tareas: es contenido del usuario
+       (minúsculas, puntos, nombres largos), no un rótulo del sistema en mayúsculas. Con el espaciado 1.5 de
+       arriba «main · to do list» ya no cabía en 280 px; aquí se lee como el título de la lista abierta. -->
+  <Style Selector="Button.nav-item TextBlock.polar-list-name">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="LetterSpacing" Value="0.2" />
   </Style>
   <Style Selector="Button.nav-item TextBlock.danger">
     <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
@@ -218,6 +277,11 @@
   <Style Selector="Button.nav-item:pointerover mi|MaterialIcon.danger">
     <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
   </Style>
+  <!-- Check de «lista terminada» en la barra lateral de la gestión de tareas: conserva su verde también
+       en la fila activa, igual que .danger conserva su rojo. -->
+  <Style Selector="Button.nav-item mi|MaterialIcon.success, Button.nav-item.active mi|MaterialIcon.success">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+  </Style>
 
   <!-- Collapsed rail: nav items shrink from a stretched, left-aligned row into a centered square
        matching the logo and the icon-only buttons (32x32 — see Button.icon-btn.sidebar-toggle below
@@ -233,11 +297,15 @@
     <Setter Property="Width" Value="32" />
     <Setter Property="Height" Value="32" />
     <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <!-- Raíl plegado de 32x32: usa el token compacto. -->
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
   </Style>
   <Style Selector="Button.nav-item.collapsed:pointerover /template/ ContentPresenter, Button.nav-item.collapsed:pressed /template/ ContentPresenter, Button.nav-item.collapsed.active /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="Button.nav-item.collapsed.active /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style Selector="Button.nav-item.collapsed mi|MaterialIcon">
@@ -317,7 +385,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0.75" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlSTop}" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
       <Transitions>
@@ -374,7 +442,7 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Template">
       <ControlTemplate>
@@ -418,7 +486,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="0.75" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlSTop}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -453,11 +521,11 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="20,11" />
     <Setter Property="Height" Value="40" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -542,7 +610,7 @@
     <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
   </Style>
 
   <!-- Primario sólido. Hover mirrors Button.pill's inversion (border-outline <-> solid fill) instead
@@ -553,10 +621,10 @@
     <Setter Property="Background" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="18,10" />
     <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -635,10 +703,10 @@
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="18,10" />
     <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -676,47 +744,81 @@
     <Setter Property="Opacity" Value="0.7" />
   </Style>
 
-  <!-- Ghost / texto -->
+  <!-- Botón secundario: conserva el nombre ghost en las vistas, con un contorno discreto y
+       espacio interior para que la acción se reconozca como botón también cuando está desactivada. -->
   <Style Selector="Button.ghost">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink30}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Opacity" Value="1" />
     <Setter Property="Transitions">
       <Transitions>
         <DoubleTransition Property="Opacity" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
+        <BrushTransition Property="BorderBrush" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
   </Style>
   <Style Selector="Button.ghost TextBlock">
-    <Setter Property="LetterSpacing" Value="2" />
+    <Setter Property="LetterSpacing" Value="1.5" />
   </Style>
-  <Style Selector="Button.ghost:pointerover">
-    <Setter Property="Opacity" Value="0.6" />
+  <Style Selector="Button.ghost:pointerover, Button.ghost:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
   </Style>
   <Style Selector="Button.ghost:pressed">
-    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <!-- Fluent no debe añadir un relleno detrás de la etiqueta al desactivar el botón. La opacidad
+       se aplica al control entero, manteniendo texto, contorno y área interior como una unidad. -->
+  <Style Selector="Button.ghost:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+  <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink30}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.ghost:disabled TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.ghost:disabled mi|MaterialIcon">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
 
-  <!-- Ghost usado como "Cancelar" junto a un pill-primary/pill-primary-danger en un modal (§7.10):
-       mismo padding y grosor de borde (transparente) que su pareja, para que ambos botones midan
-       igual pese a que el cancelar siga siendo texto plano sin relleno. -->
+  <!-- Cancelar mantiene las dimensiones de la acción principal y el contorno del secundario. -->
   <Style Selector="Button.ghost.modal-cancel">
     <Setter Property="Padding" Value="18,10" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <!-- Acciones secundarias del pie de un diálogo (eliminar, archivar, mover…): misma altura, relleno y
+       contorno que cancelar y la acción principal, para que ningún botón del pie quede más bajo o
+       más estrecho que sus vecinos. -->
+  <Style Selector="Button.ghost.modal-action">
+    <Setter Property="Padding" Value="18,10" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+  <Style Selector="Border.modal-card Button.ghost.modal-cancel, Border.modal-card Button.ghost.modal-action, Border.modal-card Button.pill-primary, Border.modal-card Button.pill-primary-danger, Border.modal-card Button.pill">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
   <!-- ===================== Segmented control (RadioButton, GroupName) ===================== -->
   <Style Selector="RadioButton.segment">
+    <!-- Los segmentos se tocan: solo los extremos exteriores del grupo se redondean (reglas :nth-child de
+         más abajo); los lados que se tocan quedan rectos. -->
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Padding" Value="14,8" />
@@ -726,7 +828,7 @@
         <Border Background="{TemplateBinding Background}"
                 BorderBrush="{DynamicResource Ink10}"
                 BorderThickness="1"
-                CornerRadius="0"
+                CornerRadius="{TemplateBinding CornerRadius}"
                 Transitions="{TemplateBinding Transitions}">
           <ContentPresenter Content="{TemplateBinding Content}"
                              Padding="{TemplateBinding Padding}"
@@ -740,6 +842,19 @@
         <BrushTransition Property="Background" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
+  </Style>
+  <Style Selector="RadioButton.segment:nth-child(1)">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlStart}" />
+  </Style>
+  <Style Selector="RadioButton.segment:nth-last-child(1)">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlEnd}" />
+  </Style>
+  <Style Selector="RadioButton.segment:nth-child(1):nth-last-child(1)">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+  </Style>
+  <!-- Segmentos sueltos (con margen entre ellos): no se tocan, así que cada uno se redondea entero. -->
+  <Style Selector="RadioButton.segment.segment-detached">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
   </Style>
   <Style Selector="RadioButton.segment TextBlock">
     <Setter Property="LetterSpacing" Value="1.5" />
@@ -780,7 +895,7 @@
         <Border Background="{TemplateBinding Background}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="0,0,0,1"
-                CornerRadius="0"
+                CornerRadius="{DynamicResource RadiusNone}"
                 Transitions="{TemplateBinding Transitions}">
           <ContentPresenter Content="{TemplateBinding Content}"
                             Padding="{TemplateBinding Padding}"
@@ -797,7 +912,7 @@
     </Setter>
   </Style>
   <Style Selector="RadioButton.side-panel-tab TextBlock">
-    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.6" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -823,6 +938,73 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
   </Style>
 
+  <!-- ===================== Tabla (lista de Kanban) =====================
+       Cabecera ordenable y filas pulsables. No usan ghost: su contorno convertía cada rótulo en una caja que
+       parecía un botón desactivado y duplicaba el borde entre filas. El reposo va sobre el control y el resto
+       de estados sobre el ContentPresenter, como en nav-item. -->
+  <Style Selector="Border.table-header">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+  <Style Selector="Button.table-sort">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.table-sort TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-sort mi|MaterialIcon">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-sort:pointerover TextBlock, Button.table-sort:focus-visible TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-sort:pointerover mi|MaterialIcon, Button.table-sort:focus-visible mi|MaterialIcon">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.table-row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.table-row:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+  </Style>
+  <Style Selector="Button.table-row:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink10}" />
+  </Style>
+
+  <!-- CheckBox de Fluent (los que no usan el tema RectangularCheckBox): ver RadiusFluentGlyph en Shape.axaml. -->
+  <Style Selector="CheckBox">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusFluentGlyph}" />
+  </Style>
+
+  <!-- ===================== Elementos fijados (FC-01) =====================
+       Una referencia cuyo destino ya no existe se queda en la lista, atenuada, hasta que el usuario la
+       quite: puede volver con la siguiente sincronización del vault. -->
+  <Style Selector="Grid.pinned-missing">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
   <!-- ===================== Tag chip (filtro de etiquetas) =====================
        Mismo lenguaje de inversión que Button.pill / RadioButton.segment: outline
        de 1px en reposo, sólido InkBrush cuando está activado, hover sutil Ink05. -->
@@ -830,11 +1012,11 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="Margin" Value="0,0,8,8" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -900,7 +1082,7 @@
     <Setter Property="Width" Value="34" />
     <Setter Property="Height" Value="34" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -994,7 +1176,7 @@
     <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -1041,12 +1223,12 @@
   <Style Selector="Button.pill.calendar-toolbar-btn">
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="20,11" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
   </Style>
   <Style Selector="RadioButton.segment.calendar-toolbar-btn">
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="18,11" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
   </Style>
   <Style Selector="Button.icon-btn.calendar-toolbar-btn">
     <Setter Property="Width" Value="40" />
@@ -1123,7 +1305,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="1.2" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -1198,14 +1380,14 @@
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
     <Setter Property="MinWidth" Value="12" />
     <Setter Property="Height" Value="12" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     <Setter Property="Padding" Value="2,0" />
     <Setter Property="Margin" Value="0,-4,-4,0" />
     <Setter Property="HorizontalAlignment" Value="Right" />
     <Setter Property="VerticalAlignment" Value="Top" />
   </Style>
   <Style Selector="TextBlock.titlebar-badge-text">
-    <Setter Property="FontSize" Value="8.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -1222,7 +1404,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="16" />
     <Setter Property="MaxHeight" Value="420" />
   </Style>
@@ -1230,7 +1412,7 @@
   <Style Selector="Button.dropdown-item">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="8" />
     <Setter Property="Margin" Value="-8,0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -1304,7 +1486,7 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="8" />
     <Setter Property="Margin" Value="0,6,0,0" />
   </Style>
@@ -1314,11 +1496,11 @@
   <Style Selector="Button.snooze-option">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="8,5" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -1331,7 +1513,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
   </Style>
 
   <!-- ===================== Papelera (TrashView) =====================
@@ -1374,9 +1556,9 @@
        acciones cuando el título ocupa dos líneas. -->
   <Style Selector="TextBlock.trash-card-meta">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="LineHeight" Value="16" />
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     <Setter Property="MaxLines" Value="1" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -1386,7 +1568,7 @@
        métrica de la fuente cargada y el cálculo de arriba deja de cuadrar (títulos recortados a media
        letra en la segunda línea). -->
   <Style Selector="TextBlock.trash-card-title">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="LineHeight" Value="18" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.2" />
@@ -1395,7 +1577,7 @@
     <Setter Property="MaxLines" Value="2" />
   </Style>
   <Style Selector="TextBlock.trash-card-sub">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1416,7 +1598,7 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="MinWidth" Value="22" />
     <Setter Property="Height" Value="18" />
     <Setter Property="Padding" Value="5,0" />
@@ -1424,7 +1606,7 @@
   </Style>
   <Style Selector="Border.trash-count-badge TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -1438,7 +1620,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="MinHeight" Value="300" />
     <Setter Property="MaxWidth" Value="720" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -1450,17 +1632,17 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="20" />
   </Style>
   <Style Selector="TextBlock.trash-overview-title">
-    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="-0.5" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="TextBlock.trash-overview-description">
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="LineHeight" Value="20" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
@@ -1472,7 +1654,7 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="2,0,0,0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="12,10" />
   </Style>
 
@@ -1490,7 +1672,7 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
@@ -1513,7 +1695,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Transitions">
       <Transitions>
@@ -1532,7 +1714,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="16" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -1595,7 +1777,7 @@
        ContentPresenter del template para poder animarlos suavemente sin que el Button los sobreescriba. -->
   <Style Selector="Button.skill-card">
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -1641,7 +1823,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="16" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -1689,12 +1871,12 @@
     <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="5,1" />
   </Style>
   <Style Selector="Border.file-ext-badge TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.4" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -1720,7 +1902,7 @@
   <Style Selector="Button.breadcrumb">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="5,3" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Cursor" Value="Hand" />
@@ -1733,7 +1915,7 @@
     </Setter>
   </Style>
   <Style Selector="Button.breadcrumb TextBlock">
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.2" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -1764,7 +1946,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="4" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.pdf-page-thumb Border">
@@ -1811,7 +1993,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="18,16" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -1847,7 +2029,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="16" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -1874,7 +2056,7 @@
   <Style Selector="Button.section-header">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="0,4" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -1914,14 +2096,14 @@
     <Setter Property="LabelInk" Value="{DynamicResource Ink40}" />
     <Setter Property="Surface" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="LabelFontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="LabelFontSize" Value="9" />
+    <Setter Property="LabelFontSize" Value="{DynamicResource FontSizeMicro}" />
   </Style>
 
   <!-- Bajada de una tarjeta de gráfico: explica en una línea qué se está mirando, en el mismo tono
        secundario que los subtítulos de página. -->
   <Style Selector="TextBlock.card-caption">
-    <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
@@ -1943,7 +2125,7 @@
     <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="12,8" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
@@ -2011,7 +2193,7 @@
   <!-- Input compacto de etiquetas en el header del editor (dentro de una tarjeta con icono de tag). -->
   <Style Selector="TextBox.search.tag-input">
     <Setter Property="Padding" Value="8,4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
@@ -2025,7 +2207,7 @@
     <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Padding" Value="12,8" />
     <Setter Property="MinHeight" Value="0" />
@@ -2040,7 +2222,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
   </Style>
   <Style Selector="ComboBoxItem">
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Padding" Value="12,8" />
   </Style>
@@ -2059,7 +2241,7 @@
     <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
     <Setter Property="Padding" Value="10,6" />
@@ -2076,13 +2258,10 @@
   <Style Selector="NumericUpDown:focus-within">
     <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
   </Style>
-  <Style Selector="NumericUpDown /template/ Button">
-    <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Cursor" Value="Hand" />
-  </Style>
-  <Style Selector="NumericUpDown /template/ Button:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Ink10}" />
+  <!-- Spinner propio (ControlThemes.axaml › EnkiButtonSpinner): columna de chevrons apilados con hover
+       plano, en lugar de los botones Fluent en horizontal. -->
+  <Style Selector="NumericUpDown /template/ ButtonSpinner">
+    <Setter Property="Theme" Value="{DynamicResource EnkiButtonSpinner}" />
   </Style>
 
   <!-- ===================== Rejilla "gap de 1px" (§3.2 / §7.5) ===================== -->
@@ -2103,7 +2282,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurfaceL}" />
     <Setter Property="Padding" Value="28" />
     <Setter Property="MaxWidth" Value="380" />
   </Style>
@@ -2137,7 +2316,7 @@
     <Setter Property="Background" Value="{DynamicResource GraphChipBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="12,9" />
   </Style>
 
@@ -2145,10 +2324,10 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="14,9" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -2179,7 +2358,7 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Transitions">
       <Transitions>
         <BrushTransition Property="BorderBrush" Duration="{DynamicResource MotionInteractionDuration}" Easing="CubicEaseOut" />
@@ -2198,7 +2377,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="16" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -2256,6 +2435,14 @@
   <Style Selector="Button.kanban-card:focus-within StackPanel.card-actions">
     <Setter Property="Opacity" Value="1" />
   </Style>
+  <!-- Filas de tarea de la gestión de tareas de Polar: misma regla que las tarjetas del tablero. Sin
+       ratón, editar y eliminar siguen en el menú contextual de la fila y en el diálogo de detalle. -->
+  <Style Selector="Button.polar-task-row:pointerover StackPanel.card-actions">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.polar-task-row:focus-within StackPanel.card-actions">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
   <Style Selector="Border.kanban-column:pointerover StackPanel.column-actions">
     <Setter Property="Opacity" Value="1" />
   </Style>
@@ -2270,13 +2457,13 @@
   <Style Selector="Border.kanban-column-header">
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     <Setter Property="Padding" Value="16,12" />
   </Style>
   <Style Selector="Border.kanban-column-footer">
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     <Setter Property="Padding" Value="8" />
   </Style>
 
@@ -2284,7 +2471,7 @@
        de la derecha no se desplaza lateralmente al añadir la décima tarjeta. -->
   <Style Selector="Border.kanban-count">
     <Setter Property="Background" Value="{DynamicResource Ink10}" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="7,2" />
     <Setter Property="MinWidth" Value="28" />
   </Style>
@@ -2294,7 +2481,7 @@
   <Style Selector="Button.kanban-add-card">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="10,8" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -2328,7 +2515,7 @@
        atención, y sobre todo distingue las dos situaciones, que a ojo se veían idénticas. -->
   <Style Selector="TextBlock.column-hint">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
     <Setter Property="LetterSpacing" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -2343,7 +2530,7 @@
     <Setter Property="Background" Value="{DynamicResource Ink05}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="2,0,0,0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="14,12" />
   </Style>
 
@@ -2397,7 +2584,7 @@
     <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="12,9" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -2413,7 +2600,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Ink40}" />
   </Style>
   <Style Selector="TextBlock.placeholder">
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PlaceholderBrush}" />
   </Style>
 
   <!-- Stepper de hora/minuto (Fecha límite → Agregar hora): mismo lenguaje que
@@ -2423,7 +2610,7 @@
     <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Width" Value="92" />
     <Setter Property="Height" Value="34" />
   </Style>
@@ -2433,7 +2620,7 @@
   </Style>
   <Style Selector="TextBlock.time-stepper-value">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -2446,7 +2633,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="18" />
   </Style>
 
@@ -2486,7 +2673,7 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="MinHeight" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="Cursor" Value="Hand" />
@@ -2497,7 +2684,7 @@
     <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
     <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
   </Style>
 
   <Style Selector="Button.calendar-layer-swatch:pointerover /template/ ContentPresenter">
@@ -2523,12 +2710,12 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.calendar-day /template/ ContentPresenter">
@@ -2609,9 +2796,44 @@
   <Style Selector="Border.calendar-day-badge.today">
     <Setter Property="Background" Value="{DynamicResource InkBrush}" />
   </Style>
+
+  <!-- ===================== Calendario — festivos y días no laborables (docs/calendar-feature/
+       15-festivos-y-dias-no-laborables.md) =====================
+       El fin de semana y los festivos nacionales se aclaran con CalendarNonWorkingDayBrush. En Mes es una
+       capa propia dentro de la celda (la celda sigue siendo opaca para no destapar las costuras de
+       GridSeamBrush) y no recibe clics, para que el clic vacío siga llegando a la capa de creación rápida.
+       Los selectores excluyen arrastre, hover y selección: esos estados se dibujan después y deben ganar. -->
+  <Style Selector="Border.calendar-nonworking-fill">
+    <Setter Property="Background" Value="{DynamicResource CalendarNonWorkingDayBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.calendar-day.non-working:not(.selected):not(:pointerover) /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CalendarNonWorkingDayBrush}" />
+  </Style>
+  <Style Selector="Border.calendar-week-column.non-working:not(.drag-over)">
+    <Setter Property="Background" Value="{DynamicResource CalendarNonWorkingDayBrush}" />
+  </Style>
+  <Style Selector="Border.calendar-week-header.non-working">
+    <Setter Property="Background" Value="{DynamicResource CalendarNonWorkingDayBrush}" />
+  </Style>
+
+  <!-- Etiqueta del festivo junto al número del día: marca de 2px con el color de la capa del país (el
+       mismo que se elige en la barra lateral) y texto secundario, para no competir con los chips. -->
+  <Style Selector="Border.calendar-holiday-mark">
+    <Setter Property="Width" Value="2" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,5,0" />
+  </Style>
+  <Style Selector="TextBlock.calendar-holiday-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
   <Style Selector="TextBlock.calendar-day-number">
     <Setter Property="FontFamily" Value="{DynamicResource InterfaceLabelFontFamily}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -2629,7 +2851,7 @@
   <Style Selector="ToggleButton.calendar-chip">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="5,2" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -2712,7 +2934,7 @@
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -2757,7 +2979,7 @@
   <Style Selector="ToggleButton.calendar-overflow-trigger">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     <Setter Property="Padding" Value="5,1" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -2781,7 +3003,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -2890,6 +3112,29 @@
     <Setter Property="Height" Value="7" />
     <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
     <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Ajustes y controles de IA: misma geometría y recursos que el resto de Enki. -->
+  <Style Selector="StackPanel.ai-settings TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="StackPanel.ai-settings TextBox">
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="StackPanel.ai-settings Button">
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Border.ai-popover TextBlock.faint">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.ai-trigger">
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="Button.ai-trigger:focus-visible, Button.ai-trigger.open">
+    <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="Button.dropdown-item.ai-scope-selected">
+    <Setter Property="Background" Value="{DynamicResource Ink10}" />
   </Style>
 
 </Styles>

@@ -54,19 +54,20 @@ public sealed partial class VaultService
         // por una nota cuyo problema real es que no hay dónde escribirla.
         EnsureVaultAvailable();
 
-        if (baseline is { } known)
+        lock (_noteWriteLock)
         {
-            var state = NoteDiskStamps.Check(note.FullPath, known, out _);
-            if (state != NoteDiskState.Unchanged)
-            {
-                throw new ExternalModificationException(
-                    note.FullPath,
-                    state == NoteDiskState.Missing ? VaultExternalChangeKind.Deleted : VaultExternalChangeKind.Modified);
-            }
+            CheckBaseline();
+            return WriteContentCore(note, content, CheckBaseline);
         }
 
-        WriteContent(note, content);
-        return NoteDiskStamps.TryRead(note.FullPath);
+        void CheckBaseline()
+        {
+            if (baseline is not { } known) return;
+            var state = NoteDiskStamps.Check(note.FullPath, known, out _);
+            if (state != NoteDiskState.Unchanged)
+                throw new ExternalModificationException(note.FullPath,
+                    state == NoteDiskState.Missing ? VaultExternalChangeKind.Deleted : VaultExternalChangeKind.Modified);
+        }
     }
 
     /// <summary>Relee de disco una nota que cambió fuera de Enki, saltándose la caché en memoria — que
@@ -95,8 +96,7 @@ public sealed partial class VaultService
         {
             throw new IOException($"No se pudo descifrar la nota '{fullPath}'.", ex);
         }
-        using var reader = new StreamReader(new MemoryStream(plaintext), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-        var content = reader.ReadToEnd();
+        var content = NoteTextCodec.Decode(plaintext).Text;
         return (ReadNoteMetadata(info, content), content, stamp);
     }
 

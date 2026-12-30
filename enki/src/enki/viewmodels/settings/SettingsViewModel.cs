@@ -66,6 +66,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private readonly Action<bool>? _onVaultSwitcherChanged;
     private readonly Action<bool> _onCalendarShowSidebarScrollbarChanged;
     private readonly Action<bool> _onDashboardShowScrollbarChanged;
+    private readonly Action? _onDashboardFrameChanged;
     private readonly Action<string> _onKanbanBoardOrientationChanged;
 
     /// <summary>Single callback covering every sidebar-section visibility toggle (Ajustes › General ›
@@ -199,8 +200,15 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ClaudeCliStatusViewModel? aiCliStatus = null,
         AiChatService? aiChatService = null,
         SidePanelLayoutViewModel? sidePanels = null,
-        AiWebService? aiWebService = null)
+        AiWebService? aiWebService = null,
+        Action? onPersonalizationImported = null,
+        AiSemanticIndexService? aiSemanticIndex = null,
+        Action? onDashboardFrameChanged = null,
+        TaskbarIconService? taskbarIconService = null)
     {
+        _taskbarIconService = taskbarIconService ?? new TaskbarIconService(settingsService);
+        _onDashboardFrameChanged = onDashboardFrameChanged;
+        _onPersonalizationImported = onPersonalizationImported;
         _reminderImportService = reminderService;
         _onExternalImportCompleted = onExternalImportCompleted;
         _externalCalendarService = externalCalendarService;
@@ -274,17 +282,22 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _startupPage = ParseAppPage(settingsService.Settings.StartupPage);
         _minimizeToTray = settingsService.Settings.MinimizeToTray;
         _useSubtleAnimations = settingsService.Settings.UseSubtleAnimations;
+        _useRoundedCorners = ShapeService.Parse(settingsService.Settings.InterfaceCornerStyle) == CornerStyle.Rounded;
         _isDarkTheme = settingsService.Settings.Theme != "Light";
         _isCustomThemeActive = customThemeService.ActiveThemeId is not null;
         _editorFontSize = settingsService.Settings.EditorFontSize;
         _editorColumnWidth = settingsService.Settings.EditorColumnWidth;
         _isColumnLeftAligned = settingsService.Settings.EditorColumnPosition == "Left";
         _editorShowScrollbar = settingsService.Settings.EditorShowScrollbar;
+        _editorSpellCheckEnabled = settingsService.Settings.EditorSpellCheckEnabled;
         _editorTabSize = settingsService.Settings.EditorTabSize;
         _editorLineNumbers = settingsService.Settings.EditorLineNumbers;
         _editorWordWrap = settingsService.Settings.EditorWordWrap;
         _editorJustifyText = settingsService.Settings.EditorJustifyParagraphs;
         _editorAutoPairs = settingsService.Settings.EditorAutoPairs;
+        _editorSnippetsEnabled = settingsService.Settings.EditorSnippetsEnabled;
+        LoadQuickCapturePreferences();
+        LoadSavedSearchPreferences();
         _editorRemoteImages = settingsService.Settings.EditorRemoteImages;
         _vaultWatchExternalChanges = settingsService.Settings.VaultWatchExternalChanges;
         _vaultAutoReloadExternalChanges = settingsService.Settings.VaultAutoReloadExternalChanges;
@@ -293,6 +306,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _useCustomTitleBar = settingsService.Settings.UseCustomTitleBar;
         _showWindowControls = settingsService.Settings.ShowWindowControls;
         _dashboardShowScrollbar = settingsService.Settings.DashboardShowScrollbar;
+        _dashboardContentWidth = settingsService.Settings.DashboardContentWidth;
+        _dashboardFitToContent = settingsService.Settings.DashboardFitToContent;
         _kanbanShowTagFilter = settingsService.Settings.KanbanShowTagFilter;
         // KanbanMultipleBoardsEnabled no tiene campo propio: se lee y escribe directo contra los ajustes
         // desde SettingsViewModel.Kanban.cs, para que no haya dos copias de un dato que además puede
@@ -303,6 +318,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _kanbanShowSortButton = settingsService.Settings.KanbanShowSortButton;
         _kanbanBoardVertical = settingsService.Settings.KanbanBoardOrientation != "Horizontal";
         _useCustomBrandLogo = settingsService.Settings.UseCustomBrandLogo && brandLogoService.HasLogo;
+        _useCustomTaskbarIcon = _taskbarIconService.IsActive;
         _isBrandLogoCircular = settingsService.Settings.BrandLogoShape == "Circle";
         _isBuiltInDarkThemesCollapsed = settingsService.Settings.BuiltInDarkThemesCollapsed;
         _isBuiltInLightThemesCollapsed = settingsService.Settings.BuiltInLightThemesCollapsed;
@@ -317,6 +333,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _calendarWeekStartsOnMonday = settingsService.Settings.CalendarWeekStartsOnMonday;
         _calendarShowWeekends = settingsService.Settings.CalendarShowWeekends;
         _calendarWorkingHoursStart = settingsService.Settings.CalendarWorkingHoursStart;
+        _calendarCapacityEnabled = settingsService.Settings.CalendarCapacityEnabled;
+        _calendarCapacityWarningsEnabled = settingsService.Settings.CalendarCapacityWarningsEnabled;
+        _calendarPlannerDefaultMinutes = settingsService.Settings.CalendarPlannerDefaultMinutes;
         _calendarWorkingHoursEnd = settingsService.Settings.CalendarWorkingHoursEnd;
         _calendarTimeFormat24h = settingsService.Settings.CalendarTimeFormat24h;
         _calendarPanelEnabled = settingsService.Settings.CalendarPanelEnabled;
@@ -344,6 +363,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _muteWarningNotifications = settingsService.Settings.MuteWarningNotifications;
         _muteErrorNotifications = settingsService.Settings.MuteErrorNotifications;
         _reminderSoonWindowDays = settingsService.Settings.ReminderSoonWindowDays;
+        _reminderAdvanceNoticeHours = settingsService.Settings.ReminderAdvanceNoticeHours;
         _checkUpdatesOnStartup = settingsService.Settings.CheckUpdatesOnStartup;
         _snoozePrimaryMinutes = settingsService.Settings.SnoozePrimaryMinutes;
         _snoozeSecondaryMinutes = settingsService.Settings.SnoozeSecondaryMinutes;
@@ -365,6 +385,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         EditorPreferences.ColumnWidth = _editorColumnWidth;
         EditorPreferences.ColumnPosition = settingsService.Settings.EditorColumnPosition;
         EditorPreferences.ShowScrollbar = _editorShowScrollbar;
+        EditorPreferences.SpellCheckEnabled = _editorSpellCheckEnabled;
         EditorPreferences.FontFamily = settingsService.Settings.EditorFontFamily;
         EditorPreferences.CodeFontFamily = settingsService.Settings.CodeFontFamily;
         EditorPreferences.TabSize = settingsService.Settings.EditorTabSize;
@@ -372,6 +393,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         EditorPreferences.WordWrap = _editorWordWrap;
         EditorPreferences.JustifyParagraphs = _editorJustifyText;
         EditorPreferences.AutoPairs = _editorAutoPairs;
+        EditorPreferences.SnippetsEnabled = _editorSnippetsEnabled;
         EditorPreferences.RemoteImages = _editorRemoteImages;
         EditorPreferences.SidePanelVisible = _editorSidePanelVisible;
         EditorPreferences.ToolbarVisible = settingsService.Settings.EditorToolbarVisible;
@@ -397,7 +419,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
             new SettingsSectionViewModel { Section = SettingsSection.Account, Icon = MaterialIconKind.AccountCircleOutline, GroupKey = "Settings_Group_Data" },
             new SettingsSectionViewModel { Section = SettingsSection.Editor, Icon = MaterialIconKind.PencilOutline, GroupKey = "Settings_Group_Tools", StartsGroup = true },
             new SettingsSectionViewModel { Section = SettingsSection.Dashboard, Icon = MaterialIconKind.ViewDashboardOutline, GroupKey = "Settings_Group_Tools" },
-            new SettingsSectionViewModel { Section = SettingsSection.Kanban, Icon = MaterialIconKind.ViewDashboardOutline, GroupKey = "Settings_Group_Tools" },
+            new SettingsSectionViewModel { Section = SettingsSection.Kanban, Icon = MaterialIconKind.ViewColumnOutline, GroupKey = "Settings_Group_Tools" },
             new SettingsSectionViewModel { Section = SettingsSection.Calendar, Icon = MaterialIconKind.CalendarBlankOutline, GroupKey = "Settings_Group_Tools" },
             new SettingsSectionViewModel { Section = SettingsSection.Skills, Icon = MaterialIconKind.Brain, GroupKey = "Settings_Group_Tools" },
             new SettingsSectionViewModel { Section = SettingsSection.Ai, Icon = MaterialIconKind.Creation, GroupKey = "Settings_Group_Tools" },
@@ -423,11 +445,13 @@ public sealed partial class SettingsViewModel : ViewModelBase
         BuiltInLightThemes = new ObservableCollection<CustomThemeRowViewModel>();
         RefreshCustomThemes();
         RefreshBrandLogoPreview();
+        RefreshTaskbarIconPreview();
 
         BuildDashboardLayoutOptions();
         BuildDashboardSections();
         BuildSidebarSections();
         ReloadDailyNoteTemplates();
+        ReloadSnippets();
 
         // Only request a built-in variant when no custom theme is active. A custom theme overrides the
         // colors in Application.Resources and must not be clobbered by the dark/light toggle.
@@ -439,8 +463,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ApplyInterfaceFont(settingsService.Settings.InterfaceFontFamily);
         ApplyCodeFont(settingsService.Settings.CodeFontFamily);
         InitializeExternalCalendars();
+        InitializeHolidays();
         InitializeAi(aiCliStatus, aiChatService);
         InitializeAiWeb(aiWebService);
+        InitializeAiSemantic(aiSemanticIndex);
     }
 
     private void DebouncedSave()
@@ -629,12 +655,17 @@ public sealed partial class SettingsViewModel : ViewModelBase
     /// docs/agent-docs/internacionalizacion-i18n.md §3.3.</summary>
     public void RefreshLocalizedLabels()
     {
+        _vaultHealth?.RefreshLocalizedLabels();
+        RebuildHolidayCountryGroups();
         OnPropertyChanged(nameof(AppVersionLabel));
+        OnPropertyChanged(nameof(ActiveModuleProfileLabel));
         OnPropertyChanged(nameof(EditorFontSizeLabel));
         OnPropertyChanged(nameof(EditorColumnWidthLabel));
         OnPropertyChanged(nameof(EditorTabSizeLabel));
+        OnPropertyChanged(nameof(SpellCheckStatus));
         OnPropertyChanged(nameof(UiZoomPercentLabel));
         OnPropertyChanged(nameof(ReminderSoonWindowDaysLabel));
+        OnPropertyChanged(nameof(ReminderAdvanceNoticeLabel));
         OnPropertyChanged(nameof(InstalledVersionLabel));
         OnPropertyChanged(nameof(AvailableUpdateLabel));
         OnPropertyChanged(nameof(UpdateCheckStatusLabel));

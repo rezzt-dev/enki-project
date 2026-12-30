@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -28,6 +29,18 @@ public partial class CalendarView : UserControl
 
     private CalendarViewModel? _subscribedVm;
 
+    /// <summary>Ancho por debajo del cual el panel lateral (320) deja a la retícula sin sitio útil: con la ventana
+    /// en su mínimo de 980, las siete columnas se quedaban en unos 38 px.</summary>
+    private const double SidebarMinViewWidth = 820;
+
+    /// <summary>Alto de una fila de la retícula de horas (ver <c>calendar-hour-row</c> en la vista).</summary>
+    private const double HourRowHeight = 60;
+
+    private bool? _isNarrow;
+
+    /// <summary>Ancho a partir del cual un chip enseña la hora junto al título sin dejarlo en dos letras.</summary>
+    public static readonly FuncValueConverter<double, bool> WideChipConverter = new(width => width >= 130);
+
     public CalendarView()
     {
         InitializeComponent();
@@ -35,7 +48,31 @@ public partial class CalendarView : UserControl
             CalendarDropIndicator, () => _resizing);
         DataContextChanged += OnDataContextChanged;
         DetachedFromVisualTree += (_, _) => Unsubscribe();
+        SizeChanged += (_, e) => UpdateSidebarFit(e.NewSize.Width);
     }
+
+    /// <summary>Solo actúa al cruzar el umbral, para no volver a plegar un panel que el usuario ha abierto.</summary>
+    private void UpdateSidebarFit(double width)
+    {
+        if (Vm is not { } vm || width <= 0) return;
+        var narrow = width < SidebarMinViewWidth;
+        if (_isNarrow == narrow) return;
+        _isNarrow = narrow;
+        vm.IsSidebarAutoCollapsed = narrow;
+    }
+
+    /// <summary>Semana y Día se abren en la franja útil y no en las 00:00: una hora antes de la actual si hoy está
+    /// a la vista o, si no, una hora antes del inicio de la jornada.</summary>
+    private void ScrollToUsefulHour() => Dispatcher.UIThread.Post(() =>
+    {
+        if (Vm is not { IsHourGridView: true } vm) return;
+        var hour = vm.WeekColumns.Any(column => column.IsToday)
+            ? DateTime.Now.Hour
+            : vm.HourRows.FirstOrDefault(row => row.IsWorkingHour)?.Hour ?? 0;
+        // Al cambiar de vista la retícula aún puede no tener su alto definitivo, y el desplazamiento se recortaría.
+        HourScroll.UpdateLayout();
+        HourScroll.Offset = new Vector(0, Math.Max(0, hour - 1) * HourRowHeight);
+    }, DispatcherPriority.Loaded);
 
     private CalendarViewModel? Vm => DataContext as CalendarViewModel;
 
@@ -46,6 +83,9 @@ public partial class CalendarView : UserControl
         _subscribedVm = Vm;
         if (_subscribedVm is null) return;
         _subscribedVm.PropertyChanged += OnVmPropertyChanged;
+        _isNarrow = null;
+        UpdateSidebarFit(Bounds.Width);
+        ScrollToUsefulHour();
     }
 
     private void Unsubscribe()
@@ -66,6 +106,7 @@ public partial class CalendarView : UserControl
             or nameof(CalendarViewModel.QuickCreate) or nameof(CalendarViewModel.ItemPendingDelete)
             or nameof(CalendarViewModel.IsTodayPopoverOpen))
             _itemDrag.Cancel();
+        if (e.PropertyName == nameof(CalendarViewModel.ActiveView)) ScrollToUsefulHour();
         if (e.PropertyName != nameof(CalendarViewModel.QuickCreate)) return;
         if (Vm is not { QuickCreate: not null }) return;
 

@@ -34,6 +34,7 @@
       <Color x:Key="DangerColor">#F87171</Color>
       <Color x:Key="SuccessColor">#4ADE80</Color>
       <Color x:Key="HighlightColor">#F5C542</Color>
+      <Color x:Key="HighlightTextColor">#F5C542</Color>
 
       <!-- Fluent accent palette: derivado del token AccentColor para anular el azul por defecto. -->
       <Color x:Key="SystemAccentColor">#FFFFFF</Color>
@@ -67,9 +68,14 @@
       <Color x:Key="ScrollTrackColor">#F5F5F5</Color>
 
       <Color x:Key="AccentColor">#000000</Color>
-      <Color x:Key="DangerColor">#F87171</Color>
-      <Color x:Key="SuccessColor">#4ADE80</Color>
+      <!-- Peligro y éxito se oscurecen en claro: los tonos del tema oscuro daban 2,3-2,5:1 y 1,5:1 como texto
+           sobre estos fondos. Así superan 5:1 en fondo, panel y campo, y el texto InkOn sobre el rojo, 6:1. -->
+      <Color x:Key="DangerColor">#B91C1C</Color>
+      <Color x:Key="SuccessColor">#166534</Color>
       <Color x:Key="HighlightColor">#F5C542</Color>
+      <!-- El amarillo solo sirve de fondo en claro: como texto o icono (avisos de Markdown) daba 1,4:1. Un
+           tema personalizado que fije `highlight` lo usa también aquí (ver ThemeRegistry.Apply). -->
+      <Color x:Key="HighlightTextColor">#7A5600</Color>
 
       <Color x:Key="SystemAccentColor">#000000</Color>
       <Color x:Key="SystemAccentColorDark1">#1A1A1A</Color>
@@ -105,6 +111,23 @@
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="{DynamicResource TextSecondaryColor}" />
   <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMutedColor}" />
+  <!-- Metadatos informativos (fechas, contadores, rutas, ayudas breves): derivado del texto secundario en vez
+       de TextMuted, que se reserva para lo inactivo (deshabilitado, días fuera de mes, tareas
+       hechas). TextMuted rondaba 2:1 sobre los fondos predeterminados; al 75 % del secundario el texto queda
+       en torno a 6:1 en oscuro y 4,5:1 en claro, por debajo del secundario y sin añadir otra variable al
+       formato CSS de temas. El 75 % (antes 72 %) garantiza 4,5:1 también sobre el panel claro. Ver .docs/agent-docs/ui-ux-audit.md. -->
+  <SolidColorBrush x:Key="TextFaintBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.75" />
+  <!-- Textos de ejemplo de los campos: un escalón por debajo de los metadatos para que no parezcan un valor
+       escrito. Fluent los dejaba al 30 % de la tinta (2,7:1 en oscuro y 2,1:1 en claro); así quedan en torno a
+       4,5:1 y 3,3:1. Las claves TextControl* y ComboBoxPlaceHolder* son las que leen las plantillas de TextBox y ComboBox. -->
+  <SolidColorBrush x:Key="PlaceholderBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.6" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource TextSecondaryColor}" Opacity="0.6" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{DynamicResource TextSecondaryColor}" Opacity="0.6" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{DynamicResource TextSecondaryColor}" Opacity="0.6" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundDisabled" Color="{DynamicResource TextSecondaryColor}" Opacity="0.35" />
+  <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+  <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="{DynamicResource TextSecondaryColor}" Opacity="0.6" />
+  <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="{DynamicResource TextSecondaryColor}" Opacity="0.6" />
 
   <!-- ===================== La tinta: blanco puro (o negro en claro) ===================== -->
   <SolidColorBrush x:Key="InkBrush" Color="{DynamicResource InkColor}" />
@@ -114,6 +137,11 @@
        El 90% de los matices de la UI no son colores nuevos: son la tinta a distintas
        opacidades sobre el fondo. Ver §1.2 de la guía de diseño. -->
   <SolidColorBrush x:Key="Ink05" Color="{DynamicResource InkColor}" Opacity="0.05" />
+  <!-- Fondo de los días no laborables del Calendario (fin de semana y festivos nacionales): un escalón
+       de tinta propio, entre Ink05 (hover/horario laboral) e Ink10 (costuras), para que el día no parezca
+       ni resaltado al pasar el puntero ni fundido con las líneas de la rejilla. Al ser tinta, aclara en el
+       tema oscuro y oscurece en el claro. -->
+  <SolidColorBrush x:Key="CalendarNonWorkingDayBrush" Color="{DynamicResource InkColor}" Opacity="0.07" />
   <SolidColorBrush x:Key="Ink10" Color="{DynamicResource InkColor}" Opacity="0.10" />
   <SolidColorBrush x:Key="Ink15" Color="{DynamicResource InkColor}" Opacity="0.15" />
   <SolidColorBrush x:Key="Ink20" Color="{DynamicResource InkColor}" Opacity="0.20" />
@@ -135,6 +163,7 @@
   <SolidColorBrush x:Key="DangerMutedBrush" Color="{DynamicResource DangerColor}" Opacity="0.6" />
   <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}" />
   <SolidColorBrush x:Key="HighlightBrush" Color="{DynamicResource HighlightColor}" />
+  <SolidColorBrush x:Key="HighlightTextBrush" Color="{DynamicResource HighlightTextColor}" />
 
   <!-- Superposición de modales: negro puro a ~15% de opacidad, independiente de la rampa Ink (que se
        invierte entre temas — blanco en Dark, negro en Light) para que el fondo SIEMPRE se oscurezca en

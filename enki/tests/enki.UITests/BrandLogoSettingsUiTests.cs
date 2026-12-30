@@ -142,4 +142,54 @@ public sealed class BrandLogoSettingsUiTests : IDisposable
         }
         finally { window.Close(); }
     }
+
+    [Fact]
+    public void ClosingToTheTray_HidesTheWindow_AndOpeningEnkiAgainRecoversIt()
+    {
+        var settings = new SettingsService(_directory);
+        settings.Settings.MinimizeToTray = true;
+        var window = new MainWindow(settings);
+        window.Show();
+        try
+        {
+            Assert.False(window.ShowIfHidden());
+
+            window.Close();
+            Assert.False(window.IsVisible);
+
+            Assert.True(window.ShowIfHidden());
+            Assert.True(window.IsVisible);
+        }
+        finally
+        {
+            window.PrepareForExplicitExit();
+            window.Close();
+        }
+        Assert.False(window.ShowIfHidden());
+    }
+
+    [Fact]
+    public void TaskbarIconCard_ActivatesOnImport_AndClearsOnRemove()
+    {
+        var (view, vm, window) = CreateView();
+        try
+        {
+            var preview = view.GetVisualDescendants().OfType<Border>()
+                .Single(b => b is { Width: 48, Height: 48 } && b.Child is Image);
+            Assert.False(preview.IsVisible);
+
+            vm.ImportTaskbarIcon(WriteSampleImage());
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(preview.IsVisible);
+            Assert.NotNull(((Image)preview.Child!).Source);
+            Assert.True(vm.UseCustomTaskbarIcon);
+            Assert.False(vm.UseCustomBrandLogo);
+
+            vm.RemoveTaskbarIconCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(preview.IsVisible);
+            Assert.False(vm.UseCustomTaskbarIcon);
+        }
+        finally { window.Close(); }
+    }
 }

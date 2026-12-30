@@ -27,6 +27,11 @@ public sealed partial class DashboardViewModel : ViewModelBase
     private readonly bool _loadInBackground;
     private int _vaultLoadRevision;
     public Task PendingVaultLoad { get; private set; } = Task.CompletedTask;
+    private Task _pendingGraphLoad = Task.CompletedTask;
+
+    /// <summary>Todo lo que <see cref="Reload"/> deja completándose en segundo plano: el resumen del vault y
+    /// el grafo global. Hasta que termina, el panel todavía va a cambiar delante del usuario.</summary>
+    public Task PendingLoad => Task.WhenAll(PendingVaultLoad, _pendingGraphLoad);
     private readonly Action<NoteFile> _openNote;
     private readonly Action _newNote;
     private readonly Action _navigateToKanban;
@@ -158,9 +163,73 @@ public sealed partial class DashboardViewModel : ViewModelBase
     /// <summary>Columnas de la rejilla de "ACCESOS RÁPIDOS": 4 con la tarjeta de Calendario visible,
     /// 3 cuando el panel está desactivado — sin esto la UniformGrid reservaría una celda vacía aunque
     /// la tarjeta oculta no ocupe sitio (los hijos invisibles no se miden ni se colocan).</summary>
-    public int QuickAccessColumns => IsCalendarEnabled ? 4 : 3;
+    public int QuickAccessColumns =>
+        1 + (IsCalendarEnabled ? 1 : 0) + (IsRemindersEnabled ? 1 : 0) + (IsNotificationsEnabled ? 1 : 0);
 
     partial void OnIsCalendarEnabledChanged(bool value) => OnPropertyChanged(nameof(QuickAccessColumns));
+
+    /// <summary>Igual que <see cref="IsCalendarEnabled"/> para las tarjetas "RECORDATORIOS" y "NOTIFICACIONES"
+    /// de "ACCESOS RÁPIDOS" (ALT-02): se ocultan con su módulo para no enlazar a algo que la barra no ofrece.</summary>
+    [ObservableProperty]
+    private bool _isRemindersEnabled = true;
+
+    [ObservableProperty]
+    private bool _isNotificationsEnabled = true;
+
+    partial void OnIsRemindersEnabledChanged(bool value) => OnPropertyChanged(nameof(QuickAccessColumns));
+
+    partial void OnIsNotificationsEnabledChanged(bool value) => OnPropertyChanged(nameof(QuickAccessColumns));
+
+    /// <summary>Consulta a <see cref="MainWindowViewModel"/> si un módulo (clave de
+    /// <see cref="SidebarSectionCatalog.AllKeys"/>) está activo (ALT-02). Sin proveedor todo cuenta como
+    /// activo, que es lo que esperan los tests y el uso aislado.</summary>
+    public Func<string, bool>? IsModuleEnabled { get; set; }
+
+    /// <summary>Módulo del que depende cada bloque del panel; los bloques que no aparecen (accesos rápidos,
+    /// bóveda, actividad, fijados, búsquedas guardadas, Polar) no dependen de ninguno y se muestran siempre.</summary>
+    private static readonly Dictionary<string, string> SectionModules = new()
+    {
+        ["Today"] = "Calendar",
+        ["Sessions"] = "Sessions",
+        ["BoardTasks"] = "Kanban",
+        ["RecentNotes"] = "Notes",
+        ["Habits"] = "Habits",
+        ["Rediscover"] = "Notes",
+        ["Week"] = "Calendar",
+        ["Upcoming"] = "Calendar",
+        ["Alerts"] = "Notifications",
+        ["GraphHubs"] = "Sessions",
+        ["GraphOrphans"] = "Sessions",
+        ["Boards"] = "Kanban",
+        ["Throughput"] = "Kanban",
+        ["DailyNote"] = "Notes",
+        ["Writing"] = "Notes",
+        ["HabitStreaks"] = "Habits",
+        ["HabitWeek"] = "Habits",
+        ["SavedViews"] = "Notes",
+        ["Forgotten"] = "Notes",
+        ["Drafts"] = "Notes"
+    };
+
+    private bool IsSectionAvailable(string key) =>
+        !SectionModules.TryGetValue(key, out var module) || (IsModuleEnabled?.Invoke(module) ?? true);
+
+    /// <summary>Vuelve a leer qué módulos están activos tras activar o desactivar uno desde Ajustes: oculta
+    /// sus bloques y tarjetas sin tocar la lista de bloques ocultos del usuario, de modo que al reactivarlo
+    /// reaparece justo donde estaba.</summary>
+    public void RefreshModules()
+    {
+        SyncModuleFlags();
+        RebuildSections();
+    }
+
+    private void SyncModuleFlags()
+    {
+        if (IsModuleEnabled is null) return;
+        IsCalendarEnabled = IsModuleEnabled("Calendar");
+        IsRemindersEnabled = IsModuleEnabled("Reminders");
+        IsNotificationsEnabled = IsModuleEnabled("Notifications");
+    }
 
     /// <summary>Columnas de la rejilla en la que se vierten las secciones del Dashboard — enlazada al
     /// <see cref="Controls.DashboardGridPanel"/> de <c>DashboardView.axaml</c>. La fija
@@ -182,6 +251,31 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     partial void OnShowScrollbarChanged(bool value) => OnPropertyChanged(nameof(ScrollBarVisibility));
 
+    /// <summary>Ajustes › Dashboard "Ancho del contenido" ("Narrow", "Normal", "Wide" o "Full"). Alimenta
+    /// <see cref="ContentMaxWidth"/>; lo mantiene vivo <see cref="MainWindowViewModel"/>.</summary>
+    [ObservableProperty]
+    private string _contentWidth = "Normal";
+
+    /// <summary>MaxWidth de la franja centrada (cabecera y rejilla) de DashboardView.</summary>
+    public double ContentMaxWidth => ResolveContentMaxWidth(ContentWidth);
+
+    partial void OnContentWidthChanged(string value) => OnPropertyChanged(nameof(ContentMaxWidth));
+
+    /// <summary>Ajustes › Dashboard "Ajustar las secciones a su contenido": se enlaza a
+    /// <see cref="Controls.DashboardGridPanel.CenterNaturalRows"/>.</summary>
+    [ObservableProperty]
+    private bool _fitToContent = true;
+
+    /// <summary>Ancho en píxeles de cada opción de "Ancho del contenido". Normal (1200) es el ancho de las
+    /// secciones internas de .docs/project-info/sistema-diseno-web.md §3.1; un valor desconocido cae a él.</summary>
+    public static double ResolveContentMaxWidth(string? width) => width switch
+    {
+        "Narrow" => 1100,
+        "Wide" => 1320,
+        "Full" => double.PositiveInfinity,
+        _ => 1200
+    };
+
     [ObservableProperty]
     private bool _isPolarLinked;
 
@@ -199,6 +293,27 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     [ObservableProperty]
     private int _graphEdgeCount;
+
+    /// <summary>Notas del grafo global sin ningún enlace (ni wikilink ni enlace manual) con otra nota.</summary>
+    [ObservableProperty]
+    private int _graphOrphanCount;
+
+    /// <summary>Desglose por sesión de la tarjeta "SESIONES", de más a menos notas; lo recorta a lo que
+    /// cabe el propio panel de la lista (FitStackPanel), así que aquí solo se limita a un máximo razonable.</summary>
+    public ObservableCollection<SessionBreakdownItemViewModel> SessionBreakdown { get; } = [];
+
+    public bool HasGraphNotes => GraphNodeCount > 0;
+
+    /// <summary>Porcentaje de notas con al menos un enlace — 0 con el grafo vacío.</summary>
+    public int GraphLinkedPercent => GraphNodeCount > 0
+        ? (int)Math.Round(100.0 * (GraphNodeCount - GraphOrphanCount) / GraphNodeCount)
+        : 0;
+
+    public string GraphLinkedPercentLabel =>
+        string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Dashboard_Sessions_LinkedPercent"], GraphLinkedPercent);
+
+    public string GraphOrphansHintLabel =>
+        Plural.Get("Dashboard_Sessions_OrphansHint", GraphOrphanCount, GraphOrphanCount);
 
     /// <summary>True mientras <see cref="LoadGraphAsync"/> recorre el vault — la tarjeta "SESIONES" muestra
     /// un spinner en vez de "0 notas · 0 enlaces" para que un vault grande no lea como vacío mientras
@@ -267,7 +382,20 @@ public sealed partial class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(ActivityPolarSummaryLabel));
     }
 
-    partial void OnGraphNodeCountChanged(int value) => OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
+    partial void OnGraphNodeCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
+        OnPropertyChanged(nameof(HasGraphNotes));
+        OnPropertyChanged(nameof(GraphLinkedPercent));
+        OnPropertyChanged(nameof(GraphLinkedPercentLabel));
+    }
+
+    partial void OnGraphOrphanCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(GraphLinkedPercent));
+        OnPropertyChanged(nameof(GraphLinkedPercentLabel));
+        OnPropertyChanged(nameof(GraphOrphansHintLabel));
+    }
 
     partial void OnGraphEdgeCountChanged(int value) => OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
 
@@ -276,11 +404,8 @@ public sealed partial class DashboardViewModel : ViewModelBase
     private int _graphLoadGeneration;
 
     /// <summary>Default dashboard section order, used when <see cref="Models.VaultSettings.DashboardSectionOrder"/>
-    /// is empty or missing.</summary>
-    private static readonly string[] DefaultSectionOrder =
-    [
-        "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits"
-    ];
+    /// is empty or missing — the shared catalog in <see cref="DashboardLayoutEngine"/>.</summary>
+    private static IReadOnlyList<string> DefaultSectionOrder => DashboardLayoutEngine.DefaultSectionOrder;
 
     /// <summary>Factory for every known section keyed by its persistence key. Each instance resolves its
     /// localized title so the dashboard and settings share the same display name.</summary>
@@ -325,8 +450,42 @@ public sealed partial class DashboardViewModel : ViewModelBase
         {
             Key = "Habits",
             Title = LocalizationService.Instance["DashboardSection_Habits"]
-        }
+        },
+        ["Pinned"] = () => new PinnedSectionViewModel
+        {
+            Key = "Pinned",
+            Title = LocalizationService.Instance["DashboardSection_Pinned"]
+        },
+        ["Rediscover"] = () => new RediscoverSectionViewModel
+        {
+            Key = "Rediscover",
+            Title = LocalizationService.Instance["DashboardSection_Rediscover"]
+        },
+
+        // Widgets complementarios (DashboardLayoutEngine.OptionalSectionOrder).
+        ["QuickCreate"] = () => new QuickCreateSectionViewModel { Key = "QuickCreate", Title = SectionTitle("QuickCreate") },
+        ["Modules"] = () => new ModulesSectionViewModel { Key = "Modules", Title = SectionTitle("Modules") },
+        ["Week"] = () => new WeekSectionViewModel { Key = "Week", Title = SectionTitle("Week") },
+        ["Upcoming"] = () => new UpcomingSectionViewModel { Key = "Upcoming", Title = SectionTitle("Upcoming") },
+        ["VaultTags"] = () => new VaultTagsSectionViewModel { Key = "VaultTags", Title = SectionTitle("VaultTags") },
+        ["VaultComposition"] = () => new VaultCompositionSectionViewModel { Key = "VaultComposition", Title = SectionTitle("VaultComposition") },
+        ["Alerts"] = () => new AlertsSectionViewModel { Key = "Alerts", Title = SectionTitle("Alerts") },
+        ["Polar"] = () => new PolarSectionViewModel { Key = "Polar", Title = SectionTitle("Polar") },
+        ["GraphHubs"] = () => new GraphHubsSectionViewModel { Key = "GraphHubs", Title = SectionTitle("GraphHubs") },
+        ["GraphOrphans"] = () => new GraphOrphansSectionViewModel { Key = "GraphOrphans", Title = SectionTitle("GraphOrphans") },
+        ["Boards"] = () => new BoardsSectionViewModel { Key = "Boards", Title = SectionTitle("Boards") },
+        ["Throughput"] = () => new ThroughputSectionViewModel { Key = "Throughput", Title = SectionTitle("Throughput") },
+        ["DailyNote"] = () => new DailyNoteSectionViewModel { Key = "DailyNote", Title = SectionTitle("DailyNote") },
+        ["Writing"] = () => new WritingSectionViewModel { Key = "Writing", Title = SectionTitle("Writing") },
+        ["HabitStreaks"] = () => new HabitStreaksSectionViewModel { Key = "HabitStreaks", Title = SectionTitle("HabitStreaks") },
+        ["HabitWeek"] = () => new HabitWeekSectionViewModel { Key = "HabitWeek", Title = SectionTitle("HabitWeek") },
+        ["SavedSearches"] = () => new SavedSearchesSectionViewModel { Key = "SavedSearches", Title = SectionTitle("SavedSearches") },
+        ["SavedViews"] = () => new SavedViewsSectionViewModel { Key = "SavedViews", Title = SectionTitle("SavedViews") },
+        ["Forgotten"] = () => new ForgottenSectionViewModel { Key = "Forgotten", Title = SectionTitle("Forgotten") },
+        ["Drafts"] = () => new DraftsSectionViewModel { Key = "Drafts", Title = SectionTitle("Drafts") }
     };
+
+    private static string SectionTitle(string key) => LocalizationService.Instance[$"DashboardSection_{key}"];
 
     public DashboardViewModel(
         VaultService vaultService,
@@ -375,6 +534,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         _navigateToHabits = navigateToHabits;
         IsCalendarEnabled = calendarEnabled;
         ShowScrollbar = showScrollbar;
+        LoadRediscoverFilters();
         _notificationService.NotificationsChanged += OnNotificationsChanged;
 
         // VaultSizeChanged fires from a background thread once VaultService's own async recomputation
@@ -403,11 +563,26 @@ public sealed partial class DashboardViewModel : ViewModelBase
     /// un cambio de idioma en tiempo real (i18n Fase 4).</summary>
     public void RefreshLocalizedLabels()
     {
+        RebuildRediscoverAgeOptions();
         OnPropertyChanged(nameof(TodayUnreadChipLabel));
         OnPropertyChanged(nameof(TodayPolarChipLabel));
         OnPropertyChanged(nameof(ActivityPolarSummaryLabel));
         OnPropertyChanged(nameof(SessionsGraphSummaryLabel));
+        OnPropertyChanged(nameof(GraphLinkedPercentLabel));
+        OnPropertyChanged(nameof(GraphOrphansHintLabel));
         OnPropertyChanged(nameof(BoardProgressLabel));
+        // Etiquetas de los widgets complementarios que dependen solo de recuentos: Reload no las vuelve a
+        // anunciar si las cifras no cambian.
+        OnPropertyChanged(nameof(WeekSummaryLabel));
+        OnPropertyChanged(nameof(TagsSummaryLabel));
+        OnPropertyChanged(nameof(AlertsUnreadLabel));
+        OnPropertyChanged(nameof(ThroughputThisWeekLabel));
+        OnPropertyChanged(nameof(ThroughputLastWeekLabel));
+        OnPropertyChanged(nameof(DailyNotesWeekLabel));
+        OnPropertyChanged(nameof(WritingWeekLabel));
+        OnPropertyChanged(nameof(WritingWordsLabel));
+        OnPropertyChanged(nameof(HabitWeekPercentLabel));
+        OnPropertyChanged(nameof(DraftCountLabel));
         Reload();
     }
 
@@ -418,11 +593,16 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     public void Reload()
     {
+        LoadRediscoverFilters();
         VaultPath = _vaultService.VaultPath;
         RefreshVaultSizeLabel();
         var revision = ++_vaultLoadRevision;
-        if (_loadInBackground) PendingVaultLoad = ReloadVaultOverviewAsync(revision, PendingVaultLoad);
-        else ApplyVaultOverview(ReadVaultOverview());
+        // Qué leer del disco y con qué plantilla de nota diaria se decide aquí, en el hilo de la interfaz: el
+        // recorrido de fondo no consulta ajustes ni módulos.
+        var needs = ComputeWidgetNeeds();
+        var dailyTemplate = needs.AllNotes || needs.DailyNotes ? DailyNoteTemplateProvider?.Invoke() : null;
+        if (_loadInBackground) PendingVaultLoad = ReloadVaultOverviewAsync(revision, PendingVaultLoad, needs, dailyTemplate);
+        else ApplyVaultOverview(ReadVaultOverview(needs, dailyTemplate));
 
         // Matched by explicit CoreColumnRole so renaming or reordering the Kanban columns never empties
         // this widget silently. Non-core columns and legacy columns without a role are ignored.
@@ -466,33 +646,66 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
         ReloadHabits();
 
-        _ = LoadGraphAsync();
+        SyncModuleFlags();
+        LoadInMemoryWidgets();
+
+        _pendingGraphLoad = LoadGraphAsync();
 
         RebuildSections();
     }
 
+    /// <summary>Resultado de un recorrido de disco del resumen del vault. Las listas de los widgets son
+    /// <see langword="null"/> cuando ningún widget a la vista las necesita.</summary>
     private sealed record VaultOverview(string VaultPath, List<NoteFile> RecentNotes,
-        int Sessions, int Notes, int Files);
+        int Sessions, int Notes, int Files, List<NoteFile>? RediscoverPool,
+        List<NoteFile>? AllNotes = null, List<NoteFile>? RootNotes = null,
+        Dictionary<VaultFileKind, int>? FileKinds = null, NoteTemplate? DailyTemplate = null);
 
-    private VaultOverview ReadVaultOverview()
+    private VaultOverview ReadVaultOverview(WidgetNeeds needs, NoteTemplate? dailyTemplate)
     {
         var root = _vaultService.VaultPath;
         var notes = _vaultService.GetNotes().Take(6).ToList();
         var sessions = _sessionService.List();
+        var allNotes = needs.AllNotes ? ReadNotes(() => _vaultService.GetAllNotesAcrossVault()) : null;
+        var rootNotes = needs.DailyNotes ? ReadNotes(() => _vaultService.GetAllNotesRecursive(root)) : null;
+        Dictionary<VaultFileKind, int>? kinds = null;
+        if (needs.FileKinds)
+        {
+            kinds = [];
+            VaultService.CountFilesByKindRecursive(root, kinds);
+            foreach (var session in sessions) VaultService.CountFilesByKindRecursive(session.RootPath, kinds);
+        }
         return new(root, notes, sessions.Count,
             VaultService.CountNotesRecursive(root) + sessions.Sum(s => s.NoteCount),
-            VaultService.CountFilesRecursive(root) + sessions.Sum(s => VaultService.CountFilesRecursive(s.RootPath)));
+            VaultService.CountFilesRecursive(root) + sessions.Sum(s => VaultService.CountFilesRecursive(s.RootPath)),
+            needs.Rediscover ? ReadRediscoverPool(allNotes) : null,
+            allNotes, rootNotes, kinds, dailyTemplate);
+    }
+
+    /// <summary>Lectura de notas para un widget: un fallo de disco deja el widget vacío en vez de tumbar
+    /// el resumen entero.</summary>
+    private static List<NoteFile> ReadNotes(Func<List<NoteFile>> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or SessionLockedException)
+        {
+            LogService.Warning("No se pudieron leer las notas para el panel principal", ex);
+            return [];
+        }
     }
 
     /// <summary>Los recuentos recorren el vault, por eso se leen fuera de la UI. Una carga sustituida
     /// no publica resultados; los cambios rápidos se reducen al recorrido en curso y al último pedido.</summary>
-    private async Task ReloadVaultOverviewAsync(int revision, Task previousLoad)
+    private async Task ReloadVaultOverviewAsync(int revision, Task previousLoad, WidgetNeeds needs, NoteTemplate? dailyTemplate)
     {
         try
         {
             await previousLoad.ConfigureAwait(false);
             if (revision != System.Threading.Volatile.Read(ref _vaultLoadRevision)) return;
-            var overview = await Task.Run(ReadVaultOverview).ConfigureAwait(false);
+            var overview = await Task.Run(() => ReadVaultOverview(needs, dailyTemplate)).ConfigureAwait(false);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 if (revision == _vaultLoadRevision && VaultService.PathsEqual(overview.VaultPath, _vaultService.VaultPath))
@@ -507,6 +720,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     private void ApplyVaultOverview(VaultOverview overview)
     {
+        ApplyRediscoverPool(overview.RediscoverPool);
         SessionCount = overview.Sessions;
         TotalNoteCount = overview.Notes;
         TotalFileCount = overview.Files;
@@ -516,6 +730,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         foreach (var note in recentNotes.Skip(1)) OtherRecentNotes.Add(note);
         OnPropertyChanged(nameof(HasFeaturedNote));
         OnPropertyChanged(nameof(HasOtherRecentNotes));
+        ApplyDiskWidgets(overview);
     }
 
     /// <summary>Populates <see cref="TodayHabits"/> for the compact "Habits" card — same read-projection
@@ -538,17 +753,15 @@ public sealed partial class DashboardViewModel : ViewModelBase
     {
         var settings = _vaultSettingsService?.Settings;
         var order = settings?.DashboardSectionOrder;
-        var hidden = settings?.DashboardHiddenSections ?? [];
+        var hidden = settings?.DashboardHiddenSections;
 
-        if (order is null || order.Count == 0)
-            order = DefaultSectionOrder.ToList();
-
-        // Make sure any new/unknown sections introduced by future versions land at the end, and drop
-        // stale keys that no longer exist.
-        var result = order
-            .Concat(DefaultSectionOrder.Except(order))
+        // Claves nuevas de versiones futuras al final (o junto a su sección si son widgets), claves que ya no
+        // existen fuera, y los widgets complementarios solo si el usuario los ha activado (ver
+        // DashboardLayoutEngine.IsShown).
+        var result = DashboardLayoutEngine.ResolveOrder(order)
             .Where(SectionFactories.ContainsKey)
-            .Where(key => !hidden.Contains(key))
+            .Where(key => DashboardLayoutEngine.IsShown(key, order, hidden))
+            .Where(IsSectionAvailable)
             .ToList();
 
         var layoutStyle = settings?.DashboardLayoutStyle ?? DashboardLayoutEngine.Classic;
@@ -596,6 +809,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
             RecentNotifications.Add(new NotificationItemViewModel(notification));
         OnPropertyChanged(nameof(HasRecentNotifications));
         OnPropertyChanged(nameof(HasNoActivity));
+        ReloadAlertCounts();
     }
 
     /// <summary>"Hoy" + "vencido" across the three domains <see cref="CalendarAggregationService"/> already
@@ -643,9 +857,39 @@ public sealed partial class DashboardViewModel : ViewModelBase
         var graph = await _sessionService.LoadGlobalGraphAsync();
         if (generation != _graphLoadGeneration) return;
 
+        GraphOrphanCount = graph.Nodes.Count(n => n.ConnectionCount == 0);
         GraphNodeCount = graph.Nodes.Count;
         GraphEdgeCount = graph.Edges.Count;
+        RebuildSessionBreakdown(graph);
+        RebuildGraphWidgets(graph);
         IsGraphLoading = false;
+    }
+
+    private const int MaxSessionBreakdownRows = 8;
+
+    /// <summary>Agrupa los nodos del grafo global por sesión (incluido el grupo de notas sueltas en la raíz
+    /// del vault) con el mismo color que usa el grafo, para que la tarjeta sirva de leyenda de la página.</summary>
+    private void RebuildSessionBreakdown(SessionGraph graph)
+    {
+        SessionBreakdown.Clear();
+        var total = graph.Nodes.Count;
+        if (total == 0) return;
+
+        foreach (var group in graph.Nodes
+                     .GroupBy(n => n.SessionId, StringComparer.OrdinalIgnoreCase)
+                     .Select(g => (First: g.First(), Count: g.Count()))
+                     .OrderByDescending(g => g.Count)
+                     .ThenBy(g => g.First.SessionName, StringComparer.CurrentCultureIgnoreCase)
+                     .Take(MaxSessionBreakdownRows))
+        {
+            SessionBreakdown.Add(new SessionBreakdownItemViewModel
+            {
+                Name = group.First.SessionName,
+                NoteCount = group.Count,
+                SharePercent = 100.0 * group.Count / total,
+                ColorBrush = SessionBreakdownItemViewModel.BrushFor(group.First.SessionId, group.First.SessionColor)
+            });
+        }
     }
 
     /// <summary>Las tarjetas de este panel se crean sin columna alrededor, así que se les dice si vienen de
@@ -706,5 +950,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     {
         _habitService.ToggleCompletion(item.Habit, DateOnly.FromDateTime(DateTime.Today));
         ReloadHabits();
+        ReloadHabitWidgets();
+        RebuildModuleTiles();
     }
 }

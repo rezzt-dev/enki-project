@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Material.Icons;
 using enki.Localization;
 using enki.Models;
+using enki.Services;
 
 namespace enki.ViewModels;
 
@@ -51,6 +52,12 @@ public sealed partial class KanbanCardViewModel : ObservableObject
             : $"{LocalizationService.Instance["Kanban_Field_StartDateLabel"]}: {KanbanCard.FormatDueLabel(start)}")
         : Card.DueDateUtc is { } due ? KanbanCard.FormatDueLabel(due) : string.Empty;
 
+    /// <summary>Tarjeta recurrente (FC-09): el pie enseña un icono de repetición junto a la fecha.</summary>
+    public bool IsRecurring => Card.Recurrence != PolarRecurrence.None && Card.DueDateUtc is not null;
+    public string RecurrenceTooltip => IsRecurring
+        ? string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Kanban_Card_RecurrenceTooltip"], PolarRecurrenceFormatter.Format(Card.Recurrence))
+        : string.Empty;
+
     public bool HasSubtasks => Card.Subtasks.Count > 0;
     private int DoneSubtaskCount => Card.Subtasks.Count(s => s.IsDone);
     public string SubtaskProgressLabel => $"{DoneSubtaskCount}/{Card.Subtasks.Count}";
@@ -70,9 +77,14 @@ public sealed partial class KanbanCardViewModel : ObservableObject
 
     /// <summary>La tarjeta tiene algo que enseñar en la línea de metadatos del pie. Sin esta comprobación,
     /// una tarjeta que solo tiene título arrastraba el margen de una fila vacía debajo del texto.</summary>
-    public bool HasStatusMetadata => HasSubtasks || HasDueDate || HasLinkedNote;
+    public bool HasStatusMetadata => HasSubtasks || HasDueDate || HasLinkedNote || HasLinks || HasDependencies;
 
-    public bool HasMeta => HasSubtasks || HasDueDate || HasTags || HasLinkedNote;
+    public bool HasMeta => HasSubtasks || HasDueDate || HasTags || HasLinkedNote || HasLinks || HasDependencies;
+
+    /// <summary>La tarjeta tiene enlaces web: el pie enseña un icono con cuántos, y el detalle los lista
+    /// para abrirlos.</summary>
+    public bool HasLinks => Card.Links.Count > 0;
+    public string LinksCountLabel => Card.Links.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
     /// <summary>Enlace nota↔tarea, "Capa 1". El label es el nombre de archivo derivado de la ruta, no el
     /// título real de la nota: resolverlo
@@ -128,6 +140,57 @@ public sealed partial class KanbanCardViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsCompleted));
         OnPropertyChanged(nameof(IsOverdue));
+    }
+
+    // ===================== Dependencias «bloquea a» (MED-07) =====================
+    // La tarjeta no conoce el tablero: KanbanViewModel.RefreshDependencies le entrega los títulos ya
+    // resueltos cada vez que algo cambia (guardar, mover, recargar), igual que sella CanArchive.
+
+    /// <summary>Títulos de las tarjetas sin terminar que bloquean a esta.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBlocked))]
+    [NotifyPropertyChangedFor(nameof(BlockedByLabel))]
+    [NotifyPropertyChangedFor(nameof(HasDependencies))]
+    [NotifyPropertyChangedFor(nameof(HasStatusMetadata))]
+    private IReadOnlyList<string> _blockedByTitles = [];
+
+    /// <summary>Títulos de las tarjetas sin terminar a las que esta bloquea.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BlocksOthers))]
+    [NotifyPropertyChangedFor(nameof(BlocksLabel))]
+    [NotifyPropertyChangedFor(nameof(HasDependencies))]
+    [NotifyPropertyChangedFor(nameof(HasStatusMetadata))]
+    private IReadOnlyList<string> _blockingTitles = [];
+
+    /// <summary>Hay algo sin terminar que impide cerrar esta tarjeta.</summary>
+    public bool IsBlocked => BlockedByTitles.Count > 0;
+
+    public bool BlocksOthers => BlockingTitles.Count > 0;
+
+    public bool HasDependencies => IsBlocked || BlocksOthers;
+
+    public string BlockedByLabel => IsBlocked
+        ? string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Kanban_Card_BlockedBy"], string.Join(", ", BlockedByTitles))
+        : string.Empty;
+
+    public string BlocksLabel => BlocksOthers
+        ? string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Kanban_Card_Blocks"], string.Join(", ", BlockingTitles))
+        : string.Empty;
+
+    /// <summary>Texto del indicador de la tarjeta: lo que la bloquea si está bloqueada, y si no, lo que
+    /// bloquea ella.</summary>
+    public string DependencyTooltip => IsBlocked ? BlockedByLabel : BlocksLabel;
+
+    /// <summary>Candado cerrado si está bloqueada, abierto si solo bloquea a otras.</summary>
+    public MaterialIconKind DependencyIcon => IsBlocked ? MaterialIconKind.LockOutline : MaterialIconKind.LockOpenVariantOutline;
+
+    /// <summary>Sella las dependencias resueltas por el tablero.</summary>
+    public void SetDependencies(IReadOnlyList<string> blockedBy, IReadOnlyList<string> blocking)
+    {
+        BlockedByTitles = blockedBy;
+        BlockingTitles = blocking;
+        OnPropertyChanged(nameof(DependencyTooltip));
+        OnPropertyChanged(nameof(DependencyIcon));
     }
 
     [ObservableProperty]
@@ -200,6 +263,8 @@ public sealed partial class KanbanCardViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCompleted));
         OnPropertyChanged(nameof(IsOverdue));
         OnPropertyChanged(nameof(DueDateLabel));
+        OnPropertyChanged(nameof(IsRecurring));
+        OnPropertyChanged(nameof(RecurrenceTooltip));
         OnPropertyChanged(nameof(HasSubtasks));
         OnPropertyChanged(nameof(SubtaskProgressLabel));
         OnPropertyChanged(nameof(SubtaskProgressDoneStar));
@@ -210,6 +275,8 @@ public sealed partial class KanbanCardViewModel : ObservableObject
         OnPropertyChanged(nameof(HasMeta));
         OnPropertyChanged(nameof(HasStatusMetadata));
         OnPropertyChanged(nameof(HasLinkedNote));
+        OnPropertyChanged(nameof(HasLinks));
+        OnPropertyChanged(nameof(LinksCountLabel));
         OnPropertyChanged(nameof(LinkedNoteLabel));
         OnPropertyChanged(nameof(IsLinkedNoteMissing));
         OnPropertyChanged(nameof(LinkedNoteIcon));

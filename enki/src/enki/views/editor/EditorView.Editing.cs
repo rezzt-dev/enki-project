@@ -54,6 +54,7 @@ public partial class EditorView
     /// alguno se ha hecho cargo de la pulsación.</summary>
     private bool HandleFormattingShortcut(KeyEventArgs e)
     {
+        if (ShortcutRegistry.Matches(ShortcutIds.EditorUnderline, e)) { Apply(MarkdownEditing.ToggleUnderline(Editor.Document, CurrentSelection())); return true; }
         if (ShortcutRegistry.Matches(ShortcutIds.EditorBold, e)) { ToggleInline("**"); return true; }
         if (ShortcutRegistry.Matches(ShortcutIds.EditorItalic, e)) { ToggleInline("_"); return true; }
         if (ShortcutRegistry.Matches(ShortcutIds.EditorStrikethrough, e)) { ToggleInline("~~"); return true; }
@@ -140,11 +141,38 @@ public partial class EditorView
 
     private void OnEditorTextInput(object? sender, TextInputEventArgs e)
     {
+        if (_disposed || Editor.IsReadOnly) return;
         // Con un popup abierto (comandos "/", selector de notas) la tecla es para él: filtrar lo que se
         // escribe, no envolver nada.
         if (_boundVm?.SlashCommands.IsOpen == true || _boundVm?.NoteLinkPicker.IsOpen == true) return;
+        if (e.Text == " " && TryExpandSnippet(keepDelimiter: true)) { e.Handled = true; return; }
         if (!EditorPreferences.AutoPairs) return;
         if (HandleAutoPair(e)) e.Handled = true;
+    }
+
+    /// <summary>Snippets (FC-04): si justo antes del cursor hay <c>;nombre</c> y existe ese snippet, lo
+    /// sustituye por su texto en un único paso de deshacer (Ctrl+Z devuelve la abreviatura). Con espacio el
+    /// espacio se conserva detrás, salvo que el snippet fije su propio cursor; el tabulador se consume.</summary>
+    private bool TryExpandSnippet(bool keepDelimiter)
+    {
+        if (_boundVm is null || Editor.SelectionLength > 0) return false;
+        if (!EditorPreferences.SnippetsEnabled) return false;
+        var document = Editor.Document;
+        var caret = Editor.CaretOffset;
+        // Comprobación barata primero, sobre la línea actual: casi ningún espacio va detrás de «;algo».
+        var line = document.GetLineByOffset(caret);
+        if (SnippetExpander.FindTrigger(document.GetText(line.Offset, caret - line.Offset), caret - line.Offset) is null)
+            return false;
+        // Solo hace falta el texto hasta el cursor: la abreviatura termina ahí y el código o el frontmatter
+        // que la contengan empiezan antes.
+        if (_boundVm.TryExpandSnippet(document.GetText(0, caret), caret) is not { } expansion) return false;
+
+        var hasOwnCaret = expansion.CaretOffset < expansion.Text.Length;
+        var text = keepDelimiter && !hasOwnCaret ? expansion.Text + " " : expansion.Text;
+        using (document.RunUpdate())
+            document.Replace(expansion.Start, expansion.Length, text);
+        Editor.CaretOffset = expansion.Start + (hasOwnCaret ? expansion.CaretOffset : text.Length);
+        return true;
     }
 
     /// <summary>Escribir con texto seleccionado: un carácter que abre par lo envuelve en vez de

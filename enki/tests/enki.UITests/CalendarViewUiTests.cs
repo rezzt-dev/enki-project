@@ -83,6 +83,56 @@ public class CalendarViewUiTests : IDisposable
         finally { restoredWindow.Close(); }
     }
 
+    /// <summary>Con la ventana estrecha el panel lateral se pliega solo para no dejar la retícula en columnas
+    /// ilegibles, pero esa decisión es de la vista: ni se guarda ni pisa la preferencia del usuario.</summary>
+    [Fact]
+    public void Sidebar_CollapsesWhenNarrow_WithoutTouchingThePreference()
+    {
+        var (view, vm, window) = CreateView();
+        try
+        {
+            Assert.True(vm.IsSidebarVisible);
+
+            window.Width = 700;
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(vm.IsSidebarVisible);
+            Assert.False(vm.IsSidebarCollapsed);
+
+            // Abrirlo a mano se respeta mientras no se vuelva a cruzar el umbral.
+            vm.ToggleSidebarCommand.Execute(null);
+            window.Width = 690;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(vm.IsSidebarVisible);
+
+            window.Width = 1400;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(vm.IsSidebarVisible);
+            Assert.False(vm.IsSidebarCollapsed);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>Semana y Día no se abren en las 00:00, sino en la hora anterior a la actual (o al final del
+    /// desplazamiento cuando ya no queda más retícula por debajo).</summary>
+    [Fact]
+    public void HourGrid_OpensAroundTheCurrentHour()
+    {
+        var (view, vm, window) = CreateView();
+        try
+        {
+            var before = DateTime.Now.Hour;
+            vm.SetViewCommand.Execute(CalendarViewMode.Week);
+            Dispatcher.UIThread.RunJobs();
+            var after = DateTime.Now.Hour;
+
+            var scroll = view.FindControl<ScrollViewer>("HourScroll")!;
+            var max = scroll.Extent.Height - scroll.Viewport.Height;
+            double Expected(int hour) => Math.Min(max, Math.Max(0, hour - 1) * 60d);
+            Assert.InRange(scroll.Offset.Y, Expected(before) - 1, Expected(after) + 1);
+        }
+        finally { window.Close(); }
+    }
+
     /// <summary>El selector de color de una capa (docs/calendar-feature/07-filtros-busqueda-y-capas.md
     /// §1b) vive dentro de un <see cref="Popup"/>, así que su plantilla no se materializa hasta que se
     /// abre: sin abrirlo, un error de enlace en la rejilla de muestras pasaría desapercibido (un

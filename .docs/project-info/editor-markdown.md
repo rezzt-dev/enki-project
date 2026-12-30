@@ -3,6 +3,30 @@
 El editor usa AvaloniaEdit y mantiene un único documento Markdown: el formato visual no modifica el
 texto guardado. Los marcadores se revelan al colocar el cursor o seleccionar su contenido.
 
+## Fuente, lectura y guardado
+
+La cabecera y la paleta ofrecen **Fuente Markdown**, **Vista de lectura** y **Guardar ahora**.
+Fuente muestra el texto literal; lectura bloquea las modificaciones sobre el mismo documento.
+Cambiar de modo conserva texto y deshacer. Guardar sin cambios no reescribe el archivo.
+El guardado explícito tiene un atajo remapeable, inicialmente Ctrl+S.
+
+Las notas UTF-8/16/32 con BOM conservan su codificación al editarse. Las codificaciones desconocidas
+o mal formadas se abren en solo lectura para no sobrescribir sus bytes. Un fallo de guardado deja el
+texto pendiente, muestra el motivo y reintenta con esperas crecientes. Con conflicto se puede guardar
+la propia versión como otra nota desde el diálogo existente.
+
+Buscar y reemplazar admite mayúsculas, palabra completa y expresiones regulares .NET con grupos `$1`.
+Intro busca la siguiente coincidencia, Mayús+Intro la anterior y Escape cierra devolviendo el foco.
+Los patrones inválidos, los excesos de tiempo y más de 10.000 coincidencias bloquean reemplazos
+incompletos. Reemplazar todo se deshace en una sola acción y conserva las ediciones anteriores.
+
+La barra y los comandos `/h1` a `/h6` cubren los seis niveles. En ventanas estrechas la barra y el
+buscador se distribuyen en filas, se abrevian etiquetas de cabecera y se recoge inicialmente el panel
+lateral; se puede volver a abrir sin alterar la preferencia guardada por el mero redimensionado.
+
+Véase la [auditoría de integridad, motores y límites](editor-auditoria-integridad.md): el dialecto actual
+no garantiza conformidad completa con CommonMark/GFM ni paridad total entre HTML y PDF.
+
 ## Justificación
 
 La alineación predeterminada es justificada y se puede cambiar desde Ajustes → Editor. Se aplica a las
@@ -61,6 +85,60 @@ tema. Si falta el título se muestra el nombre del tipo. El marcador original se
 Límites actuales: los sufijos `+` y `-` se reconocen, pero aún no hay plegado interactivo de avisos.
 Los tipos desconocidos se muestran como citas normales. Los avisos anidados no tienen un árbol de
 bloques independiente. El resaltado se limita a la vista del editor; esta mejora no cambia el exportador.
+
+## Herramientas de contenido en la barra
+
+### Tablas
+
+El botón de tabla abre un creador cuando el cursor está fuera de una tabla: permite elegir de 1 a 50
+filas de datos y de 1 a 20 columnas, además del encabezado. La tabla se inserta en Markdown sobre el
+mismo documento, respetando los saltos de línea de la posición de inserción.
+
+Con el cursor dentro de una tabla, ese botón ofrece acciones sobre la fila y la columna actuales:
+
+- Insertar filas encima o debajo; subir, bajar o eliminar una fila de datos.
+- Insertar columnas a ambos lados; moverlas o eliminarlas. La alineación se mueve con su columna.
+- Alinear una columna a la izquierda, al centro o a la derecha mediante los dos puntos de la separadora.
+- Ordenar el Markdown con barras y espacios, sin cambiar el contenido de las celdas.
+
+No se elimina el encabezado como una fila de datos ni la última columna. Las acciones de movimiento
+se desactivan en sus extremos. Las tablas dentro de cercas de código no son tablas editables.
+
+Una selección con tabuladores puede convertirse en tabla desde el creador. La primera fila pasa a
+ser el encabezado; las barras y barras inversas del contenido se escapan y las celdas vacías se conservan. Se admite TSV
+simple, hasta 50 filas de datos y 20 columnas; las celdas entrecomilladas o multilínea requieren un
+importador y se rechazan sin sustituir el texto. No se convierte el portapapeles automáticamente.
+
+### Imágenes
+
+El botón de propiedades de imagen está junto al de insertar imagen. Coloca el cursor en la imagen o
+en su sintaxis para abrirlo. Permite editar el texto alternativo y el ancho/alto en píxeles:
+
+- Ancho cero restaura el tamaño original; alto cero conserva la proporción.
+- El tamaño se guarda en la sintaxis ya admitida `![alt|320x180](ruta)` o `![[imagen.png|320]]`.
+- En un wikilink se conserva el nombre del archivo; su etiqueta no se usa como texto alternativo.
+- Se conserva el destino, su título opcional y el archivo original: cambiar la presentación no remuestrea la imagen.
+- Si la nota cambia mientras está abierto el formulario, hay que volver a abrirlo antes de aplicar.
+
+La alineación de una imagen en su propia línea se puede aplicar desde las herramientas de texto.
+
+### Texto
+
+El botón de herramientas de texto añade subrayado, conversión a mayúsculas/minúsculas/iniciales,
+limpieza de formato en línea y alineación de bloques a izquierda, centro, derecha o justificado.
+Subrayado también tiene un atajo remapeable, inicialmente Ctrl+U.
+
+El subrayado usa `<u>…</u>`, ya compatible con el render y la exportación existentes. Cambiar mayúsculas
+usa el idioma de la aplicación y conserva Unicode. Sin selección se actúa sobre la palabra o el formato
+que contiene el cursor. Quitar formato elimina marcas conocidas completas, conservando frontmatter, enlaces,
+imágenes, HTML desconocido y código cercado. Una selección parcial no elimina marcas que queden fuera.
+
+Alinear actúa sobre las líneas seleccionadas o la actual, usando `<div align="…">`. Repetir la acción
+sobre el mismo bloque reutiliza ese contenedor. No se envuelven el frontmatter ni cercas de código.
+
+Todas estas acciones son deshacibles y pasan por el autoguardado comprobado del editor. Se bloquean
+en lectura y en notas cuya codificación está protegida; cambiar de pestaña cierra los formularios y
+suelta las suscripciones correspondientes. No añaden dependencias ni un segundo almacén de contenido.
 
 ## Validación
 

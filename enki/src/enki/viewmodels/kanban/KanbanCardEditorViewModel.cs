@@ -46,6 +46,10 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     public ObservableCollection<KanbanSubtaskItemViewModel> Subtasks { get; } = [];
 
+    /// <summary>Enlaces web de la tarjeta, en el orden en que se añadieron — ver
+    /// <see cref="AddLink"/>.</summary>
+    public ObservableCollection<KanbanLinkItemViewModel> Links { get; } = [];
+
     /// <summary>Notas que calzan con <see cref="NotePickerSearchText"/> en el picker de "vincular nota" —
     /// ver <see cref="ToggleNotePicker"/>.</summary>
     public ObservableCollection<NotePickerItemViewModel> NotePickerResults { get; } = [];
@@ -95,6 +99,42 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     [ObservableProperty]
     private string _tagsInput = string.Empty;
+
+    /// <summary>Recurrencia de la tarjeta (FC-09), con el mismo selector segmentado que tareas Polar y
+    /// recordatorios. Solo se guarda si hay vencimiento (<see cref="CanChooseRecurrence"/>): quitar la
+    /// fecha no borra la elección del formulario, pero <see cref="EffectiveRecurrence"/> la ignora, así que
+    /// volver a poner fecha antes de guardar la recupera.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRecurring))]
+    [NotifyPropertyChangedFor(nameof(RecurrenceSummaryLabel))]
+    private PolarRecurrence _recurrence = PolarRecurrence.None;
+
+    /// <summary>La recurrencia necesita un vencimiento del que partir.</summary>
+    public bool CanChooseRecurrence => HasDueDate;
+    public bool IsRecurring => Recurrence != PolarRecurrence.None;
+    public bool ShowRecurrenceNeedsDueDate => !CanChooseRecurrence;
+
+    private PolarRecurrence EffectiveRecurrence => CanChooseRecurrence ? Recurrence : PolarRecurrence.None;
+
+    /// <summary>Lo que pasará al completar, con la próxima fecha calculada por el mismo motor que la
+    /// creará: «al completarla se creará otra para el 12 mar». Vacío sin recurrencia o sin fecha.</summary>
+    public string RecurrenceSummaryLabel
+    {
+        get
+        {
+            if (EffectiveRecurrence == PolarRecurrence.None || CombinedDueDate is not { } due) return string.Empty;
+            var probe = new KanbanCard { Id = string.Empty, Title = string.Empty, DueDateUtc = ToUtc(due), Recurrence = EffectiveRecurrence };
+            return KanbanRecurrence.NextDueDate(probe, DateTime.UtcNow) is { } next
+                ? string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Kanban_CardEditor_RecurrenceSummary"], KanbanCard.FormatDueLabel(next))
+                : string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectRecurrence(string recurrenceName)
+    {
+        if (Enum.TryParse<PolarRecurrence>(recurrenceName, out var recurrence)) Recurrence = recurrence;
+    }
 
     /// <summary>Ruta completa de la nota vinculada (enlace nota↔tarea, "Capa 1"), o <c>null</c> si no hay
     /// ninguna. Se persiste tal cual en
@@ -223,7 +263,105 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(LinkedNoteDisplayLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         OnPropertyChanged(nameof(CalendarMonthLabel));
+        OnPropertyChanged(nameof(NewLinkErrorLabel));
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
     }
+
+    // ===================== Dependencias «bloquea a» (MED-07) =====================
+
+    /// <summary>Tarjetas a las que esta bloqueará al guardar.</summary>
+    public ObservableCollection<KanbanBlockTargetItem> BlockTargets { get; } = [];
+
+    /// <summary>Tarjetas del tablero que se pueden añadir: todas menos esta, las ya elegidas, las
+    /// archivadas y las que (directa o indirectamente) ya bloquean a esta, porque añadirlas cerraría un
+    /// ciclo y ninguna de las dos podría terminarse.</summary>
+    public ObservableCollection<KanbanBlockTargetItem> BlockCandidates { get; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddBlockCommand))]
+    private KanbanBlockTargetItem? _selectedBlockCandidate;
+
+    /// <summary>Títulos de las tarjetas que bloquean a esta ahora mismo (solo al editar): de solo lectura,
+    /// porque la relación se guarda en la tarjeta que bloquea, no en la bloqueada.</summary>
+    public IReadOnlyList<string> BlockedByTitles { get; private set; } = [];
+
+    public bool HasBlockedBy => BlockedByTitles.Count > 0;
+    public string BlockedByText => string.Join(", ", BlockedByTitles);
+    public bool HasBlockTargets => BlockTargets.Count > 0;
+    public bool HasBlockCandidates => BlockCandidates.Count > 0;
+
+    /// <summary>Identificadores de <see cref="KanbanCard.Blocks"/> que ya no apuntan a una tarjeta del
+    /// tablero (borrada o en la papelera). El formulario no los muestra pero tampoco los pierde al guardar:
+    /// si la tarjeta se restaura, la relación sigue ahí.</summary>
+    private List<string> _danglingBlocks = [];
+
+    private void InitializeBlocks(KanbanCard? source)
+    {
+        var cards = AvailableColumns.SelectMany(c => c.Column.Cards).Where(c => !c.IsArchived).ToList();
+        var allIds = AvailableColumns.SelectMany(c => c.Column.Cards).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+
+        // Quien ya bloquea a esta, directa o indirectamente: no puede ser bloqueado por ella.
+        var ancestors = new HashSet<string>(StringComparer.Ordinal);
+        if (source is not null)
+        {
+            ancestors.Add(source.Id);
+            bool grew;
+            do
+            {
+                grew = false;
+                foreach (var card in cards)
+                    if (!ancestors.Contains(card.Id) && card.Blocks.Any(ancestors.Contains))
+                        grew = ancestors.Add(card.Id) || grew;
+            } while (grew);
+
+            BlockedByTitles = AvailableColumns
+                .SelectMany(c => c.Column.Cards.Select(card => (card, c.Column)))
+                .Where(t => t.card.Blocks.Contains(source.Id, StringComparer.Ordinal) && !KanbanDependencies.IsFinished(t.card, t.Column))
+                .Select(t => t.card.Title).ToList();
+
+            foreach (var id in source.Blocks)
+            {
+                if (cards.FirstOrDefault(c => c.Id == id) is { } target) BlockTargets.Add(new KanbanBlockTargetItem(target.Id, target.Title));
+                else if (!allIds.Contains(id)) _danglingBlocks.Add(id);
+            }
+        }
+
+        var chosen = BlockTargets.Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var card in cards.Where(c => !ancestors.Contains(c.Id) && !chosen.Contains(c.Id)))
+            BlockCandidates.Add(new KanbanBlockTargetItem(card.Id, card.Title));
+
+        RefreshBlockState();
+    }
+
+    private void RefreshBlockState()
+    {
+        OnPropertyChanged(nameof(HasBlockTargets));
+        OnPropertyChanged(nameof(HasBlockCandidates));
+        OnPropertyChanged(nameof(HasBlockedBy));
+        OnPropertyChanged(nameof(BlockedByText));
+    }
+
+    private bool CanAddBlock() => SelectedBlockCandidate is not null;
+
+    [RelayCommand(CanExecute = nameof(CanAddBlock))]
+    private void AddBlock()
+    {
+        if (SelectedBlockCandidate is not { } item) return;
+        BlockCandidates.Remove(item);
+        BlockTargets.Add(item);
+        SelectedBlockCandidate = null;
+        RefreshBlockState();
+    }
+
+    [RelayCommand]
+    private void RemoveBlock(KanbanBlockTargetItem item)
+    {
+        if (!BlockTargets.Remove(item)) return;
+        BlockCandidates.Add(item);
+        RefreshBlockState();
+    }
+
+    private List<string> BuildBlocks() => [.. BlockTargets.Select(t => t.Id), .. _danglingBlocks];
 
     private KanbanCardEditorViewModel(CardEditorMode mode, KanbanColumnViewModel targetColumn,
         IReadOnlyList<KanbanColumnViewModel> availableColumns, KanbanCardViewModel? sourceCard,
@@ -239,6 +377,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         _onOpenNote = onOpenNote;
 
         RebuildCalendarDays();
+        InitializeBlocks(sourceCard?.Card);
     }
 
     public static KanbanCardEditorViewModel ForCreate(KanbanColumnViewModel column,
@@ -266,7 +405,8 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
             DueMinute = hasDueTime ? dueLocal!.Value.Minute : 0,
             HasDuration = hasDueTime && card.Card.DurationMinutes is > 0,
             DurationMinutes = card.Card.DurationMinutes is > 0 ? card.Card.DurationMinutes.Value : 30,
-            LinkedNotePath = card.Card.LinkedNotePath
+            LinkedNotePath = card.Card.LinkedNotePath,
+            Recurrence = card.Card.Recurrence
         };
 
         if (dueDate is { } due) editor.CalendarMonth = new DateTime(due.Year, due.Month, 1);
@@ -274,6 +414,10 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
         foreach (var subtask in card.Card.Subtasks)
             editor.Subtasks.Add(new KanbanSubtaskItemViewModel(subtask.Id, subtask.Title, subtask.IsDone));
+
+        foreach (var link in card.Card.Links)
+            editor.Links.Add(new KanbanLinkItemViewModel(link));
+        editor.OnPropertyChanged(nameof(HasLinks));
 
         return editor;
     }
@@ -290,11 +434,15 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(HasDueDate));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
+        OnPropertyChanged(nameof(CanChooseRecurrence));
+        OnPropertyChanged(nameof(ShowRecurrenceNeedsDueDate));
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         RebuildCalendarDays();
     }
 
     partial void OnHasDueTimeChanged(bool value)
     {
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         // A duration is only meaningful alongside a start time — turning the time off drops any duration
         // that was set, same "no orphaned state" rule ClearDueDate already follows for HasDueTime itself.
@@ -304,6 +452,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     partial void OnDueHourChanged(int value)
     {
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         DurationMinutes = Math.Min(DurationMinutes, MaxDurationMinutes);
         OnPropertyChanged(nameof(DurationRangeLabel));
@@ -311,6 +460,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     partial void OnDueMinuteChanged(int value)
     {
+        OnPropertyChanged(nameof(RecurrenceSummaryLabel));
         OnPropertyChanged(nameof(DueDateDisplayLabel));
         DurationMinutes = Math.Min(DurationMinutes, MaxDurationMinutes);
         OnPropertyChanged(nameof(DurationRangeLabel));
@@ -555,9 +705,12 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         StartDateUtc = ToUtc(StartDate?.Date),
         DueDateUtc = ToUtc(CombinedDueDate),
         DurationMinutes = EffectiveDurationMinutes,
+        Recurrence = EffectiveRecurrence,
         Subtasks = Subtasks.Select(ToModel).ToList(),
         Tags = BuildTags().ToList(),
-        LinkedNotePath = LinkedNotePath
+        LinkedNotePath = LinkedNotePath,
+        Blocks = BuildBlocks(),
+        Links = BuildLinks()
     };
 
     public void ApplyTo(KanbanCard card)
@@ -568,10 +721,79 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         card.StartDateUtc = ToUtc(StartDate?.Date);
         card.DueDateUtc = ToUtc(CombinedDueDate);
         card.DurationMinutes = EffectiveDurationMinutes;
+        card.Recurrence = EffectiveRecurrence;
         card.Subtasks = Subtasks.Select(ToModel).ToList();
         card.Tags = BuildTags().ToList();
         card.LinkedNotePath = LinkedNotePath;
+        card.Blocks = BuildBlocks();
+        card.Links = BuildLinks();
     }
+
+    // ===================== Enlaces web =====================
+
+    [ObservableProperty]
+    private string _newLinkUrl = string.Empty;
+
+    /// <summary>Motivo por el que el último intento de <see cref="AddLink"/> no se aceptó. Se guarda el
+    /// motivo y no el texto para que <see cref="NewLinkErrorLabel"/> siga el idioma activo; se limpia en
+    /// cuanto el usuario vuelve a escribir.</summary>
+    [ObservableProperty]
+    private KanbanLinkInputError _newLinkError;
+
+    public bool HasLinks => Links.Count > 0;
+    public bool HasNewLinkError => NewLinkError != KanbanLinkInputError.None;
+
+    public string NewLinkErrorLabel => NewLinkError switch
+    {
+        KanbanLinkInputError.Invalid => LocalizationService.Instance["Kanban_Links_InvalidUrl"],
+        KanbanLinkInputError.Duplicate => LocalizationService.Instance["Kanban_Links_Duplicate"],
+        _ => string.Empty
+    };
+
+    partial void OnNewLinkUrlChanged(string value)
+    {
+        NewLinkError = KanbanLinkInputError.None;
+        AddLinkCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnNewLinkErrorChanged(KanbanLinkInputError value)
+    {
+        OnPropertyChanged(nameof(HasNewLinkError));
+        OnPropertyChanged(nameof(NewLinkErrorLabel));
+    }
+
+    private bool CanAddLink() => !string.IsNullOrWhiteSpace(NewLinkUrl);
+
+    /// <summary>Añade <see cref="NewLinkUrl"/> normalizada por <see cref="WebLinkNormalizer"/>. Un texto que
+    /// no es una dirección web, o un enlace que la tarjeta ya tiene, no se añade y deja el texto en el
+    /// campo con el motivo debajo, para que el usuario lo corrija en vez de reescribirlo.</summary>
+    [RelayCommand(CanExecute = nameof(CanAddLink))]
+    private void AddLink()
+    {
+        if (WebLinkNormalizer.TryNormalize(NewLinkUrl, out var url) != WebLinkError.None)
+        {
+            NewLinkError = KanbanLinkInputError.Invalid;
+            return;
+        }
+
+        if (Links.Any(l => string.Equals(l.Url, url, StringComparison.OrdinalIgnoreCase)))
+        {
+            NewLinkError = KanbanLinkInputError.Duplicate;
+            return;
+        }
+
+        Links.Add(new KanbanLinkItemViewModel(url));
+        NewLinkUrl = string.Empty;
+        OnPropertyChanged(nameof(HasLinks));
+    }
+
+    [RelayCommand]
+    private void RemoveLink(KanbanLinkItemViewModel item)
+    {
+        if (Links.Remove(item)) OnPropertyChanged(nameof(HasLinks));
+    }
+
+    private List<string> BuildLinks() => Links.Select(l => l.Url).ToList();
 
     private static KanbanSubtask ToModel(KanbanSubtaskItemViewModel item) =>
         new() { Id = item.Id, Title = item.Title, IsDone = item.IsDone };
@@ -579,3 +801,14 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
     private static DateTime? ToUtc(DateTime? localDate) =>
         localDate is { } date ? DateTime.SpecifyKind(date, DateTimeKind.Local).ToUniversalTime() : null;
 }
+
+/// <summary>Motivo por el que el campo «añadir enlace» del formulario rechazó lo escrito.</summary>
+public enum KanbanLinkInputError
+{
+    None,
+    Invalid,
+    Duplicate
+}
+
+/// <summary>Una tarjeta elegible (o elegida) en el selector «bloquea a» del formulario.</summary>
+public sealed record KanbanBlockTargetItem(string Id, string Title);

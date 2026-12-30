@@ -16,12 +16,16 @@ namespace enki.Services;
 
 /// <summary>Resultado de una herramienta tal como se devuelve al modelo: JSON con los datos, o un mensaje de
 /// error que el modelo puede leer y corregir.</summary>
-public sealed record AiToolOutcome(string Text, bool IsError);
+/// <summary>Resultado de una herramienta para el modelo: JSON (o el error) y, en una lectura de imagen o de páginas
+/// de PDF, las imágenes que la acompañan, que el servidor MCP envía como contenido de imagen.</summary>
+public sealed record AiToolOutcome(string Text, bool IsError, IReadOnlyList<AiFileImage>? Images = null);
 
 /// <summary>Todo lo que el asistente puede hacer en el vault, como herramientas que se le sirven por MCP
 /// (<see cref="EnkiMcpServer"/>): leer, buscar, crear y organizar notas, carpetas y archivos; gestionar
-/// sesiones, tarjetas de Kanban, tareas de Polar y recordatorios; consultar la agenda; y recuperar o vaciar
-/// la papelera. Cada herramienta trabaja directamente sobre la entidad real a través de su servicio de
+/// sesiones, tarjetas de Kanban, tareas de Polar y recordatorios; consultar la agenda; marcar hábitos, usar la
+/// nota diaria y las plantillas; recuperar o vaciar la papelera; abrir en la interfaz lo que el usuario pide ver;
+/// consultar el manual de Enki; renombrar o fusionar etiquetas y consultar estadísticas; preparar el resumen del día o
+/// de la semana; sugerir enlaces entre notas y buscar por significado con el índice semántico local. Cada herramienta trabaja directamente sobre la entidad real a través de su servicio de
 /// siempre (<see cref="VaultService"/>, <see cref="KanbanService"/>, <see cref="PolarTaskService"/>…), con las
 /// mismas reglas que la interfaz: no hay un segundo almacén ni copia de datos para la IA.
 ///
@@ -65,6 +69,12 @@ public sealed partial class AiVaultToolbox
     private readonly AiVaultHost _host;
     private readonly NoteSearchService _search;
     private readonly AiWebService? _web;
+    private readonly HabitService _habits;
+    private readonly NoteTemplateService _templates;
+    private readonly DailyNoteService _dailyNotes;
+    private readonly TagManagerService _tagManager;
+    private readonly StatisticsAggregationService _statistics;
+    private readonly AiSemanticIndexService? _semantic;
     private readonly Dictionary<string, AiToolDefinition> _tools = new(StringComparer.Ordinal);
 
     public AiVaultToolbox(
@@ -78,7 +88,14 @@ public sealed partial class AiVaultToolbox
         CalendarAggregationService? calendarAggregationService = null,
         AiVaultHost? host = null,
         SkillService? skillService = null,
-        AiWebService? webService = null)
+        AiWebService? webService = null,
+        HabitService? habitService = null,
+        NoteTemplateService? noteTemplateService = null,
+        VaultSettingsService? vaultSettingsService = null,
+        TagManagerService? tagManagerService = null,
+        StatisticsAggregationService? statisticsService = null,
+        AiSemanticIndexService? semanticIndex = null,
+        NotificationService? notificationService = null, ExternalCalendarService? externalCalendars = null)
     {
         _vault = vaultService;
         _sessions = sessionService;
@@ -92,7 +109,20 @@ public sealed partial class AiVaultToolbox
         _host = host ?? new AiVaultHost();
         _search = new NoteSearchService(vaultService);
         _web = webService;
+        // El de hábitos guarda en memoria lo que leyó: en la app se comparte el de las pantallas.
+        _habits = habitService ?? new HabitService(vaultService);
+        _templates = noteTemplateService ?? new NoteTemplateService(vaultService);
+        _dailyNotes = new DailyNoteService(vaultService, _templates, vaultSettingsService);
+        _tagManager = tagManagerService ?? new TagManagerService(vaultService, kanbanService, polarTaskService);
+        _statistics = statisticsService ?? new StatisticsAggregationService(vaultService, kanbanService, polarTaskService,
+            polarAuthService, _habits, reminderService, sessionService);
+        _semantic = semanticIndex;
+        _safeSettings = new AiSafeSettingsService(settingsService, vaultSettingsService);
+        _notifications = notificationService;
+        _externalCalendars = externalCalendars;
 
+        RegisterSettingsTools();
+        RegisterCalendarTools();
         RegisterOverviewTools();
         RegisterNoteTools();
         RegisterFolderAndFileTools();
@@ -103,6 +133,14 @@ public sealed partial class AiVaultToolbox
         RegisterTrashTools();
         RegisterSkillTools();
         if (_web is not null) RegisterWebTools();
+        RegisterHabitTools();
+        RegisterDailyNoteAndTemplateTools();
+        RegisterNavigationTools();
+        RegisterHelpTools();
+        RegisterTagAndStatisticsTools();
+        RegisterBriefingTools();
+        RegisterLinkSuggestionTools();
+        if (_semantic is not null) RegisterSemanticSearchTools();
     }
 
     /// <summary>Todas las herramientas que existen, se ofrezcan o no en un chat concreto.</summary>
@@ -116,7 +154,9 @@ public sealed partial class AiVaultToolbox
 
     private bool IsAvailable(AiToolDefinition tool, AiToolContext context)
     {
+        if (context.AllowedTools is { } allowed && !allowed.Contains(tool.Name)) return false;
         if (tool.Effect != AiToolEffect.Read && !ChangesAllowed) return false;
+        if (tool.Condition is { } condition && !condition()) return false;
         var scope = context.Scope;
         return tool.Scope switch
         {
@@ -125,6 +165,7 @@ public sealed partial class AiVaultToolbox
             AiToolScope.Polar => scope.IncludesVault && _polarAuth.IsLinked,
             AiToolScope.Sessions => scope.IncludesVault && scope.FullVaultAccess,
             AiToolScope.Web => context.WebAccess(),
+            AiToolScope.App => true,
             _ => false
         };
     }
@@ -148,18 +189,25 @@ public sealed partial class AiVaultToolbox
         context.Activity?.Touch();
         try
         {
-            // El permiso de consulta es sobre el contenido del vault; la web tiene su propio interruptor.
-            if (tool.Effect == AiToolEffect.Read && tool.Scope != AiToolScope.Web
+            // El permiso de consulta es sobre el contenido del vault; la web tiene su propio interruptor y el manual
+            // y las secciones de la app no leen el vault.
+            // Un archivo que el usuario adjuntó a su mensaje ya está compartido: verlo no exige el permiso de consulta.
+            if (tool.Effect == AiToolEffect.Read && tool.Scope is not (AiToolScope.Web or AiToolScope.App)
+                && !IsAttachedFileRead(name, arguments, context)
                 && !await context.ReadAccess.EnsureAsync(request => WaitForUserAsync(context, request)))
                 throw new AiToolException(AiToolErrorKind.ReadDenied,
                     "The user has not allowed this chat to search or read content on its own. Work with what they wrote and attached, "
                     + "and tell them they can allow it from the scope menu in the chat header if they want you to look things up. Do not retry.");
-            var result = await tool.Handler(new AiToolCall(context, arguments, activity));
+            var call = new AiToolCall(context, arguments, activity);
+            var result = await tool.Handler(call);
             // Dentro del try: los resultados llevan secuencias perezosas que se recorren al serializar.
+            // Lo preparado para revisión no está hecho: el modelo tiene que saberlo para no darlo por aplicado.
+            if (call.IsQueued) result = new { Status = "queued_for_review", Note = QueuedForReviewNote, Result = result };
             var json = JsonSerializer.Serialize(result ?? new { Ok = true }, JsonOptions);
-            activity.State = AiToolActivityState.Succeeded;
-            if (tool.Effect != AiToolEffect.Read) _host.VaultChanged();
-            return new AiToolOutcome(json, IsError: false);
+            // Un cambio que quedó en la cola de revisión no ha tocado nada todavía: no hay pantallas que refrescar.
+            activity.State = call.IsQueued ? AiToolActivityState.Pending : AiToolActivityState.Succeeded;
+            if (tool.Effect != AiToolEffect.Read && !call.IsQueued) _host.VaultChanged();
+            return new AiToolOutcome(json, IsError: false, call.Images.Count > 0 ? call.Images : null);
         }
         catch (Exception ex) when (Describe(ex) is { } failure)
         {
@@ -220,12 +268,13 @@ public sealed partial class AiVaultToolbox
     }
 
     private void Register(string name, AiToolScope scope, AiToolEffect effect, string description, JsonObject schema,
-        Func<AiToolCall, object?> handler) =>
-        _tools.Add(name, new AiToolDefinition(name, scope, effect, description, schema, call => Task.FromResult(handler(call))));
+        Func<AiToolCall, object?> handler, Func<bool>? condition = null) =>
+        _tools.Add(name, new AiToolDefinition(name, scope, effect, description, schema, call => Task.FromResult(handler(call)))
+            { Condition = condition });
 
     private void RegisterAsync(string name, AiToolScope scope, AiToolEffect effect, string description, JsonObject schema,
-        Func<AiToolCall, Task<object?>> handler) =>
-        _tools.Add(name, new AiToolDefinition(name, scope, effect, description, schema, handler));
+        Func<AiToolCall, Task<object?>> handler, Func<bool>? condition = null) =>
+        _tools.Add(name, new AiToolDefinition(name, scope, effect, description, schema, handler) { Condition = condition });
 
     // ===================== Confirmación =====================
 

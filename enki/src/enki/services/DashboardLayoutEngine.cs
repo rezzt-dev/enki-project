@@ -42,6 +42,95 @@ public static class DashboardLayoutEngine
     /// <summary>Every known style key, in the order offered to the user in Ajustes › Dashboard.</summary>
     public static readonly string[] AllStyles = [Classic, InvertedPyramid, Lateral, ModularGrid, Mosaic, Custom];
 
+    /// <summary>Orden por defecto de todas las secciones conocidas del Dashboard. Es la única lista: la usan
+    /// el propio Dashboard, Ajustes › Dashboard y la importación de perfiles de personalización, así que una
+    /// sección nueva solo se registra aquí (más su tamaño en <see cref="SectionSizes"/>). Las que se añaden en
+    /// versiones nuevas van al final para que un vault con un orden guardado las reciba debajo de lo suyo.</summary>
+    public static readonly IReadOnlyList<string> DefaultSectionOrder = Array.AsReadOnly(new[]
+    {
+        "QuickAccess", "Today", "Vault", "Activity", "Sessions", "BoardTasks", "RecentNotes", "Habits",
+        "Pinned", "Rediscover"
+    });
+
+    /// <summary>Widgets complementarios: dos por cada sección de <see cref="DefaultSectionOrder"/>, pensados
+    /// para combinarse con ella y no para sustituirla (cada uno lee otra faceta de los mismos datos). Están
+    /// ocultos hasta que el usuario los activa en Ajustes › Dashboard: un vault existente no ve de golpe
+    /// treinta tarjetas en un panel que se ajusta al alto de la ventana. Ver <see cref="IsShown"/>.</summary>
+    public static readonly IReadOnlyList<string> OptionalSectionOrder = Array.AsReadOnly(new[]
+    {
+        "QuickCreate", "Modules",
+        "Week", "Upcoming",
+        "VaultTags", "VaultComposition",
+        "Alerts", "Polar",
+        "GraphHubs", "GraphOrphans",
+        "Boards", "Throughput",
+        "DailyNote", "Writing",
+        "HabitStreaks", "HabitWeek",
+        "SavedSearches", "SavedViews",
+        "Forgotten", "Drafts"
+    });
+
+    /// <summary>Todas las claves que el Dashboard sabe pintar: las secciones de siempre y los widgets
+    /// complementarios. Es el catálogo que valida un perfil de personalización importado.</summary>
+    public static readonly IReadOnlyList<string> AllSectionKeys =
+        Array.AsReadOnly(DefaultSectionOrder.Concat(OptionalSectionOrder).ToArray());
+
+    /// <summary>Sección de la que es complemento cada widget opcional. La lista de Ajustes la usa para
+    /// agrupar los tres widgets de una misma sección y para colocar un widget nuevo junto a los suyos.</summary>
+    private static readonly Dictionary<string, string> Families = new()
+    {
+        ["QuickCreate"] = "QuickAccess", ["Modules"] = "QuickAccess",
+        ["Week"] = "Today", ["Upcoming"] = "Today",
+        ["VaultTags"] = "Vault", ["VaultComposition"] = "Vault",
+        ["Alerts"] = "Activity", ["Polar"] = "Activity",
+        ["GraphHubs"] = "Sessions", ["GraphOrphans"] = "Sessions",
+        ["Boards"] = "BoardTasks", ["Throughput"] = "BoardTasks",
+        ["DailyNote"] = "RecentNotes", ["Writing"] = "RecentNotes",
+        ["HabitStreaks"] = "Habits", ["HabitWeek"] = "Habits",
+        ["SavedSearches"] = "Pinned", ["SavedViews"] = "Pinned",
+        ["Forgotten"] = "Rediscover", ["Drafts"] = "Rediscover"
+    };
+
+    /// <summary>Si <paramref name="key"/> es un widget complementario (oculto hasta que se activa).</summary>
+    public static bool IsOptional(string key) => Families.ContainsKey(key);
+
+    /// <summary>Sección principal a la que pertenece <paramref name="key"/>: ella misma si es una sección
+    /// de siempre, la sección a la que complementa si es un widget opcional.</summary>
+    public static string FamilyOf(string key) => Families.GetValueOrDefault(key, key);
+
+    /// <summary>Orden efectivo de todas las claves conocidas a partir del orden guardado en el vault: lo
+    /// guardado primero (sin claves desconocidas ni repetidas) y después lo que falte. Un widget opcional
+    /// que falta se coloca detrás del último miembro de su familia ya presente, para que en Ajustes aparezca
+    /// junto a su sección y no al final de la lista; el resto se añade al final, como siempre.</summary>
+    public static List<string> ResolveOrder(IReadOnlyList<string>? savedOrder)
+    {
+        var result = (savedOrder is { Count: > 0 } ? savedOrder : DefaultSectionOrder)
+            .Where(AllSectionKeys.Contains)
+            .Distinct()
+            .ToList();
+
+        foreach (var key in AllSectionKeys.Where(k => !result.Contains(k)))
+        {
+            var family = FamilyOf(key);
+            var anchor = IsOptional(key) ? result.FindLastIndex(k => FamilyOf(k) == family) : -1;
+            if (anchor >= 0) result.Insert(anchor + 1, key);
+            else result.Add(key);
+        }
+
+        return result;
+    }
+
+    /// <summary>Si <paramref name="key"/> se muestra según lo guardado en el vault. Una sección de siempre
+    /// se ve salvo que esté en <paramref name="hidden"/>; un widget opcional, además, solo si el usuario ya
+    /// lo tuvo delante en Ajustes (está en <paramref name="savedOrder"/>, que Ajustes guarda completo al
+    /// mostrar, ocultar o reordenar). Así un vault de antes de existir el widget, uno nuevo y el
+    /// restablecimiento a los valores por defecto lo dejan oculto sin necesitar otro campo persistido.</summary>
+    public static bool IsShown(string key, IReadOnlyCollection<string>? savedOrder, IReadOnlyCollection<string>? hidden)
+    {
+        if (hidden is not null && hidden.Contains(key)) return false;
+        return !IsOptional(key) || (savedOrder?.Contains(key) ?? false);
+    }
+
     public const int DefaultRows = 4;
     public const int DefaultColumns = 6;
 
@@ -88,8 +177,40 @@ public static class DashboardLayoutEngine
         // originales que las plantillas de abajo ya reparten exactas (3 Wide + 4 Compact) — no tiene hueco
         // propio en ninguna, así que cae en el "leftover" que Compute() ya documenta: una fila a todo lo
         // ancho debajo de la plantilla en vez de desaparecer o forzar un rediseño de las 4 plantillas.
-        ["Habits"] = DashboardSectionSize.Compact
+        ["Habits"] = DashboardSectionSize.Compact,
+
+        // FC-01 y FC-02: listas cortas de una columna, igual que Hábitos. Tampoco tienen hueco en las
+        // plantillas, así que se colocan en las filas sobrantes de debajo.
+        ["Pinned"] = DashboardSectionSize.Compact,
+        ["Rediscover"] = DashboardSectionSize.Compact,
+
+        // Widgets complementarios: todos compactos (una lista corta, una tira de barras o una rejilla de
+        // pocas fichas que se lee bien en un tercio del ancho). Como Hábitos, no tienen tramo propio en las
+        // plantillas y caen en las filas sobrantes de tres en tres.
+        ["QuickCreate"] = DashboardSectionSize.Compact,
+        ["Modules"] = DashboardSectionSize.Compact,
+        ["Week"] = DashboardSectionSize.Compact,
+        ["Upcoming"] = DashboardSectionSize.Compact,
+        ["VaultTags"] = DashboardSectionSize.Compact,
+        ["VaultComposition"] = DashboardSectionSize.Compact,
+        ["Alerts"] = DashboardSectionSize.Compact,
+        ["Polar"] = DashboardSectionSize.Compact,
+        ["GraphHubs"] = DashboardSectionSize.Compact,
+        ["GraphOrphans"] = DashboardSectionSize.Compact,
+        ["Boards"] = DashboardSectionSize.Compact,
+        ["Throughput"] = DashboardSectionSize.Compact,
+        ["DailyNote"] = DashboardSectionSize.Compact,
+        ["Writing"] = DashboardSectionSize.Compact,
+        ["HabitStreaks"] = DashboardSectionSize.Compact,
+        ["HabitWeek"] = DashboardSectionSize.Compact,
+        ["SavedSearches"] = DashboardSectionSize.Compact,
+        ["SavedViews"] = DashboardSectionSize.Compact,
+        ["Forgotten"] = DashboardSectionSize.Compact,
+        ["Drafts"] = DashboardSectionSize.Compact
     };
+
+    /// <summary>Secciones compactas sobrantes que comparten una fila bajo una plantilla.</summary>
+    private const int LeftoverCompactsPerRow = 3;
 
     private readonly record struct TemplateSlot(int Row, int Column, int RowSpan, int ColumnSpan, DashboardSectionSize Size);
 
@@ -192,14 +313,24 @@ public static class DashboardLayoutEngine
                 result[queue.Dequeue()] = new DashboardGridSlot(slot.Row, slot.Column, slot.RowSpan, slot.ColumnSpan);
             }
 
-            // Belt and braces: a template is designed to have exactly one slot per known section key, so
-            // this should never fire — but if a future section is added without a matching template slot,
-            // it still gets a full-width row below the template instead of silently vanishing.
+            // Secciones sin tramo propio en la plantilla (Hábitos, Fijados, Redescubrir): debajo, nunca
+            // desaparecen. Cada ancha ocupa su fila; las compactas comparten filas de hasta tres, repartiendo
+            // las 6 columnas a partes iguales (tres de 2, dos de 3 o una a todo lo ancho), así que una sola
+            // sobrante se ve igual que antes de existir las demás.
             if (wideQueue.Count > 0 || compactQueue.Count > 0)
             {
                 var nextRow = slots.Max(s => s.Row + s.RowSpan);
-                foreach (var leftover in wideQueue.Concat(compactQueue))
+                foreach (var leftover in wideQueue)
                     result[leftover] = new DashboardGridSlot(nextRow++, 0, 1, ColumnCount);
+                var compacts = compactQueue.ToList();
+                for (var first = 0; first < compacts.Count; first += LeftoverCompactsPerRow)
+                {
+                    var row = compacts.Skip(first).Take(LeftoverCompactsPerRow).ToList();
+                    var span = ColumnCount / row.Count;
+                    for (var i = 0; i < row.Count; i++)
+                        result[row[i]] = new DashboardGridSlot(nextRow, i * span, 1, span);
+                    nextRow++;
+                }
             }
 
             return result;

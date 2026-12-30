@@ -76,21 +76,21 @@
         <!-- Nombre y, debajo, lo que se sabe del archivo: tipo, tamaño, fecha, y según el tipo las dimensiones
              de la imagen o las líneas del texto; al final, en qué punto de la carpeta se está. -->
         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1" Margin="0,0,16,0" ClipToBounds="True">
-          <TextBlock Text="{Binding ActivePreview.FileName}" FontSize="13.5" FontWeight="Bold"
+          <TextBlock Text="{Binding ActivePreview.FileName}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
                      TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding ActivePreview.FileName}" />
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Text="{Binding ActivePreview.KindLabel}" Classes="faint" FontSize="10.5" />
-            <TextBlock Text="·" Classes="faint" FontSize="10.5" />
-            <TextBlock Text="{Binding ActivePreview.MetaLabel}" Classes="faint" FontSize="10.5" />
-            <TextBlock Text="·" Classes="faint" FontSize="10.5" IsVisible="{Binding ActivePreview.HasImageDimensions}" />
-            <TextBlock Text="{Binding ActivePreview.ImageDimensionsLabel}" Classes="faint" FontSize="10.5"
+            <TextBlock Text="{Binding ActivePreview.KindLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
+            <TextBlock Text="·" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
+            <TextBlock Text="{Binding ActivePreview.MetaLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
+            <TextBlock Text="·" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding ActivePreview.HasImageDimensions}" />
+            <TextBlock Text="{Binding ActivePreview.ImageDimensionsLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                        IsVisible="{Binding ActivePreview.HasImageDimensions}" />
-            <TextBlock Text="·" Classes="faint" FontSize="10.5" IsVisible="{Binding ActivePreview.IsCodeViewer}" />
-            <TextBlock Text="{Binding ActivePreview.CodeLinesLabel}" Classes="faint" FontSize="10.5"
+            <TextBlock Text="·" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding ActivePreview.IsCodeViewer}" />
+            <TextBlock Text="{Binding ActivePreview.CodeLinesLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                        IsVisible="{Binding ActivePreview.IsCodeViewer}" />
-            <TextBlock Text="·" Classes="faint" FontSize="10.5"
+            <TextBlock Text="·" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                        IsVisible="{Binding PreviewPositionLabel, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-            <TextBlock Text="{Binding PreviewPositionLabel}" Classes="faint" FontSize="10.5"
+            <TextBlock Text="{Binding PreviewPositionLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                        IsVisible="{Binding PreviewPositionLabel, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </StackPanel>
@@ -103,7 +103,7 @@
                   ToolTip.Tip="{loc:Tr Files_PrevPageTooltip}" AutomationProperties.Name="{loc:Tr Files_PrevPageTooltip}">
             <mi:MaterialIcon Kind="ChevronLeft" Width="16" Height="16" />
           </Button>
-          <TextBlock Text="{Binding ActivePreview.PdfDocument.PageIndicator}" Classes="faint" FontSize="11"
+          <TextBlock Text="{Binding ActivePreview.PdfDocument.PageIndicator}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                      FontFamily="{DynamicResource MonoFontFamily}"
                      VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
           <Button Classes="icon-btn" Width="28" Height="28"
@@ -120,7 +120,7 @@
           <Button Classes="icon-btn" Width="52" Height="28"
                   Command="{Binding ActivePreview.PdfDocument.ActualSizeCommand}"
                   ToolTip.Tip="{loc:Tr Files_ActualSizeTooltip}" AutomationProperties.Name="{loc:Tr Files_ActualSizeTooltip}">
-            <TextBlock Text="{Binding ActivePreview.PdfDocument.ZoomLabel}" FontSize="11"
+            <TextBlock Text="{Binding ActivePreview.PdfDocument.ZoomLabel}" FontSize="{StaticResource FontSizeLabel}"
                        FontFamily="{DynamicResource MonoFontFamily}" />
           </Button>
           <Button Classes="icon-btn" Width="28" Height="28"
@@ -183,7 +183,7 @@
                 Command="{Binding OpenWithSystemCommand}" CommandParameter="{Binding ActivePreview}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="OpenInNew" Width="13" Height="13" />
-            <TextBlock Text="{loc:Tr Files_OpenWithSystemButton, Converter={StaticResource UpperCaseConverter}}" FontSize="11" />
+            <TextBlock Text="{loc:Tr Files_OpenWithSystemButton, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" />
           </StackPanel>
         </Button>
 
@@ -240,7 +240,7 @@
             IsVisible="{Binding ActivePreview.IsCodeTruncated}">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <mi:MaterialIcon Kind="InformationOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" />
-        <TextBlock Text="{loc:Tr Files_CodeTruncatedNotice}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:Tr Files_CodeTruncatedNotice}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
       </StackPanel>
     </Border>
 
@@ -302,7 +302,7 @@
                         <Image Source="{Binding Thumbnail}" Width="110" Stretch="Uniform"
                                RenderOptions.BitmapInterpolationMode="HighQuality" />
                       </Border>
-                      <TextBlock Text="{Binding PageNumber}" Classes="faint" FontSize="10"
+                      <TextBlock Text="{Binding PageNumber}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
                                  HorizontalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -334,7 +334,7 @@
 
           <StackPanel IsVisible="{Binding IsFaulted}" HorizontalAlignment="Center" VerticalAlignment="Center"
                       Spacing="14" MaxWidth="340" Margin="24">
-            <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+            <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
               <mi:MaterialIcon Kind="FileAlertOutline" Width="36" Height="36"
                                Foreground="{DynamicResource Ink40}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
@@ -358,7 +358,7 @@
       <Panel IsVisible="{Binding ActivePreview.IsCodeViewer}">
       <Grid DataContext="{Binding ActivePreview}" Background="{DynamicResource AppBackgroundBrush}" RowDefinitions="Auto,*">
         <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1" Padding="16,8" IsVisible="{Binding IsContainerPreview}">
-          <TextBlock Text="{loc:Tr Files_ContainerPreviewNotice}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Tr Files_ContainerPreviewNotice}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
         </Border>
         <ae:TextEditor Grid.Row="1" x:Name="CodeEditor"
                        IsReadOnly="True"
@@ -380,7 +380,7 @@
       <Panel IsVisible="{Binding ActivePreview.ShowsInfoPanel}">
       <StackPanel DataContext="{Binding ActivePreview}" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="16" MaxWidth="440" Margin="32">
-        <Border Width="104" Height="104" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}"
+        <Border CornerRadius="{DynamicResource RadiusControl}" Width="104" Height="104" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}"
                 BorderThickness="1" HorizontalAlignment="Center">
           <Panel>
             <mi:MaterialIcon Kind="{Binding IconKind}" Width="48" Height="48" Foreground="{DynamicResource Ink40}"
@@ -393,9 +393,9 @@
         </Border>
 
         <StackPanel Spacing="4">
-          <TextBlock Text="{Binding FileName}" FontSize="16" FontWeight="Bold"
+          <TextBlock Text="{Binding FileName}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="Bold"
                      TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
-          <TextBlock Text="{Binding KindMetaLabel}" Classes="faint" FontSize="11.5"
+          <TextBlock Text="{Binding KindMetaLabel}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                      TextAlignment="Center" HorizontalAlignment="Center" />
         </StackPanel>
 

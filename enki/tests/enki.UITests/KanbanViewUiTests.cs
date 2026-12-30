@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using enki.Services;
 using enki.ViewModels;
@@ -96,6 +97,61 @@ public class KanbanViewUiTests : IDisposable
         window.Close();
     }
 
+    /// <summary>Enlaces web de una tarjeta: se añaden desde el formulario, quedan guardados en la tarjeta,
+    /// el pie enseña cuántos hay y el detalle los lista con su etiqueta corta para abrirlos.</summary>
+    [Fact]
+    public void CardLinks_AddedInTheEditor_RenderOnTheCardAndInTheDetail()
+    {
+        var (view, viewModel, window) = CreateView();
+        var card = viewModel.Columns.First(c => c.Cards.Count > 0).Cards[0];
+
+        viewModel.OpenEditCardCommand.Execute(card);
+        var editor = viewModel.CardEditor!;
+        editor.NewLinkUrl = "www.example.com/docs/";
+        editor.AddLinkCommand.Execute(null);
+        editor.NewLinkUrl = "https://example.org";
+        editor.AddLinkCommand.Execute(null);
+        view.Measure(new Size(1400, 900));
+        view.Arrange(new Rect(0, 0, 1400, 900));
+        // Los modales viven en un Popup fuera del árbol visual del tablero. En headless se mide su
+        // tarjeta explícitamente, igual que las otras pruebas de ModalOverlayHost.
+        var editorHost = view.GetLogicalDescendants().OfType<enki.Controls.ModalOverlayHost>()
+            .Single(h => h.Content is Border { DataContext: KanbanCardEditorViewModel });
+        Assert.True(editorHost.IsOpen);
+        var editorCard = (Border)editorHost.Content!;
+        editorHost.Content = null;
+        window.Content = null;
+        editorCard.DataContext = editor;
+        window.Content = editorCard;
+        window.GetLayoutManager()!.ExecuteLayoutPass();
+        Assert.Contains("example.com/docs", editorCard.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+        window.Content = null;
+        editorHost.Content = editorCard;
+        window.Content = view;
+
+        viewModel.SaveCardEditorCommand.Execute(null);
+        Assert.Equal(["https://www.example.com/docs/", "https://example.org/"], card.Card.Links);
+        Assert.True(card.HasLinks);
+
+        viewModel.OpenCardDetailCommand.Execute(card);
+        view.Measure(new Size(1400, 900));
+        view.Arrange(new Rect(0, 0, 1400, 900));
+        var texts = view.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
+        var detailHost = view.GetLogicalDescendants().OfType<enki.Controls.ModalOverlayHost>()
+            .Single(h => h.Content is Border { DataContext: KanbanCardDetailViewModel });
+        Assert.True(detailHost.IsOpen);
+        var detailCard = (Border)detailHost.Content!;
+        detailHost.Content = null;
+        window.Content = null;
+        detailCard.DataContext = viewModel.CardDetail;
+        window.Content = detailCard;
+        window.GetLayoutManager()!.ExecuteLayoutPass();
+        Assert.Contains("example.org", detailCard.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+        Assert.Contains("2", texts);
+
+        window.Close();
+    }
+
     /// <summary>Simulates the real drop: takes the first card of the first column and moves it to the last
     /// column via <see cref="KanbanViewModel.MoveCard"/> — the same call
     /// <c>KanbanView.axaml.cs</c>'s <c>ColumnBody_Drop</c> makes — then asserts both the viewmodel state
@@ -157,6 +213,89 @@ public class KanbanViewUiTests : IDisposable
         Assert.False(card.IsArchived);
         Assert.Contains(card, doneColumn.Cards);
 
+        window.Close();
+    }
+
+    // ===================== MED-07: dependencias y vista de lista =====================
+
+    private static void SeedBlockedPair(KanbanViewModel viewModel, KanbanService service)
+    {
+        foreach (var column in service.DefaultBoard.Columns) column.Cards.Clear();
+        service.DefaultBoard.Columns[0].Cards.Add(new enki.Models.KanbanCard { Id = "a", Title = "Redactar informe", Blocks = ["b"] });
+        service.DefaultBoard.Columns[0].Cards.Add(new enki.Models.KanbanCard { Id = "b", Title = "Enviar informe" });
+        viewModel.Reload();
+    }
+
+    [Fact]
+    public void ABlockedCard_ShowsItsLockIndicator_WithTheBlockerInTheTooltip()
+    {
+        var (view, viewModel, window) = CreateView();
+        var service = (KanbanService)typeof(KanbanViewModel)
+            .GetField("_kanbanService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(viewModel)!;
+        SeedBlockedPair(viewModel, service);
+        window.UpdateLayout();
+
+        var tooltips = view.GetVisualDescendants().OfType<Control>()
+            .Select(c => ToolTip.GetTip(c) as string)
+            .Where(t => t is not null)
+            .ToList();
+
+        Assert.Contains(tooltips, t => t!.Contains("Redactar informe", StringComparison.Ordinal));
+        window.Close();
+    }
+
+    [Fact]
+    public void ListLayout_SwapsTheColumnsForARowPerCard_AndBackAgain()
+    {
+        var (view, viewModel, window) = CreateView();
+        var service = (KanbanService)typeof(KanbanViewModel)
+            .GetField("_kanbanService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(viewModel)!;
+        SeedBlockedPair(viewModel, service);
+        var list = view.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "KanbanListView");
+        var board = view.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "BoardVerticalScroll");
+        window.UpdateLayout();
+        Assert.False(list.IsVisible);
+        Assert.True(board.IsVisible);
+
+        viewModel.ToggleListLayoutCommand.Execute(null);
+        window.UpdateLayout();
+
+        Assert.True(list.IsVisible);
+        Assert.False(board.IsVisible);
+        var titles = list.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
+        Assert.Contains("Redactar informe", titles);
+        Assert.Contains("Enviar informe", titles);
+
+        viewModel.ToggleListLayoutCommand.Execute(null);
+        window.UpdateLayout();
+        Assert.False(list.IsVisible);
+        Assert.True(board.IsVisible);
+        window.Close();
+    }
+
+    [Fact]
+    public void CompletingABlockedCard_OpensTheConfirmationDialog_WithTheBlockerName()
+    {
+        var (view, viewModel, window) = CreateView();
+        var service = (KanbanService)typeof(KanbanViewModel)
+            .GetField("_kanbanService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(viewModel)!;
+        SeedBlockedPair(viewModel, service);
+        var blocked = viewModel.Columns[0].Cards.Single(c => c.Id == "b");
+        var done = viewModel.Columns.Single(c => c.Column.Role == enki.Models.CoreColumnRole.Done);
+
+        viewModel.MoveCard(blocked, done, null);
+        window.UpdateLayout();
+
+        // El contenido del diálogo vive en el Popup de un ModalOverlayHost, que headless no abre: se
+        // comprueba que el host está abierto y qué dice su tarjeta.
+        var title = enki.Localization.LocalizationService.Instance["Kanban_BlockedMove_Title"];
+        var host = view.GetLogicalDescendants().OfType<enki.Controls.ModalOverlayHost>()
+            .Single(h => h.Content is Border card && card.GetLogicalDescendants().OfType<TextBlock>()
+                .Any(t => string.Equals(t.Text, title, StringComparison.OrdinalIgnoreCase)));
+        Assert.True(host.IsOpen);
+        var message = ((Border)host.Content!).GetLogicalDescendants().OfType<TextBlock>()
+            .Single(t => t.Text is not null && t.Text.Contains("Redactar informe", StringComparison.Ordinal));
+        Assert.Contains("Enviar informe", message.Text, StringComparison.Ordinal);
         window.Close();
     }
 }

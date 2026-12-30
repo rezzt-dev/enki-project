@@ -2,11 +2,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="clr-namespace:enki.Models"
         xmlns:vm="clr-namespace:enki.ViewModels"
+        xmlns:views="clr-namespace:enki.Views"
         xmlns:loc="clr-namespace:enki.Localization"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         x:Class="enki.QuickCaptureWindow"
         x:DataType="vm:QuickCaptureViewModel"
-        Width="560" Height="350" MinWidth="280" MinHeight="175"
+        Width="560" Height="430" MinWidth="280" MinHeight="215"
         CanResize="False" ShowInTaskbar="False" Topmost="True"
         WindowDecorations="None" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackgroundBrush}"
@@ -21,15 +22,16 @@
     <LayoutTransformControl.LayoutTransform>
       <ScaleTransform ScaleX="{Binding UiZoomScale}" ScaleY="{Binding UiZoomScale}" />
     </LayoutTransformControl.LayoutTransform>
-  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="0">
-    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="22">
-      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16"
+  <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource RadiusSurfaceL}" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" Margin="22">
+      <Grid Classes="icon-text-row" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16"
             PointerPressed="Header_PointerPressed">
         <mi:MaterialIcon Kind="LightningBoltOutline" Width="20" Height="20"
                          Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
         <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="2">
-          <TextBlock Text="{loc:Tr QuickCapture_Title}" FontSize="17" FontWeight="SemiBold" />
-          <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="muted" FontSize="11.5" />
+          <TextBlock Text="{loc:Tr QuickCapture_Title}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="SemiBold" />
+          <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" />
         </StackPanel>
         <Button Grid.Column="2" Classes="icon-btn" Command="{Binding CancelCommand}"
                 AutomationProperties.Name="{loc:Tr Common_Close}">
@@ -42,11 +44,13 @@
                PlaceholderText="{loc:Tr QuickCapture_Placeholder}"
                AutomationProperties.Name="{loc:Tr QuickCapture_Input_AccessibleName}" />
 
-      <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}"
-                 TextWrapping="Wrap" FontSize="12" Margin="0,10,0,0"
+      <views:QuickCapturePreviewView Grid.Row="2" Margin="0,10,0,0" />
+
+      <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}"
+                 TextWrapping="Wrap" FontSize="{StaticResource FontSizeRow}" Margin="0,10,0,0"
                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,16,0,0">
         <WrapPanel Grid.Column="0" Orientation="Horizontal">
           <ComboBox Width="170" ItemsSource="{Binding Destinations}" SelectedItem="{Binding SelectedDestination}"
                     AutomationProperties.Name="{loc:Tr QuickCapture_Destination_Label}">
@@ -75,7 +79,7 @@
           <Button Classes="pill-primary" Command="{Binding SubmitCommand}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <TextBlock Text="{loc:Tr QuickCapture_Submit}" />
-              <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="10" />
+              <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="{StaticResource FontSizeMeta}" />
             </StackPanel>
           </Button>
         </StackPanel>

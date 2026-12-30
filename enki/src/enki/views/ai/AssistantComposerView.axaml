@@ -105,7 +105,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
       <Setter Property="Padding" Value="9,0" />
       <Setter Property="Height" Value="28" />
       <Setter Property="Margin" Value="4,0,0,0" />
@@ -192,12 +192,12 @@
       <StackPanel MaxWidth="860" Spacing="10">
 
         <!-- Conversación de antes de separar el historial por vault: se lee, pero se continúa tras asociarla. -->
-        <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,10"
+        <Border CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,10"
                 IsVisible="{Binding IsUnassignedChat}">
-          <Grid ColumnDefinitions="Auto,*,Auto">
-            <mi:MaterialIcon Grid.Column="0" Kind="LinkVariant" Width="14" Height="14" Margin="0,1,10,0" VerticalAlignment="Top"
+          <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+            <mi:MaterialIcon Grid.Column="0" Kind="LinkVariant" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center"
                              Foreground="{DynamicResource Ink50}" />
-            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Unassigned_Banner}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Assistant_Unassigned_Banner}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" VerticalAlignment="Center" />
             <Button Grid.Column="2" Classes="pill pill-compact" Margin="12,0,0,0" VerticalAlignment="Center"
                     Command="{Binding AssignActiveChatToVaultCommand}">
               <TextBlock Text="{loc:Tr Assistant_Unassigned_Assign, Converter={StaticResource UpperCaseConverter}}" />
@@ -206,12 +206,12 @@
         </Border>
 
         <!-- El espacio del chat no está disponible (sesión borrada o bloqueada): se dice antes de escribir. -->
-        <Border Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,9"
+        <Border CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource Ink05}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12,9"
                 IsVisible="{Binding HasScopeWarning}">
-          <Grid ColumnDefinitions="Auto,*">
-            <mi:MaterialIcon Grid.Column="0" Kind="LockOutline" Width="14" Height="14" Margin="0,1,10,0" VerticalAlignment="Top"
+          <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+            <mi:MaterialIcon Grid.Column="0" Kind="LockOutline" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center"
                              Foreground="{DynamicResource Ink50}" />
-            <TextBlock Grid.Column="1" Text="{Binding ScopeWarning}" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{Binding ScopeWarning}" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
           </Grid>
         </Border>
 
@@ -219,7 +219,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasDraftNotice}">
           <mi:MaterialIcon Grid.Column="0" Kind="InformationOutline" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Ink50}" />
-          <TextBlock Grid.Column="1" Text="{Binding DraftNotice}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding DraftNotice}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="icon-btn" Width="22" Height="22" Command="{Binding DismissDraftNoticeCommand}"
                   ToolTip.Tip="{loc:Tr Common_Close}" AutomationProperties.Name="{loc:Tr Common_Close}">
             <mi:MaterialIcon Kind="Close" Width="11" Height="11" />
@@ -229,7 +229,7 @@
         <!-- Un único marco agrupa el borrador, sus adjuntos y las acciones. El foco se señala en todo
              el compositor; la barra reserva siempre espacio para enviar o detener. Pulsar en cualquier hueco
              del marco lleva el foco al cuadro de texto. -->
-        <Border x:Name="ComposerSurface" CornerRadius="0" Cursor="IBeam" PointerPressed="ComposerSurface_PointerPressed">
+        <Border x:Name="ComposerSurface" CornerRadius="{DynamicResource RadiusSurfaceL}" ClipToBounds="True" Cursor="IBeam" PointerPressed="ComposerSurface_PointerPressed">
           <StackPanel>
             <ItemsControl ItemsSource="{Binding PendingAttachments}" IsVisible="{Binding HasPendingAttachments}" Margin="14,12,14,0"
                           Cursor="Arrow">
@@ -244,10 +244,10 @@
                           BorderThickness="1" Padding="10,2,2,2" Margin="0,0,6,6" ToolTip.Tip="{Binding WorkspaceLabel}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <mi:MaterialIcon Kind="{Binding Icon}" Width="12" Height="12" Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
-                      <TextBlock Text="{Binding Title}" FontSize="11.5" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeLabel}" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasProblem}" VerticalAlignment="Center">
                         <mi:MaterialIcon Kind="AlertCircleOutline" Width="11" Height="11" Foreground="{DynamicResource DangerBrush}" />
-                        <TextBlock Text="{Binding Problem}" FontSize="10.5" Foreground="{DynamicResource DangerBrush}" MaxWidth="220"
+                        <TextBlock Text="{Binding Problem}" FontSize="{StaticResource FontSizeMeta}" Foreground="{DynamicResource DangerBrush}" MaxWidth="220"
                                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Problem}" />
                       </StackPanel>
                       <Button Classes="icon-btn" Width="22" Height="22"
@@ -260,13 +260,23 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- Imágenes y PDF adjuntos: a qué proveedor llegan y si el modelo podrá verlos, antes de enviar nada. -->
+            <Grid Classes="icon-text-row" x:Name="AttachmentImageNotice" ColumnDefinitions="Auto,*" Margin="14,0,14,4" Cursor="Arrow"
+                  IsVisible="{Binding HasAttachmentImageNotice}">
+              <Panel Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
+                <mi:MaterialIcon Kind="EyeOutline" Width="12" Height="12" Foreground="{DynamicResource Ink50}"
+                                 IsVisible="{Binding !AttachmentImageNoticeIsWarning}" />
+                <mi:MaterialIcon Kind="EyeOffOutline" Width="12" Height="12" Foreground="{DynamicResource DangerBrush}"
+                                 IsVisible="{Binding AttachmentImageNoticeIsWarning}" />
+              </Panel>
+              <TextBlock Grid.Column="1" Text="{Binding AttachmentImageNotice}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+            </Grid>
 
             <TextBox x:Name="ComposerBox" Text="{Binding DraftText}" AcceptsReturn="True" TextWrapping="Wrap"
-                     Background="Transparent" BorderThickness="0" FontSize="14" FontWeight="Normal"
+                     Background="Transparent" BorderThickness="0" FontSize="{StaticResource FontSizeBody}" FontWeight="Normal"
                      VerticalContentAlignment="Top" IsEnabled="{Binding !IsUnassignedChat}"
-                     PlaceholderForeground="{DynamicResource Ink40}"
-                     PlaceholderText="{loc:Tr Assistant_Composer_Placeholder}"
-                     AutomationProperties.Name="{loc:Tr Assistant_Composer_Placeholder}" />
+                     PlaceholderText="{Binding ComposerPlaceholder}"
+                     AutomationProperties.Name="{Binding ComposerPlaceholder}" />
 
             <Grid x:Name="ComposerToolbar" ColumnDefinitions="*,Auto,Auto,Auto" Margin="8,2,8,8" Cursor="Arrow">
               <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="2" LineSpacing="4" Margin="0,0,8,0">
@@ -293,7 +303,7 @@
                       <mi:MaterialIcon Kind="Web" Width="13" Height="13" IsVisible="{Binding WebAccessEnabled}" />
                       <mi:MaterialIcon Kind="WebOff" Width="13" Height="13" IsVisible="{Binding !WebAccessEnabled}" />
                     </Panel>
-                    <TextBlock Text="{loc:Tr Assistant_Web_Toggle_Label}" FontSize="11.5" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Assistant_Web_Toggle_Label}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
                 <Button Classes="composer-chip"
@@ -301,7 +311,7 @@
                         ToolTip.Tip="{Binding ActiveNoteLabel}" AutomationProperties.Name="{Binding ActiveNoteLabel}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="NotePlusOutline" Width="13" Height="13" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding ActiveNoteLabel}" FontSize="11.5" MaxWidth="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ActiveNoteLabel}" FontSize="{StaticResource FontSizeLabel}" MaxWidth="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
               </WrapPanel>
@@ -334,14 +344,14 @@
              controls:PopoverKeyboard.CloseOnEscape="True">
         <Border Classes="dropdown-popover" Width="300" Focusable="True">
           <StackPanel Spacing="12">
-            <TextBlock Text="{loc:Tr Assistant_Composer_Help}" FontSize="12" FontWeight="SemiBold" />
-            <Grid ColumnDefinitions="Auto,*">
-              <mi:MaterialIcon Kind="{Binding ScopeIcon}" Width="13" Height="13" Margin="0,2,8,0"
-                               VerticalAlignment="Top" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBlock Grid.Column="1" Text="{Binding ScopeSummary}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Assistant_Composer_Help}" FontSize="{StaticResource FontSizeRow}" FontWeight="SemiBold" />
+            <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Kind="{Binding ScopeIcon}" Width="13" Height="13" Margin="0,0,8,0"
+                               VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Grid.Column="1" Text="{Binding ScopeSummary}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
             </Grid>
-            <TextBlock Text="{loc:Tr Assistant_Composer_Disclaimer}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:Tr Assistant_Composer_Hint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Assistant_Composer_Disclaimer}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Assistant_Composer_Hint}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
       </Popup>
@@ -377,11 +387,11 @@
                     <Button Classes="dropdown-item" IsEnabled="{Binding IsEnabled}"
                             Command="{Binding #Root.((vm:AssistantViewModel)DataContext).PickNoteCommand}"
                             CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
-                      <Grid ColumnDefinitions="Auto,*">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
                         <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="14" Height="14" Margin="0,0,10,0"
                                          Foreground="{DynamicResource Ink50}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Spacing="1">
-                          <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Text="{Binding Detail}" Classes="faint" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                       </Grid>
@@ -390,9 +400,9 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </ScrollViewer>
-            <TextBlock Text="{loc:Tr Kanban_NotePicker_NoResults}" Classes="muted" FontSize="12.5"
+            <TextBlock Text="{loc:Tr Kanban_NotePicker_NoResults}" Classes="muted" FontSize="{StaticResource FontSizeRow}"
                        IsVisible="{Binding !NotePickerResults.Count}" />
-            <TextBlock Text="{loc:Tr Assistant_Picker_FilesHint}" Classes="faint" FontSize="11" TextWrapping="Wrap"
+            <TextBlock Text="{loc:Tr Assistant_Picker_FilesHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
                        IsVisible="{Binding IsPickingFiles}" />
           </StackPanel>
         </Border>
@@ -405,8 +415,8 @@
              controls:SharedPopover.IsOpen="{Binding IsSkillPickerOpen, Mode=TwoWay}">
         <Border Classes="dropdown-popover" Width="340">
           <StackPanel Spacing="10">
-            <TextBlock Text="{loc:Tr Assistant_Composer_PickSkill, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="9.5" />
-            <TextBlock Text="{loc:Tr Assistant_Composer_SkillFixedHint}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Assistant_Composer_PickSkill, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+            <TextBlock Text="{loc:Tr Assistant_Composer_SkillFixedHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
             <ScrollViewer MaxHeight="300">
               <ItemsControl ItemsSource="{Binding SkillOptions}">
                 <ItemsControl.ItemsPanel>
@@ -420,7 +430,7 @@
                             Command="{Binding #Root.((vm:AssistantViewModel)DataContext).PickSkillCommand}"
                             CommandParameter="{Binding}">
                       <StackPanel Spacing="1">
-                        <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{Binding Description}" Classes="faint" TextTrimming="CharacterEllipsis" MaxLines="1" />
                       </StackPanel>
                     </Button>
@@ -428,7 +438,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </ScrollViewer>
-            <TextBlock Text="{loc:Tr Assistant_Composer_NoSkills}" Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+            <TextBlock Text="{loc:Tr Assistant_Composer_NoSkills}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap"
                        IsVisible="{Binding !SkillOptions.Count}" />
           </StackPanel>
         </Border>

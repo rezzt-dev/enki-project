@@ -121,6 +121,9 @@ internal static class MarkdownImageCache
     /// la carga termina (bien o mal), para que la vista pida el redibujado.</summary>
     public static MarkdownImageEntry Get(MarkdownImageContext context, string src, int decodeWidth, Action onLoaded)
     {
+        if (!EditorPreferences.RemoteImages && (src.TrimStart().StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || src.TrimStart().StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            return new MarkdownImageEntry { State = MarkdownImageState.Failed };
         var key = MarkdownImageResolver.Key(context, src, decodeWidth);
         var now = DateTime.UtcNow;
 

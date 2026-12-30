@@ -8,9 +8,9 @@
       <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="18">
           <StackPanel.KeyBindings><KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" /></StackPanel.KeyBindings>
-          <Grid ColumnDefinitions="Auto,*,Auto">
+          <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
             <mi:MaterialIcon Kind="FolderOutline" Width="24" Height="24" Margin="0,0,12,0" />
-            <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="eyebrow" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
             <Button Grid.Column="2" Classes="icon-btn modal-cancel" Command="{Binding CloseCommand}"
                     AutomationProperties.Name="{loc:Tr Common_Cancel}" ToolTip.Tip="{loc:Tr Common_Cancel}">
               <mi:MaterialIcon Kind="Close" Width="18" Height="18" />
@@ -19,7 +19,7 @@
           <Border Classes="dropdown-popover" Padding="14">
             <StackPanel Spacing="6">
               <TextBlock Text="{Binding RelativePath}" TextWrapping="Wrap" FontWeight="Bold" />
-              <TextBlock Text="{Binding Summary}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+              <TextBlock Text="{Binding Summary}" Classes="muted" TextWrapping="Wrap" FontSize="{StaticResource FontSizeRow}" />
             </StackPanel>
           </Border>
           <WrapPanel IsVisible="{Binding !IsCreate}" Orientation="Horizontal">
@@ -41,7 +41,7 @@
                       PlaceholderText="{loc:Tr Folders_Destination}" AutomationProperties.Name="{loc:Tr Folders_Destination}">
               <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:FolderDestination"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Text="{loc:Tr Folders_CollisionHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+            <TextBlock Text="{loc:Tr Folders_CollisionHint}" Classes="muted" TextWrapping="Wrap" FontSize="{StaticResource FontSizeRow}" />
           </StackPanel>
           <TextBlock IsVisible="{Binding IsDelete}" Text="{loc:Tr Folders_DeleteHint}" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />
           <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />

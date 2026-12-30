@@ -98,11 +98,11 @@
             <mi:MaterialIcon Grid.Column="1" Width="15" Height="15" Margin="2,0,8,0"
                              Kind="{Binding IsExpanded, Converter={StaticResource FolderStateIconConverter}}"
                              Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="13.5"
+            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}"
                        TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" ToolTip.Tip="{Binding Name}" />
             <TextBox Grid.Column="2" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                      AutomationProperties.Name="{loc:Tr A11y_Files_FolderNameField}"
-                     VerticalAlignment="Center" FontSize="13.5" Padding="4,2" Margin="0,0,6,0"
+                     VerticalAlignment="Center" FontSize="{StaticResource FontSizeBody}" Padding="4,2" Margin="0,0,6,0"
                      KeyDown="FolderNameEdit_KeyDown" LostFocus="FolderNameEdit_LostFocus"
                      Initialized="RenameBox_Initialized"
                      PropertyChanged="RenameBox_PropertyChanged" />
@@ -199,20 +199,20 @@
           </ContextMenu>
         </Button.ContextMenu>
         <Grid RowDefinitions="*,Auto,Auto">
-          <Border Grid.Row="0" Background="{DynamicResource Ink05}" Margin="0,0,0,10">
+          <Border CornerRadius="{DynamicResource RadiusControl}" ClipToBounds="True" Grid.Row="0" Background="{DynamicResource Ink05}" Margin="0,0,0,10">
             <mi:MaterialIcon Width="44" Height="44" Foreground="{DynamicResource Ink40}"
                              HorizontalAlignment="Center" VerticalAlignment="Center"
                              Kind="{Binding IsParent, Converter={StaticResource ParentFolderIconConverter}}" />
           </Border>
-          <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="Bold" FontSize="13" LetterSpacing="0.2"
+          <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.2"
                      TextTrimming="CharacterEllipsis" MaxLines="1" IsVisible="{Binding !IsRenaming}" />
           <TextBox Grid.Row="1" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                    AutomationProperties.Name="{loc:Tr A11y_Files_FolderNameField}"
-                   FontSize="12.5" Padding="4,2"
+                   FontSize="{StaticResource FontSizeRow}" Padding="4,2"
                    KeyDown="FolderCardNameEdit_KeyDown" LostFocus="FolderCardNameEdit_LostFocus"
                    Initialized="RenameBox_Initialized"
                    PropertyChanged="RenameBox_PropertyChanged" />
-          <TextBlock Grid.Row="2" Text="{Binding CountLabel}" Classes="faint" FontSize="10.5" Margin="0,4,0,0"
+          <TextBlock Grid.Row="2" Text="{Binding CountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" Margin="0,4,0,0"
                      TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>
       </Button>
@@ -287,12 +287,12 @@
             </Panel>
           </Border>
           <TextBlock Grid.Row="1" Text="{Binding FileName}"
-                     FontWeight="Bold" FontSize="13" LetterSpacing="0.2"
+                     FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.2"
                      TextTrimming="CharacterEllipsis" MaxLines="1"
                      IsVisible="{Binding !IsRenaming}" />
           <TextBox Grid.Row="1" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                    AutomationProperties.Name="{loc:Tr A11y_Files_FileNameField}"
-                   FontSize="12.5" Padding="4,2"
+                   FontSize="{StaticResource FontSizeRow}" Padding="4,2"
                    KeyDown="FileNameEdit_KeyDown" LostFocus="FileNameEdit_LostFocus"
                    Initialized="RenameBox_Initialized"
                    PropertyChanged="RenameBox_PropertyChanged" />
@@ -300,10 +300,10 @@
                       IsVisible="{Binding HasLocation}">
             <mi:MaterialIcon Kind="FolderOutline" Width="11" Height="11" Foreground="{DynamicResource Ink40}"
                              VerticalAlignment="Center" />
-            <TextBlock Text="{Binding LocationLabel}" Classes="faint" FontSize="10.5" MaxWidth="134"
+            <TextBlock Text="{Binding LocationLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" MaxWidth="134"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
           </StackPanel>
-          <TextBlock Grid.Row="3" Text="{Binding MetaLabel}" Classes="faint" FontSize="10.5" Margin="0,4,0,0"
+          <TextBlock Grid.Row="3" Text="{Binding MetaLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" Margin="0,4,0,0"
                      TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>
       </Button>
@@ -314,109 +314,113 @@
 
     <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
-      <StackPanel Grid.Row="0" Spacing="6" Margin="36,30,36,20">
-        <TextBlock Text="{loc:Tr Files_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Files_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <TextBlock Text="{loc:Tr Files_PageSubtitle}"
-                   Classes="page-subtitle" />
-      </StackPanel>
+      <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
+           acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
+           pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
+      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Files_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   ItemsAlignment="End" ItemSpacing="10" LineSpacing="10" Margin="24,0,0,0">
+            <Button Classes="pill" Height="36" Command="{Binding ImportCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
+                <TextBlock Text="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+              </StackPanel>
+            </Button>
 
-      <Grid Grid.Row="1" Margin="36,0,36,18">
-        <!-- La búsqueda crece hasta 360 px y el hueco sobrante va a la columna vacía de detrás: así queda pegada a
-             los selectores, y el contador y el conmutador siguen alineados a la derecha. -->
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="3*" MaxWidth="360" />
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <Button Grid.Column="0" Classes="pill" Height="36" Command="{Binding ImportCommand}" Margin="0,0,14,0">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <mi:MaterialIcon Kind="TrayArrowDown" Width="15" Height="15" />
-            <TextBlock Text="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+            <!-- Filtro por tipo de archivo — mismo tratamiento visual que el selector de sesión. -->
+            <ComboBox Height="36" MinWidth="150"
+                      ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilterOption}"
+                      AutomationProperties.Name="{loc:Tr A11y_Files_FilterSelector}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:FileKindFilterOption">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <mi:MaterialIcon Kind="FilterVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeRow}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <ComboBox Height="36" MinWidth="150"
+                      ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}"
+                      ToolTip.Tip="{loc:Tr A11y_Files_SortSelector}"
+                      AutomationProperties.Name="{loc:Tr A11y_Files_SortSelector}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:FileSortOption">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <mi:MaterialIcon Kind="SortVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                    <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeRow}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+          <!-- Conmutador de navegación: explorador (esta vista) o árbol. Vive aquí, en la sección, y no en
+               Ajustes, porque es una decisión de *cómo navegar* que se toma mientras se navega y cuyo efecto
+               se ve al instante — mismo criterio que el de IA Skills. -->
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                      Margin="4,0,0,0" ToolTip.Tip="{loc:Tr Files_Nav_Tooltip}">
+            <Button Classes="icon-btn active" Width="34" Height="34"
+                    Command="{Binding ShowBrowserViewCommand}"
+                    ToolTip.Tip="{loc:Tr Files_Nav_Browser}"
+                    AutomationProperties.Name="{loc:Tr Files_Nav_Browser}">
+              <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
+            </Button>
+            <Button Classes="icon-btn" Width="34" Height="34"
+                    Command="{Binding ShowTreeViewCommand}"
+                    ToolTip.Tip="{loc:Tr Files_Nav_Tree}"
+                    AutomationProperties.Name="{loc:Tr Files_Nav_Tree}">
+              <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
+            </Button>
           </StackPanel>
-        </Button>
-
-        <!-- Workspace selector: mismas sesiones que ya ve Notas — un archivo soltado en la sesión "X" es
-             visible desde Notas y Archivos sin ningún concepto nuevo (docs/agent-docs/seccion-archivos.md §3). -->
-        <ComboBox Grid.Column="1" Height="36" Margin="0,0,10,0" MinWidth="180"
-                  ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
-                  AutomationProperties.Name="{loc:Tr A11y_Files_SessionSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:SessionOptionViewModel">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
-                                  Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding DisplayName}" FontSize="12" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-
-        <!-- Filtro por tipo de archivo — mismo tratamiento visual que el selector de sesión. -->
-        <ComboBox Grid.Column="2" Height="36" Margin="0,0,10,0" MinWidth="150"
-                  ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilterOption}"
-                  AutomationProperties.Name="{loc:Tr A11y_Files_FilterSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:FileKindFilterOption">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="FilterVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding Label}" FontSize="12" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-
-        <ComboBox Grid.Column="3" Height="36" Margin="0,0,14,0" MinWidth="150"
-                  ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}"
-                  ToolTip.Tip="{loc:Tr A11y_Files_SortSelector}"
-                  AutomationProperties.Name="{loc:Tr A11y_Files_SortSelector}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="vm:FileSortOption">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <mi:MaterialIcon Kind="SortVariant" Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding Label}" FontSize="12" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-
-        <TextBox Grid.Column="4" Classes="search" Height="36" PlaceholderText="{loc:Tr Files_SearchPlaceholder}"
-                 AutomationProperties.Name="{loc:Tr Files_SearchPlaceholder}" Text="{Binding SearchText}"
-                 HorizontalAlignment="Stretch" VerticalAlignment="Center">
-          <TextBox.InnerLeftContent>
-            <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
-                    Margin="10,0,0,0" />
-          </TextBox.InnerLeftContent>
-        </TextBox>
-
-        <Border Grid.Column="6" Classes="card" Padding="14,9" Margin="14,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding FilesCountLabel}" Classes="faint" FontSize="10.5" />
-        </Border>
-
-        <!-- Conmutador de navegación: explorador (esta vista) o árbol. Vive aquí, en la sección, y no en
-             Ajustes, porque es una decisión de *cómo navegar* que se toma mientras se navega y cuyo efecto
-             se ve al instante — mismo criterio que el de IA Skills. -->
-        <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                    Margin="14,0,0,0" ToolTip.Tip="{loc:Tr Files_Nav_Tooltip}">
-          <Button Classes="icon-btn active" Width="34" Height="34"
-                  Command="{Binding ShowBrowserViewCommand}"
-                  ToolTip.Tip="{loc:Tr Files_Nav_Browser}"
-                  AutomationProperties.Name="{loc:Tr Files_Nav_Browser}">
-            <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
-          </Button>
-          <Button Classes="icon-btn" Width="34" Height="34"
-                  Command="{Binding ShowTreeViewCommand}"
-                  ToolTip.Tip="{loc:Tr Files_Nav_Tree}"
-                  AutomationProperties.Name="{loc:Tr Files_Nav_Tree}">
-            <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
-          </Button>
+        </WrapPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="4">
+          <TextBlock Text="{loc:Tr Files_PageSubtitle}"
+                             Classes="page-subtitle" />
         </StackPanel>
       </Grid>
+
+      <!-- Ámbito, búsqueda y contador en su propia fila, como en Notas: en una sola fila con las acciones la
+           búsqueda se quedaba en «Bus…» a 1320 px y fuera de la pantalla a 980. -->
+      <StackPanel Grid.Row="1" Margin="36,0,36,18" Spacing="12">
+
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="3*" MaxWidth="480" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <!-- Workspace selector: mismas sesiones que ya ve Notas — un archivo soltado en la sesión "X" es
+               visible desde Notas y Archivos sin ningún concepto nuevo (docs/agent-docs/seccion-archivos.md §3). -->
+          <ComboBox Grid.Column="0" Height="36" Margin="0,0,10,0" MinWidth="180"
+                    ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
+                    AutomationProperties.Name="{loc:Tr A11y_Files_SessionSelector}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:SessionOptionViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <mi:MaterialIcon Kind="{Binding IsVault, Converter={StaticResource SessionIconConverter}}"
+                                    Width="13" Height="13" Foreground="{DynamicResource Ink40}" />
+                  <TextBlock Text="{Binding DisplayName}" FontSize="{StaticResource FontSizeRow}" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <TextBox Grid.Column="1" Classes="search" Height="36" PlaceholderText="{loc:Tr Files_SearchPlaceholder}"
+                   AutomationProperties.Name="{loc:Tr Files_SearchPlaceholder}" Text="{Binding SearchText}"
+                   MinWidth="160" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <TextBox.InnerLeftContent>
+              <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                      Margin="10,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+
+          <TextBlock Grid.Column="3" Classes="result-count" Margin="14,0,0,0" Text="{Binding FilesCountLabel}" />
+        </Grid>
+      </StackPanel>
 
       <controls:SidePanelGrid Grid.Row="2" Margin="24,0,24,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.FilesOnRight}">
         <Grid.ColumnDefinitions>
@@ -434,7 +438,7 @@
                     Padding="10,8" Margin="0,0,0,12" Command="{Binding CreateFolderDialogCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderPlusOutline" Width="13" Height="13" />
-                <TextBlock Text="{loc:Tr Files_NewFolderButton, Converter={StaticResource UpperCaseConverter}}" FontSize="11" />
+                <TextBlock Text="{loc:Tr Files_NewFolderButton, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" />
               </StackPanel>
             </Button>
 
@@ -449,7 +453,7 @@
                     DragDrop.Drop="RootFolderRow_Drop">
               <StackPanel Orientation="Horizontal" Spacing="8" Height="34" VerticalAlignment="Center" Margin="14,0,0,0">
                 <mi:MaterialIcon Kind="ViewGridOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{loc:Tr Files_AllFolder}" FontSize="13.5" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_AllFolder}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" />
               </StackPanel>
             </Border>
 
@@ -513,7 +517,7 @@
               </Button>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
                 <TextBlock Text="{loc:Tr Files_SearchingIn, Converter={StaticResource UpperCaseConverter}}" Classes="faint"
-                           FontSize="10" LetterSpacing="0.6" Margin="0,0,8,0" VerticalAlignment="Center"
+                           FontSize="{StaticResource FontSizeMeta}" LetterSpacing="0.6" Margin="0,0,8,0" VerticalAlignment="Center"
                            IsVisible="{Binding IsSearchActive}" />
                 <ItemsControl ItemsSource="{Binding Breadcrumbs}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel>
@@ -553,11 +557,11 @@
               <!-- Almacén (o sesión) sin nada todavía: las dos formas de empezar, a un clic. -->
               <StackPanel IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="400" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="FileUploadOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{loc:Tr Files_EmptyTitle}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_EmptyTitle}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Files_EmptyHint}" Classes="muted" HorizontalAlignment="Center"
                            TextAlignment="Center" TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
@@ -578,11 +582,11 @@
 
               <StackPanel IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="380" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{loc:Tr Files_FolderEmpty_Title}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Files_FolderEmpty_Hint}" Classes="muted" HorizontalAlignment="Center"
                            TextAlignment="Center" TextWrapping="Wrap" />
                 <Button Classes="pill" Command="{Binding ImportCommand}" HorizontalAlignment="Center" Margin="0,6,0,0">
@@ -595,11 +599,11 @@
 
               <StackPanel IsVisible="{Binding ShowSearchEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="420" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{loc:Tr Files_SearchEmpty_Title}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Files_SearchEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
                 <TextBlock Text="{Binding SearchEmptyMessage}" Classes="muted" HorizontalAlignment="Center"
                            TextAlignment="Center" TextWrapping="Wrap" />
               </StackPanel>
@@ -608,7 +612,7 @@
                    desbloquearla desde Sesiones primero. -->
               <StackPanel IsVisible="{Binding IsSelectedSessionLocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="320" Margin="24">
-                <Border Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="LockOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>

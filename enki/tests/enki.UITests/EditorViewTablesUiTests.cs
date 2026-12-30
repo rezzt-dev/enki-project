@@ -486,19 +486,24 @@ public class EditorViewTablesUiTests : IDisposable
     }
 
     [Fact]
-    public void TableToolbarButton_InsertsATableTemplate()
+    public void TableToolbarButton_OpensDesignerAndInsertsATable()
     {
         var (view, viewModel, window) = CreateView();
         var editor = OpenNoteWith(view, viewModel, window, string.Empty);
 
-        var button = view.GetVisualDescendants().OfType<Button>().First(b =>
-            Avalonia.Automation.AutomationProperties.GetName(b) ==
-            enki.Localization.LocalizationService.Instance["Editor_Toolbar_Table_Tooltip"]);
+        var button = view.GetVisualDescendants().OfType<Button>().First(b => b.Name == "TableToolsButton");
         button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var tools = viewModel.ActiveEditor!.ContentTools;
+        Assert.True(tools.IsTableOpen);
+        tools.TableRows = 1;
+        tools.TableColumns = 2;
+        tools.ExecuteCommand.Execute(ContentToolAction.InsertTable);
 
         var text = editor.Document.Text;
         Assert.Contains("| --- | --- |", text);
         Assert.Equal(3, text.TrimEnd('\n').Split('\n').Length);
+        Assert.False(tools.IsTableOpen);
 
         window.Close();
     }

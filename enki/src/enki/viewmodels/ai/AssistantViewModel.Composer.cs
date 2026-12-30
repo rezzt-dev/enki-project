@@ -53,7 +53,7 @@ public sealed partial class AssistantViewModel
     public bool CanSend => Cli.IsReady && !Cli.IsChecking && !IsSending && !IsUnassignedChat
         && !string.IsNullOrWhiteSpace(DraftText);
 
-    public bool CanStartNewChat => !IsSending;
+    public bool CanStartNewChat => Workspace.Current is not null;
 
     /// <summary>Pide a la vista que lleve el foco al cuadro de texto (al abrir un chat nuevo o elegir una
     /// sugerencia), para poder escribir sin tocar el ratón.</summary>
@@ -76,6 +76,32 @@ public sealed partial class AssistantViewModel
         ComposerFocusRequested?.Invoke();
     }
 
+    /// <summary>Accesos de la paleta de comandos que piden algo concreto al asistente —el resumen del día o de la
+    /// semana, enlaces sugeridos para una nota—: abren un chat nuevo (en el espacio de la nota, con ella adjunta, si
+    /// se da) y envían la petición. Si el chat nuevo ya tenía un borrador, no se pisa ni se envía: la petición se
+    /// pone delante y el usuario decide.</summary>
+    public void StartRequest(string promptKey, NoteFile? note = null)
+    {
+        if (IsSending) { SwitchChat(null).StartRequest(promptKey, note); return; }
+        if (note is not null) StartChatAboutNote(note);
+        else
+        {
+            SaveDraft();
+            StartNewChat();
+            RestoreDraft();
+        }
+        var prompt = LocalizationService.Instance[promptKey];
+        if (DraftText.Trim().Length > 0)
+        {
+            DraftText = prompt + "\n\n" + DraftText;
+            ComposerFocusRequested?.Invoke();
+            return;
+        }
+        DraftText = prompt;
+        if (CanSend) SendCommand.Execute(null);
+        else ComposerFocusRequested?.Invoke();
+    }
+
     // ===================== Adjuntos =====================
 
     public ObservableCollection<AiAttachmentChipViewModel> PendingAttachments { get; } = [];
@@ -96,9 +122,15 @@ public sealed partial class AssistantViewModel
 
     partial void OnIsSendingChanged(bool value)
     {
+        OnPropertyChanged(nameof(CanRunEvaluation));
+        RunEvaluationCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanChangeWorkspace));
         OnPropertyChanged(nameof(CanChangeAccess));
         OnPropertyChanged(nameof(CanChangeEffort));
+        OnPropertyChanged(nameof(CanRevertResponses));
+        if (value) PendingRevertMessage = null;
+        RefreshReviewState();
+        RefreshExportState();
         RefreshActivityState();
     }
 
@@ -111,8 +143,43 @@ public sealed partial class AssistantViewModel
         OnPropertyChanged(nameof(AppendToActiveNoteLabel));
     }
 
+    // ===================== Aviso de imágenes =====================
+
+    /// <summary>Qué pasa con las imágenes adjuntas (y las páginas escaneadas de un PDF): a qué proveedor llegan y
+    /// si el modelo podrá verlas. Vacío sin imágenes ni PDF pendientes. Se enseña en el compositor y en la
+    /// confirmación de envío, antes de que salga nada del equipo.</summary>
+    public string AttachmentImageNotice
+    {
+        get
+        {
+            var images = PendingAttachments.Any(a => a.IsImage);
+            var pdfs = PendingAttachments.Any(a => a.IsPdf);
+            if (!images && !pdfs) return string.Empty;
+            var text = LocalizationService.Instance;
+            var culture = text.CurrentCulture;
+            if (!VaultToolsAvailable)
+                return images ? text["Assistant_Attachment_ImageNotice_TextOnly"] : string.Empty;
+            if (!Cli.SupportsVision)
+                return string.Format(culture, text["Assistant_Attachment_ImageNotice_NoVision"], SelectedModel?.Label ?? Cli.ProviderLabel);
+            return string.Format(culture, text[images ? "Assistant_Attachment_ImageNotice" : "Assistant_Attachment_PdfNotice"], Cli.ProviderLabel);
+        }
+    }
+
+    public bool HasAttachmentImageNotice => AttachmentImageNotice.Length > 0;
+
+    /// <summary>El aviso es de que el modelo no podrá ver la imagen, no solo de a quién llega.</summary>
+    public bool AttachmentImageNoticeIsWarning => HasAttachmentImageNotice && (!VaultToolsAvailable || !Cli.SupportsVision);
+
+    private void RefreshAttachmentImageNotice()
+    {
+        OnPropertyChanged(nameof(AttachmentImageNotice));
+        OnPropertyChanged(nameof(HasAttachmentImageNotice));
+        OnPropertyChanged(nameof(AttachmentImageNoticeIsWarning));
+    }
+
     private void RefreshComposerState()
     {
+        RefreshAttachmentImageNotice();
         OnPropertyChanged(nameof(HasPendingAttachments));
         OnPropertyChanged(nameof(CanAttachMore));
         OnPropertyChanged(nameof(CanAttachActiveNote));
@@ -133,7 +200,7 @@ public sealed partial class AssistantViewModel
     /// sesión, para que el asistente pueda trabajar con ella y con lo que la rodea.</summary>
     public void StartChatAboutNote(NoteFile note)
     {
-        if (IsSending) return;
+        if (IsSending) { SwitchChat(null).StartChatAboutNote(note); return; }
         SaveDraft();
         StartNewChat();
         if (_sessionService?.List().FirstOrDefault(s => VaultService.IsWithinFolder(note.FullPath, s.RootPath)) is { } session)
@@ -155,7 +222,7 @@ public sealed partial class AssistantViewModel
 
     private void Attach(VaultFile file, string workspaceLabel)
     {
-        if (!CanAttachMore || AiTextFiles.Check(file) != AiTextFileProblem.None || !IsPathInScope(file.FullPath)
+        if (!CanAttachMore || AiFileReader.Check(file) != AiFileProblem.None || !IsPathInScope(file.FullPath)
             || PendingAttachments.Any(a => SamePath(a.FullPath, file.FullPath))) return;
         PendingAttachments.Add(new AiAttachmentChipViewModel(file, workspaceLabel));
     }
@@ -167,14 +234,32 @@ public sealed partial class AssistantViewModel
     /// del vault nuevo la carga <see cref="ReloadForVault"/>, cuando sus ajustes ya están leídos.</summary>
     public void CloseForVaultChange()
     {
+        foreach (var chat in Workspace.Chats.ToArray())
+        {
+            chat.CloseChatForVaultChange();
+            if (chat == this) continue;
+            chat._releaseSubscriptions();
+            Workspace.Chats.Remove(chat);
+        }
+        Workspace.Current = this;
+    }
+
+    private void CloseChatForVaultChange()
+    {
         CancelScheduledDraftSave();
+        _evaluationCancellation?.Cancel();
+        IsEvaluationOpen = false;
         _turnCancellation?.Cancel();
+        DiscardAllReviews();
+        AiFileReader.ClearCache();
         IsNotePickerOpen = false;
         IsSkillPickerOpen = false;
         IsConfirmSendOpen = false;
         IsScopePickerOpen = false;
+        IsPersonaEditorOpen = false;
         IsEffortPickerOpen = false;
         IsPanelHistoryOpen = false;
+        PendingRevertMessage = null;
         CancelAppendToNote();
         _confirmedNotes = null;
         _allPickerItems = [];
@@ -372,7 +457,7 @@ public sealed partial class AssistantViewModel
     /// <summary>"Usar en el asistente" desde el detalle de una skill.</summary>
     public void StartChatWithSkill(SkillFile skill)
     {
-        if (IsSending) return;
+        if (IsSending) { SwitchChat(null).StartChatWithSkill(skill); return; }
         SaveDraft();
         StartNewChat();
         RestoreDraft();
@@ -470,14 +555,20 @@ public sealed partial class AssistantViewModel
                 Effort = SelectedEffort,
                 SkillName = DraftSkillName,
                 SkillInstructions = DraftSkillInstructions,
+                AgentId = DraftAgent?.Id,
+                AgentName = DraftAgent?.Name,
+                AgentIcon = DraftAgent?.Icon,
+                AgentInstructions = DraftAgent?.Instructions,
                 SessionId = _draftSessionId,
                 SessionName = _scopeSession?.Name ?? _draftSessionName,
                 FullVaultAccess = _draftFullAccess,
                 ReadAccessRevoked = _draftReadAccessRevoked,
                 ReadAccess = _draftReadAccess,
-                WebAccess = WebAccessEnabled
+                WebAccess = WebAccessEnabled,
+                Context = string.IsNullOrWhiteSpace(_draftChatContext) ? null : _draftChatContext
             };
             _activeSession = session;
+            _draftChatContext = null;
             ClearNewChatDraft(draftKey);
             ResetDraftScope();
             RefreshScope();
@@ -524,10 +615,11 @@ public sealed partial class AssistantViewModel
                     continue;
                 }
                 if (!File.Exists(path)) throw new FileNotFoundException(null, path);
-                chip.Problem = AiTextFiles.Check(AiTextFiles.Describe(path)) switch
+                var file = AiFileReader.Describe(path);
+                chip.Problem = AiFileReader.Check(file) switch
                 {
-                    AiTextFileProblem.NotText => LocalizationService.Instance["Assistant_Attachment_NotText"],
-                    AiTextFileProblem.TooLarge => LocalizationService.Instance["Assistant_Attachment_TooLarge"],
+                    AiFileProblem.Unsupported => LocalizationService.Instance["Assistant_Attachment_NotText"],
+                    AiFileProblem.TooLarge => LocalizationService.Instance["Assistant_Attachment_TooLarge"],
                     _ => null
                 };
                 if (chip.HasProblem)
@@ -535,11 +627,19 @@ public sealed partial class AssistantViewModel
                     failed = true;
                     continue;
                 }
-                notes.Add(new AiContextNote(chip.Title, relative, AiTextFiles.Read(_vaultService, path), AiAttachmentKind.File));
+                // Se extrae como mucho lo que cabe en el contexto del mensaje; una imagen viaja como sus datos y el
+                // modelo la ve con read_file, que puede abrir los adjuntos del turno sin el permiso de consulta.
+                var extract = AiFileReader.Read(_vaultService, file, new AiFileReadOptions
+                {
+                    MaxChars = AttachmentShare(),
+                    IncludeImages = false
+                });
+                notes.Add(new AiContextNote(chip.Title, relative, AiFileReader.ToAttachmentText(extract, VaultToolsAvailable ? ReadFileArguments(path) : null),
+                    AiAttachmentKind.File));
             }
             catch (InvalidDataException)
             {
-                chip.Problem = LocalizationService.Instance["Assistant_Attachment_NotText"];
+                chip.Problem = LocalizationService.Instance["Assistant_Attachment_Unreadable"];
                 failed = true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException or VaultUnavailableException)
@@ -615,14 +715,20 @@ public sealed partial class AssistantViewModel
         }
 
         var systemPrompt = AiPromptBuilder.BuildSystemPrompt(LocalizationService.Instance.CurrentCulture.EnglishName,
-            session.SkillName, session.SkillInstructions, vaultTools: vaultTools);
+            session.SkillName, session.SkillInstructions, vaultTools: vaultTools,
+            agentName: session.AgentName, agentInstructions: session.AgentInstructions);
         var model = string.IsNullOrWhiteSpace(session.Model) ? null : session.Model;
         ClaudeTurnResult? result = null;
+        // Lo que el usuario revirtió desde la última respuesta: el modelo aún lo da por hecho.
+        var reverted = UnannouncedReverts(session);
         try
         {
             if (vaultTools) _flushPendingEdits();
             toolAccess = vaultTools ? RegisterTurnTools(session, bubble, activitySignal, cancellation.Token) : null;
-            var turnPrompt = toolAccess is null ? prompt : AiPromptBuilder.WithScope(BuildScopeNotice(session), prompt);
+            var informedPrompt = AiPromptBuilder.WithRevertedActions(reverted, prompt);
+            var turnPrompt = toolAccess is null ? informedPrompt : AiPromptBuilder.WithScope(BuildScopeNotice(session), informedPrompt);
+            // La personalidad va delante del ámbito y se lee ahora: lo que el usuario cambie entre turnos se aplica ya.
+            turnPrompt = AiPromptBuilder.WithPersona(BuildPersonaNotice(session), turnPrompt);
             if (session.Provider != AiProvider.Claude)
             {
                 var lastUser = session.Messages.FindLastIndex(m => m.Role == AiChatRole.User);
@@ -666,9 +772,11 @@ public sealed partial class AssistantViewModel
             bubble.PendingReadAccess = null;
             _turnCancellation = null;
             bubble.IsStreaming = false;
+            EndReview(bubble);
             _runningSession = null;
             _pendingDecisions = 0;
             IsSending = false;
+            if (Workspace.RemovedSessions.Contains(session) && _activeSession == session) StartNewChat();
         }
 
         string partial;
@@ -677,8 +785,11 @@ public sealed partial class AssistantViewModel
         // conversación, pero ya no se pinta en la que esté abierta.
         var stillOpen = session == _activeSession;
 
+        RecordUsage(bubble, result);
         if (result is { Succeeded: true })
         {
+            // El modelo ya ha leído el aviso de lo revertido: no se le repite en el turno siguiente.
+            foreach (var activity in reverted) activity.Undo!.ModelInformed = true;
             bubble.Text = result.Text.Length > 0 ? result.Text : partial;
             // Una respuesta que solo actuó (sin texto) también es una respuesta: sus acciones son lo que cuenta.
             if (bubble.HasText || bubble.HasActivities)
@@ -731,6 +842,7 @@ public sealed partial class AssistantViewModel
         CancellationToken cancellation) =>
         _vaultTools!.Register(new AiToolContext
         {
+            Review = BeginReview(bubble),
             Scope = new AiAccessScope(session.SessionId, session.FullVaultAccess),
             ActivityReported = reported => _dispatch(() =>
             {
@@ -743,8 +855,38 @@ public sealed partial class AssistantViewModel
             WebAccess = () => session.WebAccess,
             KnownWebUrls = KnownWebUrls(session),
             Activity = activity,
-            Cancellation = cancellation
+            Cancellation = cancellation,
+            AttachedFiles = AttachedFilesOfLastMessage(session)
         });
+
+    /// <summary>Texto que se extrae de cada archivo adjunto: su parte del presupuesto del mensaje
+    /// (<see cref="AiPromptBuilder.DistributeBudget"/> garantiza al menos esa parte a cada adjunto), menos un margen
+    /// para la línea que dice cómo seguir leyendo, que así nunca queda recortada.</summary>
+    private int AttachmentShare() =>
+        Math.Max(1_000, _settingsService.Settings.Ai.MaxContextChars / Math.Max(1, PendingAttachments.Count) - 400);
+
+    /// <summary>Argumentos de <c>read_file</c> para un archivo adjunto: su espacio (la sesión que lo contiene, o el
+    /// vault) y la ruta relativa a él, para que el modelo no tenga que adivinarlos.</summary>
+    private string ReadFileArguments(string fullPath)
+    {
+        var session = _sessionService?.List().FirstOrDefault(s => VaultService.IsWithinFolder(fullPath, s.RootPath));
+        var path = Path.GetRelativePath(session?.RootPath ?? _vaultService.VaultPath, fullPath).Replace('\\', '/');
+        return $"workspace=\"{session?.Id ?? AiWorkspace.VaultId}\" path=\"{path}\"";
+    }
+
+    /// <summary>Rutas absolutas de los archivos adjuntos al último mensaje del usuario (el de este turno o el que
+    /// se reintenta).</summary>
+    private HashSet<string> AttachedFilesOfLastMessage(AiChatSession session)
+    {
+        var files = new HashSet<string>(VaultService.PathComparison == StringComparison.OrdinalIgnoreCase
+            ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        if (!_vaultService.IsVaultConfigured || session.Messages.LastOrDefault(m => m.Role == AiChatRole.User) is not { } message)
+            return files;
+        foreach (var attachment in message.Attachments)
+            if (attachment.Kind == AiAttachmentKind.File && attachment.RelativePath.Length > 0)
+                files.Add(Path.GetFullPath(Path.Combine(_vaultService.VaultPath, attachment.RelativePath)));
+        return files;
+    }
 
     /// <summary>Enseña la tarjeta de confirmación en la respuesta en curso y espera a que el usuario decida. Si
     /// no está mirando el asistente, se le avisa: el turno queda parado hasta entonces.</summary>
@@ -818,6 +960,7 @@ public sealed partial class AssistantViewModel
         OnPropertyChanged(nameof(RetryLabel));
         RetryCommand.NotifyCanExecuteChanged();
         RebuildSessionList();
+        RefreshUsage();
         ScrollToEndRequested?.Invoke();
     }
 

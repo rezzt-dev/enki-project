@@ -8,6 +8,7 @@
              xmlns:views="clr-namespace:enki.Views"
              xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
              xmlns:loc="clr-namespace:enki.Localization"
+             xmlns:models="clr-namespace:enki.Models"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
              x:Class="enki.Views.SkillsView"
              x:Name="Root" Background="{DynamicResource AppBackgroundBrush}"
@@ -41,8 +42,8 @@
             <TextBlock Text="{loc:Tr Skills_DeleteModal_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Skills_DeleteModal_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Skills_DeleteModal_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           </StackPanel>
           <Grid ColumnDefinitions="*,Auto,Auto">
             <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
@@ -70,9 +71,9 @@
             <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Message}" FontSize="14" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
-            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Warning}" Classes="faint" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Name}" Classes="muted" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr Skills_DeleteFolderModal_Warning}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
           </StackPanel>
           <Grid ColumnDefinitions="*,Auto,Auto">
             <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
@@ -97,7 +98,7 @@
           <TextBox Classes="search" Text="{Binding InputText, Mode=TwoWay}" Name="NamePromptTextBox"
                    AutomationProperties.Name="{Binding Title}"
                    KeyDown="NamePromptTextBox_KeyDown" Initialized="NamePromptTextBox_Initialized" />
-          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="11.5"
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="{StaticResource FontSizeLabel}"
                      TextWrapping="Wrap"
                      IsVisible="{Binding ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Grid ColumnDefinitions="*,Auto,Auto">
@@ -114,6 +115,173 @@
       </Border>
     </controls:ModalOverlayHost>
 
+    <!-- ===================== Modal: instalar una skill en el sistema ===================== -->
+    <!-- Addon (.docs/project-info/ia-skills/instalacion-en-el-sistema.md): una fila por asistente con su
+         estado real en disco. Las acciones viven en SkillsViewModel; las filas solo describen. -->
+    <controls:ModalOverlayHost IsOpen="{Binding InstallDialog, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
+      <Border Classes="modal-card" MaxWidth="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+              DataContext="{Binding InstallDialog}" x:DataType="vm:SkillInstallDialogViewModel">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <mi:MaterialIcon Kind="DownloadOutline" Width="18" Height="18" Foreground="{DynamicResource Ink40}" />
+            <TextBlock Text="{loc:Tr SkillInstall_Dialog_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding Skill.Name}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{loc:Tr SkillInstall_Dialog_InstallName}" Classes="muted" FontSize="{StaticResource FontSizeRow}" />
+              <TextBlock Text="{Binding InstallName}" FontSize="{StaticResource FontSizeRow}" FontFamily="{DynamicResource InterfaceLabelFontFamily}" />
+            </StackPanel>
+            <TextBlock Text="{loc:Tr SkillInstall_Dialog_Description}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Border CornerRadius="{DynamicResource RadiusControl}" IsVisible="{Binding HasWarnings}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="12">
+            <ItemsControl ItemsSource="{Binding Warnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
+                    <mi:MaterialIcon Kind="AlertOutline" Width="12" Height="12" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
+                    <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxWidth="580" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Targets}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SkillInstallTargetRowViewModel">
+                <Border CornerRadius="{DynamicResource RadiusControl}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" />
+                        <TextBlock Text="{Binding StateLabel}" FontSize="{StaticResource FontSizeLabel}" Classes="muted" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding InstallDirectory}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
+                                 FontFamily="{DynamicResource InterfaceLabelFontFamily}" ToolTip.Tip="{Binding InstallDirectory}" />
+                      <TextBlock Text="{loc:Tr SkillInstall_NotDetected}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding !IsAssistantDetected}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,6,0"
+                            Command="{Binding #Root.((vm:SkillsViewModel)DataContext).OpenInstallLocationCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{loc:Tr SkillInstall_OpenFolder_Tooltip}" AutomationProperties.Name="{loc:Tr SkillInstall_OpenFolder_Tooltip}">
+                      <mi:MaterialIcon Kind="FolderOpenOutline" Width="15" Height="15" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="ghost" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{Binding CanUninstall}"
+                            Command="{Binding #Root.((vm:SkillsViewModel)DataContext).UninstallFromTargetCommand}" CommandParameter="{Binding}">
+                      <TextBlock Text="{loc:Tr SkillInstall_Action_Uninstall, Converter={StaticResource UpperCaseConverter}}" />
+                    </Button>
+                    <Button Grid.Column="3" Classes="pill-primary" VerticalAlignment="Center" IsVisible="{Binding CanInstall}"
+                            Command="{Binding #Root.((vm:SkillsViewModel)DataContext).InstallToTargetCommand}" CommandParameter="{Binding}">
+                      <TextBlock Text="{Binding InstallLabel, Converter={StaticResource UpperCaseConverter}}" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="{loc:Tr SkillInstall_Dialog_SharedDirectoryHint}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
+                    Command="{Binding #Root.((vm:SkillsViewModel)DataContext).CloseInstallDialogCommand}">
+              <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+            <Button Grid.Column="2" Classes="pill-primary" IsEnabled="{Binding CanInstallAll}"
+                    Command="{Binding #Root.((vm:SkillsViewModel)DataContext).InstallToAllDetectedCommand}">
+              <TextBlock Text="{loc:Tr SkillInstall_Action_InstallAllDetected, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </controls:ModalOverlayHost>
+
+    <!-- ===================== Modal: skills del sistema ===================== -->
+    <!-- Todo lo que hay en los directorios de los asistentes: importar a la biblioteca (cualquier skill) o
+         desinstalar (solo las que instaló Enki, con una segunda pulsación de confirmación). -->
+    <controls:ModalOverlayHost IsOpen="{Binding SystemSkillsDialog, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
+      <Border Classes="modal-card" MaxWidth="760" HorizontalAlignment="Center" VerticalAlignment="Center"
+              DataContext="{Binding SystemSkillsDialog}" x:DataType="vm:SystemSkillsDialogViewModel">
+        <StackPanel Spacing="16">
+          <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+            <mi:MaterialIcon Kind="PuzzleOutline" Width="18" Height="18" Foreground="{DynamicResource Ink40}" Margin="0,0,10,0" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr SkillInstall_System_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="icon-btn" Width="32" Height="32"
+                    Command="{Binding #Root.((vm:SkillsViewModel)DataContext).RefreshSystemSkillsCommand}"
+                    ToolTip.Tip="{loc:Tr SkillInstall_System_Refresh}" AutomationProperties.Name="{loc:Tr SkillInstall_System_Refresh}">
+              <mi:MaterialIcon Kind="Refresh" Width="15" Height="15" />
+            </Button>
+          </Grid>
+          <TextBlock Text="{loc:Tr SkillInstall_System_Description}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
+
+          <ItemsControl ItemsSource="{Binding Targets}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:SkillInstallTarget">
+                <Button Classes="pill" Margin="0,0,8,8"
+                        Command="{Binding #Root.((vm:SkillsViewModel)DataContext).OpenTargetDirectoryCommand}" CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding SkillsDirectory}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="FolderOpenOutline" Width="13" Height="13" />
+                    <TextBlock Text="{Binding DisplayName, Converter={StaticResource UpperCaseConverter}}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="{loc:Tr SkillInstall_System_Empty}" Classes="faint" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
+          <ScrollViewer MaxHeight="380" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !IsEmpty}">
+            <ItemsControl ItemsSource="{Binding Skills}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SystemSkillRowViewModel">
+                  <Border CornerRadius="{DynamicResource RadiusControl}" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding TargetName}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxLines="2"
+                                   TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDescription}" />
+                        <TextBlock Text="{Binding OriginLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,6,0"
+                              Command="{Binding #Root.((vm:SkillsViewModel)DataContext).OpenSystemSkillLocationCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{loc:Tr SkillInstall_OpenFolder_Tooltip}" AutomationProperties.Name="{loc:Tr SkillInstall_OpenFolder_Tooltip}">
+                        <mi:MaterialIcon Kind="FolderOpenOutline" Width="15" Height="15" />
+                      </Button>
+                      <Button Grid.Column="2" Classes="ghost" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{Binding IsManagedByEnki}"
+                              Command="{Binding #Root.((vm:SkillsViewModel)DataContext).UninstallSystemSkillCommand}" CommandParameter="{Binding}">
+                        <TextBlock Text="{Binding UninstallLabel, Converter={StaticResource UpperCaseConverter}}" />
+                      </Button>
+                      <Button Grid.Column="3" Classes="pill" VerticalAlignment="Center"
+                              Command="{Binding #Root.((vm:SkillsViewModel)DataContext).ImportSystemSkillCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{loc:Tr SkillInstall_System_Import_Tooltip}">
+                        <TextBlock Text="{loc:Tr SkillInstall_System_Import, Converter={StaticResource UpperCaseConverter}}" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <Grid ColumnDefinitions="*,Auto">
+            <Button Grid.Column="1" Classes="ghost modal-cancel"
+                    Command="{Binding #Root.((vm:SkillsViewModel)DataContext).CloseSystemSkillsCommand}">
+              <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </controls:ModalOverlayHost>
+
     <!-- ===================== Modal: colisión de importación ===================== -->
     <controls:ModalOverlayHost IsOpen="{Binding HasImportConflicts}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -123,16 +291,16 @@
             <TextBlock Text="{loc:Tr Skills_ImportConflict_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
           </StackPanel>
           <TextBlock Text="{loc:Tr Skills_ImportConflict_Message}"
-                     FontSize="13.5" TextWrapping="Wrap" />
+                     FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding ImportConflictFileNames}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding}" Classes="muted" FontFamily="{DynamicResource InterfaceLabelFontFamily}" FontSize="11.5" />
+                <TextBlock Text="{Binding}" Classes="muted" FontFamily="{DynamicResource InterfaceLabelFontFamily}" FontSize="{StaticResource FontSizeLabel}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Right">
-            <Button Grid.Column="0" Classes="ghost modal-cancel" Margin="0,0,10,0"
+            <Button Grid.Column="0" Classes="ghost modal-cancel" Margin="0,0,18,0"
                     Command="{Binding ResolveImportCancelCommand}">
               <TextBlock Text="{loc:Tr Skills_Cancel_Button, Converter={StaticResource UpperCaseConverter}}" />
             </Button>

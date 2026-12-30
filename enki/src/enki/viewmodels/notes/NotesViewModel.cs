@@ -229,6 +229,8 @@ public sealed partial class NotesViewModel : ViewModelBase
 
     partial void OnSelectedSessionOptionChanged(SessionOptionViewModel? value)
     {
+        OnPropertyChanged(nameof(CanPinSelectedSession));
+        OnPropertyChanged(nameof(IsSelectedSessionPinned));
         FolderManager.CloseCommand.Execute(null);
         OnPropertyChanged(nameof(EffectiveRootPath));
         // Al elegir otra sesión en el selector, el editor anterior ya no representa el espacio visible.
@@ -455,6 +457,7 @@ public sealed partial class NotesViewModel : ViewModelBase
         // que acordarse de refrescar los dos. No-op mientras la vista simplificada está desactivada.
         ReloadSimpleTree();
         UpdateCutAppearance();
+        ApplyPinnedState();
     }
 
     public void ReloadFolders()

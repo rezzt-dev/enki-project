@@ -232,6 +232,91 @@ línea bajo el compositor del chat. **Decisión pendiente del responsable del pr
 distribuir una versión, volver a leer esos términos; si cambian, el backend se puede retirar sin tocar el
 resto (ver "Arquitectura").
 
+## Personalidad: nombre y contexto por capas
+
+El usuario puede dar al asistente un nombre y un contexto que lo acompaña en todas las conversaciones, y
+matizarlo después para cada sesión y para cada chat. Así el asistente se adapta a dónde se está trabajando
+sin tener que repetirle en cada mensaje quién es el usuario o qué se busca.
+
+| capa | dónde se edita | dónde se guarda | alcance |
+| --- | --- | --- | --- |
+| nombre y contexto general | `ajustes > inteligencia artificial > personalidad del asistente` | `ai/persona.json` (`AiPersona.Name`, `AiPersona.Context`) | todos los chats |
+| contexto de la sesión | menú de personalidad de la cabecera, en un chat de sesión | `ai/persona.json` (`AiPersona.SessionContexts`, clave `<vaultId>/<sessionId>`) | todos los chats de esa sesión |
+| contexto del chat | menú de personalidad de la cabecera | `AiChatSession.Context` (o `AiChatDraft.Context` en un chat sin empezar) | esa conversación |
+
+- **Cada turno.** `AssistantViewModel.BuildPersonaNotice` lee las tres capas al enviar y
+  `AiPromptBuilder.WithPersona` antepone un bloque `<enki_persona>` (nombre, `<general_context>`,
+  `<session_context session="…">` y `<chat_context>`) delante de `<enki_scope>`. Sin nada definido el turno se
+  envía igual que antes. Va en cada turno y no en el prompt de sistema porque el CLI conserva el prompt con que
+  empezó la conversación: así un cambio a mitad de chat se aplica en el mensaje siguiente.
+- **Prompt de sistema.** Un párrafo fijo (`PersonaSystemPrompt`) explica el bloque: adoptar el nombre, que lo
+  más concreto prevalece (chat, después sesión, después general), que el último bloque sustituye a los
+  anteriores y que nunca pasa por encima de las instrucciones de Enki, del ámbito, de las reglas sobre datos ni
+  de lo que se pide en el mensaje actual. Las etiquetas del bloque se neutralizan dentro del texto como las de
+  `<enki_context>`, para que un contexto no pueda cerrarlas.
+- **Historial.** Los mensajes guardados son lo que escribió el usuario, sin el bloque; la recuperación de una
+  sesión perdida del CLI vuelve a añadir la personalidad vigente.
+- **Interfaz.** Con nombre, la bienvenida («Soy Ada. ¿En qué te ayudo?»), el texto del compositor, la etiqueta
+  de cada respuesta y el botón de personalidad lo usan; sin él se mantiene «Asistente». El botón de la cabecera
+  (sección y panel lateral, `AssistantPersonaButton`) muestra un punto cuando hay algún contexto activo y su
+  menú enseña la capa general en solo lectura —se edita en Ajustes, para no tener dos editores del mismo
+  texto— y edita las de sesión y chat con contador, guardar y descartar. El contexto de sesión no se puede
+  editar si la sesión ya no está en el vault abierto, ni el de chat en un chat sin vault asociado.
+- **Límites.** Nombre de 40 caracteres en una línea, contexto general de 4000 y contextos de sesión y chat de
+  2000 cada uno (`AiPersona.Max*`), recortados sin partir un emoji.
+- **Privacidad y persistencia.** `AiPersonaService` (expuesto como `AiChatService.Persona`) guarda en la misma
+  carpeta privada que el historial y revierte el estado en memoria si el disco falla, para que la interfaz no
+  enseñe algo que no se guardó; Ajustes y el menú muestran el error. El contexto de sesión vive en la
+  instalación y no en el manifiesto de la sesión porque ese manifiesto se lee sin desbloquear las sesiones
+  protegidas. La personalidad no está en `settings.json`, así que no entra en el paquete de diagnóstico ni en
+  el perfil de personalización portable, y vaciar el historial no la borra. El texto se envía al proveedor
+  elegido en cada mensaje, y así lo indica Ajustes.
+
+## Agentes: especificaciones para tareas concretas
+
+Un agente (`AiAgent`) es una especificación reutilizable para un tipo de tarea —actas de reunión, planificación
+semanal, revisión de estilo…—: nombre, descripción, icono, instrucciones (rol, pasos, formato de salida y
+límites), hasta cuatro frases de inicio y, opcionalmente, el modelo, la capacidad y el acceso a la web con los
+que nacen sus chats. Complementa a la personalidad: la personalidad dice quién es el usuario y cómo quiere que
+se le hable; el agente dice qué trabajo concreto hay que hacer en ese chat.
+
+- **Persistencia.** `AiAgentService` (expuesto como `AiChatService.Agents`) guarda la biblioteca en
+  `ai/agents.json`, en la misma carpeta privada que el historial y la personalidad, con el mismo contrato:
+  cada cambio se guarda al momento y, si el disco falla, la biblioteca en memoria vuelve a su estado anterior.
+  Tope de 60 agentes (`AiAgentService.MaxAgents`); `Normalize` sanea un archivo editado a mano (icono fuera de
+  `AiAgent.IconCatalog`, capacidad desconocida, frases repetidas o vacías). Vaciar el historial no los borra.
+- **Elegir.** Antes del primer mensaje, desde el selector de la cabecera (`AssistantAgentButton`), la galería de
+  la bienvenida o la sección «agentes» de la barra de conversaciones (`AssistantAgentShelf`). Elegirlo aplica
+  sus valores por defecto al chat que se va a empezar y la bienvenida pasa a enseñar su icono, su descripción y
+  sus frases de inicio, que rellenan el compositor sin enviar. En un chat ya empezado, elegir un agente abre un
+  chat nuevo con él. El agente elegido de un chat sin empezar viaja en su borrador (`AiChatDraft.AgentId`).
+- **Prompt de sistema.** Al crear el chat se copian `AgentId`, `AgentName`, `AgentIcon` y `AgentInstructions`
+  a `AiChatSession`, igual que la skill: el prompt de sistema de una conversación no cambia aunque el agente se
+  edite o se borre después. `AiPromptBuilder.BuildSystemPrompt` añade una sección `## Agent: <nombre>` antes de
+  la de la skill, con la advertencia de que nunca pasa por encima de las reglas de Enki, del ámbito ni de las
+  reglas sobre datos.
+- **Editor.** Modal compartido por la sección y el panel (`AssistantDialogs`): seis plantillas localizadas
+  (`AiAgentTemplate`), selector de icono, contadores de longitud, valores por defecto («como en Ajustes»,
+  activado o desactivado para la web) y «guardar y empezar chat». «Crear agente a partir de este chat» parte
+  del título, la skill, el contexto del chat y su primer mensaje. Fijar, duplicar y borrar están en el menú
+  contextual de cada agente; borrar pide confirmación.
+
+## Barra de conversaciones
+
+- **Fijadas.** `AiChatSession.IsPinned` sube una conversación al grupo «fijadas», arriba del todo, desde el
+  botón de la fila o su menú contextual, que también permite renombrarla sin abrirla antes.
+- **Agrupación.** Por ámbito (vault y cada sesión, como antes) o por fecha (hoy, ayer, últimos 7 días, últimos
+  30 días y, después, por mes), conmutable desde la cabecera y recordado en `AiSettings.HistoryGroupByDate`.
+- **Filtros.** Chips de «todas», «fijadas» (solo si hay alguna) y uno por cada agente con chats en el vault
+  abierto, con su recuento; buscar también encuentra por nombre de agente. Un filtro que se queda vacío vuelve
+  a «todas».
+- **Filas.** El icono es el del agente con el que se empezó el chat; el subtítulo enseña la fecha relativa y el
+  agente, la skill o el número de mensajes. La cabecera enseña el total de conversaciones del vault y la
+  sección de agentes se pliega (`AiSettings.AgentShelfCollapsed`).
+- **Bienvenida.** En la sección, saludo según la hora, una tira de contexto (ámbito, modelo y capacidad,
+  herramientas, web y un acceso para adjuntar la nota abierta) y la galería de agentes con entrada animada
+  (`MotionReveal`), que respeta las animaciones reducidas. El panel lateral conserva la bienvenida compacta.
+
 ## Arquitectura
 
 ```
@@ -253,7 +338,9 @@ services/ai/AiChatService.cs         historial: un JSON por chat en %AppData%/En
 services/ai/AiApiKeyStore.cs         claves de API (Anthropic, Gemini, Brave Search) en el almacén seguro del sistema
 services/ai/AiWebService.cs          acceso a internet: búsqueda (DuckDuckGo, Brave Search) y lectura de páginas
 services/WebFetch.cs                 descarga acotada de páginas públicas, compartida con el web clipper
-services/ai/AiTextFiles.cs           reglas comunes para leer archivos de texto (adjuntos y read_text_file)
+services/ai/AiFileReader.cs          lectura de archivos por formato, común a adjuntos y read_file (ver "Lectura de archivos")
+services/PdfTextExtractor.cs         texto por página y páginas renderizadas de un PDF con PDFium (candado PdfiumGate)
+services/SpreadsheetTextExtractor.cs XLSX y ODS como filas separadas por tabuladores, hoja a hoja
 services/ai/ChatMarkdownParser.cs    subconjunto de Markdown para pintar las respuestas
 controls/ChatMarkdownView.cs         render de esos bloques con los recursos del tema
 viewmodels/ai/                       AssistantViewModel (+ .Composer, .Scope, .Effort, .Drafts, .Vault,
@@ -327,16 +414,88 @@ stdout → líneas JSON (init, fragmentos de texto, límite de uso, resultado)
   por vault y borradores"). "Borrar historial" en Ajustes elimina la copia de Enki y los borradores, no la
   del CLI.
 
+## Lectura de archivos
+
+El asistente lee cualquier archivo que acepta la sección Archivos y del que se puede sacar contenido, con una sola
+herramienta, `read_file`, y la misma lógica para los adjuntos (`AiFileReader`). Reutiliza los lectores que ya
+usa el visor de Archivos y nunca interpreta ni ejecuta el contenido; los archivos de una sesión protegida se
+leen descifrados en memoria con `VaultService.ReadFileBytes`, sin copias en disco.
+
+| formato (`AiFileFormat`) | extensiones | qué recibe el modelo | límite |
+| --- | --- | --- | --- |
+| texto | código y texto plano (`VaultFileKind.Code`) | el contenido tal cual (sin BOM) | 1 MB |
+| PDF | `.pdf` | texto por página con marcas `[page N]` (PDFium) y, si hace falta, páginas renderizadas | 64 MB |
+| Word | `.docx`, `.docm`, `.dotx`, `.dotm` | texto con títulos `#`, listas, tablas `\| a \| b \|`, cuadros de texto, cabecera y pie, notas y comentarios (`OfficeTextExtractor`) | 32 MB |
+| PowerPoint | `.pptx`, `.pptm`, `.potx`, `.potm`, `.ppsx`, `.ppsm` | `## Slide N: título` en el orden de la presentación, texto por nivel, tablas y notas del orador; las ocultas, marcadas | 32 MB |
+| OpenDocument de texto o presentación | `.odt`, `.odp` | texto de párrafos (`ContainerPreviewService`) | 32 MB |
+| hoja de cálculo | `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.ods` | una sección por hoja con su rango y filas separadas por tabuladores | 32 MB |
+| archivo comprimido | `.zip`, `.jar`, `.nupkg` | listado de rutas y tamaños, sin extraer nada | 32 MB |
+| imagen | las raster del visor y `.svg` | la imagen reducida, en JPEG | 40 MB |
+| desconocido | cualquier otra | texto, solo si su contenido es UTF-8 válido sin bytes nulos | 1 MB |
+| audio y vídeo | las del visor | nada: no hay transcripción local; la herramienta lo explica | — |
+
+**Gastar los tokens justos.**
+
+- El texto se extrae compacto: en un PDF se quitan los caracteres de control y los espacios repetidos y queda
+  como mucho una línea en blanco seguida; en un documento, igual. Una hoja de cálculo no repite la referencia de
+  cada celda: cada fila empieza por su número y sigue con sus valores alineados por tabuladores desde la primera
+  columna con datos (`## Ventas · A1:D120 · row number, then columns A-D`). Las filas vacías se omiten, las
+  repetidas de ODS se escriben una vez, las fechas guardadas como número se escriben como fecha según el estilo
+  de la celda (también en libros de 1904), las fórmulas aportan su último valor calculado, sin recalcular (o
+  su texto, `=A1*2`, si el libro se guardó sin calcularla) y las hojas ocultas se marcan. En Word se omiten el
+  texto borrado con control de cambios, los códigos de campo y las ramas `mc:Fallback`, que repetirían los cuadros
+  de texto; la cabecera y el pie se escriben una vez aunque varias secciones los repitan.
+- `read_file` devuelve tramos de `max_chars` (20 000 por defecto, hasta 60 000) con `total_chars` y, si queda
+  más, `next_offset`; el corte cae en un salto de línea del último quinto del tramo para no partir una fila ni un
+  párrafo. Un PDF se puede pedir por páginas (`pages`: `"3"`, `"2-5"`, `"1,4,7-9"`). El prompt de sistema le
+  pide al modelo leer solo lo que la tarea necesita.
+- La extracción completa (hasta 1 000 000 de caracteres) se guarda en una caché en memoria de cuatro entradas,
+  con la ruta, el tamaño, la fecha y las páginas como clave: pedir el tramo siguiente no vuelve a procesar el
+  archivo. Se vacía al cambiar de vault.
+- Una imagen se envía con su lado mayor en 1024 px (`detail`: `low` 512, `high` 1568), orientada según EXIF, sin
+  metadatos, con las transparencias sobre blanco y en JPEG: su coste en tokens depende de esos píxeles, no del
+  tamaño del original. El resultado JSON lleva las dimensiones originales y las enviadas, y la fecha de captura
+  EXIF si la hay. Un adjunto de imagen no se decodifica: solo se leen sus dimensiones.
+- Una página de PDF sin capa de texto (escaneada o solo imagen) aparece como `[page N: no text layer]` y en
+  `pages_without_text`. Si ninguna página pedida tiene texto se renderizan sin pedirlo, y con `as_images=true` se
+  renderizan las pedidas, para ver gráficos o tablas; como mucho 3 por llamada.
+
+**Cómo llegan las imágenes a cada proveedor.** `AiToolCall.Images` → `AiToolOutcome.Images` → el servidor MCP
+añade un contenido `image` (base64) detrás del texto del resultado:
+
+- Claude Code y Codex reciben el resultado MCP tal cual.
+- Gemini: `EnkiMcpClient` devuelve las imágenes aparte y `GeminiApiService` las añade como partes `inlineData`
+  del mismo turno, detrás de las respuestas de función.
+- Ollama: se adjuntan en `images` del mensaje `tool` solo si `/api/show` anuncia la capacidad `vision`; si no,
+  el modelo recibe los datos y una línea que dice que no puede ver imágenes.
+
+**Permiso.** `read_file` es una lectura: necesita el permiso de consulta del chat, salvo para los archivos que
+el usuario adjuntó al mensaje del turno (`AiToolContext.AttachedFiles`), que ya compartió él. Así el modelo
+puede ver una imagen adjunta sin otra pregunta, y cualquier otro archivo sigue pidiéndolo.
+
+**PDFium.** PDFium no admite llamadas concurrentes: el visor (`PdfRenderHelper`, a través de PDFtoImage) y la
+lectura de texto (`PdfTextExtractor`, con llamadas directas a la misma biblioteca nativa) comparten el candado
+`PdfiumGate.Sync`. Un PDF protegido con contraseña o dañado se rechaza con su motivo.
+
+**Límites conocidos.** No hay OCR local: el texto de un escaneado solo lo lee un modelo con visión a partir de
+la página renderizada. Los formatos antiguos de Office (`.doc`, `.xls`, `.ppt`), RAR y 7z no se leen. Las
+hojas de cálculo no calculan fórmulas ni aplican formatos numéricos distintos de fecha. Que el modelo vea una
+imagen depende de que el proveedor y el modelo elegidos tengan visión.
+
 ## Contexto, skills y salida
 
 - **Adjuntos** (clip, "Adjuntar «nota activa»", o "Preguntar al asistente sobre esta nota" en la
-  paleta): notas o archivos de texto, hasta 5 por mensaje. El selector tiene dos pestañas, Notas y Archivos;
-  los archivos que no son texto (imágenes, PDF, multimedia) o pasan de 1 MB se listan deshabilitados con el
-  motivo. Un archivo viaja como `<file>` dentro de `<enki_context>` con las mismas reglas que
-  `read_text_file` (`AiTextFiles`). Si al enviar un adjunto ya no se puede leer, su chip enseña el motivo y
+  paleta): notas o cualquier archivo que el asistente sepa leer, hasta 5 por mensaje. El selector tiene dos
+  pestañas, Notas y Archivos; el audio, el vídeo, los formatos binarios desconocidos y los que pasan del límite
+  de su formato se listan deshabilitados con el motivo. Un archivo viaja como `<file>` dentro de
+  `<enki_context>` con las mismas reglas que `read_file` (`AiFileReader`, ver "Lectura de archivos"): texto,
+  PDF, documentos y hojas de cálculo como texto extraído; una imagen, como sus datos y los argumentos exactos
+  de `read_file` para verla. Si al enviar un adjunto ya no se puede leer, su chip enseña el motivo y
   no se envía nada hasta retirarlo. Antes de leerlas se vuelcan los editores con cambios sin guardar. El
   presupuesto `MaxContextChars` (24 000 por defecto) se reparte a partes iguales y lo que una nota corta no
-  usa pasa a las demás; lo recortado se marca en el chip. Se envía la ruta relativa al vault, nunca la
+  usa pasa a las demás; lo recortado se marca en el chip. De un archivo solo se extrae su parte del
+  presupuesto, y si no cabe entero el bloque termina con cuánto falta y con qué `offset` seguir. Se envía la
+  ruta relativa al vault, nunca la
   absoluta. Las sesiones cifradas bloqueadas no aparecen en el selector.
 - **Confirmación**: con notas adjuntas y `ConfirmBeforeSendingContext` (activo por defecto), un diálogo
   enseña qué notas y cuánto se enviará; el contenido que se aprueba es exactamente el que se envía.
@@ -409,6 +568,12 @@ mismo CLI oficial, no un backend aparte: solo cambia la credencial con la que se
   consentimiento, persistencia fuera del vault).
 - `enki.UITests/AssistantViewUiTests`: cada estado sobre el XAML real; con `ENKI_GRAPH_PREVIEW=<carpeta>`
   guarda capturas.
+- Personalidad: `Services/AiPersonaServiceTests` (limpieza, límites, capas por vault y sesión, archivo
+  dañado, reversión ante fallo de disco, vaciar historial), `AiPromptBuilderTests` (orden de capas, bloque
+  ausente sin datos, etiquetas neutralizadas, párrafo del prompt de sistema), `ViewModels/AssistantViewModelPersonaTests`
+  (nombre en la interfaz, capas que llegan al CLI falso y cambian entre turnos, borrador del chat nuevo,
+  contexto compartido por los chats de una sesión) y `SettingsViewModelAiTests` (guardar con botón, fuera de
+  `settings.json`, recarga desde otro sitio y error de guardado).
 - `ViewModels/AssistantViewModelWorkspaceTests`: historial por vault y asociación de chats antiguos, cambio
   de vault, borradores por chat y por ámbito, adjuntos de archivos, "Añadir a la nota activa", indicador de
   actividad y permiso de consulta. `AiVaultToolboxTests` cubre la puerta de lectura (pregunta única,
@@ -528,6 +693,23 @@ Cada herramienta describe su entrada JSON, su efecto (lectura, cambio recuperabl
 - **Recordatorios y agenda:** crear, listar, reprogramar, completar y enviar a la papelera; consultar
   el calendario agregado en intervalos de hasta 62 días.
 - **Papelera:** listar, restaurar y eliminar definitivamente elementos de los módulos anteriores.
+- **Hábitos:** `list_habits` (frecuencia, si toca hoy, marcas recientes) y `set_habit_done` sobre el mismo
+  `HabitService` que la sección, sin rachas ni puntuaciones. Viven en el vault: no se ofrecen en chats de sesión.
+- **Nota diaria y plantillas:** `get_daily_note` (no crea nada), `append_to_daily_note` (crea la nota del día con
+  la plantilla configurada si no existe, a través de `DailyNoteService.OpenOrCreate`, y escribe por el mismo
+  `ChangeNote` comprobado que `append_to_note`), `list_note_templates` y `create_note_from_template`
+  (`NoteTemplateService.Prepare`).
+- **Navegación (AIA-02):** `open_note`, `open_kanban_board` y `open_section` enseñan algo en la interfaz sin
+  cambiar datos ni pedir confirmación; se ofrecen también en solo lectura. Las dos primeras respetan ámbito y
+  permiso de consulta porque confirman que el elemento existe; `open_section` (`AiToolScope.App`) no lee el vault.
+  La navegación la hace el shell con los callbacks `OpenNote`, `OpenKanbanBoard` y `OpenSection` de
+  `AiVaultHost`; con la sección de destino desactivada devuelven `Unavailable`. Si la conversación ocupa la
+  sección Asistente, pasa antes al panel lateral para no perderla de vista.
+- **Ayuda sobre Enki (AIA-03):** `search_help` busca en el manual empaquetado (`src/enki/help/manual-es.md` y
+  `manual-en.md`, recurso incrustado; el resto de idiomas usan el inglés) troceado por apartados `##`, más un
+  apartado por categoría de atajos generado en cada consulta con el gesto vigente de `ShortcutRegistry`, no el
+  predeterminado. No depende del ámbito, del permiso de consulta ni de la red. Al cambiar una función de la
+  app hay que actualizar los dos manuales.
 
 El chip de la cabecera muestra el espacio del chat. Antes del primer mensaje permite elegir el vault o
 una sesión desbloqueada; después el espacio queda fijado. El historial agrupa las conversaciones del
@@ -552,6 +734,139 @@ Borrar definitivamente o sacar contenido de una sesión protegida exige una tarj
 el chat. Denegar, detener o agotar cinco minutos cancela esa acción. La espera no dispara el timeout
 de inactividad del CLI. Desactivar las escrituras durante la confirmación impide ejecutarla.
 
+### Revertir una respuesta (AIA-06)
+
+Cada herramienta que cambia algo recuperable deja en su `AiToolActivity.Undo` (`AiToolUndo`) cómo deshacerlo y
+la huella del estado en que lo dejó: de una nota, el identificador de la versión del historial que conserva lo
+anterior (`CaptureSnapshotChecked` devuelve ahora esa versión) y el hash del contenido escrito; de una tarjeta
+o un recordatorio, su estado anterior y un hash del resultado; de un hábito, el día marcado. No se guarda
+contenido de notas en el historial del chat.
+
+«Revertir esta respuesta» (botón en la cabecera de acciones, con confirmación) llama a
+`AiVaultToolbox.RevertActivities`, que recorre las acciones en orden inverso y solo deshace las que siguen
+exactamente como las dejó el asistente: las ediciones vuelven a su versión por `CommitNoteChange` (guardando
+antes la actual), lo creado va a la papelera, lo renombrado, movido o borrado vuelve a su ruta, y tarjetas,
+recordatorios y hábitos recuperan el estado guardado (un recordatorio que ya había sonado no se rearma). Lo
+que el usuario editó después, lo que ya no existe o tiene su sitio ocupado se deja como está y la fila explica
+por qué; una nota con cambios sin guardar o una sesión bloqueada se puede reintentar. Carpetas, archivos,
+sesiones, Polar, skills y papelera no tienen vuelta atrás desde aquí y se cuentan en el aviso. El turno
+siguiente lleva un bloque `<enki_reverted>` (`AiPromptBuilder.WithRevertedActions`) para que el modelo no dé
+por hechas esas acciones, y el historial reconstruido las marca como revertidas.
+
+### Uso y coste (AIA-05)
+
+Los cuatro proveedores devuelven el consumo en `ClaudeTurnResult.Usage` (`AiTokenUsage`): el CLI de Claude en
+su `result` (con la caché sumada a la entrada y `total_cost_usd`), Codex en `turn.completed`, Gemini en
+`usageMetadata` (la salida incluye el razonamiento) y Ollama en el último fragmento; las rondas de herramientas
+se suman. Se guarda en `AiChatMessage.Usage` y se muestra bajo cada respuesta y como total del chat. El coste
+solo se conserva con una clave de API propia (Claude con clave o Gemini cuando el proveedor lo calcula): con
+suscripción el CLI lo estima, pero nadie lo paga por respuesta. `AiSettings.ShowUsage` (Ajustes › Inteligencia
+artificial › Conversación) oculta las cifras sin dejar de guardarlas.
+
+### Revisión de cambios por lotes (AIA-07)
+
+**Ajustes › Inteligencia artificial › Herramientas del vault › Revisar los cambios antes de aplicarlos**
+(`AiSettings.ReviewChangesBeforeApplying`, apagado por defecto). Se lee al empezar cada turno: si está encendido,
+`AssistantViewModel.BeginReview` abre una cola (`AiChangeReview`) que viaja en `AiToolContext.Review`.
+
+- **Qué se encola.** Lo que cambia el contenido de una nota: `create_note`, `create_note_from_template`,
+  `write_note`, `edit_note`, `append_to_note`, `update_note_metadata` y el texto de `append_to_daily_note`.
+  `ChangeNote` y la creación preparan el cambio (`AiReviewChange`: contenido de partida, contenido propuesto y
+  huella del disco) en vez de escribir; la acción queda en `AiToolActivityState.Pending` y el modelo recibe
+  `status: queued_for_review` para no darlo por hecho. Renombrar, mover, enviar a la papelera y los demás
+  módulos se aplican al momento como siempre (se revierten desde la respuesta); renombrar o fusionar etiquetas
+  ya pide su propia confirmación.
+- **Varios cambios de la misma nota.** El segundo parte de lo que propuso el primero (`DependsOn`) y `read_note`
+  devuelve la nota con lo pendiente (`pending_review: true`), así que el modelo trabaja sobre lo que quedaría.
+- **Tarjeta bajo la respuesta.** `AiChangeReviewViewModel` enseña cada cambio con su acción, espacio y ruta,
+  `+añadidas −quitadas` y, al desplegarlo, el diff con dos líneas de contexto (`TextDiffService.Excerpt`, pintado
+  por `AssistantDiffView`, el mismo control que la vista previa de «Añadir a la nota activa»). Cada cambio tiene
+  su casilla; «Aplicar seleccionados» y «Descartar todo» solo se habilitan cuando la respuesta terminó.
+- **Aplicar.** `AiVaultToolbox.ResolveReview` aplica en orden los marcados por `CommitNoteChange` (versión
+  «Asistente» en el historial y `WriteContentChecked`) y deja en cada acción su `AiToolUndo`, así que «Revertir
+  esta respuesta» funciona igual. Un cambio solo se aplica si la nota sigue con la huella con la que se preparó
+  (o, si depende de otro, si el anterior se aplicó y la nota quedó como él la dejó); si no, se deja como está y la
+  fila dice por qué (`AiReviewProblem`: cambió, ya no existe, sesión bloqueada, pestaña con cambios, depende de
+  otro no aplicado). Lo no marcado pasa a `Discarded`. Con «Permitir cambios en el vault» apagado solo se descarta.
+- **Persistencia.** La cola vive en memoria (guarda contenido de notas, quizá de una sesión) y nunca en el
+  historial del chat. Se conserva al cambiar de chat; al cambiar de vault, o al reabrir un chat cuya cola se perdió
+  al cerrar Enki, lo pendiente se marca como descartado. Si el usuario no está mirando cuando termina el turno,
+  una notificación avisa de los cambios que esperan.
+
+### Etiquetas globales y estadísticas (AIA-08)
+
+- `list_tags` (lectura): etiquetas del ámbito con recuento de notas y, si el chat llega al vault, de tarjetas y
+  tareas de Polar. Reutiliza `TagManagerService.BuildEntries`, ahora también sobre un conjunto de notas.
+- `rename_tag` y `merge_tags` (cambio): `TagManagerService.ReplaceTag` con filtro de ámbito
+  (`VaultService.ReplaceTagAcrossVault(..., includePath)`): solo notas de los espacios desbloqueados del chat, y
+  Kanban y Polar solo en un chat del vault. Piden confirmación con el recuento exacto; antes se guardan las pestañas
+  (`AiVaultHost.PrepareBulkNoteChange`) y después se recargan las pantallas (`BulkNotesChanged`), las mismas
+  funciones que usa el Gestor de etiquetas. Las notas guardan su versión anterior (`PreBulkOperation`); tarjetas y
+  tareas no se pueden revertir desde el chat.
+- `get_statistics` (lectura, ámbito del vault): el informe de la sección Estadísticas
+  (`StatisticsAggregationService.BuildReport`) del periodo (`this_week`, `last_week`, `this_month`, `last_month`,
+  `last_7_days`, `last_30_days`) y del mismo tramo del periodo anterior, con desglose diario, rachas, salud de
+  tareas y recordatorios y etiquetas principales. Responde «¿cómo voy esta semana?».
+
+### Exportar la conversación (AIA-09)
+
+Botón «Exportar conversación a una nota» en la cabecera de la sección y del panel, y entrada en la paleta.
+`AiChatExporter` arma el Markdown con un apartado por mensaje (autor, hora, texto, adjuntos, acciones con su
+estado y respuestas interrumpidas) y propiedades de origen en el frontmatter (`source: enki-assistant`, `chat`,
+`provider`, `model`, `created`, `exported`). La nota se crea como «Guardar como nota nueva»: en la raíz del espacio
+del chat, nunca sobre otra existente, y se abre. Solo usa el historial: no vuelve a leer notas ni adjuntos.
+
+### Resumen del día y de la semana (AIA-12)
+
+`get_briefing` (lectura, `period`: `day` o `week`) reúne en una llamada la agenda del periodo (la misma
+proyección que `get_agenda`), las tarjetas, tareas de Polar y recordatorios vencidos, los hábitos de hoy, si existe
+la nota diaria y las notas editadas desde ayer o en la última semana. En un chat de sesión solo incluye las notas
+de la sesión. Se pide desde la bienvenida («Resumen de mi día») o desde la paleta («Asistente: resumen de mi día» y
+«… de mi semana», que abren un chat nuevo y envían la petición; si ya había borrador, no se pisa ni se envía).
+No guarda nada: es la base de las rutinas futuras (AIA-21).
+
+### Enlaces sugeridos y notas relacionadas (AIA-13)
+
+`suggest_links` (lectura) devuelve, para una nota, las candidatas a enlazarse con sus motivos: notas que ella
+nombra sin enlazar (`NoteRelationsService.FindMentionedNotes`, nuevo), notas que la nombran sin enlazarla
+(`FindUnlinkedMentions`), notas con etiquetas o enlaces en común (`FindRelated`) y, con la búsqueda semántica
+lista, notas parecidas por significado (`AiSemanticIndexService.SimilarTo`, sin llamar a Ollama). Excluye las ya
+enlazadas en cualquier sentido y da el `[[enlace]]` exacto que hay que escribir y dónde. No escribe: el modelo
+explica las propuestas y las aplica con `edit_note` solo si el usuario acepta (con la revisión por lotes, quedan
+pendientes de aprobar). Se pide desde la bienvenida («Sugerir enlaces para esta nota», que adjunta la nota
+abierta) o desde la paleta.
+
+### Imágenes y PDF: aviso del proveedor (AIA-15)
+
+La lectura de imágenes y PDF ya estaba (ver «Lectura de archivos»). Ahora, con una imagen o un PDF adjunto, el
+compositor y la confirmación de envío dicen antes de enviar a qué proveedor llegará y si el modelo podrá verla:
+«La imagen se enviará a Claude…», «Si el PDF tiene páginas sin texto, se enviarán como imagen…», o el aviso de que
+el modelo no tiene visión (Ollama sin la capacidad `vision`, `ClaudeCliStatus.SupportsVision`) o de que el chat
+trabaja solo con texto y recibirá únicamente el nombre y el tamaño.
+
+### Búsqueda semántica local (AIA-16)
+
+**Ajustes › Inteligencia artificial › Búsqueda semántica local**: interruptor (`SemanticSearchEnabled`, apagado),
+modelo de embeddings de Ollama (`EmbeddingModel`, `nomic-embed-text` por defecto), estado del índice,
+«Reconstruir índice» y «Borrar índice». `AiSemanticIndexService`:
+
+- **Local.** Los vectores los calcula Ollama por `localhost` (`/api/embed`, misma validación de dirección que el
+  chat local). `/api/show` comprueba que el modelo existe, es de embeddings y no se sirve desde otro equipo
+  (`remote_host`); si falla, el estado lo explica (y, si falta el modelo, enseña `ollama pull …`).
+- **Qué se indexa.** La raíz del vault y las sesiones sin contraseña; una sesión protegida nunca, ni desbloqueada.
+  `AiSemanticChunker` trocea cada nota por secciones y párrafos (máximo 1 500 caracteres, 64 fragmentos, sin
+  frontmatter) y el texto que se envía lleva título y sección.
+- **Dónde.** En la instalación (`ai/semantic/<vault>.bin`, carpeta privada), nunca en el vault, y sin texto de
+  notas: ruta relativa, huella, y por fragmento posición, sección y vector. El fragmento que se enseña se relee de
+  la nota. Borrar el índice no toca ninguna nota.
+- **Al día.** Incremental por fecha y tamaño, con hash del texto para no recalcular lo que solo cambió de fecha;
+  tras las escrituras de Enki (`VaultService.ContentChanged`, con 20 s de margen), cada 10 minutos para recoger
+  sincronizadores y antes de cada búsqueda (espera como mucho 3 s y sigue en segundo plano). Otro modelo
+  reconstruye el índice.
+- **Herramienta.** `semantic_search` (lectura) solo se ofrece con la búsqueda encendida (`AiToolDefinition.Condition`).
+  Aplica el ámbito del chat a cada resultado y devuelve espacio, ruta, título, sección, similitud y fragmento. Sin
+  índice o sin Ollama falla con un mensaje que manda al modelo a `search_notes`.
+
 ### Transporte y aislamiento
 
 `EnkiMcpServer` expone el catálogo por MCP sobre HTTP en `127.0.0.1`, con puerto efímero y un token
@@ -573,7 +888,10 @@ una nota entera exige haberla leído completa en ese turno y conservar su huella
 se guardan antes de actuar y se actualizan después, sin resolver conflictos por cuenta del modelo.
 
 Pruebas específicas: `Services/AiVaultToolboxTests` (servicios reales aislados, permisos, conflictos,
-papelera, cancelación y autenticación MCP), `ClaudeCliServiceTests` (restricción de herramientas y
+papelera, cancelación y autenticación MCP), `AiVaultToolboxAppTests` (navegación, manual, hábitos, nota
+diaria y plantillas), `AiVaultToolboxUndoTests` (revertir sin pisar ediciones posteriores), `AiVaultToolboxReviewTests` (revisión por
+lotes), `AiVaultToolboxInsightTests` (etiquetas, estadísticas, resumen y enlaces), `AiSemanticIndexServiceTests` (índice
+semántico con un Ollama simulado), `AiChatExporterTests`, `ClaudeCliServiceTests` (restricción de herramientas y
 texto entre acciones) y `AssistantViewUiTests` (actividad y confirmación sobre el XAML real).
 
 
@@ -607,3 +925,67 @@ Las acciones de cada respuesta se agrupan bajo una cabecera desplegable con el c
 en vivo. Nacen plegadas, también al reabrir el historial. Añadir o actualizar acciones durante un turno
 no cambia el estado elegido por el usuario. El detalle mantiene los accesos a notas y tarjetas. Las
 peticiones de permiso y las confirmaciones permanecen visibles fuera del bloque plegable.
+
+### Ajustes visuales con confirmación (AIA-17)
+
+`list_safe_settings` enumera una lista cerrada: tema incorporado (`Dark`/`Light`), zoom del vault
+(50–200 %, en pasos de 10) y visibilidad de calendario, Kanban, hábitos, estadísticas, archivos y
+etiquetas. `change_safe_setting` valida el tipo y el valor, enseña el valor anterior y el propuesto y
+espera la confirmación individual del usuario, incluso con la revisión por lotes activada. No admite
+rutas, claves, proveedores, permisos, sincronización ni ajustes de privacidad. Un tema personalizado
+activo se conserva: para usar esta herramienta hay que seleccionar antes un tema incorporado en Ajustes.
+
+`AiSafeSettingsService` escribe con los servicios compartidos y restaura el estado en memoria si falla el
+guardado. La composición del shell aplica inmediatamente el tema, zoom y navegación y emite una
+notificación. Cada cambio admite «Revertir esta respuesta»; se rechaza la reversión si el valor ya no
+coincide con el que dejó la herramienta. El modo de solo lectura también bloquea estos cambios.
+
+### Capas, calendarios externos y exportación (AIA-18)
+
+- `list_calendar_layers`: capas nativas, listas Polar vinculadas y suscripciones externas, con visibilidad
+y fecha de actualización de la caché. Nunca devuelve URL, tokens, ETag ni el ICS completo de la suscripción.
+- `set_calendar_layer`: muestra u oculta una capa existente, con confirmación, notificación y reversión.
+- `get_agenda`: conserva sus valores por defecto y añade `layer_keys`, `visible_only`, `include_completed`,
+`include_occurrences` e `include_external`. Los elementos incluyen capa, calendario y marca de solo lectura
+para eventos externos. El intervalo sigue limitado a 62 días, con extremo final excluido.
+- `export_calendar_ics`: abre el mismo selector de destino que el calendario y reutiliza
+`CalendarIcsExportService`. Solo el usuario elige el archivo; el modelo no puede proporcionar una ruta.
+Exporta los elementos nativos pendientes y sus reglas de repetición, sin duplicar calendarios suscritos.
+Devuelve `saved=false` si se cancela, no hay elementos o falla la escritura; cancelar el turno antes de
+guardar impide escribir. Los calendarios externos se consultan desde su caché, sin provocar conexiones nuevas.
+
+### Conversaciones en paralelo (AIA-20)
+
+`AssistantChatWorkspace` compone manualmente los viewmodels de las conversaciones vivas. Al crear o abrir
+otro chat mientras llega una respuesta se conserva el viewmodel de origen y se selecciona otro. Cada uno
+mantiene mensajes, borrador, proveedor, modelo, consumo, reintento, revisión y cancelación propios. El
+servidor MCP local comparte transporte, pero cada turno registra su propio contexto de ámbito y token;
+retirar un token no retira los demás. Los transportes crean el parser y el proceso o petición de cada turno.
+
+La sección y el panel lateral siguen la misma selección del workspace. «Detener» solo cancela el chat
+visible; cerrar la aplicación, apagar la IA o cambiar de vault cancela todos los turnos y evaluaciones.
+El historial permite cambiar de chat mientras se trabaja y marca la conversación que espera una decisión.
+El indicador global agrega decisiones pendientes, trabajo en curso y respuestas sin ver, por ese orden.
+Las confirmaciones permanecen en la respuesta de su chat de origen; no se aprueban al navegar a otro chat.
+Al cambiar de vault se descartan las revisiones y se retiran las suscripciones de los viewmodels secundarios.
+
+### Evaluación local de herramientas (AIA-22)
+
+El botón de evaluación junto al modelo abre una ventana con aviso de consumo antes de ejecutar. Evalúa
+el proveedor y modelo seleccionados, sin modificar esa selección ni añadir chats al historial. La batería
+v1 contiene dos tareas independientes: editar un fragmento conservando el resto de la nota y crear una
+única tarjeta con título, descripción, prioridad y columna concretos. Se puntúa el resultado de los
+servicios reales (0–100), no las afirmaciones de la respuesta. Una respuesta sin acciones obtiene cero.
+
+Cada tarea usa un vault temporal, servicios desechables, lista cerrada de herramientas y contexto MCP
+propio, sin navegación, red mediante herramientas ni acceso a datos reales. El proveedor elegido recibe
+únicamente las peticiones sintéticas y sus resultados sintéticos. El límite por tarea es de tres minutos;
+cerrar la ventana cancela la ejecución y no guarda una puntuación parcial.
+
+Los informes quedan en `ai/evaluations/` de la instalación: versión de la batería, fecha, proveedor,
+modelo solicitado (o predeterminado), puntuación, llamadas correctas/fallidas, duración y tokens. No se
+guardan prompts, respuestas, rutas temporales ni claves. La ventana permite comparar los últimos cien
+informes y borrar todos los resultados locales, incluso sin proveedor disponible. No hay telemetría ni
+recomendaciones universales: la puntuación mide estas dos tareas con la configuración de esa ejecución.
+
+La licencia existente en `license.md` no cambia. No se añaden dependencias ni servicios remotos nuevos.

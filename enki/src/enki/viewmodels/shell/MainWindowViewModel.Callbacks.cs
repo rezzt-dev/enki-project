@@ -25,6 +25,7 @@ public sealed partial class MainWindowViewModel
     /// globales.</summary>
     private void RefreshAllLocalizedLabels()
     {
+        Pinned?.RefreshLocalizedLabels();
         Dashboard?.RefreshLocalizedLabels();
         Calendar?.RefreshLocalizedLabels();
         Notes?.RefreshLocalizedLabels();
@@ -50,6 +51,7 @@ public sealed partial class MainWindowViewModel
         RebuildNavItems();
         CommandPalette.RefreshLocalizedLabels();
         GlobalSearch.RefreshLocalizedLabels();
+        SavedSearches?.RefreshLocalizedLabels();
     }
 
     /// <summary>Whether the sidebar section for <paramref name="page"/> is currently shown — one flag per
@@ -73,6 +75,17 @@ public sealed partial class MainWindowViewModel
         AppPage.Assistant => AssistantPanelEnabled,
         _ => true
     };
+
+    /// <summary>Si el módulo <paramref name="key"/> (clave de <see cref="SidebarSectionCatalog.AllKeys"/>) está
+    /// activo (ALT-02). Un módulo desactivado desaparece de la barra, la paleta de comandos, la búsqueda
+    /// global, el panel y los atajos; sus datos siguen en disco. Las claves desconocidas cuentan como
+    /// activas para no ocultar por error algo que no es un módulo.</summary>
+    public bool IsModuleEnabled(string key) =>
+        !Enum.TryParse<AppPage>(key, out var page) || IsSidebarSectionEnabled(page);
+
+    /// <summary>Los datos de Polar (tareas) solo se muestran dentro de Kanban y Calendario; sin ninguno de
+    /// los dos activos no hay dónde enseñarlos, ni en la búsqueda ni en la paleta.</summary>
+    private bool IsPolarSurfaceEnabled => CalendarPanelEnabled || KanbanPanelEnabled;
 
     /// <summary>Rebuilds <see cref="NavItems"/>/<see cref="BottomNavItems"/> from scratch off
     /// <see cref="Models.AppSettings.SidebarMainSectionOrder"/>/<see cref="Models.AppSettings.SidebarBottomSectionOrder"/>
@@ -133,6 +146,7 @@ public sealed partial class MainWindowViewModel
 
     private void OnSessionsChanged()
     {
+        Pinned?.Reload();
         Notes!.ReloadSessions();
         Files!.ReloadSessions();
         Assistant?.RefreshScope();
@@ -169,6 +183,13 @@ public sealed partial class MainWindowViewModel
     private void OnCalendarShowSidebarScrollbarModeChanged(bool value) => Calendar!.ShowSidebarScrollbar = value;
 
     private void OnDashboardShowScrollbarModeChanged(bool value) => Dashboard!.ShowScrollbar = value;
+
+    /// <summary>Ajustes › Dashboard: ancho de la franja y ajuste de las secciones a su contenido.</summary>
+    private void ApplyDashboardFrame()
+    {
+        Dashboard!.ContentWidth = _settingsService.Settings.DashboardContentWidth;
+        Dashboard.FitToContent = _settingsService.Settings.DashboardFitToContent;
+    }
 
     private void OnKanbanBoardOrientationChanged(string value)
     {
@@ -225,6 +246,7 @@ public sealed partial class MainWindowViewModel
         var wasActive = NavItems.Concat(BottomNavItems).FirstOrDefault(n => n.Page == page)?.IsActive ?? false;
 
         RebuildNavItems();
+        Dashboard?.RefreshModules();
 
         if (!value && wasActive && (NavItems.FirstOrDefault() ?? BottomNavItems.FirstOrDefault())?.Page is { } fallback)
             Navigate(fallback);
@@ -249,6 +271,8 @@ public sealed partial class MainWindowViewModel
         Calendar!.WorkingHoursStart = settings.CalendarWorkingHoursStart;
         Calendar!.WorkingHoursEnd = settings.CalendarWorkingHoursEnd;
         Calendar!.TimeFormat24h = settings.CalendarTimeFormat24h;
+        Calendar!.ApplyCapacitySettings();
+        Calendar!.ApplyHolidaySettings();
     }
 
     /// <summary>Lands on the Kanban page with a card's own read-only detail dialog already open, same one
@@ -377,6 +401,7 @@ public sealed partial class MainWindowViewModel
         _sessionService.EnsureDefaultSession();
 
         _vaultSettingsService.Reload();
+        Pinned?.Reload();
         Assistant?.ReloadForVault();
         UiZoomScale = _vaultSettingsService.Settings.UiZoomPercent / 100.0;
         QuickCapture.RefreshLocalizedLabels();
@@ -446,6 +471,7 @@ public sealed partial class MainWindowViewModel
         StatisticsPanelEnabled = settings.StatisticsPanelEnabled;
         AssistantPanelEnabled = settings.Ai.Enabled;
         Dashboard!.ShowScrollbar = settings.DashboardShowScrollbar;
+        ApplyDashboardFrame();
         Dashboard.SetCalendarEnabled(settings.CalendarPanelEnabled);
         OnKanbanBoardOrientationChanged(settings.KanbanBoardOrientation);
         Kanban!.TaskManagement.ShowTagFilter = settings.PolarShowTaskTags;
@@ -476,19 +502,38 @@ public sealed partial class MainWindowViewModel
     /// <summary>Pops every reminder whose scheduled time has arrived and turns each into a real
     /// notification — see <see cref="ReminderService.PopDueReminders"/>. Runs on a 30s
     /// <see cref="Avalonia.Threading.DispatcherTimer"/> (see the constructor) plus once at startup, so a
-    /// reminder that came due while the app was closed still fires as soon as it launches.</summary>
+    /// reminder that came due while the app was closed still fires as soon as it launches.
+    ///
+    /// <para>En la misma pasada emite el aviso previo («próximo recordatorio», el día antes de fábrica,
+    /// ver <see cref="ReminderAttention"/>) y, si no ha cambiado nada, refresca lo que depende solo del
+    /// reloj: la insignia de «Recordatorios» y el recuento de vencidos de la bandeja, que de otro modo
+    /// no se moverían hasta la siguiente edición aunque un recordatorio acabe de entrar en su
+    /// ventana.</para></summary>
     private void CheckDueReminders()
     {
         CheckDueSnoozes();
 
-        var due = _reminderService.PopDueReminders();
-        if (due.Count == 0) return;
+        var upcoming = _reminderService.PopUpcomingReminders();
+        foreach (var reminder in upcoming)
+            _notificationService.PushDue(
+                LocalizedTextFormatter.Format("Notification_ReminderUpcoming_Title", reminder.Title),
+                LocalizedTextFormatter.Format("Notification_ReminderUpcoming_Message",
+                    RelativeTimeFormatter.FormatAbsoluteShort(reminder.NotifyAtUtc)),
+                new SnoozeTarget(SnoozeSourceKind.Reminder, reminder.Id, reminder.NotifyAtUtc));
 
+        var due = _reminderService.PopDueReminders();
         foreach (var reminder in due)
             _notificationService.PushDue(
                 LocalizedTextFormatter.Format("Notification_ReminderDue_Title", reminder.Title),
                 LocalizedTextFormatter.Literal(reminder.Description),
                 new SnoozeTarget(SnoozeSourceKind.Reminder, reminder.Id, reminder.NotifyAtUtc));
+
+        if (upcoming.Count == 0 && due.Count == 0)
+        {
+            Reminders?.RefreshAttention();
+            ReminderInbox?.RefreshIfIdle();
+            return;
+        }
 
         Reminders?.Reload();
         Notifications?.Reload();
@@ -601,10 +646,27 @@ public sealed partial class MainWindowViewModel
         ShowAssistant();
     }
 
+    /// <summary>Petición concreta al asistente desde la paleta (resumen, enlaces sugeridos): abre el chat donde el
+    /// usuario lo tenga —panel o sección— y la envía.</summary>
+    private void StartAssistantRequest(string promptKey, NoteFile? note = null)
+    {
+        if (!AssistantPanelEnabled || Assistant is null) return;
+        ShowAssistant();
+        Assistant.StartRequest(promptKey, note);
+    }
+
     private void OpenAiSettings()
     {
         OpenSettings();
         Settings?.SelectSectionCommand.Execute(SettingsSection.Ai);
+    }
+
+    /// <summary>"Gestionar festivos" de la barra lateral del Calendario: lleva a Ajustes › Calendario, donde
+    /// se eligen los países.</summary>
+    private void OpenCalendarSettings()
+    {
+        OpenSettings();
+        Settings?.SelectSectionCommand.Execute(SettingsSection.Calendar);
     }
 
     private void OpenNoteFromQuickSwitcher(NoteFile note)

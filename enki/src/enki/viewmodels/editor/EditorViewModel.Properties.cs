@@ -42,14 +42,14 @@ public sealed partial class EditorViewModel
     [RelayCommand]
     private void SaveProperty()
     {
-        if (IsAutosavePaused) return;
+        if (IsClosed || IsEditorReadOnly || IsAutosavePaused) return;
         FlushPendingSave();
         if (IsDirty) return;
         try
         {
             var changed = NotePropertyHelper.Set(Document.Text, PropertyKeyInput, PropertyValueInput);
             if (changed == Document.Text) return;
-            Document.Text = changed;
+            using (Document.RunUpdate()) Document.Replace(0, Document.TextLength, changed);
             Save(changed);
             if (!IsDirty)
             {
@@ -71,14 +71,14 @@ public sealed partial class EditorViewModel
     [RelayCommand]
     private void DeleteProperty(NotePropertyItemViewModel item)
     {
-        if (IsAutosavePaused) return;
+        if (IsClosed || IsEditorReadOnly || IsAutosavePaused) return;
         FlushPendingSave();
         if (IsDirty) return;
         try
         {
             var changed = NotePropertyHelper.Set(Document.Text, item.Key, null);
             if (changed == Document.Text) return;
-            Document.Text = changed;
+            using (Document.RunUpdate()) Document.Replace(0, Document.TextLength, changed);
             Save(changed);
             if (!IsDirty) RefreshProperties();
         }

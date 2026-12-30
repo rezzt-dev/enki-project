@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using enki.Localization;
+using enki.Models;
 
 namespace enki.Services;
 
@@ -62,7 +63,11 @@ public sealed class OllamaService
             if (IsRemote(info)) return new(ClaudeCliState.Unsupported, Detail: LocalizationService.Instance["Ai_LocalOnly"]);
             var capabilities = info?["capabilities"]?.AsArray();
             return new(ClaudeCliState.Ready, AuthMethod: "Ollama")
-                { VaultToolsSupported = capabilities?.Any(c => c?.GetValue<string>() == "tools") == true, EffortSupported = false };
+            {
+                VaultToolsSupported = capabilities?.Any(c => c?.GetValue<string>() == "tools") == true,
+                EffortSupported = false,
+                SupportsVision = capabilities?.Any(c => c?.GetValue<string>() == "vision") == true
+            };
         }
         catch (ArgumentException)
         {
@@ -74,7 +79,7 @@ public sealed class OllamaService
         }
     }
 
-    private static bool IsRemote(JsonNode? model) =>
+    internal static bool IsRemote(JsonNode? model) =>
         !string.IsNullOrEmpty(model?["remote_host"]?.GetValue<string>())
         || !string.IsNullOrEmpty(model?["remote_model"]?.GetValue<string>())
         || (model?["name"]?.GetValue<string>()?.EndsWith(":cloud", StringComparison.OrdinalIgnoreCase) ?? false);
@@ -83,6 +88,8 @@ public sealed class OllamaService
         CancellationToken cancellation)
     {
         var text = new StringBuilder();
+        // Cada ronda de herramientas es otra petición al modelo: su consumo se suma al del turno.
+        AiTokenUsage? usage = null;
         using var idle = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         void Touch() => idle.CancelAfter(TimeSpan.FromSeconds(_settings.Settings.Ai.IdleTimeoutSeconds));
         try
@@ -101,6 +108,7 @@ public sealed class OllamaService
             var info = await show.Content.ReadFromJsonAsync<JsonObject>(idle.Token).ConfigureAwait(false);
             if (IsRemote(info)) return new(string.Empty, null, ClaudeFailureKind.Failed, LocalizationService.Instance["Ai_LocalOnly"]);
             var supportsTools = info?["capabilities"]?.AsArray().Any(c => c?.GetValue<string>() == "tools") == true;
+            var supportsVision = info?["capabilities"]?.AsArray().Any(c => c?.GetValue<string>() == "vision") == true;
             idle.CancelAfter(Timeout.InfiniteTimeSpan);
             var tools = supportsTools && request.Tools is { } access
                 ? await LoadToolsAsync(access, cancellation).ConfigureAwait(false) : null;
@@ -141,10 +149,15 @@ public sealed class OllamaService
                             foreach (var call in toolCalls) calls.Add(call?.DeepClone());
                         if (calls.Count > 32) throw new JsonException();
                     }
-                    if (chunk["done"]?.GetValue<bool>() == true) { done = true; break; }
+                    if (chunk["done"]?.GetValue<bool>() == true)
+                    {
+                        usage = AiTokenUsage.Add(usage, ReadUsage(chunk));
+                        done = true;
+                        break;
+                    }
                 }
                 if (!done) throw new JsonException();
-                if (calls.Count == 0) return new(text.ToString(), null, ClaudeFailureKind.None);
+                if (calls.Count == 0) return new(text.ToString(), null, ClaudeFailureKind.None, Usage: usage);
                 messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = content.ToString(), ["tool_calls"] = calls.DeepClone() });
                 // La espera de aprobación pertenece al MCP y tiene su propio límite; no es inactividad del modelo.
                 idle.CancelAfter(Timeout.InfiniteTimeSpan);
@@ -155,21 +168,36 @@ public sealed class OllamaService
                     var name = function["name"]?.GetValue<string>() ?? throw new JsonException();
                     if (request.Tools is null || tools is null || !tools.Any(t => t?["function"]?["name"]?.GetValue<string>() == name))
                         throw new JsonException();
-                    var (output, _) = await EnkiMcpClient.CallToolAsync(_http, request.Tools, name, function["arguments"], cancellation)
+                    var outcome = await EnkiMcpClient.CallToolAsync(_http, request.Tools, name, function["arguments"], cancellation)
                         .ConfigureAwait(false);
-                    messages.Add(new JsonObject { ["role"] = "tool", ["tool_name"] = name, ["content"] = output });
+                    var toolMessage = new JsonObject { ["role"] = "tool", ["tool_name"] = name, ["content"] = outcome.Text };
+                    // Un modelo local sin visión no puede recibir imágenes: se le dice en vez de enviarlas.
+                    if (outcome.Images.Count > 0 && supportsVision)
+                        toolMessage["images"] = new JsonArray(outcome.Images.Select(i => (JsonNode)JsonValue.Create(i.Base64)).ToArray());
+                    else if (outcome.Images.Count > 0)
+                        toolMessage["content"] = outcome.Text + "\n(This local model cannot view images, so the image was not sent; only the details above are available.)";
+                    messages.Add(toolMessage);
                 }
             }
-            return new(text.ToString(), null, ClaudeFailureKind.Failed, LocalizationService.Instance["Ai_ToolLimit"]);
+            return new(text.ToString(), null, ClaudeFailureKind.Failed, LocalizationService.Instance["Ai_ToolLimit"], Usage: usage);
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
         {
-            return new(text.ToString(), null, ClaudeFailureKind.Timeout);
+            return new(text.ToString(), null, ClaudeFailureKind.Timeout, Usage: usage);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidOperationException or ArgumentException)
         {
-            return new(text.ToString(), null, ClaudeFailureKind.Failed, LocalizationService.Instance["Ai_LocalRequestFailed"]);
+            return new(text.ToString(), null, ClaudeFailureKind.Failed, LocalizationService.Instance["Ai_LocalRequestFailed"], Usage: usage);
         }
+    }
+
+    /// <summary>Tokens del último fragmento de una respuesta (<c>prompt_eval_count</c>, <c>eval_count</c>). Un
+    /// servidor que no los dé —o los dé con otro tipo— simplemente no aporta cifras.</summary>
+    private static AiTokenUsage? ReadUsage(JsonObject chunk)
+    {
+        static long Read(JsonNode? node) => node is JsonValue value && value.TryGetValue<long>(out var number) && number > 0 ? number : 0;
+        var result = new AiTokenUsage { InputTokens = Read(chunk["prompt_eval_count"]), OutputTokens = Read(chunk["eval_count"]) };
+        return result.IsEmpty ? null : result;
     }
 
     private async Task<JsonArray> LoadToolsAsync(ClaudeToolAccess access, CancellationToken cancellation)

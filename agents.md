@@ -129,8 +129,9 @@ tenga la referencia — no inventes un mecanismo de aviso paralelo. ver
 
 ## DISEÑO VISUAL
 
-cero excepciones al sistema de diseño de `.docs/project-info/sistema-diseno-web.md`: `CornerRadius="0"` salvo
-indicadores circulares, reutiliza los estilos de popover/borde ya existentes (`Border.calendar-popover`,
+cero excepciones al sistema de diseño de `.docs/project-info/sistema-diseno-web.md`: nada de `CornerRadius` literal;
+usa los tokens de radio de `styles/Shape.axaml` con `{DynamicResource}` (modo cuadrado por defecto = 0, redondeado opcional;
+ver `.docs/agent-docs/tema-diseno-estilo-enki.md` §5.1), salvo indicadores circulares, reutiliza los estilos de popover/borde ya existentes (`Border.calendar-popover`,
 `Border.dropdown-popover`) en vez de crear estilos nuevos, tipografía space grotesk/jetbrains mono ya
 empaquetadas en `assets/fonts/`.
 
@@ -155,6 +156,7 @@ normalices a un solo idioma.
   el roadmap de mejoras en curso, fase a fase (`roadmap.md`).
 - `.docs/project-info/calendar-feature/`, `.docs/project-info/supabase-sync/`,
   `.docs/project-info/ajustes-docs/`, `.docs/project-info/ia-skills/especificacion-desarrollo.md`,
+  `.docs/project-info/ia-skills/instalacion-en-el-sistema.md`,
   `.docs/project-info/seccion-archivos.md`, `.docs/project-info/vista-simplificada-notas.md`,
   `.docs/project-info/plantillas-de-notas.md`, `.docs/project-info/notas-diarias.md`,
   `.docs/project-info/imagenes-en-notas.md`, `.docs/project-info/tablas-en-notas.md`,
@@ -166,6 +168,7 @@ normalices a un solo idioma.
   `.docs/project-info/aviso-de-version-nueva.md`,
   `.docs/project-info/cambios-externos-en-el-vault.md`, `.docs/project-info/asistente-ia.md`,
   `.docs/project-info/grafo-sesiones-3d.md`, `.docs/project-info/grafo-compatibilidad-nativa.md`,
+  `.docs/project-info/funcionalidades-complementarias-nivel-1.md`,
   `.docs/project-info/sistema-diseno-web.md` —
   documentación específica por módulo/tema; complementa (no reemplaza) el análisis anterior.
 - `.docs/project-info/qa-manual-release-candidate.md` — checklist de qa manual (lector de pantalla,

@@ -61,6 +61,8 @@ internal sealed class MarkdownMermaidCache : IDisposable
         {
             _webView = new NativeWebView();
             _webView.WebMessageReceived += OnWebMessageReceived;
+            _webView.NavigationStarted += OnNavigationStarted;
+            _webView.NewWindowRequested += OnNewWindowRequested;
             _host.Content = _webView;
             _webView.NavigateToString(HostDocument.Value, null);
         }
@@ -122,10 +124,30 @@ internal sealed class MarkdownMermaidCache : IDisposable
 
     private void Send(string id, string source, string foreground, string secondary, string background, string border)
     {
-        if (_webView is null) return;
+        if (_disposed || _webView is null) return;
         var payload = JsonSerializer.Serialize(new { id, source, foreground, secondary, background, border });
-        _ = _webView.InvokeScript($"window.enkiRenderMermaid({payload})");
+        _ = SendScriptAsync(id, payload);
     }
+
+    private async System.Threading.Tasks.Task SendScriptAsync(string id, string payload)
+    {
+        try
+        {
+            if (!_disposed && _webView is { } webView)
+                await webView.InvokeScript($"window.enkiRenderMermaid({payload})");
+        }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            LogService.Warning("No se pudo ejecutar el motor local de diagramas", ex);
+            Fail(id);
+        }
+    }
+
+    private static void OnNavigationStarted(object? sender, WebViewNavigationStartingEventArgs e) =>
+        e.Cancel = e.Request is not null && e.Request.AbsoluteUri != "about:blank";
+
+    private static void OnNewWindowRequested(object? sender, WebViewNewWindowRequestedEventArgs e) => e.Handled = true;
 
     private void OnWebMessageReceived(object? sender, WebMessageReceivedEventArgs e)
     {
@@ -135,6 +157,7 @@ internal sealed class MarkdownMermaidCache : IDisposable
 
     private void HandleMessage(string json)
     {
+        if (_disposed) return;
         try
         {
             using var document = JsonDocument.Parse(json);
@@ -172,6 +195,7 @@ internal sealed class MarkdownMermaidCache : IDisposable
     {
         if (!_pending.Remove(id, out var pending)) return;
         pending.Timer.Stop();
+        if (!_entries.TryGetValue(pending.Key, out var current) || !ReferenceEquals(current, pending.Entry)) return;
         if (string.IsNullOrWhiteSpace(svg) || svg.Length > MaxSvgLength
             || svg.Contains("<script", StringComparison.OrdinalIgnoreCase)
             || svg.Contains("<foreignObject", StringComparison.OrdinalIgnoreCase))
@@ -227,7 +251,9 @@ internal sealed class MarkdownMermaidCache : IDisposable
     {
         var bundle = LoadAssetText("mermaid.min.js");
         return """
-               <!doctype html><html><head><meta charset="utf-8"></head><body>
+               <!doctype html><html><head><meta charset="utf-8">
+               <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+               </head><body>
                <script>
                """ + bundle + """
                </script><script>
@@ -278,6 +304,8 @@ internal sealed class MarkdownMermaidCache : IDisposable
     {
         if (_webView is not { } webView) return;
         webView.WebMessageReceived -= OnWebMessageReceived;
+        webView.NavigationStarted -= OnNavigationStarted;
+        webView.NewWindowRequested -= OnNewWindowRequested;
         (webView as IDisposable)?.Dispose();
         _webView = null;
         _host.Content = null;

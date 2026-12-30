@@ -17,7 +17,7 @@
       <StackPanel Spacing="28" MaxWidth="420">
 
         <StackPanel Spacing="10" HorizontalAlignment="Center">
-          <Border Width="44" Height="44" CornerRadius="0" Background="{DynamicResource InkBrush}" HorizontalAlignment="Center">
+          <Border Width="44" Height="44" CornerRadius="{DynamicResource RadiusControlS}" Background="{DynamicResource InkBrush}" HorizontalAlignment="Center">
             <TextBlock Text="E" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource InkOnBrush}"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>

@@ -66,7 +66,7 @@ public sealed class BrandLogoService
     public const long MaxSourceBytes = 64L * 1024 * 1024;
 
     /// <summary>Nombre del archivo guardado, sin extensión: la que lleve depende del formato del original.</summary>
-    private const string FileBaseName = "brand-logo";
+    private readonly string _fileBaseName;
 
     /// <summary>Extensiones que ofrece el diálogo de "elegir imagen". Es un subconjunto de las que acepta
     /// el editor de notas (<see cref="NoteImageAttachments"/>): fuera queda SVG, que Skia no decodifica
@@ -86,8 +86,11 @@ public sealed class BrandLogoService
 
     /// <param name="storageDirectory">Sustituye la carpeta <c>%AppData%/Enki</c> por defecto — sin uso en
     /// la app real, pero deja que los tests escriban en un directorio desechable.</param>
-    public BrandLogoService(string? storageDirectory = null)
+    /// <param name="fileBaseName">Nombre del archivo guardado, sin extensión. <see cref="TaskbarIconService"/>
+    /// usa otro para guardar su imagen con estas mismas reglas.</param>
+    public BrandLogoService(string? storageDirectory = null, string fileBaseName = "brand-logo")
     {
+        _fileBaseName = fileBaseName;
         _baseDirectory = storageDirectory ?? AppDataDirectory.Resolve();
         Directory.CreateDirectory(_baseDirectory);
     }
@@ -186,7 +189,7 @@ public sealed class BrandLogoService
             // Primero la copia nueva y después los restos del formato anterior: si el proceso muere entre
             // medias quedan dos archivos, pero nunca ninguno con la casilla de "personalizado" puesta.
             Directory.CreateDirectory(_directory);
-            var destination = Path.Combine(_directory, FileBaseName + extension);
+            var destination = Path.Combine(_directory, _fileBaseName + extension);
             // Reimportar el propio archivo guardado (el diálogo puede navegar hasta %AppData%) no es un
             // error: ya está donde tiene que estar, y File.Copy sobre sí mismo solo sabe lanzar.
             if (!PathsMatch(sourcePath, destination)) File.Copy(sourcePath, destination, overwrite: true);
@@ -233,7 +236,7 @@ public sealed class BrandLogoService
     {
         try
         {
-            var files = Directory.GetFiles(_directory, FileBaseName + ".*");
+            var files = Directory.GetFiles(_directory, _fileBaseName + ".*");
             Array.Sort(files, StringComparer.Ordinal);
             return files;
         }

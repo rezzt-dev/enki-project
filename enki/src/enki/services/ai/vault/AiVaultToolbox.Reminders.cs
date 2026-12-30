@@ -47,6 +47,7 @@ public sealed partial class AiVaultToolbox
                 var reminder = _reminders.Create(title, call.GetText("description") ?? string.Empty, notifyAt, "BellRingOutline",
                     call.GetInteger("duration_minutes", 0, 24 * 60), Recurrence(call) ?? PolarRecurrence.None);
                 call.Target(AiToolTargetKind.Reminder, reminder.Title, reminder.Id);
+                call.Undoable(UndoReminder(AiUndoKind.ReminderCreated, reminder));
                 return ReminderSummary(reminder);
             });
 
@@ -59,9 +60,11 @@ public sealed partial class AiVaultToolbox
             call =>
             {
                 var reminder = Reminder(call);
+                var before = ReminderState(reminder);
                 if (Date(call, "notify_at") is { } notifyAt) _reminders.Reschedule(reminder.Id, notifyAt);
                 if (call.Has("duration_minutes")) _reminders.RescheduleDuration(reminder.Id, call.GetInteger("duration_minutes", 0, 24 * 60));
                 if (call.GetFlag("completed") is { } completed && completed != reminder.IsCompleted) _reminders.ToggleCompleted(reminder.Id);
+                call.Undoable(UndoReminder(AiUndoKind.ReminderChanged, reminder, before));
                 return ReminderSummary(reminder);
             });
 
@@ -72,13 +75,19 @@ public sealed partial class AiVaultToolbox
             {
                 var reminder = Reminder(call);
                 _reminders.Delete(reminder.Id);
+                call.Undoable(new AiToolUndo { Kind = AiUndoKind.ReminderTrashed, Target = reminder.Id });
                 return new { Trashed = true, reminder.Title };
             });
 
         Register("get_agenda", AiToolScope.Vault, AiToolEffect.Read,
             "Everything with a date between 'from' and 'to', as in the Calendar section: Kanban cards, Polar tasks and subtasks, "
             + $"reminders and subscribed external calendars, including upcoming occurrences of recurring tasks. Up to {MaxAgendaDays} days.",
-            Schema(Req("from", Text("Start date. " + DateDescription)), Opt("to", Text("End date (default: 7 days after 'from'). " + DateDescription))),
+            Schema(Req("from", Text("Start date. " + DateDescription)), Opt("to", Text("End date (default: 7 days after 'from'). " + DateDescription)),
+                Opt("layer_keys", new System.Text.Json.Nodes.JsonObject { ["type"] = "array", ["items"] = Text("Layer key from list_calendar_layers.") }),
+                Opt("visible_only", Flag("Only visible layers (default false).")),
+                Opt("include_completed", Flag("Include completed items (default true).")),
+                Opt("include_occurrences", Flag("Include recurrence previews (default true).")),
+                Opt("include_external", Flag("Include cached external events (default true)."))),
             call =>
             {
                 if (_calendar is null) throw new AiToolException(AiToolErrorKind.Unavailable, "The agenda is not available.");
@@ -90,28 +99,34 @@ public sealed partial class AiVaultToolbox
                 {
                     From = FormatDate(from),
                     To = FormatDate(to),
-                    Items = _calendar.BuildItems(from, to).Select(item => new
-                    {
-                        Type = item.SourceType switch
-                        {
-                            CalendarItemSourceType.Kanban => "kanban_card",
-                            CalendarItemSourceType.PolarTask => "polar_task",
-                            CalendarItemSourceType.PolarSubtask => "polar_subtask",
-                            CalendarItemSourceType.Reminder => "reminder",
-                            _ => "external_event"
-                        },
-                        Id = item.SourceId,
-                        item.Title,
-                        When = item.IsAllDay ? FormatDate(item.MomentUtc.ToLocalTime().Date.ToUniversalTime()) : FormatInstant(item.MomentUtc),
-                        AllDay = item.IsAllDay,
-                        item.DurationMinutes,
-                        Start = item.IsOpeningMilestone ? true : (bool?)null,
-                        item.IsCompleted,
-                        UpcomingOccurrence = item.IsGhostOccurrence ? true : (bool?)null
-                    }).ToList()
+                    Items = FilterAgenda(call, from, to).Select(AgendaItem).ToList()
                 };
             });
     }
+
+    /// <summary>Un elemento de la agenda tal como lo recibe el modelo. Común a <c>get_agenda</c> y <c>get_briefing</c>.</summary>
+    private static object AgendaItem(CalendarItemViewModel item) => new
+    {
+        Type = item.SourceType switch
+        {
+            CalendarItemSourceType.Kanban => "kanban_card",
+            CalendarItemSourceType.PolarTask => "polar_task",
+            CalendarItemSourceType.PolarSubtask => "polar_subtask",
+            CalendarItemSourceType.Reminder => "reminder",
+            _ => "external_event"
+        },
+        Id = item.SourceId,
+        item.LayerKey,
+        Calendar = item.ParentContextLabel,
+        ReadOnly = item.SourceType == CalendarItemSourceType.ExternalCalendar,
+        item.Title,
+        When = item.IsAllDay ? FormatDate(item.MomentUtc.ToLocalTime().Date.ToUniversalTime()) : FormatInstant(item.MomentUtc),
+        AllDay = item.IsAllDay,
+        item.DurationMinutes,
+        Start = item.IsOpeningMilestone ? true : (bool?)null,
+        item.IsCompleted,
+        UpcomingOccurrence = item.IsGhostOccurrence ? true : (bool?)null
+    };
 
     private Reminder Reminder(AiToolCall call)
     {

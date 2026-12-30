@@ -23,7 +23,10 @@ public enum AiToolScope
     /// <summary>Buscar en internet y leer páginas: solo con el acceso a internet del chat encendido
     /// (<see cref="AiToolContext.WebAccess"/>). No toca el vault, así que no depende del espacio del chat ni de
     /// su permiso de consulta.</summary>
-    Web
+    Web,
+    /// <summary>La propia aplicación: el manual integrado y abrir una sección de la interfaz. No lee ni cambia
+    /// el vault, así que se ofrece en cualquier chat y no depende del permiso de consulta.</summary>
+    App
 }
 
 public enum AiToolEffect
@@ -70,7 +73,12 @@ public sealed record AiToolDefinition(
     AiToolEffect Effect,
     string Description,
     JsonObject InputSchema,
-    Func<AiToolCall, Task<object?>> Handler);
+    Func<AiToolCall, Task<object?>> Handler)
+{
+    /// <summary>Condición propia de la herramienta, además de su ámbito y efecto: por ejemplo,
+    /// <c>semantic_search</c> solo se ofrece con el índice semántico activado. <see langword="null"/>, siempre.</summary>
+    public Func<bool>? Condition { get; init; }
+}
 
 /// <summary>Una invocación concreta: argumentos ya parseados, el turno al que pertenece y la actividad que la
 /// representa en el chat.</summary>
@@ -78,6 +86,9 @@ public sealed class AiToolCall(AiToolContext context, JsonElement arguments, AiT
 {
     public AiToolContext Context { get; } = context;
     public AiToolActivity Activity { get; } = activity;
+
+    /// <summary>Imágenes que acompañan al resultado (ver <see cref="AiToolOutcome.Images"/>).</summary>
+    public List<AiFileImage> Images { get; } = [];
 
     /// <summary>Lo que se muestra en la fila de actividad del chat. Se llama en cuanto se sabe qué elemento se
     /// toca, también antes de fallar, para que el usuario vea sobre qué se intentó.</summary>
@@ -87,6 +98,16 @@ public sealed class AiToolCall(AiToolContext context, JsonElement arguments, AiT
         Activity.Target = label;
         Activity.TargetId = id;
     }
+
+    /// <summary>Deja apuntado cómo deshacer lo que esta llamada acaba de cambiar, para "Revertir esta
+    /// respuesta". Se llama una vez, con el cambio ya hecho.</summary>
+    public void Undoable(AiToolUndo undo) => Activity.Undo = undo;
+
+    /// <summary>El cambio no se aplicó: quedó en la cola de revisión del turno (<see cref="AiChangeReview"/>) y
+    /// se aplicará cuando el usuario lo apruebe. La actividad queda como <see cref="AiToolActivityState.Pending"/>.</summary>
+    public bool IsQueued { get; private set; }
+
+    public void Queued() => IsQueued = true;
 
     public bool Has(string name) =>
         arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out _);

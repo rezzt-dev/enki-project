@@ -10,23 +10,32 @@ public sealed partial class SettingsViewModel
     /// <summary>Recarga los controles al abrir otro vault sin ejecutar los comandos de guardado.</summary>
     public void ReloadForVault()
     {
+        CancelPersonalizationImport();
         SidePanels.Reload();
         _startupPage = ParseAppPage(_settingsService.Settings.StartupPage);
         _minimizeToTray = _settingsService.Settings.MinimizeToTray;
         _useSubtleAnimations = _settingsService.Settings.UseSubtleAnimations;
         MotionService.Apply(_useSubtleAnimations);
         OnPropertyChanged(nameof(UseSubtleAnimations));
+        _useRoundedCorners = ShapeService.Parse(_settingsService.Settings.InterfaceCornerStyle) == CornerStyle.Rounded;
+        ShapeService.Apply(_useRoundedCorners ? CornerStyle.Rounded : CornerStyle.Square);
+        OnPropertyChanged(nameof(UseRoundedCorners));
         _isDarkTheme = _settingsService.Settings.Theme != "Light";
         _isCustomThemeActive = _customThemeService.ActiveThemeId is not null;
         _editorFontSize = _settingsService.Settings.EditorFontSize;
         _editorColumnWidth = _settingsService.Settings.EditorColumnWidth;
         _isColumnLeftAligned = _settingsService.Settings.EditorColumnPosition == "Left";
         _editorShowScrollbar = _settingsService.Settings.EditorShowScrollbar;
+        _editorSpellCheckEnabled = _settingsService.Settings.EditorSpellCheckEnabled;
         _editorTabSize = _settingsService.Settings.EditorTabSize;
         _editorLineNumbers = _settingsService.Settings.EditorLineNumbers;
         _editorWordWrap = _settingsService.Settings.EditorWordWrap;
         _editorJustifyText = _settingsService.Settings.EditorJustifyParagraphs;
         _editorAutoPairs = _settingsService.Settings.EditorAutoPairs;
+        _editorSnippetsEnabled = _settingsService.Settings.EditorSnippetsEnabled;
+        LoadQuickCapturePreferences();
+        LoadSavedSearchPreferences();
+        _vaultHealth?.ReloadForVault();
         _editorRemoteImages = _settingsService.Settings.EditorRemoteImages;
         _vaultWatchExternalChanges = _settingsService.Settings.VaultWatchExternalChanges;
         _vaultAutoReloadExternalChanges = _settingsService.Settings.VaultAutoReloadExternalChanges;
@@ -35,6 +44,8 @@ public sealed partial class SettingsViewModel
         _useCustomTitleBar = _settingsService.Settings.UseCustomTitleBar;
         _showWindowControls = _settingsService.Settings.ShowWindowControls;
         _dashboardShowScrollbar = _settingsService.Settings.DashboardShowScrollbar;
+        _dashboardContentWidth = _settingsService.Settings.DashboardContentWidth;
+        _dashboardFitToContent = _settingsService.Settings.DashboardFitToContent;
         _kanbanShowTagFilter = _settingsService.Settings.KanbanShowTagFilter;
         _kanbanShowHighPriorityButton = _settingsService.Settings.KanbanShowHighPriorityButton;
         _kanbanShowOverdueButton = _settingsService.Settings.KanbanShowOverdueButton;
@@ -56,6 +67,9 @@ public sealed partial class SettingsViewModel
         _calendarWeekStartsOnMonday = _settingsService.Settings.CalendarWeekStartsOnMonday;
         _calendarShowWeekends = _settingsService.Settings.CalendarShowWeekends;
         _calendarWorkingHoursStart = _settingsService.Settings.CalendarWorkingHoursStart;
+        _calendarCapacityEnabled = _settingsService.Settings.CalendarCapacityEnabled;
+        _calendarCapacityWarningsEnabled = _settingsService.Settings.CalendarCapacityWarningsEnabled;
+        _calendarPlannerDefaultMinutes = _settingsService.Settings.CalendarPlannerDefaultMinutes;
         _calendarWorkingHoursEnd = _settingsService.Settings.CalendarWorkingHoursEnd;
         _calendarTimeFormat24h = _settingsService.Settings.CalendarTimeFormat24h;
         _calendarPanelEnabled = _settingsService.Settings.CalendarPanelEnabled;
@@ -83,6 +97,7 @@ public sealed partial class SettingsViewModel
         _muteWarningNotifications = _settingsService.Settings.MuteWarningNotifications;
         _muteErrorNotifications = _settingsService.Settings.MuteErrorNotifications;
         _reminderSoonWindowDays = _settingsService.Settings.ReminderSoonWindowDays;
+        _reminderAdvanceNoticeHours = _settingsService.Settings.ReminderAdvanceNoticeHours;
         _doNotDisturbEnabled = _settingsService.Settings.DoNotDisturbEnabled;
         _doNotDisturbStart = _settingsService.Settings.DoNotDisturbStart;
         _doNotDisturbEnd = _settingsService.Settings.DoNotDisturbEnd;
@@ -99,6 +114,7 @@ public sealed partial class SettingsViewModel
         EditorPreferences.ColumnWidth = _editorColumnWidth;
         EditorPreferences.ColumnPosition = _settingsService.Settings.EditorColumnPosition;
         EditorPreferences.ShowScrollbar = _editorShowScrollbar;
+        EditorPreferences.SpellCheckEnabled = _editorSpellCheckEnabled;
         EditorPreferences.FontFamily = _settingsService.Settings.EditorFontFamily;
         EditorPreferences.CodeFontFamily = _settingsService.Settings.CodeFontFamily;
         EditorPreferences.TabSize = _settingsService.Settings.EditorTabSize;
@@ -106,6 +122,7 @@ public sealed partial class SettingsViewModel
         EditorPreferences.WordWrap = _editorWordWrap;
         EditorPreferences.JustifyParagraphs = _editorJustifyText;
         EditorPreferences.AutoPairs = _editorAutoPairs;
+        EditorPreferences.SnippetsEnabled = _editorSnippetsEnabled;
         EditorPreferences.RemoteImages = _editorRemoteImages;
         EditorPreferences.SidePanelVisible = _editorSidePanelVisible;
         EditorPreferences.ToolbarVisible = _settingsService.Settings.EditorToolbarVisible;
@@ -130,6 +147,7 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(EditorWordWrap));
         OnPropertyChanged(nameof(EditorJustifyText));
         OnPropertyChanged(nameof(EditorAutoPairs));
+        OnPropertyChanged(nameof(EditorSnippetsEnabled));
         OnPropertyChanged(nameof(EditorRemoteImages));
         OnPropertyChanged(nameof(VaultWatchExternalChanges));
         OnPropertyChanged(nameof(VaultAutoReloadExternalChanges));
@@ -139,6 +157,8 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(UseCustomTitleBar));
         OnPropertyChanged(nameof(ShowWindowControls));
         OnPropertyChanged(nameof(DashboardShowScrollbar));
+        OnPropertyChanged(nameof(DashboardContentWidth));
+        OnPropertyChanged(nameof(DashboardFitToContent));
         OnPropertyChanged(nameof(KanbanShowTagFilter));
         OnPropertyChanged(nameof(KanbanShowHighPriorityButton));
         OnPropertyChanged(nameof(KanbanShowOverdueButton));
@@ -160,9 +180,13 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(CalendarWeekStartsOnMonday));
         OnPropertyChanged(nameof(CalendarShowWeekends));
         OnPropertyChanged(nameof(CalendarWorkingHoursStart));
+        OnPropertyChanged(nameof(CalendarCapacityEnabled));
+        OnPropertyChanged(nameof(CalendarCapacityWarningsEnabled));
+        OnPropertyChanged(nameof(CalendarPlannerDefaultMinutes));
         OnPropertyChanged(nameof(CalendarWorkingHoursEnd));
         OnPropertyChanged(nameof(CalendarTimeFormat24h));
         OnPropertyChanged(nameof(CalendarPanelEnabled));
+        ReloadHolidaysForVault();
         OnPropertyChanged(nameof(SkillsPanelEnabled));
         OnPropertyChanged(nameof(DashboardPanelEnabled));
         OnPropertyChanged(nameof(KanbanPanelEnabled));
@@ -187,6 +211,9 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(MuteWarningNotifications));
         OnPropertyChanged(nameof(MuteErrorNotifications));
         OnPropertyChanged(nameof(ReminderSoonWindowDays));
+        OnPropertyChanged(nameof(ReminderSoonWindowDaysLabel));
+        OnPropertyChanged(nameof(ReminderAdvanceNoticeHours));
+        OnPropertyChanged(nameof(ReminderAdvanceNoticeLabel));
         OnPropertyChanged(nameof(DoNotDisturbEnabled));
         OnPropertyChanged(nameof(DoNotDisturbStart));
         OnPropertyChanged(nameof(DoNotDisturbEnd));
@@ -204,6 +231,7 @@ public sealed partial class SettingsViewModel
         BuildDashboardSections();
         BuildSidebarSections();
         ReloadDailyNoteTemplates();
+        ReloadSnippets();
         ApplyInterfaceFont(_settingsService.Settings.InterfaceFontFamily);
         ApplyCodeFont(_settingsService.Settings.CodeFontFamily);
     }

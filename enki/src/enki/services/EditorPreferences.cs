@@ -73,6 +73,20 @@ public static class EditorPreferences
         }
     }
 
+    /// <summary>Subrayado de palabras desconocidas en el editor (MED-05). Activo de fábrica; sin diccionario
+    /// para el idioma de la aplicación no subraya nada aunque esté activo.</summary>
+    private static bool _spellCheckEnabled = true;
+    public static bool SpellCheckEnabled
+    {
+        get => _spellCheckEnabled;
+        set
+        {
+            if (_spellCheckEnabled == value) return;
+            _spellCheckEnabled = value;
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>Whether the editor's (and preview's) scrollbar is visible.</summary>
     private static bool _showScrollbar = true;
     public static bool ShowScrollbar
@@ -144,6 +158,19 @@ public static class EditorPreferences
         }
     }
 
+    /// <summary>Expandir los snippets del vault (<c>;nombre</c> + espacio o tabulador) al escribir (FC-04).</summary>
+    private static bool _snippetsEnabled = true;
+    public static bool SnippetsEnabled
+    {
+        get => _snippetsEnabled;
+        set
+        {
+            if (_snippetsEnabled == value) return;
+            _snippetsEnabled = value;
+            Changed?.Invoke();
+        }
+    }
+
     private static bool _wordWrap = true;
     public static bool WordWrap
     {
@@ -161,7 +188,7 @@ public static class EditorPreferences
     /// dibujan siempre; estas otras no, porque abrir la nota implicaría una petición a un servidor de
     /// terceros — que revela la IP del usuario y el momento exacto en que la lee. Por defecto activo,
     /// como en cualquier editor Markdown, pero desactivable de una sola casilla.</summary>
-    private static bool _remoteImages = true;
+    private static bool _remoteImages;
     public static bool RemoteImages
     {
         get => _remoteImages;

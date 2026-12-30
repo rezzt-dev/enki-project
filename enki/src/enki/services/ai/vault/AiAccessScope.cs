@@ -80,6 +80,19 @@ public sealed class AiToolContext
     /// una instrucción escondida en una página no pueda sacar datos del vault metiéndolos en una URL inventada.</summary>
     public AiWebUrlSet KnownWebUrls { get; init; } = new();
 
+    /// <summary>Rutas absolutas de los archivos que el usuario adjuntó al mensaje de este turno. Ya los compartió
+    /// él, así que <c>read_file</c> los puede abrir (por ejemplo, para ver una imagen adjunta) sin el permiso de
+    /// consulta del chat; cualquier otro archivo sigue necesitándolo.</summary>
+    public IReadOnlySet<string> AttachedFiles { get; init; } = new HashSet<string>();
+
+    /// <summary>Cola de revisión del turno cuando el usuario quiere aprobar los cambios antes de aplicarlos
+    /// (<see cref="AiSettings.ReviewChangesBeforeApplying"/>): los cambios de contenido de notas se preparan en
+    /// ella en vez de escribirse. <see langword="null"/>, se aplican al momento.</summary>
+    public AiChangeReview? Review { get; init; }
+
+    /// <summary>Restricción adicional del banco de evaluación; se comprueba también al ejecutar.</summary>
+    public IReadOnlySet<string>? AllowedTools { get; init; }
+
     /// <summary>Skills leídas completas en este turno: su contenido original permite detectar conflictos.</summary>
     internal Dictionary<string, SkillFile> SkillReads { get; } = new(StringComparer.Ordinal);
 
@@ -148,8 +161,35 @@ public sealed class AiVaultHost
     /// tienen que volver a leerlas.</summary>
     public Action SessionsChanged { get; init; } = () => { };
 
+    /// <summary>Antes de un cambio que reescribe muchas notas a la vez (renombrar o fusionar una etiqueta en todo
+    /// el ámbito): vuelca lo que las pestañas tengan sin guardar y devuelve <see langword="false"/> si alguna
+    /// sigue con cambios que no se pudieron guardar, en cuyo caso no se toca nada. Mismo criterio que el Gestor
+    /// de etiquetas.</summary>
+    public Func<bool> PrepareBulkNoteChange { get; init; } = () => true;
+
+    /// <summary>Después de ese cambio masivo: las pestañas abiertas releen sus etiquetas y las pantallas que las
+    /// enseñan (Notas, Kanban, Polar) se recargan.</summary>
+    public Action BulkNotesChanged { get; init; } = () => { };
+
     /// <summary>Tras cualquier acción que cambie algo, para refrescar las pantallas afectadas.</summary>
     public Action VaultChanged { get; init; } = () => { };
+
+    public Func<CancellationToken, Task<bool>>? ExportCalendar { get; init; }
+
+    public Action SettingsChanged { get; init; } = () => { };
+
+    // ----- Navegación: el asistente enseña algo en la interfaz, sin cambiar datos -----
+    // Las tres devuelven false si la sección de destino está desactivada (perfil de uso) o no hay interfaz
+    // a la que llevar; la herramienta lo traduce a "no disponible".
+
+    /// <summary>Abre una nota en Documentos.</summary>
+    public Func<NoteFile, bool> OpenNote { get; init; } = _ => false;
+
+    /// <summary>Abre un tablero de Kanban (por id) y, si se indica, el detalle de una de sus tarjetas.</summary>
+    public Func<string, string?, bool> OpenKanbanBoard { get; init; } = (_, _) => false;
+
+    /// <summary>Lleva a una sección por su clave (ver <c>AiVaultToolbox.Sections</c>).</summary>
+    public Func<string, bool> OpenSection { get; init; } = _ => false;
 }
 
 /// <summary>Conjunto de direcciones web comparadas sin fragmento ni barra final y con el host en minúsculas

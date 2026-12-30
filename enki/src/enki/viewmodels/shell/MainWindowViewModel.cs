@@ -26,6 +26,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly SettingsService _settingsService;
     private readonly CustomThemeService _customThemeService;
     private readonly BrandLogoService _brandLogoService;
+    private readonly TaskbarIconService _taskbarIconService;
     private readonly VaultService _vaultService;
     private readonly NoteSearchService _noteSearchService;
     private readonly VaultBackupService _vaultBackupService;
@@ -70,6 +71,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly ClaudeCliService _claudeCliService;
     private readonly AiChatService _aiChatService;
     private readonly AiWebService _aiWebService;
+
+    /// <summary>Índice semántico local del asistente (AIA-16). Uno para toda la app: sigue al vault abierto y no
+    /// hace nada mientras la búsqueda semántica está apagada en Ajustes.</summary>
+    private readonly AiSemanticIndexService _aiSemanticIndex;
 
     /// <summary>Servidor MCP con el que el asistente trabaja dentro del vault (<see cref="AiVaultToolbox"/>).
     /// Se construye en <c>InitializeShell</c> porque sus herramientas necesitan a Notas, y solo escucha
@@ -264,6 +269,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// tema activo de Avalonia), así que la decisión vive aquí pero la decodificación allí.</summary>
     public event Action? BrandLogoChanged;
 
+    /// <summary>El icono de la barra de tareas cambió: la ventana tiene que volver a pedirlo.</summary>
+    public event Action? TaskbarIconChanged;
+
     /// <summary>Radio de recorte del cuadro del logo: 0 (cuadrado, como todo lo demás en el sistema de
     /// diseño) o la mitad del lado, el único círculo admitido. Solo puede ser circular con una imagen
     /// personalizada puesta — recortar el icono de Enki, que ya es una insignia cuadrada, le comería las
@@ -402,6 +410,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         // Con la IA apagada no hay asistente al que llegar, tampoco por su atajo de teclado.
         if (page == AppPage.Assistant && !AssistantPanelEnabled) return;
+        // ALT-02: un módulo desactivado tampoco es alcanzable por atajo, enlace del panel ni paleta.
+        // Dashboard, Ajustes y las dos bandejas de la barra de título quedan fuera: sus accesos tienen
+        // interruptores propios y Ajustes es la vía para reactivar cualquier módulo.
+        if (page is not (AppPage.Dashboard or AppPage.Settings or AppPage.Reminders or AppPage.Notifications)
+            && !IsSidebarSectionEnabled(page)) return;
         foreach (var item in NavItems) item.IsActive = item.Page == page;
         foreach (var item in BottomNavItems) item.IsActive = item.Page == page;
         IsSettingsActive = false;
@@ -517,15 +530,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (item is not null) item.Count = ReminderInbox.OverdueCount;
     }
 
-    /// <summary>Pushes <see cref="Reminders"/>'s unread count into whichever list (main or bottom group)
-    /// currently holds the "Recordatorios" nav entry — live via the <see cref="PropertyChanged"/>
-    /// subscription wired in <c>InitializeShell</c>, same "push on change" approach as
-    /// <see cref="UpdateCalendarBadge"/> rather than a binding straight to <c>Reminders.UnreadCount</c>
-    /// (that only worked before because the entry was a hand-written XAML button, not a data-bound row).</summary>
+    /// <summary>Pushes <see cref="Reminders"/>'s attention count (in their advance-notice window and not
+    /// yet seen — see <see cref="ReminderAttention"/>; a reminder for next month no longer counts) into
+    /// whichever list (main or bottom group) currently holds the "Recordatorios" nav entry — live via the
+    /// <see cref="PropertyChanged"/> subscription wired in <c>InitializeShell</c>, same "push on change"
+    /// approach as <see cref="UpdateCalendarBadge"/> rather than a binding straight to
+    /// <c>Reminders.AttentionCount</c> (that only worked before because the entry was a hand-written XAML
+    /// button, not a data-bound row).</summary>
     private void UpdateRemindersBadge()
     {
         var item = NavItems.Concat(BottomNavItems).FirstOrDefault(n => n.Page == AppPage.Reminders);
-        if (item is not null && Reminders is not null) item.Count = Reminders.UnreadCount;
+        if (item is not null && Reminders is not null) item.Count = Reminders.AttentionCount;
     }
 
     /// <summary>See <see cref="UpdateRemindersBadge"/>.</summary>
@@ -541,6 +556,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void QuickNewNote()
     {
+        if (!NotesPanelEnabled) return;
         Navigate(AppPage.Notes);
         Notes?.NewNoteCommand.Execute(null);
     }
@@ -559,7 +575,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    public void OpenQuickSwitcher() => QuickSwitcher.IsOpen = true;
+    public void OpenQuickSwitcher()
+    {
+        if (NotesPanelEnabled) QuickSwitcher.IsOpen = true;
+    }
 
     [RelayCommand]
     public void OpenCommandPalette() => CommandPalette.IsOpen = true;
@@ -588,7 +607,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Assistant?.CancelAll();
         _aiVaultTools?.Stop();
         _aiWebService.Dispose();
+        _aiSemanticIndex.Dispose();
         _globalHotkeyService.Dispose();
+        CommandLineChannel.Server?.Dispose();
         _vaultChangeWatcher.Dispose();
         _webClipService.Dispose();
         _updateCheckService.Dispose();

@@ -38,6 +38,19 @@ public partial class ShellView : UserControl
     {
         if (e.PropertyName is nameof(ViewModels.MainWindowViewModel.IsAssistantPanelVisible)
             or nameof(ViewModels.MainWindowViewModel.CurrentPage)) EnsureAssistantSurfaces();
+        if (e.PropertyName is nameof(ViewModels.MainWindowViewModel.CurrentPage))
+            Avalonia.Threading.Dispatcher.UIThread.Post(BringActiveNavItemIntoView, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>La lista de secciones se desplaza cuando no cabe (ventana baja o muchas secciones activas). Si se
+    /// llega a una sección por atajo, paleta o enlace, su entrada podría quedar fuera de la vista o asomar solo
+    /// una franja; se desplaza lo justo para enseñarla entera.</summary>
+    private void BringActiveNavItemIntoView()
+    {
+        var active = System.Linq.Enumerable.FirstOrDefault(
+            Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(NavScroll),
+            v => v is Button b && b.Classes.Contains("nav-item") && b.Classes.Contains("active"));
+        (active as Control)?.BringIntoView();
     }
 
     /// <summary>Construye el panel lateral y los diálogos del asistente la primera vez que hacen falta: al abrir

@@ -17,6 +17,17 @@ public sealed partial class NoteTreeItemViewModel : ObservableObject
 {
     [ObservableProperty] private bool _isCut;
 
+    /// <summary>La nota está fijada (FC-01). Lo mantiene <see cref="NotesViewModel.ApplyPinnedState"/> y
+    /// decide qué entrada del menú contextual se ve: fijar o quitar de fijados.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanPin))]
+    [NotifyPropertyChangedFor(nameof(CanUnpin))]
+    private bool _isPinned;
+
+    /// <summary>Entradas del menú contextual: solo las notas se pueden fijar desde el árbol.</summary>
+    public bool CanPin => IsNote && !IsPinned;
+    public bool CanUnpin => IsNote && IsPinned;
+
     /// <summary>La carpeta que representa este nodo, o null si es una nota.</summary>
     public NoteFolder? Folder { get; private set; }
 

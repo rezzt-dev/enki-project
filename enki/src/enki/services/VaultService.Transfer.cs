@@ -70,7 +70,13 @@ public sealed partial class VaultService
             }
             if (cut && NoteDiskStamps.Check(source, fresh.Stamp, out _) != NoteDiskState.Unchanged)
                 throw new IOException("La nota ha cambiado durante la transferencia.");
-            CopyFileExclusive(source, destination, Encoding.UTF8.GetBytes(content));
+            // Conserva la codificación del original (BOM, UTF-16). Una nota en una codificación
+            // heredada solo se traslada si no hubo que reescribir sus referencias a adjuntos.
+            var encoding = GetStoredEncoding(source);
+            var bytes = encoding == NoteTextEncoding.Legacy && content == fresh.Content
+                ? ReadFileBytes(source)
+                : NoteTextCodec.Encode(content, encoding, source);
+            CopyFileExclusive(source, destination, bytes);
         }
         catch
         {

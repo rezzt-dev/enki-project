@@ -16,9 +16,10 @@ namespace enki.Services;
 /// va a retirar — que es un cuelgue a ojos del usuario.</para></summary>
 public static class StartupGate
 {
-    /// <summary>Tiempo mínimo visible del arranque. La carga transcurre dentro de este intervalo;
-    /// si tarda más, la pantalla permanece hasta que la sección inicial esté lista.</summary>
-    public static readonly TimeSpan MinimumDisplayDuration = TimeSpan.FromSeconds(2);
+    /// <summary>Tiempo mínimo visible del arranque: lo justo para que el logo y la barra se lean como una
+    /// animación y no como un parpadeo. La carga transcurre dentro de este intervalo; si tarda más, la
+    /// pantalla permanece hasta que la sección inicial esté lista.</summary>
+    public static readonly TimeSpan MinimumDisplayDuration = TimeSpan.FromMilliseconds(500);
 
     /// <summary>Si hay un vault abierto de verdad: una ruta guardada que además sigue existiendo en disco.
     /// Una carpeta movida o una unidad externa desenchufada no cuentan, y eso es lo que hace que la shell
@@ -28,13 +29,13 @@ public static class StartupGate
 
     /// <summary>Si el arranque va a terminar en la shell sin pasar por ninguna pantalla de configuración:
     /// idioma ya elegido (<see cref="SupportedLanguages.Find"/>), vault configurado que sigue existiendo, y
-    /// esta es la única instancia de Enki en marcha — una segunda instancia nunca abre el mismo vault, ver
-    /// <c>SingleInstanceGuard</c>.</summary>
+    /// reservado para esta instancia: un mismo vault nunca se abre en dos, ver
+    /// <see cref="VaultInstanceLock"/>.</summary>
     public static bool OpensShellDirectly(SettingsService settingsService)
     {
         var settings = settingsService.Settings;
         return SupportedLanguages.Find(settings.Language) is not null
             && IsVaultConfigured(settings.VaultPath)
-            && SingleInstanceGuard.IsFirstInstance;
+            && settingsService.VaultLock?.Holds(settings.VaultPath!) != false;
     }
 }

@@ -18,11 +18,12 @@ namespace enki.ViewModels;
 
 /// <summary>Asistente: chat con Claude, OpenAI o modelos locales (ver <see cref="AiBackendService"/>), con
 /// historial de conversaciones separado por vault, notas y archivos del vault como contexto y skills como
-/// instrucciones de partida. Una sola instancia sirve a las dos superficies —la sección Asistente y el panel
+/// instrucciones de partida. La instancia seleccionada sirve a las dos superficies —la sección Asistente y el panel
 /// lateral que se abre junto a cualquier otra sección—, así que cambiar de una a otra conserva chat, borrador,
 /// adjuntos, permisos y respuesta en curso. Este archivo lleva el estado del CLI, el historial y la
 /// conversación abierta; el resto vive en sus parciales (<c>.Composer</c>, <c>.Scope</c>, <c>.Drafts</c>,
-/// <c>.Vault</c>, <c>.Activity</c>, <c>.NoteInsert</c>, <c>.Effort</c>). Ver
+/// <c>.Vault</c>, <c>.Activity</c>, <c>.NoteInsert</c>, <c>.Effort</c>, <c>.Undo</c>, <c>.Usage</c>, <c>.Review</c>,
+/// <c>.Export</c>). Ver
 /// <c>.docs/project-info/asistente-ia.md</c>.</summary>
 public sealed partial class AssistantViewModel : ViewModelBase
 {
@@ -76,13 +77,21 @@ public sealed partial class AssistantViewModel : ViewModelBase
         Func<bool>? isVisible = null,
         Func<bool>? isPolarLinked = null,
         Func<bool, string?>? vaultIdentity = null,
-        Func<string, string, NoteDiskStamp, NoteFile>? appendToNote = null)
+        Func<string, string, NoteDiskStamp, NoteFile>? appendToNote = null,
+        Func<IReadOnlyList<AiToolActivity>, AiRevertReport>? revertActivities = null,
+        Func<AiChangeReview, IReadOnlyCollection<AiReviewChange>, AiReviewReport>? resolveReview = null,
+        AssistantChatWorkspace? workspace = null)
     {
+        Workspace = workspace ?? new AssistantChatWorkspace();
+        Workspace.Chats.Add(this);
+        Workspace.Current ??= this;
+        _revertActivities = revertActivities;
+        _resolveReview = resolveReview;
         _vaultIdentity = vaultIdentity ?? (_ => VaultSettingsService.PathIdentity(vaultService.VaultPath));
         _appendToNote = appendToNote;
         _vaultTools = vaultTools;
         _openKanbanCard = openKanbanCard ?? (_ => { });
-        _isVisible = isVisible ?? (() => true);
+        _isVisible = () => Workspace.Current == this && (isVisible?.Invoke() ?? true);
         _isPolarLinked = isPolarLinked ?? (() => false);
         _cli = cliStatus?.Backend ?? new AiBackendService(cli, settingsService);
         _chats = chats;
@@ -95,24 +104,52 @@ public sealed partial class AssistantViewModel : ViewModelBase
         _openNote = openNote ?? (_ => { });
         _openSettings = openSettings ?? (() => { });
         _dispatch = dispatch ?? (action => Dispatcher.UIThread.Post(action));
+        _createChat = () => new AssistantViewModel(cli, chats, settingsService, vaultService, notificationService,
+            new ClaudeCliStatusViewModel(cli, _dispatch, _cli.Fork()), sessionService, activeNoteProvider,
+            flushPendingEdits, openNote, openSettings, dispatch, vaultTools, openKanbanCard,
+            isVisible, isPolarLinked, vaultIdentity, appendToNote, revertActivities, resolveReview, Workspace);
 
         ModelOptions = new ObservableCollection<AiModelOption>(AiModelOption.Build(_cli.Provider, _cli.Models));
         _selectedModel = FindModel(_settingsService.Settings.Ai.ModelFor(_cli.Provider));
         Cli = cliStatus ?? new ClaudeCliStatusViewModel(cli, _dispatch, _cli);
         Cli.PropertyChanged += OnCliPropertyChanged;
-        _cli.ProviderChanged += () =>
+        Action providerChanged = () =>
         {
-            CancelAll();
+            _turnCancellation?.Cancel();
             StartNewChat();
             RestoreDraft();
             OnPropertyChanged(nameof(SelectedProvider));
             if (_settingsService.Settings.Ai.Enabled) _ = Cli.RefreshAsync();
         };
-        _chats.ChatsChanged += () => _dispatch(OnChatsChanged);
-        _settingsService.SettingsChanged += () => _dispatch(RefreshScope);
+        _cli.ProviderChanged += providerChanged;
+        Action chatsChanged = () => _dispatch(() => { if (!_isRetired) OnChatsChanged(); });
+        Action personaChanged = () => _dispatch(() => { if (!_isRetired) RefreshPersona(); });
+        Action agentsChanged = () => _dispatch(() => { if (!_isRetired) RebuildAgentList(); });
+        Action settingsChanged = () => _dispatch(() =>
+        {
+            if (_isRetired) return;
+            RefreshScope();
+            RefreshUsage();
+        });
+        _chats.ChatsChanged += chatsChanged;
+        _chats.Persona.PersonaChanged += personaChanged;
+        _chats.Agents.AgentsChanged += agentsChanged;
+        _settingsService.SettingsChanged += settingsChanged;
+        _releaseSubscriptions = () =>
+        {
+            _isRetired = true;
+            Cli.PropertyChanged -= OnCliPropertyChanged;
+            _cli.ProviderChanged -= providerChanged;
+            _chats.ChatsChanged -= chatsChanged;
+            _chats.Persona.PersonaChanged -= personaChanged;
+            _chats.Agents.AgentsChanged -= agentsChanged;
+            _settingsService.SettingsChanged -= settingsChanged;
+        };
 
         Messages.CollectionChanged += (_, _) => RefreshConversationState();
         PendingAttachments.CollectionChanged += (_, _) => RefreshComposerState();
+        _isAgentShelfCollapsed = _settingsService.Settings.Ai.AgentShelfCollapsed;
+        _historyGroupByDate = _settingsService.Settings.Ai.HistoryGroupByDate;
         RefreshVaultIdentity();
         RebuildSessionList();
         RefreshScope();
@@ -273,40 +310,48 @@ public sealed partial class AssistantViewModel : ViewModelBase
             || s.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase)
             || (s.SessionId is { } id && ScopeNameFor(id, s.SessionName).Contains(query, StringComparison.CurrentCultureIgnoreCase))
             || (s.SkillName?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
+            || (s.AgentName?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
             || s.Messages.Any(m => m.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase));
 
+        var vaultSessions = _chats.Sessions.Where(BelongsToVault).ToList();
+        RebuildHistoryFilters(vaultSessions);
         Sessions.Clear();
-        foreach (var session in _chats.Sessions.Where(BelongsToVault).Concat(_chats.UnassignedSessions).Where(Matches))
+        foreach (var session in vaultSessions.Where(MatchesHistoryFilter)
+                     .Concat(_historyFilterKey == FilterAll ? _chats.UnassignedSessions : []).Where(Matches))
             Sessions.Add(new AiChatSessionItemViewModel(session) { IsActive = session == _activeSession });
         RefreshSessionActivity();
 
         ChatGroups.Clear();
-        foreach (var group in Sessions.Where(item => !item.IsUnassigned).GroupBy(item => item.Session.SessionId)
-                     .OrderBy(group => group.Key is null ? 0 : 1))
-        {
-            var title = group.Key is null
-                ? LocalizationService.Instance["Assistant_Scope_Vault"]
-                : ScopeNameFor(group.Key, group.First().Session.SessionName);
-            ChatGroups.Add(new AiChatGroupViewModel(title, group.ToList()));
-        }
+        foreach (var group in BuildHistoryGroups(Sessions.Where(item => !item.IsUnassigned).ToList()))
+            ChatGroups.Add(group);
         if (Sessions.Where(item => item.IsUnassigned).ToList() is { Count: > 0 } unassigned)
             ChatGroups.Add(new AiChatGroupViewModel(LocalizationService.Instance["Assistant_History_Unassigned"], unassigned,
-                IsUnassigned: true));
+                IsUnassigned: true, Icon: Material.Icons.MaterialIconKind.LinkVariantOff));
         OnPropertyChanged(nameof(HasAnySessions));
         OnPropertyChanged(nameof(HasNoSearchMatches));
+        RebuildAgentList();
     }
 
     private void OnChatsChanged()
     {
         // "Borrar historial" desde Ajustes puede llevarse por delante el chat abierto.
-        if (_activeSession is not null && _chats.Find(_activeSession.Id) is null && !IsSending) StartNewChat();
+        if (_activeSession is { } session && _chats.Find(session.Id) is null)
+        {
+            Workspace.RemovedSessions.Add(session);
+            _turnCancellation?.Cancel();
+            if (!IsSending) StartNewChat();
+        }
         RebuildSessionList();
     }
 
     [RelayCommand]
     private void NewChat()
     {
-        if (IsSending) return;
+        if (IsSending)
+        {
+            SwitchChat(null);
+            return;
+        }
         SaveDraft();
         StartNewChat();
         RestoreDraft();
@@ -322,6 +367,10 @@ public sealed partial class AssistantViewModel : ViewModelBase
         Messages.Clear();
         DraftSkillName = null;
         DraftSkillInstructions = null;
+        _restoringDraft = true;
+        DraftAgent = null;
+        _restoringDraft = false;
+        _draftChatContext = null;
         _restoringDraft = true;
         DraftText = string.Empty;
         _restoringDraft = false;
@@ -344,7 +393,12 @@ public sealed partial class AssistantViewModel : ViewModelBase
     [RelayCommand]
     private void SelectSession(AiChatSessionItemViewModel? item)
     {
-        if (item is null || IsSending || item.Session == _activeSession) return;
+        if (item is null || item.Session == _activeSession) return;
+        if (IsSending || Workspace.Chats.Any(chat => chat != this && chat._activeSession == item.Session))
+        {
+            SwitchChat(item.Session);
+            return;
+        }
         SaveDraft();
         OpenSession(item.Session);
         IsPanelHistoryOpen = false;
@@ -358,6 +412,7 @@ public sealed partial class AssistantViewModel : ViewModelBase
         RefreshModels();
         Messages.Clear();
         foreach (var message in session.Messages) Messages.Add(new AiChatMessageViewModel(message));
+        AttachReviews(session);
         PendingAttachments.Clear();
         ClearError();
         _retryTurn = null;
@@ -389,7 +444,7 @@ public sealed partial class AssistantViewModel : ViewModelBase
     [RelayCommand]
     private void RequestDeleteSession(AiChatSessionItemViewModel? item)
     {
-        if (item is null || (IsSending && item.Session == _activeSession)) return;
+        if (item is null || Workspace.Chats.Any(chat => chat.IsSending && chat._activeSession == item.Session)) return;
         PendingDeleteSession = item;
     }
 
@@ -538,6 +593,14 @@ public sealed partial class AssistantViewModel : ViewModelBase
         var title = _activeSession is { Title.Length: > 0 } session
             ? session.Title
             : LocalizationService.Instance["Assistant_Note_DefaultTitle"];
+        CreateNoteInChatSpace(title, $"# {title}\n\n{message.Text.Trim()}\n", "Assistant_Notify_NoteSaved");
+    }
+
+    /// <summary>Crea una nota nueva en la raíz del espacio del chat (el vault o su sesión), avisa y la abre. Común a
+    /// "Guardar como nota" y "Exportar conversación". <paramref name="notifyKey"/> es el prefijo de los textos del
+    /// aviso: <c>_Title</c>, <c>_Message</c> y <c>_SessionMessage</c>.</summary>
+    private NoteFile? CreateNoteInChatSpace(string title, string content, string notifyKey)
+    {
         RefreshScope();
         var targetSession = IsSessionChat ? _scopeSession : null;
         try
@@ -545,19 +608,20 @@ public sealed partial class AssistantViewModel : ViewModelBase
             if (IsSessionChat && targetSession is null) throw new DirectoryNotFoundException();
             if (targetSession is not null && !_sessionService!.IsUnlocked(targetSession))
                 throw new SessionLockedException(targetSession.RootPath);
-            var note = _vaultService.CreateNote(title, folderPath: targetSession?.RootPath,
-                initialContent: $"# {title}\n\n{message.Text.Trim()}\n");
-            _notificationService.PushLocalized(LocalizedTextFormatter.Format("Assistant_Notify_NoteSaved_Title"),
+            var note = _vaultService.CreateNote(title, folderPath: targetSession?.RootPath, initialContent: content);
+            _notificationService.PushLocalized(LocalizedTextFormatter.Format(notifyKey + "_Title"),
                 targetSession is null
-                    ? LocalizedTextFormatter.Format("Assistant_Notify_NoteSaved_Message", note.Title)
-                    : LocalizedTextFormatter.Format("Assistant_Notify_NoteSaved_SessionMessage", note.Title, targetSession.Name),
+                    ? LocalizedTextFormatter.Format(notifyKey + "_Message", note.Title)
+                    : LocalizedTextFormatter.Format(notifyKey + "_SessionMessage", note.Title, targetSession.Name),
                 NotificationSeverity.Success);
             _openNote(note);
+            return note;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or VaultUnavailableException or SessionLockedException)
         {
             _notificationService.PushLocalized(LocalizedTextFormatter.Format("Assistant_Notify_NoteSaveFailed_Title"),
                 VaultFailureReasons.DescribeLocalized(ex), NotificationSeverity.Error);
+            return null;
         }
     }
 
@@ -600,14 +664,21 @@ public sealed partial class AssistantViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasActiveSkill));
         OnPropertyChanged(nameof(CanPickSkill));
         OnPropertyChanged(nameof(CanChangeWorkspace));
+        RefreshPersona();
+        RefreshAgentState();
+        RefreshUsage();
     }
 
     private void RefreshConversationState()
     {
+        RefreshExportState();
         OnPropertyChanged(nameof(HasMessages));
         OnPropertyChanged(nameof(ShowWelcome));
         OnPropertyChanged(nameof(ShowTranscript));
         OnPropertyChanged(nameof(CanPickSkill));
+        OnPropertyChanged(nameof(CanPickAgent));
+        OnPropertyChanged(nameof(AgentButtonTooltip));
+        OnPropertyChanged(nameof(CanCreateAgentFromChat));
         OnPropertyChanged(nameof(CanChangeWorkspace));
     }
 
@@ -615,6 +686,8 @@ public sealed partial class AssistantViewModel : ViewModelBase
     /// memoria y se volverá a intentar guardar en el siguiente turno.</summary>
     private bool TrySaveSession(AiChatSession session, bool touch = true)
     {
+        // Vaciar el historial durante un turno lo cancela; su finalización no puede recrear el chat borrado.
+        if (Workspace.RemovedSessions.Contains(session)) return false;
         if (touch) session.UpdatedUtc = DateTime.UtcNow;
         try
         {
@@ -646,7 +719,12 @@ public sealed partial class AssistantViewModel : ViewModelBase
     public void CancelAll()
     {
         SaveDraft();
-        _turnCancellation?.Cancel();
+        foreach (var chat in Workspace.Chats.ToArray())
+        {
+            if (chat._activeSession is not null || Workspace.Current == chat) chat.SaveDraft();
+            chat._turnCancellation?.Cancel();
+            chat._evaluationCancellation?.Cancel();
+        }
     }
 
     public void RefreshLocalizedLabels()
@@ -663,10 +741,15 @@ public sealed partial class AssistantViewModel : ViewModelBase
         RefreshActivityLocalizedLabels();
         OnPropertyChanged(nameof(RetryLabel));
         OnPropertyChanged(nameof(DraftNotice));
+        OnPropertyChanged(nameof(PendingRevertSummary));
+        RefreshAttachmentImageNotice();
+        RefreshUsage();
         foreach (var session in Sessions) session.RefreshLocalizedLabels();
         foreach (var message in Messages) message.RefreshLocalizedLabels();
         OnPropertyChanged(nameof(EffortLabel));
         OnPropertyChanged(nameof(EffortSummary));
+        OnPropertyChanged(nameof(AgentEditorTitle));
+        OnPropertyChanged(nameof(HistoryGroupingTooltip));
         RebuildSessionList();
         if (_lastFailure is { } failure) ShowFailure(failure);
     }

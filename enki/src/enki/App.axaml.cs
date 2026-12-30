@@ -42,10 +42,12 @@ public partial class App : Application
                 // Una sola instancia desde la primera lectura de idioma/tema hasta toda la composición
                 // de la shell. El constructor no es una lectura inocua: puede migrar el vault, guardar y
                 // acceder al llavero, por lo que repetirlo aquí triplicaba esos efectos en cada arranque.
-                var settingsService = new SettingsService();
+                // Program.Main ya la está leyendo en otro hilo desde antes de levantar la plataforma.
+                var settingsService = StartupSettings.Take();
                 ApplyStoredLanguage(settingsService);
                 ApplyStoredThemeVariant(settingsService);
                 MotionService.Apply(settingsService.Settings.UseSubtleAnimations);
+                ShapeService.Apply(ShapeService.Parse(settingsService.Settings.InterfaceCornerStyle));
                 StartupTrace.Mark("ajustes, idioma y tema");
 
                 var window = new MainWindow(settingsService);
@@ -122,7 +124,7 @@ public partial class App : Application
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = loc["Startup_Error_Title"], FontSize = 20 },
+                new TextBlock { Text = loc["Startup_Error_Title"], FontSize = 22 },
                 new TextBlock
                 {
                     Text = string.Format(CultureInfo.CurrentCulture, loc["Startup_Error_Message"], logPath),
@@ -133,6 +135,16 @@ public partial class App : Application
         };
         ((Button)((StackPanel)window.Content).Children[2]).Click += (_, _) => window.Close();
         return window;
+    }
+
+    private WindowIcon? _defaultTrayIcon;
+
+    /// <summary>Pone <paramref name="custom"/> en la bandeja del sistema, o el icono de Enki si es nulo.</summary>
+    internal void UpdateTrayIcon(WindowIcon? custom)
+    {
+        if (TrayIcon.GetIcons(this) is not { Count: > 0 } icons) return;
+        _defaultTrayIcon ??= icons[0].Icon;
+        icons[0].Icon = custom ?? _defaultTrayIcon;
     }
 
     private void TrayQuickCapture_Click(object? sender, EventArgs e)

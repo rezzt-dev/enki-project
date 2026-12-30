@@ -14,7 +14,7 @@ using enki.Services;
 
 namespace enki.Views;
 
-/// <summary>Launcher único: logo personalizado desde el primer fotograma, barra de dos segundos en
+/// <summary>Launcher único: logo personalizado desde el primer fotograma, barra temporal en
 /// el compositor y fundido hacia la shell preparada. La duración de la barra no depende de las fases
 /// internas de carga. Las esperas ceden la UI y las transiciones se cancelan al cerrar la ventana.</summary>
 public partial class StartupScreen : UserControl
@@ -126,7 +126,7 @@ public partial class StartupScreen : UserControl
             pendingExit.Token.ThrowIfCancellationRequested();
             if (!IsVisible) return;
 
-            // Primero se completa la barra de dos segundos; después comienza el fundido.
+            // Primero se completa la barra; después comienza el fundido.
             var remaining = StartupGate.MinimumDisplayDuration - _visibleTime.Elapsed;
             if (remaining > TimeSpan.Zero) await Task.Delay(remaining, pendingExit.Token);
             pendingExit.Token.ThrowIfCancellationRequested();
@@ -248,7 +248,12 @@ public partial class StartupScreen : UserControl
         IsVisible = active;
         // Hito para el cronómetro del arranque: es el momento en el que la cortina queda opaca y, por
         // tanto, el único desde el que ya se puede trabajar pesado sin que se note (ver StartupTrace).
-        if (!active) return;
+        if (!active)
+        {
+            // El otro hito que importa: desde aquí el usuario ya puede trabajar.
+            StartupTrace.Mark("cortina retirada");
+            return;
+        }
         StartupTrace.Mark("cortina opaca");
         Entered?.Invoke();
     }
@@ -293,10 +298,13 @@ public partial class StartupScreen : UserControl
         }
     }
 
-    private static Animation BuildFade(bool enter, TimeSpan duration) => new()
+    internal static Animation BuildFade(bool enter, TimeSpan duration) => new()
     {
         Duration = duration,
         Easing = new CubicEaseOut(),
+        // Sin esto, al acabar la animación la opacidad vuelve a su valor local (1) en ese mismo fotograma y
+        // la cortina reaparece entera encima de la aplicación hasta que Settle fija el valor final.
+        FillMode = FillMode.Forward,
         Children =
         {
             new KeyFrame

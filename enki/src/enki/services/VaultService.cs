@@ -15,6 +15,8 @@ namespace enki.Services;
 
 public sealed partial class VaultService
 {
+    private readonly object _noteWriteLock = new();
+
     /// <summary>Filename of a session's manifest, duplicated from <see cref="SessionService"/>'s own
     /// constant — <see cref="ResolveEncryptedSessionRoot"/> reads it directly instead of going through
     /// <see cref="SessionService"/>, which itself depends on <see cref="VaultService"/> and would create a
@@ -42,6 +44,10 @@ public sealed partial class VaultService
     /// <summary>Una escritura ha cambiado el contenido o la estructura del vault. Permite invalidar
     /// las proyecciones de otras secciones sin volver a enumerarlas en cada navegación.</summary>
     public event Action? ContentChanged;
+
+    /// <summary>Una nota ha cambiado de ruta al renombrarla o moverla desde Enki (ruta antigua, ruta nueva).
+    /// Lo escuchan las referencias por ruta que no son wikilinks, como los elementos fijados.</summary>
+    public event Action<string, string>? NoteRelocated;
 
     /// <summary>The comparison to use when deciding whether two paths identify the same file or folder on
     /// disk. Windows and macOS' default filesystems are case-insensitive, but Linux (ext4, btrfs, ...) is
@@ -262,8 +268,11 @@ public sealed partial class VaultService
     /// manteniendo en RAM el contenido de notas de un vault que el usuario acaba de cerrar (incluidas las
     /// de una sesión que se bloquea justo después). Volver a A después de B tiene que releer el disco,
     /// no servir lo que se leyó antes de irse.</para></summary>
+    /// <exception cref="VaultInUseException">Otra instancia tiene abierto <paramref name="path"/>. Se lanza
+    /// antes de tocar nada: el vault actual sigue abierto y reservado.</exception>
     private void AdoptVaultPath(string path)
     {
+        if (_settingsService.VaultLock?.TryClaim(path) == false) throw new VaultInUseException(path);
         _noteCache.Clear();
         InvalidateSessionEncryptionCache();
         InvalidateVaultSizeCache();
@@ -794,6 +803,7 @@ public sealed partial class VaultService
         MoveVersionHistory(oldPath, note.FullPath);
         _noteCache.Invalidate(oldPath);
         _noteCache.Invalidate(note.FullPath);
+        NoteRelocated?.Invoke(oldPath, note.FullPath);
         return note;
     }
 
@@ -1036,7 +1046,7 @@ public sealed partial class VaultService
         var encryptedRoot = ResolveEncryptedSessionRoot(path);
         if (encryptedRoot is null)
         {
-            try { return File.ReadAllText(path); }
+            try { return NoteTextCodec.Decode(File.ReadAllBytes(path)).Text; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 LogService.Warning($"No se pudo leer la nota '{path}'", ex);
@@ -1054,7 +1064,7 @@ public sealed partial class VaultService
 
         try
         {
-            return Encoding.UTF8.GetString(_encryptionService.Decrypt(encryptedRoot, raw));
+            return NoteTextCodec.Decode(_encryptionService.Decrypt(encryptedRoot, raw)).Text;
         }
         catch (CryptographicException ex)
         {
@@ -1068,26 +1078,59 @@ public sealed partial class VaultService
         var lines = content.Replace("\r\n", "\n").Split('\n');
         string? title = null;
         var bodyLines = new List<string>();
+        var inFence = false;
 
         foreach (var line in lines)
         {
-            if (title is null && line.TrimStart().StartsWith('#'))
+            var trimmed = line.TrimStart();
+            // Las vallas de código (``` o ~~~) no son texto de lectura: ni la línea de la valla ni su
+            // lenguaje deben aparecer en el extracto de la tarjeta.
+            if (trimmed.StartsWith("```", StringComparison.Ordinal) || trimmed.StartsWith("~~~", StringComparison.Ordinal))
             {
-                title = line.TrimStart('#', ' ').Trim();
+                inFence = !inFence;
                 continue;
             }
-            if (!string.IsNullOrWhiteSpace(line)) bodyLines.Add(line);
+            if (inFence) continue;
+            if (title is null && trimmed.StartsWith('#'))
+            {
+                title = trimmed.TrimStart('#', ' ').Trim();
+                continue;
+            }
+            if (PreviewTableSeparator.IsMatch(trimmed)) continue;
+            if (!string.IsNullOrWhiteSpace(line)) bodyLines.Add(PreviewLinePrefix.Replace(line, string.Empty));
         }
 
         title ??= fallbackTitle;
         if (string.IsNullOrWhiteSpace(title)) title = LocalizationService.Instance["Vault_UntitledNoteTitle"];
 
         var body = string.Join(" ", bodyLines.Where(l => l != title));
-        body = Regex.Replace(body, @"[#*`_>\-\[\]!]", " ", RegexOptions.None, RegexSafety.MatchTimeout);
-        body = Regex.Replace(body, @"\s+", " ", RegexOptions.None, RegexSafety.MatchTimeout).Trim();
+        body = ToPreviewText(body);
 
         var preview = body.Length > 160 ? body[..160].TrimEnd() + "…" : body;
         return (title, preview);
+    }
+
+    // Extracto de las tarjetas de nota: texto legible, sin marcas de Markdown. Antes cada marca se
+    // sustituía por un espacio y quedaban huecos ante la puntuación («negrita , cursiva»), los guiones de
+    // las palabras compuestas se perdían y los enlaces dejaban su URL.
+    private static readonly Regex PreviewLinePrefix = new(@"^\s*(?:>\s*)*(?:#{1,6}\s+)?(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[ xX]\]\s+)?",
+        RegexOptions.Compiled, RegexSafety.MatchTimeout);
+    private static readonly Regex PreviewTableSeparator = new(@"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$",
+        RegexOptions.Compiled, RegexSafety.MatchTimeout);
+
+    internal static string ToPreviewText(string body)
+    {
+        var options = RegexOptions.None;
+        var timeout = RegexSafety.MatchTimeout;
+        body = Regex.Replace(body, @"!\[([^\]]*)\]\([^)]*\)", "$1", options, timeout);
+        body = Regex.Replace(body, @"!?\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", m => m.Groups[2].Success ? m.Groups[2].Value : m.Groups[1].Value, options, timeout);
+        body = Regex.Replace(body, @"\[([^\]]+)\]\([^)]*\)", "$1", options, timeout);
+        body = Regex.Replace(body, @"(\*\*|__|~~|==|\*|`)", string.Empty, options, timeout);
+        body = Regex.Replace(body, @"(?<![\w])_(?=\S)|(?<=\S)_(?![\w])", string.Empty, options, timeout);
+        body = body.Replace('|', ' ');
+        body = Regex.Replace(body, @"\s+", " ", options, timeout).Trim();
+        body = Regex.Replace(body, @"\s+([,.;:!?…)\]»])", "$1", options, timeout);
+        return body;
     }
 
     private static int CountWords(string content)
@@ -1115,10 +1158,52 @@ public sealed partial class VaultService
     /// in silence.</summary>
     public void WriteContent(NoteFile note, string content)
     {
+        lock (_noteWriteLock) WriteContentCore(note, content);
+    }
+
+    private NoteDiskStamp WriteContentCore(NoteFile note, string content, Action? beforeCommit = null)
+    {
         EnsureVaultAvailable();
+        // Antes que el historial: una nota en una codificación que no se puede reescribir sin pérdida no
+        // debe dejar ni siquiera una instantánea a medias de un guardado que no va a ocurrir.
+        var bytes = NoteTextCodec.Encode(content, GetStoredEncoding(note.FullPath), note.FullPath);
         CaptureAutosaveSnapshotBeforeWrite(note);
-        WriteFileAtomic(note.FullPath, content);
+        var stamp = WriteFileAtomic(note.FullPath, bytes, beforeCommit);
         CacheAfterWrite(note.FullPath, content);
+        return stamp;
+    }
+
+    /// <summary>Codificación con la que está guardada la nota de <paramref name="fullPath"/>: la que se
+    /// conservará al volver a escribirla. Una nota que aún no existe nace en UTF-8 sin BOM. El editor la
+    /// consulta al abrir una pestaña para abrir en solo lectura lo que no podría guardar sin pérdida.</summary>
+    public NoteTextEncoding GetNoteEncoding(string fullPath)
+    {
+        try
+        {
+            return GetStoredEncoding(fullPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
+        {
+            LogService.Warning($"No se pudo comprobar la codificación de '{fullPath}'", ex);
+            return NoteTextEncoding.Utf8;
+        }
+    }
+
+    /// <summary>Lee los bytes en claro de la nota —descifrados si vive en una sesión protegida, porque una
+    /// nota importada a una sesión cifra los bytes originales con su BOM— y detecta su codificación. Los
+    /// fallos de lectura se propagan: en el camino de escritura, «no sé qué hay en disco» no autoriza a
+    /// sobrescribirlo con otra codificación.</summary>
+    private NoteTextEncoding GetStoredEncoding(string fullPath)
+    {
+        if (!File.Exists(fullPath)) return NoteTextEncoding.Utf8;
+        var raw = File.ReadAllBytes(fullPath);
+        var encryptedRoot = ResolveEncryptedSessionRoot(fullPath);
+        if (encryptedRoot is null) return NoteTextCodec.Detect(raw);
+        try { return NoteTextCodec.Detect(_encryptionService.Decrypt(encryptedRoot, raw)); }
+        catch (CryptographicException ex)
+        {
+            throw new IOException($"No se pudo descifrar la nota '{fullPath}'; no se sobrescribe.", ex);
+        }
     }
 
     /// <summary>Snapshots whatever <paramref name="note"/> holds on disk right now — the content this write
@@ -1162,7 +1247,8 @@ public sealed partial class VaultService
         }
 
         var content = initialContent ?? $"# {desiredTitle}\n\n";
-        WriteFileAtomic(path, content);
+        // El renombrado atómico falla si otro proceso ocupa el nombre entre la comprobación y el commit.
+        WriteFileAtomic(path, Encoding.UTF8.GetBytes(content), overwrite: false);
         return CacheAfterWrite(path, content);
     }
 
@@ -1205,7 +1291,7 @@ public sealed partial class VaultService
     /// atomic move and the same "encrypt first if this path falls under a protected session" rule, for
     /// content that isn't text (hoy, las imágenes que <see cref="NoteImageService"/> guarda como adjunto
     /// de una nota).</summary>
-    private void WriteFileAtomic(string path, byte[] plaintext)
+    private NoteDiskStamp WriteFileAtomic(string path, byte[] plaintext, Action? beforeCommit = null, bool overwrite = true)
     {
         var encryptedRoot = ResolveEncryptedSessionRoot(path);
         var bytes = encryptedRoot is null
@@ -1214,13 +1300,16 @@ public sealed partial class VaultService
 
         try
         {
-            DurableFile.WriteAllBytesAtomic(path, bytes);
+            DurableFile.WriteAllBytesAtomic(path, bytes, beforeCommit: beforeCommit, overwrite: overwrite);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LogService.Error($"No se pudo escribir el archivo '{path}'", ex);
             throw;
         }
+        // El hash corresponde a nuestros bytes, incluso si un proceso externo escribe justo después.
+        return new NoteDiskStamp(File.GetLastWriteTimeUtc(path), bytes.LongLength,
+            Convert.ToHexString(SHA256.HashData(bytes)));
     }
 
     public NoteFile ImportFile(string sourcePath, string? folderPath = null)
@@ -1488,6 +1577,7 @@ public sealed partial class VaultService
         _noteCache.Invalidate(oldPath);
         foreach (var (noteFile, _) in notesBeforeRename) _noteCache.Invalidate(noteFile.FullPath);
         InvalidateVaultSizeCache();
+        NoteRelocated?.Invoke(oldPath, newPath);
 
         return note;
     }
@@ -1624,6 +1714,35 @@ public sealed partial class VaultService
             // El siguiente refresco volverá a intentar acceder a la carpeta.
         }
         return count;
+    }
+
+    /// <summary>Mismo recorrido y mismas exclusiones que <see cref="CountFilesRecursive"/>, pero repartiendo
+    /// los archivos por tipo (<see cref="VaultFile.KindFromPath"/>, la clasificación de la sección Archivos)
+    /// sobre <paramref name="counts"/>, que acumula para poder sumar la raíz y cada sesión en una sola tabla.
+    /// Solo mira nombres: no abre ni lee ningún archivo.</summary>
+    public static void CountFilesByKindRecursive(string root, Dictionary<VaultFileKind, int> counts)
+    {
+        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return;
+
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(root))
+            {
+                if (Path.GetFileName(file).StartsWith('.') ||
+                    file.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) continue;
+                var kind = VaultFile.KindFromPath(file);
+                counts[kind] = counts.GetValueOrDefault(kind) + 1;
+            }
+
+            foreach (var directory in new DirectoryInfo(root).EnumerateDirectories())
+                if (!IsHiddenDirectoryName(directory.Name) &&
+                    !directory.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    CountFilesByKindRecursive(directory.FullName, counts);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Igual que CountFilesRecursive: el siguiente refresco lo vuelve a intentar.
+        }
     }
 
     /// <summary>Cuántos elementos enseña Archivos al entrar en <paramref name="folderPath"/>: sus subcarpetas

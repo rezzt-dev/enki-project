@@ -108,7 +108,7 @@ internal static class JsonFileStore
     {
         var fullPath = Path.GetFullPath(path);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fullPath)));
-        return $"Enki-File-{hash}";
+        return SystemMutexName.For($"Enki-File-{hash}");
     }
 
     private sealed class LockHandle(Mutex mutex) : IDisposable

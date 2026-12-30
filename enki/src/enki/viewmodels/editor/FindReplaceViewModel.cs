@@ -12,7 +12,7 @@ using enki.Services;
 namespace enki.ViewModels;
 
 /// <summary>Panel de búsqueda y reemplazo del editor Markdown.</summary>
-public sealed partial class FindReplaceViewModel : ObservableObject
+public sealed partial class FindReplaceViewModel : ObservableObject, IDisposable
 {
     /// <summary>Debounces <see cref="RefreshStatus"/> against every keystroke in the search box — it
     /// triggers a full-document scan for match count/position, which on a long note added up on each
@@ -29,6 +29,31 @@ public sealed partial class FindReplaceViewModel : ObservableObject
     [ObservableProperty]
     private bool _matchCase;
 
+    /// <summary>Solo coincidencias que sean una palabra completa (letras con tilde y ñ incluidas).</summary>
+    [ObservableProperty]
+    private bool _wholeWord;
+
+    /// <summary>Interpreta la búsqueda como expresión regular .NET; el reemplazo admite <c>$1</c>.</summary>
+    [ObservableProperty]
+    private bool _useRegex;
+
+    /// <summary>Error de la última búsqueda (patrón no válido o demasiado costoso). Mientras lo hay no se
+    /// selecciona ni se reemplaza nada.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusLabel))]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    private TextSearchError _error;
+
+    /// <summary>Se recogieron <see cref="NoteTextSearch.MaxMatches"/> coincidencias y puede haber más.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusLabel))]
+    private bool _isTruncated;
+
+    public bool HasError => Error != TextSearchError.None;
+
+    /// <summary>Opciones actuales en el formato de <see cref="NoteTextSearch"/>.</summary>
+    public TextSearchOptions Options => new(MatchCase, WholeWord, UseRegex);
+
     [ObservableProperty]
     private bool _isReplaceMode;
 
@@ -41,9 +66,15 @@ public sealed partial class FindReplaceViewModel : ObservableObject
     [ObservableProperty]
     private int _totalMatches;
 
-    public string StatusLabel => TotalMatches == 0
-        ? LocalizationService.Instance["Editor_FindReplace_NoMatches"]
-        : string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Editor_FindReplace_MatchStatus"], CurrentMatchIndex + 1, TotalMatches);
+    public string StatusLabel => Error switch
+    {
+        TextSearchError.InvalidPattern => LocalizationService.Instance["Editor_FindReplace_InvalidPattern"],
+        TextSearchError.Timeout => LocalizationService.Instance["Editor_FindReplace_Timeout"],
+        _ when IsTruncated => string.Format(CultureInfo.CurrentCulture,
+            LocalizationService.Instance["Editor_FindReplace_TooManyMatches"], NoteTextSearch.MaxMatches),
+        _ when TotalMatches == 0 => LocalizationService.Instance["Editor_FindReplace_NoMatches"],
+        _ => string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Editor_FindReplace_MatchStatus"], CurrentMatchIndex + 1, TotalMatches)
+    };
 
     public FindReplaceViewModel()
     {
@@ -59,7 +90,7 @@ public sealed partial class FindReplaceViewModel : ObservableObject
     /// un cambio de idioma en tiempo real (i18n Fase 4).</summary>
     public void RefreshLocalizedLabels() => OnPropertyChanged(nameof(StatusLabel));
 
-    private void ScheduleRefreshStatus()
+    public void ScheduleRefreshStatus()
     {
         _refreshStatusTimer.Stop();
         _refreshStatusTimer.Start();
@@ -67,6 +98,8 @@ public sealed partial class FindReplaceViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value) => ScheduleRefreshStatus();
     partial void OnMatchCaseChanged(bool value) => ScheduleRefreshStatus();
+    partial void OnWholeWordChanged(bool value) => ScheduleRefreshStatus();
+    partial void OnUseRegexChanged(bool value) => ScheduleRefreshStatus();
     // Runs on both open (to show the initial match count) and close (so the code-behind clears the
     // "highlight all matches" overlay instead of leaving it shading a panel that's no longer open) —
     // immediate, not debounced, since neither is a per-keystroke event.
@@ -92,11 +125,20 @@ public sealed partial class FindReplaceViewModel : ObservableObject
     [RelayCommand]
     private void Close() => IsOpen = false;
 
-    public void ReportStatus(int currentIndex, int total)
+    public void ReportStatus(int currentIndex, int total, TextSearchError error = TextSearchError.None, bool truncated = false)
     {
         CurrentMatchIndex = currentIndex;
         TotalMatches = total;
+        Error = error;
+        IsTruncated = truncated;
         OnPropertyChanged(nameof(StatusLabel));
+    }
+
+    public void Dispose()
+    {
+        _refreshStatusTimer.Stop();
+        OperationRequested = null;
+        GC.SuppressFinalize(this);
     }
 
     public void RefreshStatus()

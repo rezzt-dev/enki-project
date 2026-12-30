@@ -172,6 +172,7 @@ do_uninstall() {
     rm -f "${APPS_DIR:?}/enki.desktop"; ok "Menú: $APPS_DIR/enki.desktop"
   fi
   for size in "${ICON_SIZES[@]}"; do rm -f "${ICONS_DIR:?}/${size:?}x${size:?}/apps/enki.png"; done
+  rm -rf "${DATA_HOME:?}/enki-taskbar-icon"
   ok "Iconos"
   rm -rf "${INSTALL_DIR:?}"; ok "Aplicación: $INSTALL_DIR"
   refresh_desktop

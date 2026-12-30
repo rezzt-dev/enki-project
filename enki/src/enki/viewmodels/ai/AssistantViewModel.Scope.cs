@@ -164,7 +164,7 @@ public sealed partial class AssistantViewModel
     /// <summary>Abre un chat nuevo dentro de <paramref name="session"/> — "Preguntar al asistente" de Sesiones.</summary>
     public void StartChatInSession(Session session)
     {
-        if (IsSending) return;
+        if (IsSending) { SwitchChat(null).StartChatInSession(session); return; }
         SaveDraft();
         StartNewChat();
         _draftSessionId = session.Id;
@@ -231,6 +231,7 @@ public sealed partial class AssistantViewModel
         RefreshWebAccessState();
         RefreshActiveNote();
         RebuildSessionList();
+        RefreshPersona();
     }
 
     /// <summary>Si una nota cae dentro del ámbito del chat: la raíz del vault solo con un chat del vault; una sesión, si es la del chat o —sin contraseña— con acceso ampliado del vault,
@@ -261,7 +262,8 @@ public sealed partial class AssistantViewModel
         DateTimeOffset.Now,
         TimeZoneInfo.Local.Id,
         HasReadAccess(session),
-        session.WebAccess);
+        session.WebAccess,
+        _settingsService.Settings.Ai.ReviewChangesBeforeApplying);
 
     private void ResetDraftScope()
     {

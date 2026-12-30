@@ -102,4 +102,55 @@ public sealed class HabitService
     };
 
     private static DayOfWeek DayOfWeekOf(DateOnly date) => date.DayOfWeek;
+
+    /// <summary>Cuánto se remonta <see cref="Streak"/> hacia atrás: un año, el mismo horizonte que las
+    /// rachas de Estadísticas.</summary>
+    private const int StreakLookbackDays = 366;
+
+    /// <summary>Racha actual y mejor racha de un hábito hasta <paramref name="today"/>, en su propia unidad:
+    /// días para los diarios y los de días concretos (un día en que no toca no suma ni corta), semanas
+    /// para los semanales (basta una vez en la semana, que empieza en lunes). El periodo en curso sin hacer
+    /// todavía no rompe la racha actual — hoy, o esta semana, aún se puede cumplir — igual que en las
+    /// rachas de Estadísticas.</summary>
+    public static (int Current, int Best) Streak(Habit habit, DateOnly today)
+    {
+        if (habit.Frequency == HabitFrequency.Weekly)
+        {
+            var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+            return CountRuns(StreakLookbackDays / 7 + 1, offset =>
+            {
+                var start = weekStart.AddDays(-7 * offset);
+                for (var day = start; day < start.AddDays(7) && day <= today; day = day.AddDays(1))
+                    if (IsCompleted(habit, day)) return true;
+                return false;
+            }, _ => false);
+        }
+
+        return CountRuns(StreakLookbackDays,
+            offset => IsCompleted(habit, today.AddDays(-offset)),
+            offset => !IsApplicable(habit, today.AddDays(-offset)));
+    }
+
+    /// <summary>Recorre los periodos del más reciente (<c>0</c>) al más antiguo contando tramos seguidos de
+    /// aciertos. Un periodo neutro se salta; el periodo <c>0</c> fallido no corta la racha actual.</summary>
+    private static (int Current, int Best) CountRuns(int periods, Func<int, bool> hit, Func<int, bool> neutral)
+    {
+        int current = 0, best = 0, run = 0;
+        var counting = true;
+        for (var offset = 0; offset < periods; offset++)
+        {
+            if (neutral(offset)) continue;
+            if (hit(offset))
+            {
+                run++;
+                if (counting) current = run;
+                best = Math.Max(best, run);
+                continue;
+            }
+            if (offset == 0) continue;
+            counting = false;
+            run = 0;
+        }
+        return (current, best);
+    }
 }

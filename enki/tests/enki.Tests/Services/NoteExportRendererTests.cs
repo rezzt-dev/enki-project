@@ -27,6 +27,17 @@ public class NoteExportRendererTests : IDisposable
 
     private static string Body(string markdown) => NoteExportRenderer.RenderBodyHtml(markdown, noteDirectory: null);
 
+    [Fact]
+    public void RenderDocument_BlocksScriptsRemoteResourcesAndFormSubmission()
+    {
+        var html = NoteExportRenderer.RenderDocument(Note(), "<script>alert(1)</script>\n![pixel](https://example.com/pixel.png)", false, "/vault");
+        Assert.Contains("Content-Security-Policy", html);
+        Assert.Contains("default-src 'none'", html);
+        Assert.Contains("form-action 'none'", html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain("<img src=\"https:", html);
+    }
+
     [Theory]
     [InlineData("informe.pdf")]
     [InlineData("reunion.mp3")]
@@ -235,12 +246,13 @@ public class NoteExportRendererTests : IDisposable
     }
 
     [Fact]
-    public void RenderBody_Image_WithRemoteUrl_RendersImg()
+    public void RenderBody_Image_WithRemoteUrl_RequiresExplicitNavigation()
     {
         var html = Body("![foto](https://example.com/foto.png)");
 
         // El '!' de la sintaxis de imagen lo absorbe el span — no debe quedar como texto literal.
-        Assert.Contains("<img src=\"https://example.com/foto.png\" alt=\"foto\"/>", html);
+        Assert.Contains("<a href=\"https://example.com/foto.png\"", html);
+        Assert.DoesNotContain("<img", html);
         Assert.DoesNotContain("!<img", html);
     }
 
@@ -249,7 +261,8 @@ public class NoteExportRendererTests : IDisposable
     {
         var html = Body("**a**![b](https://example.com/b.png)");
 
-        Assert.Contains("<strong>a</strong><img src=\"https://example.com/b.png\" alt=\"b\"/>", html);
+        Assert.Contains("<strong>a</strong><a href=\"https://example.com/b.png\"", html);
+        Assert.DoesNotContain("!<a", html);
     }
 
     [Fact]
@@ -338,17 +351,17 @@ public class NoteExportRendererTests : IDisposable
     [Fact]
     public void RenderBody_Image_WithExplicitSize_EmitsWidthAndHeight()
     {
-        var html = Body("![foto|300x200](https://example.com/foto.png)");
+        var html = Body("![foto|300x200](data:image/png;base64,AAAA)");
 
-        Assert.Contains("<img src=\"https://example.com/foto.png\" alt=\"foto\" width=\"300\" height=\"200\"/>", html);
+        Assert.Contains("<img src=\"data:image/png;base64,AAAA\" alt=\"foto\" width=\"300\" height=\"200\"/>", html);
     }
 
     [Fact]
     public void RenderBody_Image_WithWidthOnly_LeavesHeightProportional()
     {
-        var html = Body("![foto|300](https://example.com/foto.png)");
+        var html = Body("![foto|300](data:image/png;base64,AAAA)");
 
-        Assert.Contains("<img src=\"https://example.com/foto.png\" alt=\"foto\" width=\"300\"/>", html);
+        Assert.Contains("<img src=\"data:image/png;base64,AAAA\" alt=\"foto\" width=\"300\"/>", html);
     }
 
     [Fact]

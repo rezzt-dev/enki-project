@@ -29,7 +29,7 @@
       <Setter Property="Height" Value="11" />
       <Setter Property="Margin" Value="1" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -53,7 +53,7 @@
       <Setter Property="Background" Value="{TemplateBinding Background}" />
       <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
       <Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     </Style>
     <Style Selector="Button.day-cell:pointerover /template/ ContentPresenter">
       <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
@@ -68,7 +68,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
     </Style>
     <Style Selector="Border.habit-cell.done">
       <Setter Property="Background" Value="{DynamicResource InkBrush}" />
@@ -82,7 +82,7 @@
     <Style Selector="TextBlock.weekday-label">
       <Setter Property="Height" Value="13" />
       <Setter Property="Width" Value="14" />
-      <Setter Property="FontSize" Value="8.5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextAlignment" Value="Center" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
@@ -94,7 +94,7 @@
     <Grid ColumnDefinitions="*,Auto">
       <StackPanel Grid.Column="0" Spacing="4">
         <TextBlock Text="{loc:Tr Notes_Consistency_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Text="{loc:Tr Notes_Consistency_Description}" Classes="faint" FontSize="11"
+        <TextBlock Text="{loc:Tr Notes_Consistency_Description}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
                    TextWrapping="Wrap" MaxWidth="260" />
       </StackPanel>
       <Button Grid.Column="1" Classes="icon-btn" Width="26" Height="26" VerticalAlignment="Top"
@@ -149,7 +149,7 @@
         </ItemsControl>
       </Grid>
 
-      <TextBlock Text="{Binding ConsistencySummary}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ConsistencySummary}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
     </StackPanel>
 
     <!-- ===================== Hábitos ===================== -->
@@ -157,7 +157,7 @@
       <Border Height="1" Background="{DynamicResource Ink10}" />
 
       <TextBlock Text="{loc:Tr Notes_Consistency_HabitsTitle, Converter={StaticResource UpperCaseConverter}}"
-                 Classes="eyebrow" FontSize="9" />
+                 Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
 
       <Grid ColumnDefinitions="Auto,*">
         <ItemsControl Grid.Column="0" ItemsSource="{Binding ConsistencyWeekdayLabels}" Margin="0,0,6,0">
@@ -191,7 +191,7 @@
         </ItemsControl>
       </Grid>
 
-      <TextBlock Text="{Binding ConsistencyHabitsSummary}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ConsistencyHabitsSummary}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
     </StackPanel>
 
     <!-- Dos accesos y no más: la constancia se mira aquí, pero se gestiona en Hábitos y se analiza en
@@ -201,14 +201,14 @@
               IsVisible="{Binding CanOpenHabits}">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <mi:MaterialIcon Kind="CheckboxMarkedCircleOutline" Width="13" Height="13" />
-          <TextBlock Text="{loc:Tr Notes_Consistency_OpenHabits, Converter={StaticResource UpperCaseConverter}}" FontSize="10.5" />
+          <TextBlock Text="{loc:Tr Notes_Consistency_OpenHabits, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeMeta}" />
         </StackPanel>
       </Button>
       <Button Classes="pill" Command="{Binding OpenStatisticsFromConsistencyCommand}"
               IsVisible="{Binding CanOpenStatistics}">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <mi:MaterialIcon Kind="ChartLine" Width="13" Height="13" />
-          <TextBlock Text="{loc:Tr Notes_Consistency_OpenStatistics, Converter={StaticResource UpperCaseConverter}}" FontSize="10.5" />
+          <TextBlock Text="{loc:Tr Notes_Consistency_OpenStatistics, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeMeta}" />
         </StackPanel>
       </Button>
     </StackPanel>

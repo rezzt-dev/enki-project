@@ -114,7 +114,7 @@ concreta. Resolver toca disco, así que solo se hace desde el hilo de carga de l
 layout del editor.
 
 **Imágenes remotas** (`http`/`https`): se descargan y se dibujan, pero el interruptor **Ajustes › Editor ›
-Imágenes remotas** (`AppSettings.EditorRemoteImages`, por defecto activo) lo desactiva. Con él activo,
+Imágenes remotas** (`AppSettings.EditorRemoteImages`, por defecto desactivado) lo desactiva. Con él activo,
 abrir una nota implica una petición a un servidor de terceros, que revela la IP del usuario y el momento
 exacto en que la lee; las imágenes del propio vault y las `data:` incrustadas no dependen del interruptor y
 se dibujan siempre. Al cambiarlo, `MarkdownImageCache.ForgetFailed()` olvida las que no pudieron cargarse
@@ -211,3 +211,18 @@ El flujo de archivos pegados o arrastrados admite también documentos, PDF, audi
 las anotaciones Markdown y los límites de importación se documentan en
 [Adjuntos y multimedia](adjuntos-y-multimedia.md). Las imágenes mantienen su renderizado en línea y
 comparten la carpeta de adjuntos con los demás archivos.
+
+## Propiedades desde el editor (diciembre de 2026)
+
+Junto al botón de insertar imagen hay un inspector de texto alternativo y dimensiones. Localiza la
+imagen bajo el cursor mediante el parser existente; cambia únicamente su etiqueta y el sufijo de tamaño.
+El destino y el título opcional permanecen intactos. Se comprueba que la nota no haya cambiado mientras
+el formulario estaba abierto antes de aplicar sus valores.
+
+Ancho 0 significa tamaño original; alto 0 conserva proporciones y solo se habilita al fijar un ancho.
+Los wikilinks admiten tamaño, manteniendo su nombre original. No se editan documentos adjuntos como si
+fuesen imágenes. Las barras escapadas del texto alternativo no se interpretan como sufijos de tamaño.
+
+La operación se deshace en un paso y no escribe ni transforma los bytes de la imagen. Se cubre con
+`MarkdownContentToolsTests` y `EditorContentToolsUiTests`, incluidos destinos con espacios, ñ, título,
+recarga externa, modo lectura y conservación del archivo original.

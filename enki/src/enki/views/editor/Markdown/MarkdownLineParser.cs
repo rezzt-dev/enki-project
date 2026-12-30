@@ -631,6 +631,9 @@ public static class MarkdownLineParser
     {
         var pipe = value.LastIndexOf('|');
         if (pipe < 0) return (value, (0, 0));
+        var escapes = 0;
+        for (var i = pipe - 1; i >= 0 && value[i] == '\\'; i--) escapes++;
+        if (escapes % 2 != 0) return (value, (0, 0));
 
         var suffix = value[(pipe + 1)..].Trim();
         if (suffix.Length == 0) return (value, (0, 0));

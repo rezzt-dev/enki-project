@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using enki.Localization;
 using enki.Models;
+using enki.Services;
 
 namespace enki.ViewModels;
 
@@ -80,7 +81,8 @@ public sealed partial class KanbanViewModel
     {
         BoardOptions.Clear();
         foreach (var board in _kanbanService.Boards.Where(b => b.Name.Contains(BoardSearchText, StringComparison.CurrentCultureIgnoreCase)))
-            BoardOptions.Add(new(board, board == _kanbanService.DefaultBoard, board == CurrentBoard));
+            BoardOptions.Add(new(board, board == _kanbanService.DefaultBoard, board == CurrentBoard,
+                PinnedItems?.IsPinned(PinnedItemKind.KanbanBoard, board.Id) == true));
         OnPropertyChanged(nameof(HasBoardSearchResults));
         OnPropertyChanged(nameof(CurrentBoardOption));
         OnPropertyChanged(nameof(CurrentBoard));
@@ -108,6 +110,21 @@ public sealed partial class KanbanViewModel
         BoardSearchText = string.Empty;
         IsBoardSelectorOpen = !IsBoardSelectorOpen;
     }
+    /// <summary>Servicio de elementos fijados (FC-01); lo asigna la composición del shell.</summary>
+    public PinnedItemsService? PinnedItems { get; set; }
+
+    public bool CanPinBoards => PinnedItems is not null;
+
+    /// <summary>Vuelve a leer qué tableros están fijados para el menú de cada uno.</summary>
+    public void RefreshPinnedState() => RefreshBoardOptions();
+
+    [RelayCommand]
+    private void TogglePinBoard(KanbanBoardOption? option)
+    {
+        if (option is null || PinnedItems is null) return;
+        PinnedFailure.TryToggle(PinnedItems, _notificationService, PinnedItemKind.KanbanBoard, option.Board.Id);
+    }
+
     [RelayCommand]
     private void SelectBoard(KanbanBoardOption option) => NavigateToBoard(option.Board.Id);
     [RelayCommand]

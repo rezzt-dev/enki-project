@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 using enki.Localization;
 using enki.Services;
@@ -37,6 +38,10 @@ public sealed partial class MainWindowViewModel
         // Logo del sidebar (Ajustes › Apariencia): solo toca su propio archivo en %AppData%/Enki, así que
         // no depende de nada de lo de arriba; se construye aquí para que el logo esté resuelto antes
         // de que MainWindow pinte el brand header por primera vez.
+        _taskbarIconService = new TaskbarIconService(_settingsService);
+        _taskbarIconService.IconChanged += () => TaskbarIconChanged?.Invoke();
+        // Fuera del hilo de interfaz: decodifica una imagen y toca disco en pleno arranque.
+        _ = System.Threading.Tasks.Task.Run(_taskbarIconService.SyncDesktopEntry);
         _brandLogoService = new BrandLogoService(_settingsService);
         _brandLogoService.LogoChanged += ReloadBrandLogo;
         _settingsService.SettingsChanged += RefreshBrandLogo;
@@ -48,6 +53,10 @@ public sealed partial class MainWindowViewModel
         // en SettingsViewModel hace lo mismo en caliente si lo cambia desde Ajustes.
         LogService.SetDebugEnabled(_settingsService.Settings.DebugLoggingEnabled);
         _vaultService = new VaultService(_settingsService);
+        // El índice del vault es E/S pura sobre una caché segura entre hilos: se adelanta aquí para que avance
+        // mientras este hilo compone el resto de servicios, en vez de esperar a que la shell esté montada.
+        if (StartupGate.OpensShellDirectly(_settingsService))
+            _startupVaultIndex = Task.Run(_vaultService.GetAllNotesAcrossVaultWithContent);
         VaultDataStorage.MigrateLegacyFiles(_vaultService);
         // Búsqueda de texto completo sobre el contenido real de las notas (búsqueda global, quick switcher
         // y los dos filtros de la vista de Notas). Sin estado propio ni persistencia: lee a través de la
@@ -58,6 +67,7 @@ public sealed partial class MainWindowViewModel
         // hay (en el primer arranque todavía no hay ninguno) — y se reinicia en OnVaultChanged.
         _vaultChangeWatcher = new VaultChangeWatcher(_vaultService, _settingsService);
         _vaultSettingsService = new VaultSettingsService(_vaultService);
+        _pinnedItemsService = new PinnedItemsService(_vaultService, _vaultSettingsService);
         _noteTemplateService = new NoteTemplateService(_vaultService);
         _habitService = new HabitService(_vaultService);
         _sessionService = new SessionService(_vaultService);
@@ -91,7 +101,10 @@ public sealed partial class MainWindowViewModel
         // currentUserIdProvider stamps which Polar account was linked at the moment each row first became
         // dirty, so PolarSyncService can later refuse to push it under a different account
         // (docs/analisis-proyecto/roadmap.md, Fase 4).
-        _reminderService = new ReminderService(_vaultService, currentUserIdProvider: () => _polarAuthService.UserId);
+        // advanceNoticeHoursProvider se lee en cada pasada del temporizador, así que cambiar la antelación
+        // en Ajustes (o abrir otro vault con sus propios ajustes) se aplica sin reconstruir el servicio.
+        _reminderService = new ReminderService(_vaultService, currentUserIdProvider: () => _polarAuthService.UserId,
+            advanceNoticeHoursProvider: () => _settingsService.Settings.ReminderAdvanceNoticeHours);
         _supabaseRestClient = new SupabaseRestClient(_polarAuthService);
         _polarTaskService = new PolarTaskService(_vaultService, currentUserIdProvider: () => _polarAuthService.UserId);
         _polarSyncService = new PolarSyncService(_polarAuthService, _supabaseRestClient, _polarTaskService, _reminderService, _settingsService, _vaultSettingsService);
@@ -104,6 +117,8 @@ public sealed partial class MainWindowViewModel
         // lee una página.
         _aiWebService = new AiWebService(_settingsService, new AiApiKeyStore(aiKeysDirectory, AiApiKeyKind.BraveSearch));
         _aiChatService = new AiChatService();
+        // Búsqueda semántica: solo habla con el Ollama local y no indexa nada hasta que el usuario la enciende.
+        _aiSemanticIndex = new AiSemanticIndexService(_settingsService, _vaultService, _sessionService);
         AiCliStatus = new ClaudeCliStatusViewModel(_claudeCliService, backend: new AiBackendService(_claudeCliService, _settingsService,
             gemini: new GeminiApiService(_settingsService, new AiApiKeyStore(aiKeysDirectory, AiApiKeyKind.Gemini))));
         InitializePageRefresh();
@@ -180,7 +195,17 @@ public sealed partial class MainWindowViewModel
         };
         GlobalSearch = new GlobalSearchViewModel(
             _vaultService, _noteSearchService, _kanbanService, _polarTaskService, _reminderService, _polarAuthService,
-            OnGlobalSearchResultSelected);
+            OnGlobalSearchResultSelected)
+        {
+            IsSourceEnabled = type => type switch
+            {
+                GlobalSearchResultType.Note => NotesPanelEnabled,
+                GlobalSearchResultType.KanbanCard => KanbanPanelEnabled,
+                GlobalSearchResultType.PolarTask => IsPolarSurfaceEnabled,
+                GlobalSearchResultType.Reminder => RemindersSidebarEnabled || RemindersPanelEnabled,
+                _ => true
+            }
+        };
         QuickSwitcher = new QuickSwitcherViewModel(_vaultService, _noteSearchService, OpenNoteFromQuickSwitcher);
         // El proveedor se llama de nuevo cada vez que se abre la paleta (ver CommandPaletteViewModel), así
         // que puede referenciar con seguridad Notes/Kanban/Settings aunque todavía sean null aquí — para
@@ -198,14 +223,21 @@ public sealed partial class MainWindowViewModel
         WebClip = new WebClipViewModel(_webClipService, _vaultService, _notificationService,
             _ => Notes?.Reload());
         QuickCapture = new QuickCaptureViewModel(
-            new QuickCaptureService(_vaultService, _kanbanService), _vaultService, _kanbanService,
-            _vaultSettingsService, _notificationService,
+            new QuickCaptureService(_vaultService, _kanbanService, _reminderService), _vaultService, _kanbanService,
+            _vaultSettingsService, _settingsService, _notificationService,
             result =>
             {
-                if (result.Destination == Models.QuickCaptureDestination.InboxNote) Notes?.Reload();
-                else Kanban?.Reload();
+                switch (result.Destination)
+                {
+                    case Models.QuickCaptureDestination.InboxNote: Notes?.Reload(); break;
+                    case Models.QuickCaptureDestination.KanbanCard: Kanban?.Reload(); break;
+                    default: InvalidatePages(AppPage.Reminders, AppPage.Calendar); break;
+                }
                 InvalidatePages(AppPage.Dashboard, AppPage.Statistics);
             });
+        // Capturas que llegan de «enki --capture» (otra instancia, o los argumentos de esta): el canal las
+        // entrega en un hilo de fondo y aquí pasan al de interfaz, que es el que toca el vault y el tablero.
+        CommandLineChannel.Server?.SetHandler(text => Dispatcher.UIThread.InvokeAsync(() => HandleCommandLineCapture(text)).GetTask());
         _globalHotkeyService = new GlobalHotkeyService();
         _shortcutChangedHandler = () => ApplyQuickCaptureHotkey(notifyOnFailure: true);
         ShortcutRegistry.Changed += _shortcutChangedHandler;
@@ -398,8 +430,8 @@ public sealed partial class MainWindowViewModel
     private void OnLanguageSelected() => ShowVaultSetupOrShell();
 
     /// <summary>Decide, una vez resuelto el idioma, si arrancar la shell normal o mostrar la pantalla de
-    /// configuración de vault. El start screen debe reaparecer cuando el vault guardado falta o cuando se
-    /// lanza una segunda instancia.</summary>
+    /// configuración de vault. El start screen debe reaparecer cuando el vault guardado falta o cuando ya
+    /// está abierto en otra instancia.</summary>
     private void ShowVaultSetupOrShell()
     {
         LanguageSetup = null;
@@ -415,13 +447,14 @@ public sealed partial class MainWindowViewModel
         {
             string? infoMessage = null;
 
-            if (!SingleInstanceGuard.IsFirstInstance)
+            if (_settingsService.VaultInUsePath is { } inUsePath)
             {
-                // Another Enki window is already running — routed here instead of silently reopening
-                // whatever vault that window has, since two processes writing the same files without any
-                // locking is how notes get corrupted. Explain that on-screen instead of leaving the user
-                // guessing why they suddenly see the setup screen for what looks like a working install.
-                infoMessage = LocalizationService.Instance["VaultSetup_AnotherInstance_Info"];
+                // The saved vault is open in another Enki window — routed here instead of opening it twice,
+                // since two processes writing the same files is how notes get corrupted. Explain that
+                // on-screen instead of leaving the user guessing why they suddenly see the setup screen
+                // for what looks like a working install.
+                infoMessage = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    LocalizationService.Instance["VaultSetup_AnotherInstance_Info"], inUsePath);
             }
             else if (!string.IsNullOrWhiteSpace(_settingsService.Settings.VaultPath))
             {
@@ -435,7 +468,7 @@ public sealed partial class MainWindowViewModel
                     Models.NotificationSeverity.Error);
             }
 
-            VaultSetup = new VaultSetupViewModel(_vaultService, InitializeShell, infoMessage);
+            VaultSetup = new VaultSetupViewModel(_vaultService, InitializeShell, infoMessage, _settingsService);
         }
     }
 
@@ -444,7 +477,7 @@ public sealed partial class MainWindowViewModel
         // T4: el vault del arranque también cuenta como "abierto ahora", y este es el único punto por el
         // que pasa tanto el que venía guardado en settings.json como el que acaba de elegir
         // VaultSetupViewModel. Registrarlo aquí —y no en el constructor de VaultService— es lo que
-        // distingue "hay una ruta guardada" de "se ha abierto de verdad": una segunda instancia llega al
+        // distingue "hay una ruta guardada" de "se ha abierto de verdad": una instancia sin vault propio llega al
         // constructor pero nunca hasta aquí (ver ShowVaultSetupOrShell).
         _settingsService.RegisterRecentVault(_vaultService.VaultPath);
         VaultSwitcher.Refresh();
@@ -490,7 +523,8 @@ public sealed partial class MainWindowViewModel
             LocalizationService.Instance["Calendar_External_Source"],
             LocalizationService.Instance["Calendar_External_Failed"], enki.Models.NotificationSeverity.Warning);
         var calendarAggregationService = new CalendarAggregationService(_kanbanService, _polarTaskService, _reminderService, _polarAuthService, calendarLayerColorService, externalCalendarService);
-        Calendar = new CalendarViewModel(calendarAggregationService, calendarLayerColorService, _kanbanService, _polarTaskService, _reminderService, _polarAuthService, _settingsService, _notificationService, OpenCalendarItemEditor, externalCalendarService);
+        Calendar = new CalendarViewModel(calendarAggregationService, calendarLayerColorService, _kanbanService, _polarTaskService, _reminderService, _polarAuthService, _settingsService, _notificationService, OpenCalendarItemEditor, externalCalendarService,
+            openHolidaySettings: OpenCalendarSettings);
         Notes = new NotesViewModel(_vaultService, _sessionService, _kanbanService, OpenKanbanCard, _settingsService, _notificationService, _noteSearchService, _noteTemplateService, _vaultSettingsService,
             _habitService, () => Navigate(AppPage.Habits), () => Navigate(AppPage.Statistics), _vaultChangeWatcher);
         Notes.PropertyChanged += OnNotesPropertyChanged;
@@ -500,7 +534,10 @@ public sealed partial class MainWindowViewModel
         Notes.RestoreOpenTabs();
         Files = new FilesViewModel(_vaultService, _sessionService, _notificationService, _settingsService);
         var skillService = new SkillService(_vaultService);
-        Skills = new SkillsViewModel(_vaultService, _notificationService, _settingsService, StartAssistantChatWithSkill, skillService)
+        // Addon de instalación en el sistema: el único punto que resuelve la carpeta personal real. Los
+        // tests construyen SkillsViewModel sin este servicio y nunca escriben en ~/.claude ni ~/.agents.
+        Skills = new SkillsViewModel(_vaultService, _notificationService, _settingsService, StartAssistantChatWithSkill, skillService,
+            new SkillInstallService())
         {
             IsAssistantAvailable = AssistantPanelEnabled
         };
@@ -508,6 +545,28 @@ public sealed partial class MainWindowViewModel
         // avisan a Notas antes y después de tocar una nota, igual que sus propias acciones. El servidor MCP no
         // escucha hasta el primer turno con la IA encendida.
         _aiVaultTools?.Stop();
+        var tagManagerService = new TagManagerService(_vaultService, _kanbanService, _polarTaskService);
+        var statisticsAggregationService = new StatisticsAggregationService(_vaultService, _kanbanService, _polarTaskService, _polarAuthService, _habitService, _reminderService, _sessionService);
+        // El Gestor de etiquetas y el asistente renombran etiquetas igual: antes, se guardan las pestañas; después,
+        // se releen y se recargan las pantallas que las enseñan.
+        bool PrepareBulkTagChange()
+        {
+            foreach (var editor in Notes.OpenEditors) editor.FlushPendingSave();
+            if (Notes.OpenEditors.All(editor => !editor.IsDirty)) return true;
+            _notificationService.PushLocalized(
+                LocalizedTextFormatter.Format("TagManager_Error_Title"),
+                LocalizedTextFormatter.Format("TagManager_SaveBlocked"), Models.NotificationSeverity.Error);
+            return false;
+        }
+        void ReloadAfterBulkTagChange()
+        {
+            foreach (var editor in Notes.OpenEditors) editor.ReloadAfterTagChange();
+            Notes.Reload();
+            // Kanban se compone después del asistente; cuando se usa esto, ya existe.
+            Kanban?.Reload();
+            Kanban?.TaskManagement.Reload();
+            InvalidatePages(AppPage.Dashboard, AppPage.Statistics, AppPage.TagManager);
+        }
         var aiVaultToolbox = new AiVaultToolbox(_vaultService, _sessionService, _kanbanService, _polarTaskService, _polarAuthService,
             _reminderService, _settingsService, calendarAggregationService, new AiVaultHost
             {
@@ -515,8 +574,23 @@ public sealed partial class MainWindowViewModel
                 NoteChanged = (oldPath, note) => Notes.ApplyAssistantNoteChange(oldPath, note),
                 PrepareSessionRemoval = session => Notes.CloseEditorsUnderSession(session, out _),
                 SessionsChanged = OnSessionsChanged,
-                VaultChanged = OnAssistantChangedVault
-            }, skillService, _aiWebService);
+                VaultChanged = OnAssistantChangedVault,
+                OpenNote = OpenNoteForAssistant,
+                OpenKanbanBoard = OpenKanbanForAssistant,
+                OpenSection = OpenSectionForAssistant,
+                PrepareBulkNoteChange = PrepareBulkTagChange,
+                BulkNotesChanged = ReloadAfterBulkTagChange,
+                ExportCalendar = token => Calendar!.ExportIcsAsync(token),
+                SettingsChanged = () =>
+                {
+                    ApplyVaultPreferences();
+                    OnUiZoomChanged(_vaultSettingsService.Settings.UiZoomPercent);
+                    Calendar?.ReloadPreferences();
+                }
+            }, skillService, _aiWebService, _habitService, _noteTemplateService, _vaultSettingsService,
+            tagManagerService, statisticsAggregationService, _aiSemanticIndex, _notificationService, externalCalendarService);
+        // El índice semántico sigue al vault recién abierto (carga el suyo y lo pone al día, si está encendido).
+        _aiSemanticIndex.SettingsChanged();
         _aiVaultTools = new EnkiMcpServer(aiVaultToolbox, work => Dispatcher.UIThread.InvokeAsync(work));
         Assistant = new AssistantViewModel(_claudeCliService, _aiChatService, _settingsService, _vaultService,
             _notificationService, AiCliStatus, _sessionService,
@@ -529,7 +603,17 @@ public sealed partial class MainWindowViewModel
             isVisible: () => IsAssistantVisible,
             isPolarLinked: () => _polarAuthService.IsLinked,
             vaultIdentity: create => create ? _vaultSettingsService.EnsureVaultId() : _vaultSettingsService.Settings.VaultId,
-            appendToNote: aiVaultToolbox.AppendToNote);
+            appendToNote: aiVaultToolbox.AppendToNote,
+            revertActivities: aiVaultToolbox.RevertActivities,
+            resolveReview: aiVaultToolbox.ResolveReview);
+        Assistant.Workspace.ChatSelected += chat =>
+        {
+            var wasPage = CurrentPage is AssistantViewModel;
+            Assistant = chat;
+            OnPropertyChanged(nameof(Assistant));
+            if (wasPage) CurrentPage = chat;
+            chat.OnActivated();
+        };
         // El botón del asistente de la barra de título y el panel lateral pueden enlazarse antes de que
         // exista (primer arranque, con la configuración del vault delante): se les avisa de que ya está.
         OnPropertyChanged(nameof(Assistant));
@@ -539,7 +623,6 @@ public sealed partial class MainWindowViewModel
         };
         Kanban = new KanbanViewModel(_kanbanService, _polarAuthService, taskManagement, _vaultService, _sessionService, OpenLinkedNoteFromKanban, _settingsService, _notificationService);
         Habits = new HabitsViewModel(_habitService, _settingsService);
-        var statisticsAggregationService = new StatisticsAggregationService(_vaultService, _kanbanService, _polarTaskService, _polarAuthService, _habitService, _reminderService, _sessionService);
         Statistics = new StatisticsViewModel(statisticsAggregationService, _polarAuthService, _settingsService,
             loadOnCreate: false, loadInBackground: true, notificationService: _notificationService);
         Dashboard = new DashboardViewModel(_vaultService, _sessionService, _kanbanService, _polarTaskService,
@@ -549,7 +632,18 @@ public sealed partial class MainWindowViewModel
             CalendarPanelEnabled, () => Navigate(AppPage.Calendar), OpenReminders, OpenNotifications, OpenSettings,
             () => Navigate(AppPage.Habits),
             _settingsService.Settings.DashboardShowScrollbar, _vaultSettingsService,
-            loadOnCreate: false, loadInBackground: true);
+            loadOnCreate: false, loadInBackground: true)
+        {
+            IsModuleEnabled = IsModuleEnabled,
+            // Widgets complementarios del panel: los mismos caminos que la paleta de comandos y los fijados.
+            OpenDailyNoteAction = OpenDailyNoteFromPalette,
+            OpenQuickCaptureAction = OpenQuickCapture,
+            NewHabitAction = () => { Navigate(AppPage.Habits); Habits.NewHabitCommand.Execute(null); },
+            NavigateToPageAction = Navigate,
+            OpenKanbanBoardAction = boardId => { Navigate(AppPage.Kanban); Kanban?.OpenBoardById(boardId); },
+            ApplySavedViewAction = name => { Navigate(AppPage.Notes); Notes?.ApplySavedQuery(name); }
+        };
+        ApplyDashboardFrame();
         Sessions = new SessionsViewModel(_vaultService, _sessionService, _notificationService, OpenSessionInNotes, OnSessionsChanged,
             _kanbanService, OpenKanbanCard, Notes.CloseEditorsForLockedSession, StartAssistantChatInSession, _settingsService)
         {
@@ -560,25 +654,7 @@ public sealed partial class MainWindowViewModel
         {
             if (e.PropertyName == nameof(TrashViewModel.TotalCount)) UpdateTrashBadge();
         };
-        var tagManagerService = new TagManagerService(_vaultService, _kanbanService, _polarTaskService);
-        TagManager = new TagManagerViewModel(tagManagerService, _notificationService,
-            () =>
-            {
-                foreach (var editor in Notes.OpenEditors) editor.FlushPendingSave();
-                if (Notes.OpenEditors.All(editor => !editor.IsDirty)) return true;
-                _notificationService.PushLocalized(
-                    LocalizedTextFormatter.Format("TagManager_Error_Title"),
-                    LocalizedTextFormatter.Format("TagManager_SaveBlocked"), Models.NotificationSeverity.Error);
-                return false;
-            },
-            () =>
-            {
-                foreach (var editor in Notes.OpenEditors) editor.ReloadAfterTagChange();
-                Notes.Reload();
-                Kanban.Reload();
-                Kanban.TaskManagement.Reload();
-                InvalidatePages(AppPage.Dashboard, AppPage.Statistics);
-            });
+        TagManager = new TagManagerViewModel(tagManagerService, _notificationService, PrepareBulkTagChange, ReloadAfterBulkTagChange);
         Settings = new SettingsViewModel(_settingsService, _customThemeService, _brandLogoService, _vaultSettingsService, _vaultService, _vaultBackupService, _polarAuthService,
             _polarSyncService, _notificationService, SwitchToVaultAsync, OnTitleBarModeChanged,
             OnNotificationsPanelModeChanged, OnRemindersPanelModeChanged, OnCalendarShowSidebarScrollbarModeChanged,
@@ -588,17 +664,26 @@ public sealed partial class MainWindowViewModel
             OnInboxPanelModeChanged, OnVaultSwitcherModeChanged, _updateCheckService, _kanbanService,
             () => { Navigate(AppPage.Kanban); Kanban.DisplayMode = KanbanDisplayMode.Board; Kanban.IsBoardSelectorOpen = true; },
             _reminderService, () => { Notes.Reload(); Kanban.Reload(); }, externalCalendarService,
-            AiCliStatus, _aiChatService, SidePanels, _aiWebService);
+            AiCliStatus, _aiChatService, SidePanels, _aiWebService, ApplyVaultPreferences, _aiSemanticIndex,
+            onDashboardFrameChanged: ApplyDashboardFrame, taskbarIconService: _taskbarIconService);
+        // Ajustes › Inicio pinta la vista previa de cada widget con el Dashboard real (plantillas y datos).
+        Settings.DashboardPreviewSource = Dashboard;
+        // Salud del vault (FC-07): sus notas se abren como desde el selector rápido.
+        Settings.VaultHealth.OpenNote = path =>
+        {
+            if (_vaultService.GetNote(path) is { } note) OpenNoteFromQuickSwitcher(note);
+        };
         Reminders = new RemindersViewModel(_reminderService, _polarAuthService, _polarSyncService);
         Notifications = new NotificationsViewModel(_notificationService);
         Reminders.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(RemindersViewModel.UnreadCount)) UpdateRemindersBadge();
+            if (e.PropertyName == nameof(RemindersViewModel.AttentionCount)) UpdateRemindersBadge();
         };
         Notifications.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(NotificationsViewModel.UnreadCount)) UpdateNotificationsBadge();
         };
+        InitializePinned();
 
         RebuildNavItems();
 
@@ -631,6 +716,29 @@ public sealed partial class MainWindowViewModel
         UpdateCalendarBadge();
         UpdateRemindersBadge();
         UpdateNotificationsBadge();
+
+        // Una captura que venía en los argumentos de este arranque («enki --capture "texto"» sin otra
+        // instancia abierta): el vault ya está listo, así que se guarda ahora, una sola vez.
+        if (CommandLineChannel.StartupCapture is { } startupCapture)
+        {
+            CommandLineChannel.StartupCapture = null;
+            HandleCommandLineCapture(startupCapture);
+        }
+    }
+
+    /// <summary>Guarda una captura de la línea de comandos. Sin shell lista (pantalla de vault o de idioma)
+    /// no hay dónde guardarla: se avisa y se devuelve <see langword="false"/> para que el comando termine con
+    /// error en vez de dar la idea por guardada.</summary>
+    private bool HandleCommandLineCapture(string text)
+    {
+        if (!IsVaultReady)
+        {
+            _notificationService.PushLocalized(
+                LocalizedTextFormatter.Format("Notification_CommandLineCaptureFailed_Title"),
+                LocalizedTextFormatter.Format("QuickCapture_Error_NoVault"), Models.NotificationSeverity.Error);
+            return false;
+        }
+        return QuickCapture.TryCaptureExternal(text);
     }
 
     /// <summary>Reads <c>AppSettings.StartupPage</c> (Ajustes › General) and falls back to

@@ -118,4 +118,31 @@ public class VaultServiceFilesTests : IDisposable
         Assert.Equal(note.FullPath, Assert.Single(_vault.GetAllNotesRecursiveWithContent(_vaultPath)).Note.FullPath);
         Assert.Equal(1, VaultService.CountNotesRecursive(_vaultPath));
     }
+
+    [Fact]
+    public void CountFilesByKindRecursive_AgreesWithCountFilesRecursive_AndGroupsByKind()
+    {
+        Touch("raiz.pdf");
+        Touch("a/b/imagen.png");
+        Touch("a/foto.JPG");
+        Touch("a/script.py");
+        Touch("a/nota.md");
+        Touch("a/.oculto.json");
+        Touch(".sessions/sesion/archivo.pdf");
+        Touch(".trash/borrado.pdf");
+        Touch("Nota.attachments/imagen.png");
+
+        var counts = new System.Collections.Generic.Dictionary<enki.Models.VaultFileKind, int>();
+        VaultService.CountFilesByKindRecursive(_vaultPath, counts);
+
+        Assert.Equal(1, counts[enki.Models.VaultFileKind.Pdf]);
+        Assert.Equal(2, counts[enki.Models.VaultFileKind.Image]);
+        Assert.Equal(1, counts[enki.Models.VaultFileKind.Code]);
+        // Mismas exclusiones que el contador total: ni notas, ni ocultos, ni papelera, ni adjuntos.
+        Assert.Equal(VaultService.CountFilesRecursive(_vaultPath), counts.Values.Sum());
+
+        var missing = new System.Collections.Generic.Dictionary<enki.Models.VaultFileKind, int>();
+        VaultService.CountFilesByKindRecursive(Path.Combine(_vaultPath, "no-existe"), missing);
+        Assert.Empty(missing);
+    }
 }
