@@ -248,7 +248,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 
 | Fase | Estado |
 | --- | --- |
-| 0 | Pendiente |
+| 0 | Terminada el 30-12-2026: `inventario.md` y `capturas/antes/` |
 | 1A | Pendiente |
 | 1B | Pendiente |
 | 2 | Pendiente |

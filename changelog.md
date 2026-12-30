@@ -10,6 +10,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `.docs/rework-interfaz/inventario.md`, con el inventario y las medidas previas a la interfaz mejorada, y sus capturas de partida en `.docs/rework-interfaz/capturas/antes/`
+- añadir `UiMetricsTests` y ampliar `UiAuditCaptureTests` con otros idiomas, el marco de la ventana y el primer arranque, con datos aislados del usuario (`IsolatedUserProfile`)
 - añadir `.docs/rework-interfaz/prompt-fase.md`, un prompt para desarrollar una fase de la interfaz mejorada, y el estado de las fases en su plan
 - añadir `.docs/rework-interfaz/plan-interfaz-mejorada.md` con el plan por fases para construir la interfaz mejorada
 - añadir `scripts/run-test.sh` para ejecutar enki desde el código en modo de prueba, con datos aislados en `.devdata` y `--reset` para empezar de cero
@@ -449,6 +451,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `.docs/rework-interfaz/inventario.md`, with the inventory and measurements taken before the enhanced interface, and its baseline captures in `.docs/rework-interfaz/capturas/antes/`
+- add `UiMetricsTests` and extend `UiAuditCaptureTests` with other languages, the window frame and first run, with data isolated from the user (`IsolatedUserProfile`)
 - add `.docs/rework-interfaz/prompt-fase.md`, a prompt to develop one phase of the enhanced interface, and the phase status in its plan
 - add `.docs/rework-interfaz/plan-interfaz-mejorada.md` with the phased plan to build the enhanced interface
 - add `scripts/run-test.sh` to run enki from source in test mode, with data isolated in `.devdata` and `--reset` to start over

@@ -1,10 +1,12 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using enki.Services;
 using enki.ViewModels;
@@ -16,6 +18,10 @@ namespace enki.UITests;
 /// <summary>Arnés de capturas de la auditoría de interfaz (<c>.docs/agent-docs/ui-ux-audit.md</c>): monta la
 /// ventana real con un vault desechable, recorre todas las secciones y guarda una captura de cada una en
 /// tema oscuro y claro, a tamaño de diseño y al mínimo declarado de la ventana.
+///
+/// <c>ENKI_UI_AUDIT_LANG</c> elige el idioma (<c>es-ES</c> si no está) y <c>ENKI_UI_AUDIT_SHAPE=Rounded</c> la
+/// forma redondeada. <c>ENKI_UI_AUDIT_PASS=sections|states|frame</c> captura solo una parte y
+/// <c>ENKI_UI_AUDIT_ONLY=dark-980x620</c> una sola configuración, para repartirlas en procesos paralelos.
 ///
 /// Solo se ejecuta con <c>ENKI_UI_AUDIT=&lt;carpeta&gt;</c> y <c>ENKI_GRAPH_PREVIEW</c> definida (Skia real);
 /// sin esas variables no hace nada, así que no altera la suite normal. Los datos viven en una carpeta
@@ -32,14 +38,31 @@ public sealed class UiAuditCaptureTests : IDisposable
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
-    private sealed class UiContext : IDisposable
+    internal sealed class UiContext : IDisposable
     {
         private readonly SynchronizationContext? _original = SynchronizationContext.Current;
         public UiContext() => SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext());
         public void Dispose() => SynchronizationContext.SetSynchronizationContext(_original);
     }
 
-    private static void Spin(int milliseconds)
+    private static string AuditLanguage =>
+        Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_LANG") is { Length: > 0 } code ? code : "es-ES";
+
+    private static bool IsSkipped(string theme, int width, int height) =>
+        Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_ONLY") is { Length: > 0 } only &&
+        only != $"{theme}-{width}x{height}";
+
+    /// <summary>La aplicación fija la variante al arrancar (<c>App.ApplyStoredThemeVariant</c>) y el arnés no
+    /// pasa por ahí: sin esto, el arranque y el primer uso saldrían con la variante por defecto.</summary>
+    private sealed class ThemeScope : IDisposable
+    {
+        private readonly ThemeVariant? _previous = Application.Current!.RequestedThemeVariant;
+        public ThemeScope(string theme) =>
+            Application.Current!.RequestedThemeVariant = theme == "light" ? ThemeVariant.Light : ThemeVariant.Dark;
+        public void Dispose() => Application.Current!.RequestedThemeVariant = _previous;
+    }
+
+    internal static void Spin(int milliseconds)
     {
         var until = DateTime.UtcNow.AddMilliseconds(milliseconds);
         while (DateTime.UtcNow < until)
@@ -50,7 +73,7 @@ public sealed class UiAuditCaptureTests : IDisposable
         }
     }
 
-    private static void SeedVault(string vault)
+    internal static void SeedVault(string vault)
     {
         Directory.CreateDirectory(Path.Combine(vault, "Proyectos"));
         Directory.CreateDirectory(Path.Combine(vault, "Diario"));
@@ -156,7 +179,127 @@ public sealed class UiAuditCaptureTests : IDisposable
         }
     }
 
+    /// <summary>Tercera pasada: el marco (barra plegada, emergentes de la franja superior, panel del asistente),
+    /// los modos del editor y la ventana de captura rápida.</summary>
+    private static void CaptureFrameStates(MainWindowViewModel vm, MainWindow window, Action<string> capture,
+        Action<Window, string> captureWindow)
+    {
+        vm.NavigateCommand.Execute(AppPage.Dashboard);
+        vm.ToggleSidebarCommand.Execute(null);
+        capture("frame-sidebar-collapsed");
+        vm.ToggleSidebarCommand.Execute(null);
+
+        vm.NotificationCenter.IsOpen = true;
+        capture("frame-popup-notifications");
+        vm.NotificationCenter.IsOpen = false;
+        vm.ReminderInbox.IsOpen = true;
+        capture("frame-popup-reminders");
+        vm.ReminderInbox.IsOpen = false;
+        vm.QuickCapture.ToggleCommand.Execute(null);
+        capture("frame-popup-inbox");
+        vm.QuickCapture.ToggleCommand.Execute(null);
+        vm.OpenQuickSwitcher();
+        capture("frame-popup-quick-switcher");
+        vm.QuickSwitcher.IsOpen = false;
+        vm.WebClip.Open();
+        capture("frame-popup-web-clip");
+        vm.WebClip.IsOpen = false;
+        vm.VaultSwitcher.IsOpen = true;
+        capture("frame-popup-vault-switcher");
+        vm.VaultSwitcher.IsOpen = false;
+
+        vm.NavigateCommand.Execute(AppPage.Notes);
+        var note = System.Linq.Enumerable.First(vm.Notes!.Notes, n => n.Note.Title == "Bienvenida");
+        vm.Notes.OpenNote(note.Note);
+        var editor = vm.Notes.ActiveEditor!;
+        editor.ToggleSourceModeCommand.Execute(null);
+        capture("frame-editor-source");
+        editor.ToggleSourceModeCommand.Execute(null);
+        editor.ToggleReadingModeCommand.Execute(null);
+        capture("frame-editor-reading");
+        editor.ToggleReadingModeCommand.Execute(null);
+        // El modo zen es una preferencia estática compartida: se deja como estaba.
+        editor.ToggleZenModeCommand.Execute(null);
+        capture("frame-editor-zen");
+        editor.ToggleZenModeCommand.Execute(null);
+        // Plegado en ancho y desplegado en estrecho: el panel lateral en el estado contrario al de partida.
+        editor.ToggleSidePanelCommand.Execute(null);
+        capture("frame-editor-side-panel-toggled");
+        editor.ToggleSidePanelCommand.Execute(null);
+        vm.ToggleAssistantPanelCommand.Execute(null);
+        capture("frame-editor-assistant-panel");
+        vm.ToggleAssistantPanelCommand.Execute(null);
+        vm.Notes.ShowBrowsingModeCommand.Execute(null);
+
+        window.ShowQuickCapture();
+        var quick = (QuickCaptureWindow)typeof(MainWindow)
+            .GetField("_quickCaptureWindow", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
+        vm.QuickCapture.Draft = "Llamar a Ana mañana a las 10 #trabajo";
+        captureWindow(quick, "frame-quick-capture-window");
+        quick.Close();
+        vm.QuickCapture.Draft = string.Empty;
+    }
+
+    /// <summary>Primer arranque: elección de idioma y, con idioma pero sin almacén, elección de carpeta.</summary>
     [Theory]
+    [InlineData("dark", 980, 620)]
+    [InlineData("light", 980, 620)]
+    [InlineData("dark", 1320, 820)]
+    [InlineData("light", 1320, 820)]
+    public void CaptureFirstRun(string theme, int width, int height)
+    {
+        if (Environment.GetEnvironmentVariable("ENKI_UI_AUDIT") is not { Length: > 0 } output) return;
+        if (Environment.GetEnvironmentVariable("ENKI_GRAPH_PREVIEW") is null || IsSkipped(theme, width, height)) return;
+        Directory.CreateDirectory(output);
+
+        using var profile = new IsolatedUserProfile(_directory);
+        using var context = new UiContext();
+        using var variant = new ThemeScope(theme);
+        var firstInstance = typeof(SingleInstanceGuard).GetProperty(nameof(SingleInstanceGuard.IsFirstInstance))!;
+        var previous = SingleInstanceGuard.IsFirstInstance;
+        var previousCulture = enki.Localization.LocalizationService.Instance.CurrentCulture.Name;
+        try
+        {
+            firstInstance.SetValue(null, true);
+            enki.Localization.LocalizationService.Instance.SetLanguage(AuditLanguage);
+            foreach (var (name, language) in new[] { ("first-run-language", ""), ("first-run-vault", AuditLanguage) })
+            {
+                var settings = new SettingsService(Path.Combine(_directory, name));
+                settings.Settings.Language = language;
+                settings.Settings.Theme = theme == "light" ? "Light" : "Dark";
+                settings.Settings.UseSubtleAnimations = true;
+                settings.Save();
+
+                var window = new MainWindow(settings) { Width = width, Height = height };
+                try
+                {
+                    window.Show();
+                    var overlay = window.FindControl<StartupScreen>("StartupOverlay")!;
+                    var deadline = DateTime.UtcNow.AddSeconds(8);
+                    Spin(300);
+                    while ((overlay.IsVisible || window.DataContext is null) && DateTime.UtcNow < deadline) Spin(100);
+                    Spin(500);
+                    window.UpdateLayout();
+                    AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                    using var frame = window.CaptureRenderedFrame();
+                    frame?.Save(Path.Combine(output, $"{theme}-{width}x{height}-{name}.png"), PngBitmapEncoderOptions.Default);
+                }
+                finally
+                {
+                    window.Close();
+                    Dispatcher.UIThread.RunJobs();
+                }
+            }
+        }
+        finally
+        {
+            firstInstance.SetValue(null, previous);
+            enki.Localization.LocalizationService.Instance.SetLanguage(previousCulture);
+        }
+    }
+
+    [Theory]
+    [InlineData("light", 980, 620)]
     [InlineData("dark", 1320, 820)]
     [InlineData("light", 1320, 820)]
     [InlineData("dark", 980, 620)]
@@ -164,10 +307,12 @@ public sealed class UiAuditCaptureTests : IDisposable
     public void CaptureEverySection(string theme, int width, int height)
     {
         if (Environment.GetEnvironmentVariable("ENKI_UI_AUDIT") is not { Length: > 0 } output) return;
-        if (Environment.GetEnvironmentVariable("ENKI_GRAPH_PREVIEW") is null) return;
+        if (Environment.GetEnvironmentVariable("ENKI_GRAPH_PREVIEW") is null || IsSkipped(theme, width, height)) return;
         Directory.CreateDirectory(output);
 
+        using var profile = new IsolatedUserProfile(_directory);
         using var context = new UiContext();
+        using var variant = new ThemeScope(theme);
         var firstInstance = typeof(SingleInstanceGuard).GetProperty(nameof(SingleInstanceGuard.IsFirstInstance))!;
         var previous = SingleInstanceGuard.IsFirstInstance;
         var previousCulture = enki.Localization.LocalizationService.Instance.CurrentCulture.Name;
@@ -175,9 +320,9 @@ public sealed class UiAuditCaptureTests : IDisposable
         try
         {
             firstInstance.SetValue(null, true);
-            enki.Localization.LocalizationService.Instance.SetLanguage("es-ES");
+            enki.Localization.LocalizationService.Instance.SetLanguage(AuditLanguage);
             var settings = new SettingsService(_directory);
-            settings.Settings.Language = "es-ES";
+            settings.Settings.Language = AuditLanguage;
             settings.Settings.Theme = theme == "light" ? "Light" : "Dark";
             settings.Settings.UseSubtleAnimations = true;
             // ENKI_UI_AUDIT_SHAPE=Rounded captura el modo Redondeado; sin ella, el Cuadrado de siempre.
@@ -200,20 +345,34 @@ public sealed class UiAuditCaptureTests : IDisposable
             while ((overlay.IsVisible || window.DataContext is null) && DateTime.UtcNow < deadline) Spin(100);
             var vm = Assert.IsType<MainWindowViewModel>(window.DataContext);
 
-            // ENKI_UI_AUDIT_PASS=sections|states captura solo una mitad, para repartirlas en procesos paralelos.
+            // ENKI_UI_AUDIT_PASS=sections|states|frame captura solo una parte, para repartirlas en procesos paralelos.
             var pass = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_PASS");
             void Capture(string name)
             {
-                Spin(500);
+                Spin(250);
                 window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 using var frame = window.CaptureRenderedFrame();
                 frame?.Save(Path.Combine(output, $"{theme}-{width}x{height}-{name}.png"), PngBitmapEncoderOptions.Default);
             }
 
+            void CaptureWindow(Window target, string name)
+            {
+                Spin(250);
+                target.UpdateLayout();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                using var frame = target.CaptureRenderedFrame();
+                frame?.Save(Path.Combine(output, $"{theme}-{width}x{height}-{name}.png"), PngBitmapEncoderOptions.Default);
+            }
+
             if (pass == "states")
             {
                 CaptureDialogsAndData(vm, Capture);
+                return;
+            }
+            if (pass == "frame")
+            {
+                CaptureFrameStates(vm, window, Capture, CaptureWindow);
                 return;
             }
 
@@ -249,7 +408,12 @@ public sealed class UiAuditCaptureTests : IDisposable
                 Capture("editor");
                 vm.Notes.ShowBrowsingModeCommand.Execute(null);
             }
-            if (pass is null) CaptureDialogsAndData(vm, Capture);
+            if (pass is null)
+            {
+                // Antes que la segunda pasada: esta deja Ajustes abierto y borra la nota de ejemplo.
+                CaptureFrameStates(vm, window, Capture, CaptureWindow);
+                CaptureDialogsAndData(vm, Capture);
+            }
         }
         finally
         {
