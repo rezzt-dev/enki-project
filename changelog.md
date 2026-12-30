@@ -10,6 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `ajustes > apariencia > diseño de la interfaz` para alternar entre la interfaz predeterminada y la mejorada, en desarrollo (`InterfaceDesignService`, `styles/Enhanced.axaml`, `InterfaceDesign`), incluida en el perfil de personalización
 - añadir `.docs/project-info/catalogo-de-ajustes.md` con el catálogo de ajustes de enki, su portabilidad y una guía para implementarlos en otros programas
 - añadir `ajustes > apariencia > icono de la barra de tareas y la bandeja` para elegir la imagen que muestra el sistema con enki abierto, en linux y en windows (`TaskbarIconService`); en linux se aplica tambien a `enki.desktop` de forma reversible (`LinuxDesktopIcon`)
 - añadir la recuperacion de la ventana oculta en la bandeja al volver a abrir enki (`CommandLineChannel.RequestShowAsync`), tambien en escritorios sin bandeja
@@ -445,6 +446,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `settings > appearance > interface design` to switch between the default interface and the enhanced one, in development (`InterfaceDesignService`, `styles/Enhanced.axaml`, `InterfaceDesign`), included in the personalization profile
 - add `.docs/project-info/catalogo-de-ajustes.md` with the enki settings catalogue, its portability and a guide to implementing it in other programs
 - add `settings > appearance > taskbar and tray icon` to choose the image the system shows while enki is open, on linux and windows (`TaskbarIconService`); on linux it is also applied to `enki.desktop`, reversibly (`LinuxDesktopIcon`)
 - add recovery of the window hidden in the tray when enki is opened again (`CommandLineChannel.RequestShowAsync`), also on desktops without a tray

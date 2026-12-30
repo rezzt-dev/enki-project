@@ -24,7 +24,7 @@ public sealed class PersonalizationProfileService(
         nameof(AppSettings.Theme), nameof(AppSettings.ActiveCustomThemeId),
         nameof(AppSettings.InterfaceFontFamily), nameof(AppSettings.EditorFontFamily), nameof(AppSettings.CodeFontFamily),
         nameof(AppSettings.EditorFontSize), nameof(AppSettings.EditorColumnWidth), nameof(AppSettings.EditorColumnPosition),
-        nameof(AppSettings.UseSubtleAnimations), nameof(AppSettings.InterfaceCornerStyle), nameof(AppSettings.UseCustomTitleBar), nameof(AppSettings.ShowWindowControls),
+        nameof(AppSettings.UseSubtleAnimations), nameof(AppSettings.InterfaceCornerStyle), nameof(AppSettings.InterfaceDesign), nameof(AppSettings.UseCustomTitleBar), nameof(AppSettings.ShowWindowControls),
         nameof(AppSettings.SidebarExpanded), nameof(AppSettings.VaultSwitcherEnabled),
         nameof(AppSettings.NotesPanelOnRight), nameof(AppSettings.FilesPanelOnRight),
         nameof(AppSettings.SkillsPanelOnRight), nameof(AppSettings.AssistantPanelOnRight),
@@ -88,6 +88,9 @@ public sealed class PersonalizationProfileService(
                 ?? throw new InvalidDataException("Perfil vacío.");
             if (profile.Format != Format || profile.Version != 1 || profile.Preferences is null || profile.Dashboard is null || profile.Themes is null)
                 throw new InvalidDataException("Formato o versión de perfil no compatible.");
+            // Los perfiles exportados antes de existir el diseño de la interfaz siguen siendo válidos.
+            if (!profile.Preferences.ContainsKey(nameof(AppSettings.InterfaceDesign)))
+                profile.Preferences[nameof(AppSettings.InterfaceDesign)] = new AppSettings().InterfaceDesign;
             RequireKeys(profile.Preferences, PreferenceKeys);
             RequireKeys(profile.Dashboard, DashboardKeys);
             var app = profile.Preferences.Deserialize<AppSettings>()!;

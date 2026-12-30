@@ -1,0 +1,9 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Interfaz mejorada (Ajustes › Apariencia › Diseño de la interfaz). Solo se carga cuando está activa
+         (ver InterfaceDesignService), así que los estilos de este fichero no necesitan ningún selector
+         propio y prevalecen sobre los de Styles.axaml. Usa los tokens de Colors, Shape y Typography con
+         DynamicResource para respetar el tema, la forma y la fuente elegidos. -->
+
+</Styles>

@@ -1339,6 +1339,25 @@
               </Border>
             </controls:SettingsSearchOption>
 
+            <controls:SettingsSearchOption ResourceKeys="Settings_Nav_Appearance Settings_Appearance_Design_Title Settings_Appearance_Design_Description Settings_Appearance_Design_Default Settings_Appearance_Design_Enhanced Settings_Appearance_Design_PreviewHint">
+              <Border Classes="card" Padding="22">
+                <StackPanel Spacing="14">
+                  <TextBlock Text="{loc:Tr Settings_Appearance_Design_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
+                  <TextBlock Text="{loc:Tr Settings_Appearance_Design_Description}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="0">
+                    <RadioButton Classes="segment" Content="{loc:Tr Settings_Appearance_Design_Default, Converter={StaticResource UpperCaseConverter}}"
+                                 AutomationProperties.Name="{loc:Tr Settings_Appearance_Design_Default}" AutomationProperties.HelpText="{loc:Tr Settings_Appearance_Design_Title}"
+                                 GroupName="InterfaceDesign" IsChecked="{Binding !UseEnhancedInterface, Mode=TwoWay}" />
+                    <RadioButton Classes="segment" Content="{loc:Tr Settings_Appearance_Design_Enhanced, Converter={StaticResource UpperCaseConverter}}"
+                                 AutomationProperties.Name="{loc:Tr Settings_Appearance_Design_Enhanced}" AutomationProperties.HelpText="{loc:Tr Settings_Appearance_Design_Title}"
+                                 GroupName="InterfaceDesign" IsChecked="{Binding UseEnhancedInterface, Mode=TwoWay}" />
+                  </StackPanel>
+                  <TextBlock Text="{loc:Tr Settings_Appearance_Design_PreviewHint}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" FontStyle="Italic"
+                             TextWrapping="Wrap" IsVisible="{Binding UseEnhancedInterface}" />
+                </StackPanel>
+              </Border>
+            </controls:SettingsSearchOption>
+
             <controls:SettingsSearchOption ResourceKeys="Settings_Nav_Appearance Settings_Appearance_Motion_Title Settings_Appearance_Motion_Description Settings_Appearance_Motion_Subtle Settings_Appearance_Motion_Normal">
               <Border Classes="card" Padding="22">
                 <StackPanel Spacing="14">

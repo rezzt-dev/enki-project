@@ -15,6 +15,11 @@ public sealed class AppSettings
     /// ya resuelve cualquier valor desconocido a Square. Independiente de la paleta de colores.</summary>
     public string InterfaceCornerStyle { get; set; } = "Square";
 
+    /// <summary>Diseño de la interfaz: <c>"Default"</c> (predeterminada) o <c>"Enhanced"</c> (mejorada, en
+    /// desarrollo). <see cref="Services.InterfaceDesignService.Parse"/> resuelve cualquier valor desconocido
+    /// a Default.</summary>
+    public string InterfaceDesign { get; set; } = "Default";
+
     /// <summary>Acota las preferencias numéricas y migra las claves heredadas de sesión. Lo llama
     /// <see cref="Services.SettingsService"/> tras cada deserialización —carga, cambio de vault e
     /// importación— igual que <see cref="VaultSettings.Normalize"/> hace con las suyas.

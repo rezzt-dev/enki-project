@@ -93,6 +93,19 @@ public sealed partial class SettingsViewModel
         ShapeService.Apply(style);
     }
 
+    /// <summary>Ajustes › Apariencia › Diseño de la interfaz — <c>true</c> = interfaz mejorada. Se aplica al
+    /// instante vía <see cref="InterfaceDesignService"/>.</summary>
+    [ObservableProperty]
+    private bool _useEnhancedInterface;
+
+    partial void OnUseEnhancedInterfaceChanged(bool value)
+    {
+        var design = value ? InterfaceDesign.Enhanced : InterfaceDesign.Default;
+        _settingsService.Settings.InterfaceDesign = design.ToString();
+        _settingsService.Save();
+        InterfaceDesignService.Apply(design);
+    }
+
     [ObservableProperty]
     private bool _isDarkTheme;
 
