@@ -245,6 +245,10 @@
         <Setter Property="Background" Value="{DynamicResource PanelBackgroundHoverBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
     </Style>
+    <!-- La que queda junto a «+», si no está elegida, no lleva línea a la derecha. -->
+    <Style Selector="Border.editor-tab.last">
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
     <Style Selector="Border.editor-tab.active">
         <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
