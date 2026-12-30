@@ -10,6 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir `.docs/project-info/catalogo-de-ajustes.md` con el catálogo de ajustes de enki, su portabilidad y una guía para implementarlos en otros programas
 - añadir `ajustes > apariencia > icono de la barra de tareas y la bandeja` para elegir la imagen que muestra el sistema con enki abierto, en linux y en windows (`TaskbarIconService`); en linux se aplica tambien a `enki.desktop` de forma reversible (`LinuxDesktopIcon`)
 - añadir la recuperacion de la ventana oculta en la bandeja al volver a abrir enki (`CommandLineChannel.RequestShowAsync`), tambien en escritorios sin bandeja
 - añadir en windows un `.ico` con doce tamaños para que el icono propio se vea nitido en la barra de tareas y la bandeja (`TaskbarIconService.RenderIco`), y borrar los iconos generados al desinstalar con `scripts/install-linux.sh`
@@ -443,6 +444,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add `.docs/project-info/catalogo-de-ajustes.md` with the enki settings catalogue, its portability and a guide to implementing it in other programs
 - add `settings > appearance > taskbar and tray icon` to choose the image the system shows while enki is open, on linux and windows (`TaskbarIconService`); on linux it is also applied to `enki.desktop`, reversibly (`LinuxDesktopIcon`)
 - add recovery of the window hidden in the tray when enki is opened again (`CommandLineChannel.RequestShowAsync`), also on desktops without a tray
 - add on windows an `.ico` with twelve sizes so the custom icon stays sharp in the taskbar and the tray (`TaskbarIconService.RenderIco`), and delete the generated icons when uninstalling with `scripts/install-linux.sh`
