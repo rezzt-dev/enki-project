@@ -159,7 +159,7 @@
          a one-off toast/log entry ("this just happened"), but the reminders panel is what stays labeled
          "Recordatorios" and lists it until it's completed/dismissed.
          See docs/agent-docs/notificaciones-y-recordatorios.md for the fuller design. -->
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0">
+    <StackPanel x:Name="TitleActions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0">
 
       <!-- Global search: abre un popup con consulta en paralelo a notas, tarjetas, tareas y recordatorios. -->
       <Grid>

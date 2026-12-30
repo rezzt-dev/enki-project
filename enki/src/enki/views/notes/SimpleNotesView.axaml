@@ -155,7 +155,7 @@
              con el panel cerrado ese separador no está, así que el raíl pinta la suya. -->
         <Border Classes="panel-seam" Grid.Row="0" Grid.RowSpan="3" Width="1"
                 Background="{DynamicResource Ink10}" IsHitTestVisible="False" />
-        <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Classes="simple-nav-header" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
                 Background="{DynamicResource AppBackgroundBrush}">
           <Button Classes="icon-btn" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Command="{Binding ToggleSimpleSidebarCommand}"
@@ -271,9 +271,9 @@
       <!-- Siempre visible, incluso sin ninguna pestaña abierta: es la continuación de la barra superior
            del panel lateral (mismo alto, mismo borde inferior), así que ocultarla dejaría la costura
            cortada a media ventana. Vacía sigue ofreciendo el "+" para crear la primera nota. -->
-      <views:EditorTabStripView Grid.Row="0" />
+      <views:DesignSlot Grid.Row="0" For="{x:Type views:EditorTabStripView}" />
 
-      <views:EditorView Grid.Row="1" DataContext="{Binding ActiveEditor}"
+      <views:DesignSlot Grid.Row="1" For="{x:Type views:EditorView}" DataContext="{Binding ActiveEditor}"
                         IsVisible="{Binding #SimpleRoot.((vm:NotesViewModel)DataContext).ActiveEditor,
                                             Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
 
@@ -317,7 +317,7 @@
              la derecha (Border.editor-tab mide 41 + los 8+8 de margen del StackPanel + 1 de borde
              inferior); dejarlo al contenido haría que las dos barras se desalinearan a la mínima que
              cambiara el tamaño de un icono. -->
-        <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Classes="simple-nav-header" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
                 Background="{DynamicResource AppBackgroundBrush}" Padding="8,0">
           <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
             <Button Grid.Column="0" Classes="icon-btn" Classes.active="{Binding !IsSimpleSearchMode}"

@@ -896,6 +896,20 @@ public sealed partial class NotesViewModel : ViewModelBase
         ActiveEditor = OpenEditors[(index + direction + OpenEditors.Count) % OpenEditors.Count];
     }
 
+    [RelayCommand]
+    private void MoveEditorLeft() => MoveActiveEditor(-1);
+
+    [RelayCommand]
+    private void MoveEditorRight() => MoveActiveEditor(1);
+
+    // Como en un navegador: se detiene en los extremos, sin dar la vuelta.
+    private void MoveActiveEditor(int direction)
+    {
+        if (ActiveEditor is null) return;
+        var index = OpenEditors.IndexOf(ActiveEditor) + direction;
+        if (index >= 0 && index < OpenEditors.Count) ReorderEditor(ActiveEditor, OpenEditors[index]);
+    }
+
     /// <summary>Reorders the tab strip by moving <paramref name="source"/> to sit where
     /// <paramref name="target"/> currently is — driven by dragging a tab in NotesView.axaml.cs. Doesn't
     /// touch <see cref="ActiveEditor"/>: reordering tabs shouldn't change which one is selected.</summary>

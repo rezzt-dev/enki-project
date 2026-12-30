@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace enki.Views;
@@ -8,6 +9,13 @@ public interface IShellView
 {
     /// <summary>Pinta la marca en la cabecera de la barra lateral.</summary>
     void SetBrandIcon(IImage? logo);
+
+    /// <summary>Control de la shell bajo el que se abre la paleta de comandos; <c>null</c> si la abre la lupa
+    /// de la ventana.</summary>
+    Control? SearchAnchor { get; }
+
+    /// <summary>Ancho que ocupan los botones que la ventana superpone arriba a la derecha.</summary>
+    void ReserveTitleActions(double width);
 
     /// <summary>Construye la vista de una sección sin mostrarla.</summary>
     void Preload(object page);

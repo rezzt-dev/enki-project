@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedSidebar"
+             x:DataType="vm:MainWindowViewModel">
+
+  <!-- Barra lateral de la mejorada: las mismas secciones que la predeterminada, con el orden, la visibilidad
+       y los nombres que elija el usuario, agrupadas. Desplegada o plegada a carril de iconos. -->
+  <Border Classes="sidebar" Classes.collapsed="{Binding !IsSidebarExpanded}"
+          Background="{DynamicResource SidebarBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+      <!-- Marca y plegado. Plegada, el botón pasa debajo de la marca. -->
+      <Grid x:Name="BrandRow" Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto"
+            Background="Transparent">
+        <Border Classes="sidebar-brand" Grid.Column="0" Width="20" Height="20"
+                CornerRadius="{Binding BrandLogoCornerRadius}" ClipToBounds="True">
+          <Image x:Name="BrandIcon" Width="20" Height="20" Stretch="{Binding BrandLogoStretch}"
+                 RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
+        <TextBlock Grid.Column="1" Classes="sidebar-name" Text="Enki" />
+        <Button Classes="icon-btn sidebar-fold" Command="{Binding ToggleSidebarCommand}"
+                ToolTip.Tip="{loc:Tr Shell_ToggleSidebarTooltip}"
+                AutomationProperties.Name="{loc:Tr Shell_ToggleSidebarTooltip}">
+          <mi:MaterialIcon Kind="{Binding SidebarToggleIcon}" Width="16" Height="16" />
+        </Button>
+      </Grid>
+
+      <!-- El selector de almacén lo traslada aquí EnhancedShellView desde la barra predeterminada. -->
+      <Panel x:Name="VaultHost" Grid.Row="1" Margin="8,0,8,8" />
+
+      <ScrollViewer x:Name="NavScroll" Grid.Row="2" Padding="8,0,8,8"
+                    HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="Groups">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="views:SidebarGroup">
+              <StackPanel>
+                <Border Classes="nav-group-break" IsVisible="{Binding !IsFirst}" />
+                <Panel Classes="nav-group">
+                  <TextBlock Text="{Binding Header}" IsVisible="{Binding HasHeader}" />
+                </Panel>
+                <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{DynamicResource EnhancedNavItem}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Al pie: las secciones que el usuario haya fijado abajo y Ajustes, siempre a la vista. -->
+      <Border Classes="sidebar-foot" Grid.Row="3">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding BottomNavItems}" ItemTemplate="{DynamicResource EnhancedNavItem}" />
+          <Button Classes="nav-item" Classes.active="{Binding IsSettingsActive}"
+                  Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{loc:Tr Nav_SettingsTooltip}"
+                  ToolTip.ServiceEnabled="{Binding !IsSidebarExpanded}"
+                  AutomationProperties.Name="{loc:Tr Nav_SettingsLabel}">
+            <Grid ColumnDefinitions="20,*,Auto">
+              <mi:MaterialIcon Kind="CogOutline" Width="16" Height="16" />
+              <TextBlock Grid.Column="1" Classes="nav-label" Text="{loc:Tr Nav_SettingsLabel}" />
+            </Grid>
+          </Button>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="EnhancedNavItem" x:DataType="vm:NavItemViewModel">
+      <Button Classes="nav-item" Classes.active="{Binding IsActive}"
+              Command="{Binding $parent[views:EnhancedSidebar].((vm:MainWindowViewModel)DataContext).NavigateCommand}"
+              CommandParameter="{Binding Page}"
+              ToolTip.Tip="{Binding Label}"
+              ToolTip.ServiceEnabled="{Binding !$parent[views:EnhancedSidebar].((vm:MainWindowViewModel)DataContext).IsSidebarExpanded}"
+              AutomationProperties.Name="{Binding Label}">
+        <Grid ColumnDefinitions="20,*,Auto">
+          <mi:MaterialIcon Kind="{Binding Icon}" Width="16" Height="16" Classes.danger="{Binding IsDanger}" />
+          <TextBlock Grid.Column="1" Classes="nav-label" Text="{Binding Label}" Classes.danger="{Binding IsDanger}" />
+          <Panel Grid.Column="2" Classes="nav-count">
+            <TextBlock Text="{Binding Count}" IsVisible="{Binding HasCount}" />
+          </Panel>
+          <!-- Plegada no cabe la cifra: un punto avisa de que la hay. -->
+          <Panel Grid.Column="0" Classes="nav-dot">
+            <Ellipse IsVisible="{Binding HasCount}" />
+          </Panel>
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+</UserControl>

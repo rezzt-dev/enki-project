@@ -1,11 +1,80 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Tokens de la interfaz mejorada: color, tipografía y medidas que sustituyen a los de styles/Colors.axaml,
-       Typography.axaml y Shape.axaml mientras está activa. InterfaceDesignService combina este diccionario al
-       final de Application.Resources y lo retira al volver a la predeterminada. Lo que escriben los temas
-       personalizados, la forma y las fuentes directamente en Application.Resources sigue mandando.
+    <!-- ===================================================================
+         Tokens de la interfaz mejorada («Cuaderno»). Solo se cargan cuando está activa (ver
+         InterfaceDesignService): se combinan los últimos, así que sustituyen a los de Colors y Typography
+         con el mismo nombre. Un tema personalizado, que escribe en Application.Resources, sigue ganando.
 
-       Los valores llegan con la dirección visual (fase 1B de .docs/rework-interfaz/plan-interfaz-mejorada.md). -->
+         Contraste comprobado en EnhancedTokensTests: texto (también el tenue y el de ejemplo) 4,5:1 sobre
+         marco, lienzo, elevado y campos; borde de campo y foco 3:1.
+         =================================================================== -->
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Dark">
+            <!-- Marco, lienzo, elevado y campos: escalones de tono visibles en vez de líneas. -->
+            <Color x:Key="SidebarBackgroundColor">#0A0A0A</Color>
+            <Color x:Key="AppBackgroundColor">#111111</Color>
+            <Color x:Key="PanelBackgroundColor">#1A1A1A</Color>
+            <Color x:Key="InputBackgroundColor">#151515</Color>
+            <Color x:Key="ScrollTrackColor">#111111</Color>
+            <Color x:Key="TextPrimaryColor">#EDEDED</Color>
+            <Color x:Key="TextSecondaryColor">#A8A8A8</Color>
+
+            <SolidColorBrush x:Key="TextFaintBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.75" />
+            <SolidColorBrush x:Key="PlaceholderBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.74" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource TextSecondaryColor}" Opacity="0.74" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{DynamicResource TextSecondaryColor}" Opacity="0.74" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{DynamicResource TextSecondaryColor}" Opacity="0.74" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="{DynamicResource TextSecondaryColor}" Opacity="0.74" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="{DynamicResource TextSecondaryColor}" Opacity="0.74" />
+            <!-- Borde que identifica un campo: 3:1. Las líneas que solo separan siguen en Ink10. -->
+            <SolidColorBrush x:Key="FieldBorderBrush" Color="{DynamicResource InkColor}" Opacity="0.40" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="SidebarBackgroundColor">#EFEFED</Color>
+            <Color x:Key="AppBackgroundColor">#FBFBFA</Color>
+            <Color x:Key="PanelBackgroundColor">#F3F3F1</Color>
+            <Color x:Key="InputBackgroundColor">#FFFFFF</Color>
+            <Color x:Key="ScrollTrackColor">#FBFBFA</Color>
+            <Color x:Key="TextPrimaryColor">#141414</Color>
+            <Color x:Key="TextSecondaryColor">#4A4A4F</Color>
+
+            <SolidColorBrush x:Key="TextFaintBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="PlaceholderBrush" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="{DynamicResource TextSecondaryColor}" Opacity="0.8" />
+            <SolidColorBrush x:Key="FieldBorderBrush" Color="{DynamicResource InkColor}" Opacity="0.52" />
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- ===================== Escala tipográfica (ocho tamaños) ===================== -->
+    <x:Double x:Key="FontSizeMicro">11</x:Double>
+    <x:Double x:Key="FontSizeMeta">11.5</x:Double>
+    <x:Double x:Key="FontSizeLabel">12</x:Double>
+    <x:Double x:Key="FontSizeRow">13</x:Double>
+    <x:Double x:Key="FontSizeBody">14</x:Double>
+    <x:Double x:Key="FontSizeSubtitle">16</x:Double>
+    <x:Double x:Key="FontSizeTitle">20</x:Double>
+    <x:Double x:Key="FontSizeDisplay">26</x:Double>
+
+    <!-- ===================== Espacio, alturas y anchos =====================
+         Escala de espacio: 2, 4, 8, 12, 16, 24, 32 y 48; los márgenes y rellenos de la mejorada solo usan
+         esos valores (un Thickness no puede componerse con recursos, así que se escriben tal cual). -->
+    <x:Double x:Key="TopStripHeight">44</x:Double>
+    <x:Double x:Key="ControlHeight">32</x:Double>
+    <x:Double x:Key="IconButtonSize">28</x:Double>
+    <x:Double x:Key="RowHeight">32</x:Double>
+    <x:Double x:Key="TabHeight">32</x:Double>
+    <x:Double x:Key="SidebarExpandedWidth">248</x:Double>
+    <x:Double x:Key="SidebarRailWidth">56</x:Double>
+    <!-- Columna de lectura cuando el usuario no ha elegido otra en Ajustes › Editor. -->
+    <x:Double x:Key="ReadingColumnWidth">720</x:Double>
 
 </ResourceDictionary>

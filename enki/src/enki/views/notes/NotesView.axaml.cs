@@ -88,5 +88,8 @@ public partial class NotesView : UserControl
         // Alias fijos de PageUp/PageDown (no remapeables) junto al gesto remapeable de Tab.
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.PageDown, KeyModifiers.Control), Command = vm.SelectNextEditorCommand });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.PageUp, KeyModifiers.Control), Command = vm.SelectPreviousEditorCommand });
+        // Mover la pestaña elegida sin ratón, con las teclas de cualquier navegador.
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.PageDown, KeyModifiers.Control | KeyModifiers.Shift), Command = vm.MoveEditorRightCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.PageUp, KeyModifiers.Control | KeyModifiers.Shift), Command = vm.MoveEditorLeftCommand });
     }
 }

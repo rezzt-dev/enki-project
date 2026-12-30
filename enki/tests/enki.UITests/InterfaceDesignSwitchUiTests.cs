@@ -235,7 +235,14 @@ public sealed class InterfaceDesignSwitchUiTests : IDisposable
         return Offsets();
     }
 
-    private List<string> Offsets() => Scrollables().Select(viewer => $"{viewer.Name}/{viewer.GetVisualAncestors().OfType<UserControl>().First().GetType().Name}: {viewer.Offset.Y}").ToList();
+    private List<string> Offsets() => Scrollables().Select(viewer => $"{viewer.Name}/{Owner(viewer)}: {viewer.Offset.Y}").ToList();
+
+    // La barra lateral de la mejorada es un control propio: es la misma lista, así que se nombra igual.
+    private static string Owner(ScrollViewer viewer)
+    {
+        var owner = viewer.GetVisualAncestors().OfType<UserControl>().First().GetType().Name;
+        return viewer.Name == "NavScroll" && owner == nameof(enki.Views.EnhancedSidebar) ? nameof(enki.Views.ShellView) : owner;
+    }
 
     /// <summary>La mejorada escribe en frase: ni los recursos, ni lo que componen los ViewModels, ni lo que
     /// quedó calculado antes del cambio pueden seguir en mayúsculas.</summary>

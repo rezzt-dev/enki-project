@@ -67,13 +67,30 @@ public partial class EditorView : UserControl, IDisposable
     {
         if (_boundVm is not { } vm || Bounds.Width <= 0) return;
         var compact = Bounds.Width < 1000;
-        TagsBox.IsVisible = vm.ShowFullViewChrome && !compact;
-        SaveStatusLabel.IsVisible = vm.ShowFullViewChrome && !compact;
+        ApplyHeaderDensity(vm, compact);
         if (_compactLayout != compact)
         {
             _compactLayout = compact;
             vm.IsSidePanelVisible = !compact && EditorPreferences.SidePanelVisible;
         }
+    }
+
+    // ===================== Lo que la interfaz mejorada compone de otra forma =====================
+    // Su editor (views/enhanced/notes/EnhancedEditorView) hereda de este y recoloca los mismos controles.
+
+    /// <summary>Qué cabe en la cabecera según el ancho del editor.</summary>
+    protected virtual void ApplyHeaderDensity(EditorViewModel vm, bool compact)
+    {
+        TagsBox.IsVisible = vm.ShowFullViewChrome && !compact;
+        SaveStatusLabel.IsVisible = vm.ShowFullViewChrome && !compact;
+    }
+
+    /// <summary>Ancho máximo de la columna de lectura.</summary>
+    protected virtual double ReadingColumnWidth => EditorPreferences.ColumnWidth;
+
+    /// <summary>La columna de lectura acaba de cambiar de ancho o de posición.</summary>
+    protected virtual void OnColumnLayoutApplied()
+    {
     }
 
     private void PostForCurrentEditor(Action action)
@@ -918,13 +935,14 @@ public partial class EditorView : UserControl, IDisposable
         var chrome = EditorBorder.Padding.Left + EditorBorder.Padding.Right
                      + EditorColumnHost.Margin.Left + EditorColumnHost.Margin.Right;
         var available = EditorBorder.Bounds.Width - chrome;
-        var target = available > 0 ? Math.Min(EditorPreferences.ColumnWidth, available) : EditorPreferences.ColumnWidth;
+        var target = available > 0 ? Math.Min(ReadingColumnWidth, available) : ReadingColumnWidth;
 
         EditorColumnHost.Width = target;
-        EditorColumnHost.MaxWidth = EditorPreferences.ColumnWidth;
+        EditorColumnHost.MaxWidth = ReadingColumnWidth;
         EditorColumnHost.HorizontalAlignment = EditorPreferences.ColumnPosition == "Left"
             ? HorizontalAlignment.Left
             : HorizontalAlignment.Center;
+        OnColumnLayoutApplied();
     }
 
     /// <summary>Enter commits the rename there and then, without moving the caret anywhere: it pushes the

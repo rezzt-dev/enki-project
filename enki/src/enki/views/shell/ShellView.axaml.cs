@@ -104,10 +104,12 @@ public partial class ShellView : UserControl, IShellView
     /// la pantalla de arranque; aquí solo se recibe.</summary>
     public void SetBrandIcon(IImage? logo) => BrandIcon.Source = logo;
 
-    /// <summary>Arrastrar la ventana desde la cabecera del sidebar, con la barra de título propia activada.
-    /// El arrastre es cosa de la ventana, no de este control, así que se le pide al <see cref="Window"/> en
-    /// el que vive la shell — misma forma que usa <c>VaultSetupView</c>, que tampoco tiene una ventana
-    /// propia. Doble clic maximiza y restaura, como en cualquier barra de título del sistema.</summary>
+    public virtual Control? SearchAnchor => null;
+
+    public virtual void ReserveTitleActions(double width)
+    {
+    }
+
     // ===================== Ancho del panel del asistente =====================
 
     private void AssistantPanelGrip_PointerPressed(object? sender, PointerPressedEventArgs e)
@@ -134,6 +136,13 @@ public partial class ShellView : UserControl, IShellView
         (DataContext as ViewModels.MainWindowViewModel)?.PersistAssistantPanelWidth();
     }
 
+    /// <summary>Hace que <paramref name="area"/> arrastre la ventana como la cabecera de la barra lateral.</summary>
+    protected void DragsWindow(Control area) => area.PointerPressed += TitleBar_PointerPressed;
+
+    /// <summary>Arrastrar la ventana desde la cabecera del sidebar, con la barra de título propia activada.
+    /// El arrastre es cosa de la ventana, no de este control, así que se le pide al <see cref="Window"/> en
+    /// el que vive la shell — misma forma que usa <c>VaultSetupView</c>, que tampoco tiene una ventana
+    /// propia. Doble clic maximiza y restaura, como en cualquier barra de título del sistema.</summary>
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this) is not Window window) return;

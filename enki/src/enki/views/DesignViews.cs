@@ -12,12 +12,21 @@ public static class DesignViews
 {
     /// <summary>Variantes de la mejorada. La clave es lo que sustituyen: el ViewModel de una sección (la busca
     /// <see cref="SectionHost"/>) o el tipo de la vista predeterminada que se crea desde código.</summary>
+    private static readonly Dictionary<Type, Func<Control>> Variants = new()
+    {
+        [typeof(ShellView)] = () => new EnhancedShellView(),
+        [typeof(EditorView)] = () => new EnhancedEditorView(),
+        [typeof(EditorTabStripView)] = () => new EnhancedEditorTabStripView()
+    };
+
+    /// <summary>Variantes que añaden las pruebas; ganan a las propias y se pueden vaciar sin perderlas.</summary>
     internal static readonly Dictionary<Type, Func<Control>> Enhanced = [];
 
     /// <summary>Crea la variante mejorada de <paramref name="key"/>; <c>null</c> si el diseño activo es el
     /// predeterminado o esa pantalla todavía no tiene la suya.</summary>
     public static Control? CreateEnhanced(Type key) =>
-        InterfaceDesignService.Current == InterfaceDesign.Enhanced && Enhanced.TryGetValue(key, out var create)
+        InterfaceDesignService.Current == InterfaceDesign.Enhanced
+        && (Enhanced.TryGetValue(key, out var create) || Variants.TryGetValue(key, out create))
             ? create()
             : null;
 }
