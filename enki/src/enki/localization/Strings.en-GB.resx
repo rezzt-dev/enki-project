@@ -6236,6 +6236,11 @@ Happy writing.</value>
   <data name="Settings_Appearance_Motion_Description" xml:space="preserve"><value>Normal: full transitions and decorative effects. Subtle: brief transitions without decorative movement.</value></data>
   <data name="Settings_Appearance_Motion_Subtle" xml:space="preserve"><value>Subtle</value></data>
   <data name="Settings_Appearance_Motion_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings_Appearance_Design_Title" xml:space="preserve"><value>Interface design</value></data>
+  <data name="Settings_Appearance_Design_Description" xml:space="preserve"><value>Choose between the usual interface and the new enhanced one. The change applies instantly and does not affect your notes, theme or colours.</value></data>
+  <data name="Settings_Appearance_Design_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Settings_Appearance_Design_Enhanced" xml:space="preserve"><value>Enhanced</value></data>
+  <data name="Settings_Appearance_Design_PreviewHint" xml:space="preserve"><value>The enhanced interface is in development: its changes will arrive in upcoming versions.</value></data>
   <data name="Settings_Appearance_Shape_Title" xml:space="preserve"><value>Interface shape</value></data>
   <data name="Settings_Appearance_Shape_Description" xml:space="preserve"><value>Square: the original sharp-cornered look. Rounded: soft corners on buttons, fields, cards and dialogues. Colours are not affected.</value></data>
   <data name="Settings_Appearance_Shape_Square" xml:space="preserve"><value>Square</value></data>

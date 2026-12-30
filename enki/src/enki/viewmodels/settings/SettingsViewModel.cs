@@ -283,6 +283,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _minimizeToTray = settingsService.Settings.MinimizeToTray;
         _useSubtleAnimations = settingsService.Settings.UseSubtleAnimations;
         _useRoundedCorners = ShapeService.Parse(settingsService.Settings.InterfaceCornerStyle) == CornerStyle.Rounded;
+        _useEnhancedInterface = InterfaceDesignService.Parse(settingsService.Settings.InterfaceDesign) == InterfaceDesign.Enhanced;
         _isDarkTheme = settingsService.Settings.Theme != "Light";
         _isCustomThemeActive = customThemeService.ActiveThemeId is not null;
         _editorFontSize = settingsService.Settings.EditorFontSize;

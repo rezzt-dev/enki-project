@@ -287,6 +287,7 @@ Orden de fábrica: `Dashboard`, `Calendar`, `Kanban`, `Notes`, `Files`, `Session
 | Plegar temas claros | `BuiltInLightThemesCollapsed` | bool | `false` | | V | E |
 | Animaciones sutiles | `UseSubtleAnimations` | bool | `false` | | V | G |
 | Forma de la interfaz | `InterfaceCornerStyle` | enum | `Square` | `Square`, `Rounded` | V | G |
+| Diseño de la interfaz | `InterfaceDesign` | enum | `Default` | `Default`, `Enhanced` (en desarrollo) | V | E |
 | Fuente de la interfaz | `InterfaceFontFamily` | string | — (Space Grotesk) | Fuente del sistema | V | G |
 | Zoom de la interfaz | `UiZoomPercent` | int | `100` | 50–200 | V | G |
 | Barra de título propia | `UseCustomTitleBar` | bool | `true` | | V | C |

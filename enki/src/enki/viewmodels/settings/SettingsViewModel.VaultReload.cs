@@ -20,6 +20,9 @@ public sealed partial class SettingsViewModel
         _useRoundedCorners = ShapeService.Parse(_settingsService.Settings.InterfaceCornerStyle) == CornerStyle.Rounded;
         ShapeService.Apply(_useRoundedCorners ? CornerStyle.Rounded : CornerStyle.Square);
         OnPropertyChanged(nameof(UseRoundedCorners));
+        _useEnhancedInterface = InterfaceDesignService.Parse(_settingsService.Settings.InterfaceDesign) == InterfaceDesign.Enhanced;
+        InterfaceDesignService.Apply(_useEnhancedInterface ? InterfaceDesign.Enhanced : InterfaceDesign.Default);
+        OnPropertyChanged(nameof(UseEnhancedInterface));
         _isDarkTheme = _settingsService.Settings.Theme != "Light";
         _isCustomThemeActive = _customThemeService.ActiveThemeId is not null;
         _editorFontSize = _settingsService.Settings.EditorFontSize;
