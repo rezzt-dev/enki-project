@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -9,7 +10,10 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using enki.Converters;
 using enki.Localization;
+using enki.Models;
 using enki.Services;
+using enki.Services.Holidays;
+using enki.ViewModels;
 using Xunit;
 
 namespace enki.UITests;
@@ -134,5 +138,33 @@ public class InterfaceDesignUiTests : IDisposable
         InterfaceDesignService.Apply(InterfaceDesign.Default);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(upper, label.Text);
+    }
+
+    [Theory]
+    [InlineData("es-ES", "VIERNES 1 DE ENERO", "Viernes 1 de enero")]
+    [InlineData("fr-FR", "VENDREDI 1 JANVIER", "Vendredi 1 janvier")]
+    [InlineData("de-DE", "FREITAG 1 JANUAR", "Freitag, 1. Januar")]
+    public void AgendaHeader_IsWrittenInEachDesignAndLanguage(string language, string capitals, string sentence)
+    {
+        var previous = LocalizationService.Instance.CurrentCulture.Name;
+        try
+        {
+            LocalizationService.Instance.SetLanguage(language);
+            var holiday = new CalendarHolidayViewModel
+            {
+                Date = new DateTime(2027, 1, 1), CountryCode = "ES", CountryName = "España", Name = "Año Nuevo",
+                LocalName = "Año Nuevo", Kind = HolidayKind.Public, ColorHex = "#328BA7", ShowCountryCode = false
+            };
+            var holidays = new Dictionary<DateTime, IReadOnlyList<CalendarHolidayViewModel>> { [holiday.Date] = [holiday] };
+            string Header() => Assert.Single(CalendarAgendaGroupViewModel.Build([], holidays)).HeaderLabel;
+
+            Assert.Equal(capitals, Header());
+            InterfaceDesignService.Apply(InterfaceDesign.Enhanced);
+            Assert.Equal(sentence, Header());
+        }
+        finally
+        {
+            LocalizationService.Instance.SetLanguage(previous);
+        }
     }
 }

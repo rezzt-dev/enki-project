@@ -233,9 +233,14 @@ public partial class MainWindow : Window
         // Con su DataContext propio, la shell saliente no ve cómo la ventana le retira el heredado: sus enlaces
         // no se recalculan en vacío ni escriben nada de vuelta en los ViewModels mientras se desmonta.
         previous.DataContext = DataContext;
-        _shell?.Release();
+        var scroll = _shell?.Release();
+        // Los textos que los ViewModels componen en código cambian de mayúsculas con el diseño.
+        (DataContext as MainWindowViewModel)?.RefreshAllLocalizedLabels();
         MountShell();
+        // Ya fuera de la ventana, la shell anterior se desconecta del ViewModel, como sus secciones.
+        previous.DataContext = null;
         UpdateLayout();
+        if (scroll is not null) _shell?.RestoreScroll(scroll);
 
         if (focusName is null) return;
         // Después de la carga: las secciones se anclan en el primer ciclo de la shell nueva.

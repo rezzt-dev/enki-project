@@ -1,3 +1,4 @@
+using enki.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -40,7 +41,7 @@ public sealed partial class HabitEditorViewModel : ObservableObject
         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
         var selectedDays = editing?.SpecificDays ?? [];
         foreach (var day in WeekOrderMondayFirst)
-            DayOptions.Add(new HabitDayOptionViewModel(day, dtf.GetShortestDayName(day).ToUpper(CultureInfo.CurrentCulture), selectedDays.Contains(day)));
+            DayOptions.Add(new HabitDayOptionViewModel(day, DesignText.Day(dtf.GetShortestDayName(day), CultureInfo.CurrentCulture), selectedDays.Contains(day)));
 
         if (editing is not null)
         {

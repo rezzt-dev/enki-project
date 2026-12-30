@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -161,6 +162,171 @@ public sealed class InterfaceDesignSwitchUiTests : IDisposable
         Assert.Single(Attached<AssistantPanelView>());
         Assert.Empty(RetiredByThisWindow());
     }
+
+    /// <summary>Una vista retirada sigue en memoria un tiempo. Si siguiera enlazada, sus opciones reescribirían
+    /// el ajuste al verlo cambiar y el diseño rebotaría entre uno y otro.</summary>
+    [Fact]
+    public void Switching_ChangesTheDesignOncePerChoice()
+    {
+        _vm.OpenSettingsCommand.Execute(null);
+        _vm.Settings!.SelectSectionCommand.Execute(SettingsSection.Appearance);
+        Spin(300);
+        var changes = 0;
+        void Count() => changes++;
+        InterfaceDesignService.Changed += Count;
+        var retired = new List<object>();
+        try
+        {
+            foreach (var enhanced in new[] { true, false, true, false })
+            {
+                retired.Add(Shell());
+                Switch(enhanced);
+                Assert.Equal(enhanced, _vm.Settings.UseEnhancedInterface);
+            }
+        }
+        finally
+        {
+            InterfaceDesignService.Changed -= Count;
+        }
+
+        Assert.Equal(4, changes);
+        GC.KeepAlive(retired);
+    }
+
+    [Fact]
+    public void Switching_KeepsScrollPositions()
+    {
+        // En la ventana mínima hay contenido que no cabe en casi todas las secciones.
+        _window.Width = 980;
+        _window.Height = 620;
+
+        _vm.NavigateCommand.Execute(AppPage.Dashboard);
+        Spin(300);
+        var dashboard = ScrollAll();
+        _vm.OpenSettingsCommand.Execute(null);
+        _vm.Settings!.SelectSectionCommand.Execute(SettingsSection.Appearance);
+        Spin(300);
+        var settings = ScrollAll();
+        // El marco (la barra lateral) y el contenido: sin varias posiciones la prueba no dice nada.
+        Assert.True(settings.Count >= 2, $"Solo hay {settings.Count} zonas con desplazamiento.");
+        Assert.NotEmpty(dashboard);
+
+        // Inicio no se abre entre los dos cambios: su posición tiene que aguantar en espera.
+        Switch(true);
+        Assert.Equal(settings, Offsets());
+        Switch(false);
+        Assert.Equal(settings, Offsets());
+
+        _vm.NavigateCommand.Execute(AppPage.Dashboard);
+        Spin(300);
+        // Solo el contenido: al elegir una sección, la barra lateral se mueve para enseñarla.
+        Assert.Equal(Content(dashboard), Content(Offsets()));
+
+        static IEnumerable<string> Content(List<string> offsets) => offsets.Where(o => !o.StartsWith("NavScroll", StringComparison.Ordinal));
+    }
+
+    private IEnumerable<ScrollViewer> Scrollables() => Attached<ScrollViewer>().Where(viewer =>
+        viewer.IsEffectivelyVisible && viewer.Extent.Height - viewer.Viewport.Height > 30);
+
+    private List<string> ScrollAll()
+    {
+        foreach (var viewer in Scrollables().ToList()) viewer.Offset = new Vector(0, 25);
+        Spin(100);
+        return Offsets();
+    }
+
+    private List<string> Offsets() => Scrollables().Select(viewer => $"{viewer.Name}/{viewer.GetVisualAncestors().OfType<UserControl>().First().GetType().Name}: {viewer.Offset.Y}").ToList();
+
+    /// <summary>La mejorada escribe en frase: ni los recursos, ni lo que componen los ViewModels, ni lo que
+    /// quedó calculado antes del cambio pueden seguir en mayúsculas.</summary>
+    [Fact]
+    public void Enhanced_ShowsNoTextInCapitals()
+    {
+        // Primero en la predeterminada, para que los ViewModels ya tengan sus textos calculados.
+        VisitEverySection();
+        _vm.NavigateCommand.Execute(AppPage.Calendar);
+        Spin(200);
+        Assert.NotEmpty(Capitals());
+
+        Switch(true);
+
+        var found = new SortedSet<string>(StringComparer.Ordinal);
+        void Look(string where)
+        {
+            Spin(250);
+            foreach (var text in Capitals()) found.Add($"{where}: {text}");
+        }
+
+        foreach (var page in Enum.GetValues<AppPage>())
+        {
+            _vm.NavigateCommand.Execute(page);
+            Look(page.ToString());
+        }
+        _vm.NavigateCommand.Execute(AppPage.Calendar);
+        foreach (var view in Enum.GetValues<CalendarViewMode>())
+        {
+            _vm.Calendar!.SetViewCommand.Execute(view);
+            Look($"Calendar {view}");
+        }
+        _vm.Calendar!.OpenQuickCreateForReferenceDateCommand.Execute(null);
+        Look("Calendar create");
+        _vm.Calendar.CancelQuickCreateCommand.Execute(null);
+
+        _vm.NavigateCommand.Execute(AppPage.Kanban);
+        var card = _vm.Kanban!.Columns[0].Cards[0];
+        _vm.Kanban.OpenCardDetailCommand.Execute(card);
+        Look("Kanban detail");
+        _vm.Kanban.CloseCardDetailCommand.Execute(null);
+        _vm.Kanban.OpenEditCardCommand.Execute(card);
+        Look("Kanban edit");
+        _vm.Kanban.CancelCardEditorCommand.Execute(null);
+        _vm.Kanban.IsListLayout = true;
+        Look("Kanban list");
+        _vm.Kanban.IsListLayout = false;
+
+        _vm.NavigateCommand.Execute(AppPage.Reminders);
+        _vm.Reminders!.OpenCreateEditorCommand.Execute(null);
+        Look("Reminder editor");
+        _vm.Reminders.Editor!.Title = "Enviar el informe";
+        _vm.Reminders.SaveEditorCommand.Execute(null);
+        Look("Reminders");
+        _vm.ReminderInbox.IsOpen = true;
+        Look("Reminder inbox");
+        _vm.ReminderInbox.IsOpen = false;
+
+        _vm.NavigateCommand.Execute(AppPage.Habits);
+        _vm.Habits!.NewHabitCommand.Execute(null);
+        Look("Habit editor");
+        _vm.Habits.Editor!.Name = "Leer";
+        _vm.Habits.SaveEditorCommand.Execute(null);
+        Look("Habits");
+
+        OpenNote("Bienvenida");
+        Look("Editor");
+
+        _vm.OpenSettingsCommand.Execute(null);
+        foreach (var section in Enum.GetValues<SettingsSection>())
+        {
+            _vm.Settings!.SelectSectionCommand.Execute(section);
+            Look($"Settings {section}");
+        }
+
+        Assert.True(found.Count == 0, "Textos en mayúsculas:\n" + string.Join('\n', found));
+    }
+
+    // Siglas, marcas y extensiones que se escriben así en cualquier diseño.
+    private static readonly HashSet<string> Acronyms = new(StringComparer.Ordinal)
+    {
+        "ENKI", "OK", "PDF", "MD", "AI", "IA", "URL", "PIN"
+    };
+
+    private IEnumerable<string> Capitals() => _window.GetVisualDescendants().OfType<TextBlock>()
+        .Where(block => block.IsEffectivelyVisible && block.Text is not null)
+        .Select(block => block.Text!.Trim())
+        .Where(text => text.Count(char.IsLetter) >= 2 && !text.Any(char.IsLower))
+        .Where(text => !Acronyms.Contains(text) && !FileSize.IsMatch(text));
+
+    private static readonly Regex FileSize = new(@"^[\d.,]+\s?[KMGT]?B$", RegexOptions.CultureInvariant);
 
     [Fact]
     public void Switching_FromTheKeyboard_KeepsTheFocusOnTheSameOption()

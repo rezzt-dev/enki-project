@@ -83,7 +83,7 @@ public sealed partial class ReminderEditorViewModel : ObservableObject
     public string CalendarMonthLabel => string.Format(
         CultureInfo.CurrentCulture,
         LocalizationService.Instance["Calendar_Header_MonthYear"],
-        CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month).ToUpper(CultureInfo.CurrentCulture),
+        DesignText.Label(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month), CultureInfo.CurrentCulture),
         CalendarMonth.Year);
 
     /// <summary>El editor de recordatorio es un overlay que sobrevive a la navegación a Ajustes, y

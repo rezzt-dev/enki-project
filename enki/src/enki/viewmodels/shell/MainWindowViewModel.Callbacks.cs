@@ -22,8 +22,8 @@ public sealed partial class MainWindowViewModel
     /// idioma desde Ajustes (i18n Fase 4). Se invoca desde <see cref="SettingsViewModel"/> en vez de que
     /// cada ViewModel se suscriba directamente al singleton <see cref="LocalizationService"/>, para evitar
     /// fallos intermitentes en tests paralelos causados por instancias obsoletas reaccionando a eventos
-    /// globales.</summary>
-    private void RefreshAllLocalizedLabels()
+    /// globales. La ventana lo llama también al cambiar el diseño de la interfaz.</summary>
+    internal void RefreshAllLocalizedLabels()
     {
         Pinned?.RefreshLocalizedLabels();
         Dashboard?.RefreshLocalizedLabels();

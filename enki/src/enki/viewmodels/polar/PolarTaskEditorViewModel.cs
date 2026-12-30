@@ -90,7 +90,7 @@ public sealed partial class PolarTaskEditorViewModel : ObservableObject
     /// array (docs/agent-docs/internacionalizacion-i18n.md §1.7) — uppercased to keep this label's existing
     /// all-caps chip style regardless of what casing <see cref="CultureInfo.DateTimeFormat"/> returns.</summary>
     public string CalendarMonthLabel =>
-        $"{CultureInfo.CurrentCulture.TextInfo.ToUpper(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month))} {CalendarMonth.Year}";
+        $"{DesignText.Label(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month), CultureInfo.CurrentCulture)} {CalendarMonth.Year}";
 
     public string HeadingEyebrow => IsCreateMode
         ? LocalizationService.Instance["Polar_TaskEditor_NewEyebrow"]

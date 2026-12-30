@@ -34,9 +34,10 @@ public sealed class CalendarAgendaGroupViewModel
         // code changes here) and composed through a resource-key template so word order can vary per
         // language instead of always being "day DE month" (§1.3).
         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-        var weekday = dtf.GetDayName(date.DayOfWeek).ToUpper(CultureInfo.CurrentCulture);
-        var month = dtf.GetMonthName(date.Month).ToUpper(CultureInfo.CurrentCulture);
-        HeaderLabel = string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Calendar_Header_FullDate"], weekday, date.Day, month);
+        var weekday = DesignText.Word(dtf.GetDayName(date.DayOfWeek), CultureInfo.CurrentCulture);
+        var month = DesignText.Word(dtf.GetMonthName(date.Month), CultureInfo.CurrentCulture);
+        HeaderLabel = DesignText.Sentence(
+            string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Calendar_Header_FullDate"], weekday, date.Day, month), CultureInfo.CurrentCulture);
     }
 
     /// <summary>Groups by local calendar date, ordered chronologically; within each day, all-day items

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -185,7 +186,7 @@ public sealed class ChatMarkdownView : StackPanel
 
         var language = new TextBlock
         {
-            Text = (block.Language ?? LocalizationService.Instance["Assistant_Code_Label"]).ToUpperInvariant(),
+            Text = DesignText.Label(block.Language ?? LocalizationService.Instance["Assistant_Code_Label"], CultureInfo.InvariantCulture),
             FontSize = 9.5,
             FontWeight = FontWeight.Bold,
             LetterSpacing = 1.5,

@@ -10214,4 +10214,506 @@ Feliz escritura.</value>
   <data name="Assistant_AgentTemplate_Tutor_Starters" xml:space="preserve">
     <value>Explícame los conceptos de la nota adjunta|Hazme un cuestionario sobre este tema|Convierte este capítulo en tarjetas de estudio</value>
   </data>
+  <!-- Variantes en frase de los textos guardados en mayúsculas: solo las lee la interfaz mejorada. -->
+  <data name="Calendar_Header_FullDate_Sentence" xml:space="preserve">
+    <value>{0} {1} de {2}</value>
+  </data>
+  <data name="Calendar_Month_OverflowMore_Sentence" xml:space="preserve">
+    <value>+{0} más</value>
+  </data>
+  <data name="Calendar_PageEyebrow_Sentence" xml:space="preserve">
+    <value>Calendario</value>
+  </data>
+  <data name="Dashboard_Activity_Title_Sentence" xml:space="preserve">
+    <value>Actividad</value>
+  </data>
+  <data name="Dashboard_BoardTasks_DoneColumnTitle_Sentence" xml:space="preserve">
+    <value>Hechas</value>
+  </data>
+  <data name="Dashboard_BoardTasks_InProgressColumnTitle_Sentence" xml:space="preserve">
+    <value>En progreso</value>
+  </data>
+  <data name="Dashboard_BoardTasks_PendingColumnTitle_Sentence" xml:space="preserve">
+    <value>Pendientes</value>
+  </data>
+  <data name="Dashboard_BoardTasks_ProgressLabel_Sentence" xml:space="preserve">
+    <value>{0}% completado</value>
+  </data>
+  <data name="Dashboard_BoardTasks_Title_Sentence" xml:space="preserve">
+    <value>Tareas del tablero</value>
+  </data>
+  <data name="Dashboard_Eyebrow_Sentence" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Dashboard_QuickAccess_Title_Sentence" xml:space="preserve">
+    <value>Acceso rápido</value>
+  </data>
+  <data name="Dashboard_RecentNotes_Title_Sentence" xml:space="preserve">
+    <value>Notas recientes</value>
+  </data>
+  <data name="Dashboard_Sessions_LinkedLabel_Sentence" xml:space="preserve">
+    <value>Conectadas</value>
+  </data>
+  <data name="Dashboard_Sessions_LinksLabel_Sentence" xml:space="preserve">
+    <value>Enlaces</value>
+  </data>
+  <data name="Dashboard_Sessions_NotesLabel_Sentence" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Dashboard_Sessions_Title_Sentence" xml:space="preserve">
+    <value>Sesiones</value>
+  </data>
+  <data name="Dashboard_Today_PolarChip_Overdue_one_Sentence" xml:space="preserve">
+    <value>{0} atrasado</value>
+  </data>
+  <data name="Dashboard_Today_PolarChip_Overdue_other_Sentence" xml:space="preserve">
+    <value>{0} atrasados</value>
+  </data>
+  <data name="Dashboard_Today_PolarChip_Pending_one_Sentence" xml:space="preserve">
+    <value>{0} pendiente en Polar</value>
+  </data>
+  <data name="Dashboard_Today_PolarChip_Pending_other_Sentence" xml:space="preserve">
+    <value>{0} pendientes en Polar</value>
+  </data>
+  <data name="Dashboard_Today_Title_Sentence" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="Dashboard_Today_UnreadNotifChip_one_Sentence" xml:space="preserve">
+    <value>{0} notificación sin leer</value>
+  </data>
+  <data name="Dashboard_Today_UnreadNotifChip_other_Sentence" xml:space="preserve">
+    <value>{0} notificaciones sin leer</value>
+  </data>
+  <data name="Dashboard_Vault_NotesLabel_Sentence" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Dashboard_Vault_SessionsLabel_Sentence" xml:space="preserve">
+    <value>Sesiones</value>
+  </data>
+  <data name="Dashboard_Vault_SizeLabel_Sentence" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="Dashboard_Vault_Title_Sentence" xml:space="preserve">
+    <value>Bóveda</value>
+  </data>
+  <data name="Editor_Stats_FileSectionLabel_Sentence" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="Editor_Stats_ReadingSectionLabel_Sentence" xml:space="preserve">
+    <value>Lectura</value>
+  </data>
+  <data name="Files_DeleteFile_Title_Sentence" xml:space="preserve">
+    <value>Eliminar archivo</value>
+  </data>
+  <data name="Files_Eyebrow_Sentence" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="Kanban_Board_Eyebrow_Sentence" xml:space="preserve">
+    <value>Tablero local</value>
+  </data>
+  <data name="Kanban_Board_TabKanban_Sentence" xml:space="preserve">
+    <value>Kanban</value>
+  </data>
+  <data name="Kanban_Board_TabTaskManagement_Sentence" xml:space="preserve">
+    <value>Gestión de tareas</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdayFri_Sentence" xml:space="preserve">
+    <value>Vi</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdayMon_Sentence" xml:space="preserve">
+    <value>Lu</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdaySat_Sentence" xml:space="preserve">
+    <value>Sa</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdaySun_Sentence" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdayThu_Sentence" xml:space="preserve">
+    <value>Ju</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdayTue_Sentence" xml:space="preserve">
+    <value>Ma</value>
+  </data>
+  <data name="Kanban_Calendar_WeekdayWed_Sentence" xml:space="preserve">
+    <value>Mi</value>
+  </data>
+  <data name="Kanban_CardEditor_EditEyebrow_Sentence" xml:space="preserve">
+    <value>Tarjeta</value>
+  </data>
+  <data name="Kanban_CardEditor_MinutesAbbr_Sentence" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="Kanban_CardEditor_NewEyebrow_Sentence" xml:space="preserve">
+    <value>Tarjeta</value>
+  </data>
+  <data name="Kanban_Column_AddCard_Sentence" xml:space="preserve">
+    <value>Agregar tarjeta</value>
+  </data>
+  <data name="Kanban_DeleteCard_Title_Sentence" xml:space="preserve">
+    <value>Eliminar tarjeta</value>
+  </data>
+  <data name="Kanban_DeleteColumn_Title_Sentence" xml:space="preserve">
+    <value>Eliminar columna</value>
+  </data>
+  <data name="Kanban_DeleteList_Title_Sentence" xml:space="preserve">
+    <value>Eliminar lista</value>
+  </data>
+  <data name="Kanban_DeleteTask_Title_Sentence" xml:space="preserve">
+    <value>Eliminar tarea</value>
+  </data>
+  <data name="Kanban_Field_ColumnLabel_Sentence" xml:space="preserve">
+    <value>Columna</value>
+  </data>
+  <data name="Kanban_Field_DescriptionLabel_Sentence" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="Kanban_Field_DueDateLabel_Sentence" xml:space="preserve">
+    <value>Fecha de vencimiento</value>
+  </data>
+  <data name="Kanban_Field_LinkedNoteLabel_Sentence" xml:space="preserve">
+    <value>Nota vinculada</value>
+  </data>
+  <data name="Kanban_Field_PriorityLabel_Sentence" xml:space="preserve">
+    <value>Prioridad</value>
+  </data>
+  <data name="Kanban_Field_RecurrenceLabel_Sentence" xml:space="preserve">
+    <value>Recurrencia</value>
+  </data>
+  <data name="Kanban_Field_SubtasksLabel_Sentence" xml:space="preserve">
+    <value>Subtareas</value>
+  </data>
+  <data name="Kanban_Field_TagsLabel_Sentence" xml:space="preserve">
+    <value>Etiquetas (separadas por comas)</value>
+  </data>
+  <data name="Kanban_Field_TagsReadonlyLabel_Sentence" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="Kanban_Field_TitleLabel_Sentence" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="Kanban_Filter_ClearButton_Sentence" xml:space="preserve">
+    <value>Limpiar</value>
+  </data>
+  <data name="Kanban_ListEditor_IconLabel_Sentence" xml:space="preserve">
+    <value>Icono</value>
+  </data>
+  <data name="Kanban_List_ChainBadge_Sentence" xml:space="preserve">
+    <value>Cadena</value>
+  </data>
+  <data name="Kanban_Priority_High_Sentence" xml:space="preserve">
+    <value>Alta prioridad</value>
+  </data>
+  <data name="Kanban_Priority_Low_Sentence" xml:space="preserve">
+    <value>Baja prioridad</value>
+  </data>
+  <data name="Kanban_Priority_Medium_Sentence" xml:space="preserve">
+    <value>Prioridad media</value>
+  </data>
+  <data name="Kanban_Recurrence_FirstDayMonth_Sentence" xml:space="preserve">
+    <value>Día 1 del mes</value>
+  </data>
+  <data name="Kanban_Recurrence_MonWed_Sentence" xml:space="preserve">
+    <value>Lun y mié</value>
+  </data>
+  <data name="Kanban_Recurrence_None_Sentence" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Kanban_Sort_ButtonLabel_Sentence" xml:space="preserve">
+    <value>Orden</value>
+  </data>
+  <data name="Kanban_Sort_Created_Sentence" xml:space="preserve">
+    <value>Creación</value>
+  </data>
+  <data name="Kanban_Sort_DueDate_Sentence" xml:space="preserve">
+    <value>Fecha de vencimiento</value>
+  </data>
+  <data name="Kanban_Sort_Manual_Sentence" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Kanban_Sort_Priority_Sentence" xml:space="preserve">
+    <value>Prioridad</value>
+  </data>
+  <data name="Kanban_Stat_HighPriority_Sentence" xml:space="preserve">
+    <value>Alta prioridad</value>
+  </data>
+  <data name="Kanban_TaskDetail_DetailsLabel_Sentence" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="Kanban_TaskEditor_TimeEstimateLabel_Sentence" xml:space="preserve">
+    <value>Estimado (minutos)</value>
+  </data>
+  <data name="Kanban_TaskMgmt_CompletedSectionHeader_Sentence" xml:space="preserve">
+    <value>Completadas ({0})</value>
+  </data>
+  <data name="Kanban_TaskMgmt_Eyebrow_Sentence" xml:space="preserve">
+    <value>Polar · Supabase</value>
+  </data>
+  <data name="Kanban_TaskMgmt_LastSyncedLabel_Sentence" xml:space="preserve">
+    <value>Última sincronización: {0}</value>
+  </data>
+  <data name="Kanban_TaskMgmt_TabHome_Sentence" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Kanban_TaskMgmt_TabLists_Sentence" xml:space="preserve">
+    <value>Listas</value>
+  </data>
+  <data name="Kanban_Task_BlockedBadge_Sentence" xml:space="preserve">
+    <value>Bloqueada</value>
+  </data>
+  <data name="Notes_DeleteNote_Title_Sentence" xml:space="preserve">
+    <value>Eliminar nota</value>
+  </data>
+  <data name="Notes_Eyebrow_Sentence" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Notes_FoldersEyebrow_Sentence" xml:space="preserve">
+    <value>Carpetas</value>
+  </data>
+  <data name="Notes_RecentEyebrow_Sentence" xml:space="preserve">
+    <value>Reciente</value>
+  </data>
+  <data name="Notes_Templates_DailyBadge_Sentence" xml:space="preserve">
+    <value>Diaria</value>
+  </data>
+  <data name="Notes_Templates_DeleteConfirm_Title_Sentence" xml:space="preserve">
+    <value>Eliminar plantilla</value>
+  </data>
+  <data name="Notes_Templates_PickerTitle_Sentence" xml:space="preserve">
+    <value>Nueva nota desde plantilla</value>
+  </data>
+  <data name="Notification_PanelTitle_Sentence" xml:space="preserve">
+    <value>Notificaciones</value>
+  </data>
+  <data name="Notifications_Eyebrow_Sentence" xml:space="preserve">
+    <value>Actividad</value>
+  </data>
+  <data name="Polar_Editor_ConfirmCreate_Sentence" xml:space="preserve">
+    <value>Crear</value>
+  </data>
+  <data name="Polar_Editor_ConfirmSave_Sentence" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Polar_ListEditor_EditEyebrow_Sentence" xml:space="preserve">
+    <value>Editar lista</value>
+  </data>
+  <data name="Polar_ListEditor_NewEyebrow_Sentence" xml:space="preserve">
+    <value>Lista nueva</value>
+  </data>
+  <data name="Polar_Priority_High_Sentence" xml:space="preserve">
+    <value>Alta</value>
+  </data>
+  <data name="Polar_Priority_Low_Sentence" xml:space="preserve">
+    <value>Baja</value>
+  </data>
+  <data name="Polar_Priority_Medium_Sentence" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Polar_Priority_None_Sentence" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Polar_Recurrence_Daily_Sentence" xml:space="preserve">
+    <value>Diaria</value>
+  </data>
+  <data name="Polar_Recurrence_DayOfMonth_Sentence" xml:space="preserve">
+    <value>Día {0} del mes</value>
+  </data>
+  <data name="Polar_Recurrence_DaysJoiner_Sentence" xml:space="preserve">
+    <value> y </value>
+  </data>
+  <data name="Polar_Recurrence_Monthly_Sentence" xml:space="preserve">
+    <value>Mensual</value>
+  </data>
+  <data name="Polar_Recurrence_Weekly_Sentence" xml:space="preserve">
+    <value>Semanal</value>
+  </data>
+  <data name="Polar_TaskEditor_EditEyebrow_Sentence" xml:space="preserve">
+    <value>Editar tarea</value>
+  </data>
+  <data name="Polar_TaskEditor_NewEyebrow_Sentence" xml:space="preserve">
+    <value>Tarea nueva</value>
+  </data>
+  <data name="Polar_Task_TimeEstimateMinutes_Sentence" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Reminder_Bucket_Overdue_Sentence" xml:space="preserve">
+    <value>Atrasado</value>
+  </data>
+  <data name="Reminder_Bucket_Soon_Sentence" xml:space="preserve">
+    <value>Pronto</value>
+  </data>
+  <data name="Reminder_Bucket_Today_Sentence" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="Reminder_InboxTitle_Sentence" xml:space="preserve">
+    <value>Recordatorios</value>
+  </data>
+  <data name="Reminders_Editor_Eyebrow_Sentence" xml:space="preserve">
+    <value>Recordatorio</value>
+  </data>
+  <data name="Reminders_Eyebrow_Sentence" xml:space="preserve">
+    <value>Recordatorios</value>
+  </data>
+  <data name="Sessions_CreateDialog_Eyebrow_Sentence" xml:space="preserve">
+    <value>Nueva sesión</value>
+  </data>
+  <data name="Sessions_Eyebrow_Sentence" xml:space="preserve">
+    <value>Sesiones</value>
+  </data>
+  <data name="Settings_Account_LinkedBadge_Sentence" xml:space="preserve">
+    <value>Vinculada</value>
+  </data>
+  <data name="Settings_Appearance_Title_Sentence" xml:space="preserve">
+    <value>Apariencia</value>
+  </data>
+  <data name="Settings_Calendar_Title_Sentence" xml:space="preserve">
+    <value>Calendario</value>
+  </data>
+  <data name="Settings_Calendar_View_Agenda_Sentence" xml:space="preserve">
+    <value>Agenda</value>
+  </data>
+  <data name="Settings_Calendar_View_Day_Sentence" xml:space="preserve">
+    <value>Día</value>
+  </data>
+  <data name="Settings_Calendar_View_Month_Sentence" xml:space="preserve">
+    <value>Mes</value>
+  </data>
+  <data name="Settings_Calendar_View_Week_Sentence" xml:space="preserve">
+    <value>Semana</value>
+  </data>
+  <data name="Settings_Editor_ColumnPosition_Centered_Sentence" xml:space="preserve">
+    <value>Centrada</value>
+  </data>
+  <data name="Settings_Editor_ColumnPosition_Left_Sentence" xml:space="preserve">
+    <value>Izquierda</value>
+  </data>
+  <data name="Settings_Editor_ColumnWidth_Unit_Sentence" xml:space="preserve">
+    <value>{0} px</value>
+  </data>
+  <data name="Settings_Editor_FontSize_Unit_Sentence" xml:space="preserve">
+    <value>{0} px</value>
+  </data>
+  <data name="Settings_Editor_Templates_Title_Sentence" xml:space="preserve">
+    <value>Plantillas</value>
+  </data>
+  <data name="Settings_Editor_Title_Sentence" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="Settings_General_DangerZone_Title_Sentence" xml:space="preserve">
+    <value>Zona de peligro</value>
+  </data>
+  <data name="Settings_General_DangerZone_VaultSize_Label_Sentence" xml:space="preserve">
+    <value>Tamaño de la bóveda</value>
+  </data>
+  <data name="Settings_General_Diagnostics_Title_Sentence" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="Settings_General_Startup_Calendar_Sentence" xml:space="preserve">
+    <value>Calendario</value>
+  </data>
+  <data name="Settings_General_Startup_Dashboard_Sentence" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Settings_General_Startup_Files_Sentence" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="Settings_General_Startup_Notes_Sentence" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Settings_General_Startup_Sessions_Sentence" xml:space="preserve">
+    <value>Sesiones</value>
+  </data>
+  <data name="Settings_General_Title_Sentence" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_Nav_Eyebrow_Sentence" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="Settings_Notifications_Dnd_FromLabel_Sentence" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="Settings_Notifications_Dnd_ToLabel_Sentence" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="Settings_Notifications_Reminders_SoonWindow_Unit_Sentence" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="Settings_Notifications_Title_Sentence" xml:space="preserve">
+    <value>Notificaciones</value>
+  </data>
+  <data name="Shell_BrandTagline_Sentence" xml:space="preserve">
+    <value>Segundo cerebro</value>
+  </data>
+  <data name="Trash_Documents_Eyebrow_Sentence" xml:space="preserve">
+    <value>Documentos</value>
+  </data>
+  <data name="Trash_Eyebrow_Sentence" xml:space="preserve">
+    <value>Papelera</value>
+  </data>
+  <data name="Trash_Files_Eyebrow_Sentence" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="Trash_Reminders_Eyebrow_Sentence" xml:space="preserve">
+    <value>Recordatorios</value>
+  </data>
+  <data name="Trash_Tasks_Eyebrow_Sentence" xml:space="preserve">
+    <value>Tareas</value>
+  </data>
+  <data name="Skills_AllFolder_Sentence" xml:space="preserve">
+    <value>Todas</value>
+  </data>
+  <data name="Dashboard_Vault_FilesLabel_Sentence" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="Skills_WorkspaceTitle_Sentence" xml:space="preserve">
+    <value>Tu biblioteca de IA</value>
+  </data>
+  <data name="Folders_Manage_Sentence" xml:space="preserve">
+    <value>Gestionar carpeta</value>
+  </data>
+  <data name="Folders_Create_Sentence" xml:space="preserve">
+    <value>Nueva carpeta</value>
+  </data>
+  <data name="Folders_Rename_Sentence" xml:space="preserve">
+    <value>Renombrar</value>
+  </data>
+  <data name="Folders_Move_Sentence" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="Folders_Copy_Sentence" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Folders_Delete_Sentence" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Folders_Name_Sentence" xml:space="preserve">
+    <value>Nombre de la carpeta</value>
+  </data>
+  <data name="Folders_Destination_Sentence" xml:space="preserve">
+    <value>Carpeta de destino</value>
+  </data>
+  <data name="Folders_Reveal_Sentence" xml:space="preserve">
+    <value>Abrir ubicación</value>
+  </data>
+  <data name="Folders_Trash_Sentence" xml:space="preserve">
+    <value>Carpetas</value>
+  </data>
+  <data name="Folders_Restore_Sentence" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="Notes_Query_Title_Sentence" xml:space="preserve">
+    <value>Consulta de notas</value>
+  </data>
+  <data name="Editor_Properties_Title_Sentence" xml:space="preserve">
+    <value>Propiedades</value>
+  </data>
+  <data name="Assistant_Effort_Title_Sentence" xml:space="preserve">
+    <value>Capacidad</value>
+  </data>
+  <data name="Kanban_Field_LinksLabel_Sentence" xml:space="preserve">
+    <value>Enlaces</value>
+  </data>
+  <data name="Polar_Recurrence_Yearly_Sentence" xml:space="preserve">
+    <value>Anual</value>
+  </data>
 </root>

@@ -118,7 +118,7 @@ public sealed partial class CalendarQuickCreateViewModel : ObservableObject
     public string CalendarMonthLabel => string.Format(
         CultureInfo.CurrentCulture,
         LocalizationService.Instance["Calendar_Header_MonthYear"],
-        CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month).ToUpper(CultureInfo.CurrentCulture),
+        DesignText.Label(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month), CultureInfo.CurrentCulture),
         CalendarMonth.Year);
 
     /// <summary>3-letter (or culture-equivalent) weekday header row for the popover's own inline
@@ -130,7 +130,7 @@ public sealed partial class CalendarQuickCreateViewModel : ObservableObject
     private static List<string> BuildWeekdayHeaders()
     {
         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-        return WeekOrderMondayFirst.Select(d => dtf.GetShortestDayName(d).ToUpper(CultureInfo.CurrentCulture)).ToList();
+        return WeekOrderMondayFirst.Select(d => DesignText.Day(dtf.GetShortestDayName(d), CultureInfo.CurrentCulture)).ToList();
     }
 
     /// <summary>Duration only makes sense when the item has a real start time. Kanban cards, Polar tasks

@@ -80,15 +80,23 @@ public partial class ShellView : UserControl, IShellView
     /// <c>SectionPreloadRequested</c>, que la ventana traduce a esta llamada.</summary>
     public void Preload(object page) => PageHost.Preload(page);
 
-    public void Release()
+    public void RestoreScroll(ShellScroll scroll)
     {
+        PageHost.RestoreScroll(scroll.Pages);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => scroll.Frame.Restore(this), Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    public ShellScroll Release()
+    {
+        var frame = ScrollMemory.Capture(this);
         if (_subscribed is not null) _subscribed.PropertyChanged -= OnViewModelPropertyChanged;
         _subscribed = null;
-        PageHost.Release();
+        var pages = PageHost.Release();
         // El panel y los diálogos del asistente salen del árbol para soltar sus propias suscripciones.
         foreach (var panel in AssistantPanelHost.Children.OfType<AssistantPanelView>().ToList())
             AssistantPanelHost.Children.Remove(panel);
         AssistantDialogsHost.Children.Clear();
+        return new ShellScroll(frame, pages);
     }
 
     /// <summary>Pinta el logo del brand header. Quien decide qué imagen toca —el personalizado del usuario

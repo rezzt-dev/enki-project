@@ -28,14 +28,13 @@ public static class PolarRecurrenceFormatter
     /// <see cref="CultureInfo"/> instead of a hardcoded Spanish lookup table — see
     /// docs/agent-docs/internacionalizacion-i18n.md §1.7. Only ever called with exactly 2 days today
     /// (<see cref="PolarRecurrence.MonWed"/> is the only combination the wire contract defines), joined with
-    /// <c>Polar_Recurrence_DaysJoiner</c>; the whole result is uppercased to match the all-caps chip style
-    /// every caller of this formatter uses regardless of what casing <see cref="CultureInfo.DateTimeFormat"/>
-    /// returns.</summary>
+    /// <c>Polar_Recurrence_DaysJoiner</c>; <see cref="DesignText.Label"/> gives it the casing of the active
+    /// design, regardless of what <see cref="CultureInfo.DateTimeFormat"/> returns.</summary>
     private static string BuildDaysOfWeekLabel(params DayOfWeek[] days)
     {
         var culture = CultureInfo.CurrentCulture;
         var joiner = LocalizationService.Instance["Polar_Recurrence_DaysJoiner"];
         var label = string.Join(joiner, days.Select(d => culture.DateTimeFormat.GetAbbreviatedDayName(d)));
-        return culture.TextInfo.ToUpper(label);
+        return DesignText.Label(label, culture);
     }
 }

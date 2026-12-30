@@ -49,7 +49,7 @@ public static class LocalizedTextFormatter
             var singular = culture.TwoLetterISOLanguageName == "fr" ? count is 0 or 1 : count == 1;
             key += singular ? "_one" : "_other";
         }
-        var template = Strings.ResourceManager.GetString(key, culture);
+        var template = LocalizationService.Lookup(key, culture);
         if (template is null) return fallback;
         if (arguments.Length == 0) return template;
         try

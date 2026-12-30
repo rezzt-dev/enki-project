@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.LogicalTree;
@@ -39,6 +40,7 @@ public partial class SettingsView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         ObserveSearch();
+        _searchCulture = LocalizationService.Instance.CurrentCulture;
         LocalizationService.Instance.PropertyChanged += SearchLanguageChanged;
     }
 
@@ -64,7 +66,16 @@ public partial class SettingsView : UserControl
             QueueSearchPresentation();
     }
 
-    private void SearchLanguageChanged(object? sender, PropertyChangedEventArgs e) => QueueSearchPresentation();
+    private CultureInfo? _searchCulture;
+
+    // El aviso llega también al cambiar de diseño, que refresca los textos sin cambiar de idioma: ahí no se
+    // vuelve arriba.
+    private void SearchLanguageChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        var culture = LocalizationService.Instance.CurrentCulture;
+        QueueSearchPresentation(resetScroll: !culture.Equals(_searchCulture));
+        _searchCulture = culture;
+    }
 
     /// <summary>La vista conserva el desplazamiento y el estado vacío como detalles de presentación.
     /// Se ejecuta tras actualizar los bindings heredados del filtro.</summary>

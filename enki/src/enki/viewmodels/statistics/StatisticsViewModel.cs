@@ -499,14 +499,14 @@ public sealed partial class StatisticsViewModel : ViewModelBase
     private void ApplyWeeklySeries(StatisticsReport report)
     {
         WeeklyNotesSeries = [.. report.Weekly.Select(w => new ChartDatum(
-            w.WeekStart.ToString("dd MMM", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture),
+            DesignText.Word(w.WeekStart.ToString("dd MMM", CultureInfo.CurrentCulture), CultureInfo.CurrentCulture),
             w.NotesCreated + w.NotesEdited)
         {
             ShortLabel = w.WeekStart.ToString("d/M", CultureInfo.CurrentCulture)
         })];
 
         WeeklyTasksSeries = [.. report.Weekly.Select(w => new ChartDatum(
-            w.WeekStart.ToString("dd MMM", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture),
+            DesignText.Word(w.WeekStart.ToString("dd MMM", CultureInfo.CurrentCulture), CultureInfo.CurrentCulture),
             w.TasksCompleted))];
 
         var lastWeek = report.Weekly.Count == 0 ? null : report.Weekly[^1];
@@ -698,8 +698,8 @@ public sealed partial class StatisticsViewModel : ViewModelBase
 
     private static string[] BuildDayHeaders() =>
         [.. Enumerable.Range(0, 7).Select(d =>
-            CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((d + 1) % 7))
-                .ToUpper(CultureInfo.CurrentCulture))];
+            DesignText.Day(
+                CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((d + 1) % 7)), CultureInfo.CurrentCulture))];
 
     /// <summary>Mismo contrato que el resto de páginas en un cambio de idioma en caliente (i18n Fase 4):
     /// las etiquetas de días, los rótulos de prioridad/flujo y las fechas de las series se formatean con

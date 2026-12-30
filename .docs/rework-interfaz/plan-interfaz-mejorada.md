@@ -272,7 +272,16 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | `DesignViews` cubre la shell y las secciones. El editor va anidado en `FullNotesView` y `SimpleNotesView`: falta su punto de enganche | 1B |
 | Lo declarado en `MainWindow.axaml` (botones flotantes, búsqueda, paleta y emergentes) no se reconstruye: los tamaños de texto nuevos no llegarían hasta reiniciar | 1B y 3 |
 | La ventana de captura rápida, si está abierta al cambiar, conserva sus tamaños hasta cerrarla | 5 |
-| Los ViewModels que pasan textos a mayúsculas por código (calendario, hábitos, estadísticas, recordatorios, papelera) y los textos guardados en mayúsculas en los recursos siguen así en la mejorada | La de cada pantalla |
-| Al cambiar de diseño se pierde la posición de desplazamiento de las vistas | 8 |
 | Los antetítulos («Espacio de trabajo», «Organización») conservan en la mejorada el espaciado entre letras pensado para mayúsculas y se leen dispersos | 1B |
-| Visto en las capturas y ajeno a la 1A: el botón de notificaciones dice «LEIDO» sin tilde y la agenda en francés escribe «VENDREDI 1 DE JANVIER» | La de cada pantalla |
+| En la predeterminada, a 11 px en mayúsculas la tilde de la «Í» se funde con la letra («LEÍDO» parece «LEIDO»). El texto es correcto y en la mejorada se lee bien | Ninguna |
+| La fecha en inglés se escribe «FRIDAY 1 OF JANUARY», calcada del español | La de cada pantalla |
+
+**Corregido tras la 1A** (30-12-2026):
+
+- La mejorada ya no muestra textos en mayúsculas. **Todo texto nuevo que se guarde en mayúsculas necesita su
+  variante `_Sentence`** en los siete recursos, y lo que se componga en código pasa por `DesignText`. Lo vigila
+  `Enhanced_ShowsNoTextInCapitals`.
+- Las posiciones de desplazamiento se conservan al cambiar de diseño (`ScrollMemory`).
+- Las vistas retiradas seguían enlazadas y sus botones de opción reescribían el ajuste, así que el diseño podía
+  rebotar y quedarse en el anterior. Ahora se desconectan al retirarlas.
+- La cabecera de fecha en francés ya no lleva «DE».
