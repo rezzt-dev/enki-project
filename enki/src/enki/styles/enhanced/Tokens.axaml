@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Tokens de la interfaz mejorada: color, tipografía y medidas que sustituyen a los de styles/Colors.axaml,
+       Typography.axaml y Shape.axaml mientras está activa. InterfaceDesignService combina este diccionario al
+       final de Application.Resources y lo retira al volver a la predeterminada. Lo que escriben los temas
+       personalizados, la forma y las fuentes directamente en Application.Resources sigue mandando.
+
+       Los valores llegan con la dirección visual (fase 1B de .docs/rework-interfaz/plan-interfaz-mejorada.md). -->
+
+</ResourceDictionary>

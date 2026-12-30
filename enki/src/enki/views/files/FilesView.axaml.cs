@@ -21,6 +21,10 @@ public partial class FilesView : UserControl
 
         DataContextChanged += (_, _) => ApplyLayout();
         Loaded += (_, _) => ApplyLayout();
+        Unloaded += (_, _) =>
+        {
+            if (Vm is { } vm) vm.PropertyChanged -= OnViewModelPropertyChanged;
+        };
     }
 
     private FilesViewModel? Vm => DataContext as FilesViewModel;

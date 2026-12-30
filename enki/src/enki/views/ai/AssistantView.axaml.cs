@@ -18,11 +18,20 @@ public partial class AssistantView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, _) => Subscribe();
+        AttachedToVisualTree += (_, _) => Subscribe();
+        DetachedFromVisualTree += (_, _) => Unsubscribe();
+    }
+
+    // Una vista retirada no puede seguir moviendo su compositor: competiría con la que la sustituye.
+    private void Unsubscribe()
+    {
+        if (_subscribed is not null) _subscribed.PropertyChanged -= OnViewModelPropertyChanged;
+        _subscribed = null;
     }
 
     private void Subscribe()
     {
-        if (_subscribed is not null) _subscribed.PropertyChanged -= OnViewModelPropertyChanged;
+        Unsubscribe();
         _subscribed = DataContext as AssistantViewModel;
         if (_subscribed is not null) _subscribed.PropertyChanged += OnViewModelPropertyChanged;
         PlaceComposer();
