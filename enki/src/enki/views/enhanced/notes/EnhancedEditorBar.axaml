@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedEditorBar"
+             x:DataType="vm:EditorViewModel">
+
+  <!-- La única fila de controles del editor mejorado: volver, formato (lo que no cabe va a «⋯»), estado de
+       guardado y modos, y «⋮» con las acciones sobre la nota. Los controles los traslada aquí
+       EnhancedEditorView desde la cabecera y la barra de formato del editor. -->
+  <Border Classes="editor-bar" IsVisible="{Binding !IsZenMode}">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <StackPanel x:Name="LeadHost" Grid.Column="0" Orientation="Horizontal" />
+
+      <!-- El ancho de este hueco decide cuántos botones de formato caben. -->
+      <Panel x:Name="FormatViewport" Grid.Column="1" ClipToBounds="True">
+        <StackPanel x:Name="FormatRow" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Left"
+                    IsVisible="{Binding ShowFormattingToolbar}" IsEnabled="{Binding !IsEditorReadOnly}">
+          <Button x:Name="OverflowButton" Classes="icon-btn" IsVisible="False"
+                  ToolTip.Tip="{loc:Tr Editor_Toolbar_More}" AutomationProperties.Name="{loc:Tr Editor_Toolbar_More}">
+            <mi:MaterialIcon Kind="DotsHorizontal" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Panel>
+
+      <!-- Un Popup y no un Flyout, como el resto de desplegables de la aplicación: así escala con el zoom. -->
+      <Popup x:Name="OverflowPopup" Grid.Column="1" PlacementTarget="{Binding #OverflowButton}"
+             Placement="BottomEdgeAlignedRight" VerticalOffset="4" IsLightDismissEnabled="True">
+        <Border Classes="dropdown-popover" Padding="4">
+          <WrapPanel x:Name="OverflowPanel" MaxWidth="240" KeyboardNavigation.TabNavigation="Cycle" />
+        </Border>
+      </Popup>
+
+      <StackPanel x:Name="StateHost" Grid.Column="2" Orientation="Horizontal" Spacing="2">
+        <Button x:Name="MoreButton" Classes="icon-btn"
+                ToolTip.Tip="{loc:Tr Editor_NoteActions}" AutomationProperties.Name="{loc:Tr Editor_NoteActions}">
+          <Panel>
+            <mi:MaterialIcon Kind="DotsVertical" Width="16" Height="16" IsVisible="{Binding !IsExportingDocument}" />
+            <mi:MaterialIcon Kind="Loading" Classes="spin" Width="16" Height="16" IsVisible="{Binding IsExportingDocument}"
+                             ToolTip.Tip="{loc:Tr Export_InProgress}" />
+          </Panel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="{loc:Tr Editor_SaveNow, Converter={StaticResource UpperCaseConverter}}" Command="{Binding SaveNowCommand}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="ContentSaveOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="RenameItem" Header="{loc:Tr Notes_RenameMenuItem, Converter={StaticResource UpperCaseConverter}}" IsEnabled="{Binding !IsEditorReadOnly}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="PencilOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="ExportItem" Header="{loc:Tr Export_MenuTooltip, Converter={StaticResource UpperCaseConverter}}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="FileExportOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{loc:Tr Common_Delete, Converter={StaticResource UpperCaseConverter}}" Classes="danger" Command="{Binding RequestDeleteCommand}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

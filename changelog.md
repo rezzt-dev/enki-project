@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada su barra lateral, agrupada y plegable a 56 px, y una franja superior de 44 px con «Buscar o ejecutar», avisos y botones de ventana
+- añadir su editor de notas: una sola fila de controles con «⋯» para el formato que no cabe y «⋮» para guardar, renombrar, exportar y eliminar, fila de datos sin repetir el título y columna de lectura de 720 px
+- añadir sus pestañas, contiguas y separadas por líneas, con el estado de guardado de cada nota y el cierre siempre a la vista, también en el panel lateral
+- añadir sus colores, su escala de ocho tamaños y sus medidas en `styles/enhanced/Tokens.axaml`, comprobados en `EnhancedTokensTests` y `EnhancedDesignUiTests`
 - añadir la base para que la interfaz mejorada conviva con la predeterminada: tokens propios (`styles/enhanced/Tokens.axaml`), eleccion de vista segun el diseño (`DesignViews`) y reconstruccion de la shell al cambiar sin perder seccion, pestañas, texto sin guardar, cursor, historial de deshacer ni posiciones de desplazamiento (`ScrollMemory`)
 - añadir `MicroLabelConverter` para los micro-rotulos, las variables `ENKI_UI_AUDIT_DESIGN` y `ENKI_UI_AUDIT_CUSTOM_THEME` de capturas y las pruebas de `InterfaceDesignUiTests` e `InterfaceDesignSwitchUiTests`
 - añadir `.docs/rework-interfaz/inventario.md`, con el inventario y las medidas previas a la interfaz mejorada, y sus capturas de partida en `.docs/rework-interfaz/capturas/antes/`
@@ -211,6 +215,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- manejar las pestañas de notas como en un navegador, en las dos interfaces: la que se arrastra sigue al puntero y las demas le abren hueco, la franja se desplaza en los bordes y con la rueda, `esc` cancela, la elegida queda a la vista y `ctrl+mayus+repag/avpag` la mueve sin raton
 - escribir en frase la interfaz mejorada: `UpperCaseConverter` y `UpperCaseSpacedBulletConverter` solo pasan el texto a mayusculas en la predeterminada, los textos guardados en mayusculas tienen su variante `_Sentence` en los siete recursos y los que componen los ViewModels pasan por `DesignText`
 - actualizar las guias del repositorio para que el desarrollo parta de `beta-v3.0`
 - reorganizar `readme.md` y `readme.en.md` con capturas, guía de descarga e instalación, preguntas frecuentes y, al final, el resumen técnico
@@ -455,6 +460,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the enhanced interface sidebar, grouped and foldable to 56 px, and a 44 px top strip with "Search or run", notices and window buttons
+- add its note editor: a single row of controls with "⋯" for the formatting that does not fit and "⋮" to save, rename, export and delete, a metadata row that does not repeat the title and a 720 px reading column
+- add its tabs, contiguous and separated by lines, with each note's save state and an always visible close button, in the side panel too
+- add its colours, eight-size type scale and measures in `styles/enhanced/Tokens.axaml`, checked by `EnhancedTokensTests` and `EnhancedDesignUiTests`
 - add the groundwork for the enhanced interface to live alongside the default one: its own tokens (`styles/enhanced/Tokens.axaml`), per-design view selection (`DesignViews`) and a shell rebuild on switch that keeps the section, tabs, unsaved text, caret, undo history and scroll positions (`ScrollMemory`)
 - add `MicroLabelConverter` for micro labels, the `ENKI_UI_AUDIT_DESIGN` and `ENKI_UI_AUDIT_CUSTOM_THEME` capture variables and the `InterfaceDesignUiTests` and `InterfaceDesignSwitchUiTests` tests
 - add `.docs/rework-interfaz/inventario.md`, with the inventory and measurements taken before the enhanced interface, and its baseline captures in `.docs/rework-interfaz/capturas/antes/`
@@ -656,6 +665,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- handle note tabs like a browser, in both designs: the dragged tab follows the pointer while the others make room, the strip scrolls at its edges and with the wheel, `esc` cancels, the chosen tab stays in view and `ctrl+shift+pageup/pagedown` moves it without a mouse
 - write the enhanced interface in sentence case: `UpperCaseConverter` and `UpperCaseSpacedBulletConverter` only uppercase text in the default design, strings stored in capitals have a `_Sentence` variant in all seven resource files and the ones composed by view models go through `DesignText`
 - update the repository guides so that development starts from `beta-v3.0`
 - restructure `readme.md` and `readme.en.md` with screenshots, a download and installation guide, faqs and a closing technical summary

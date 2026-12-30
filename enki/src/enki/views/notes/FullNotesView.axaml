@@ -577,9 +577,9 @@
     <Grid RowDefinitions="Auto,*"
           IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
 
-      <views:EditorTabStripView Grid.Row="0" />
+      <views:DesignSlot Grid.Row="0" For="{x:Type views:EditorTabStripView}" />
 
-      <views:EditorView Grid.Row="1" DataContext="{Binding ActiveEditor}" />
+      <views:DesignSlot Grid.Row="1" For="{x:Type views:EditorView}" DataContext="{Binding ActiveEditor}" />
     </Grid>
   </Grid>
 </UserControl>

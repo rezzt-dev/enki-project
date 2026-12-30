@@ -22,7 +22,7 @@ public sealed class VisibleTextCoverageTests
         {
             "Text", "Content", "Header", "Watermark", "Title", "ToolTip.Tip", "AutomationProperties.Name"
         };
-        var allowed = new HashSet<string> { "ENKI", "Ctrl+F", "Esc", "Aa", "DUCKDUCKGO", "BRAVE SEARCH" };
+        var allowed = new HashSet<string> { "ENKI", "Enki", "Ctrl+F", "Esc", "Aa", "DUCKDUCKGO", "BRAVE SEARCH" };
         var leaks = new List<string>();
         foreach (var file in Directory.EnumerateFiles(SourceDirectory, "*.axaml", SearchOption.AllDirectories))
         {

@@ -10717,4 +10717,7 @@ Happy writing.</value>
   <data name="Polar_Recurrence_Yearly_Sentence" xml:space="preserve">
     <value>Yearly</value>
   </data>
+  <data name="Shell_CommandField" xml:space="preserve"><value>Search or run</value></data>
+  <data name="Editor_Toolbar_More" xml:space="preserve"><value>More formatting</value></data>
+  <data name="Editor_NoteActions" xml:space="preserve"><value>Note actions</value></data>
 </root>

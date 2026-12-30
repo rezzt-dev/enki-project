@@ -380,6 +380,11 @@
        Height fija a 41 (en vez de dejar que la marque el contenido + Margin del StackPanel interno)
        para que coincida por diseño, pixel a pixel, con Button.tab-add — dejarlo al cálculo automático
        es fragil ante cualquier cambio futuro de fuente/spacing en el contenido. -->
+  <!-- Cabeceras del navegador de la vista simplificada: casan con la barra de pestañas de su derecha. -->
+  <Style Selector="Border.simple-nav-header">
+    <Setter Property="Height" Value="58" />
+  </Style>
+
   <Style Selector="Border.editor-tab">
     <Setter Property="Height" Value="41" />
     <Setter Property="Background" Value="Transparent" />
@@ -410,6 +415,10 @@
   <Style Selector="Border.editor-tab.drag-over">
     <Setter Property="Background" Value="{DynamicResource Ink15}" />
     <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <!-- La pestaña que se arrastra pasa por encima de las demás: necesita un fondo opaco. -->
+  <Style Selector="Border.editor-tab.dragging">
+    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
   </Style>
   <!-- Icono de documento de cada pestaña: tinte tenue en reposo, más legible en hover/activa. -->
   <Style Selector="Border.editor-tab mi|MaterialIcon">

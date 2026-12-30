@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="using:enki.ViewModels"
+             xmlns:loc="using:enki.Localization"
+             x:Class="enki.Views.EnhancedEditorTab"
+             x:DataType="vm:EditorViewModel">
+  <!-- Las mismas clases y gestos que la pestaña predeterminada; el icono dice además si la nota está guardada. -->
+  <Border x:Name="Tab" Classes="editor-tab" Classes.active="{Binding IsActive}"
+          Classes.drag-over="{Binding IsDropTarget}" ToolTip.Tip="{Binding Note.FullPath}">
+    <Panel>
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,4,0" VerticalAlignment="Center">
+        <Panel Width="14" Height="14" VerticalAlignment="Center" Background="Transparent"
+               ToolTip.Tip="{Binding SaveStatusTooltip}">
+          <mi:MaterialIcon Width="14" Height="14" Kind="CheckCircleOutline" Classes="severity-icon success"
+                           IsVisible="{Binding ShowSavedIcon}" />
+          <mi:MaterialIcon Width="14" Height="14" Kind="CircleMedium" Classes="severity-icon warning"
+                           IsVisible="{Binding ShowPendingIcon}" />
+          <mi:MaterialIcon Width="14" Height="14" Kind="AlertCircleOutline" Classes="severity-icon error"
+                           IsVisible="{Binding HasSaveError}" />
+        </Panel>
+        <TextBlock Grid.Column="1" Classes="editor-tab-title" Text="{Binding Title}" MaxWidth="160" Margin="8,0"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="icon-btn" Width="24" Height="24" VerticalAlignment="Center"
+                Command="{Binding $parent[ItemsControl].((vm:NotesViewModel)DataContext).CloseEditorTabCommand}"
+                CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Notes_CloseTabTooltip}"
+                AutomationProperties.Name="{loc:Tr Notes_CloseTabTooltip}">
+          <mi:MaterialIcon Kind="Close" Width="12" Height="12" />
+        </Button>
+      </Grid>
+      <Border Classes="tab-mark" />
+    </Panel>
+  </Border>
+</UserControl>

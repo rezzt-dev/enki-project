@@ -250,7 +250,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | --- | --- |
 | 0 | Terminada el 30-12-2026: `inventario.md` y `capturas/antes/` |
 | 1A | Terminada el 30-12-2026: tokens, `DesignViews`, reconstrucción de la shell y conversores |
-| 1B | Pendiente |
+| 1B | Terminada el 31-12-2026: marco (barra lateral y franja superior), editor y pestañas. **Pendiente de tu aprobación** |
 | 2 | Pendiente |
 | 3 | Pendiente |
 | 4 | Pendiente |
@@ -262,8 +262,44 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 **Decisiones aprobadas:**
 
 - **0** (30-12-2026): vistas propias para la mejorada y ViewModels compartidos, como recomienda el apartado 3.
+- **1** (30-12-2026): colores del §4.1, solo en la mejorada.
+- **2** (30-12-2026): escala tipográfica del §4.2, solo en la mejorada.
+- **4** (30-12-2026): agrupar la barra lateral y plegarla a 56, solo en la mejorada, incluido el plegado
+  automático por debajo de 1100 px (se hace en la fase 3).
 - **3** (30-12-2026): retirar las mayúsculas de navegación y títulos, solo en la mejorada. Se aprobó antes de la
   1A porque esa fase ya cambia `UpperCaseConverter`.
+
+**Pedido durante la 1B** (30-12-2026): las pestañas de la mejorada siguen la imagen de referencia del
+propietario (contiguas, franja con línea arriba y abajo, elegida marcada arriba, icono de estado y «×» siempre
+visible). Manda sobre el §6 de la especificación en el cierre, que allí solo se muestra en la elegida y con el
+puntero. El icono dice el estado de guardado: comprobación verde, punto si quedan cambios y aviso si ha fallado.
+
+El propietario pidió además manejar las pestañas como en un navegador. El arrastre está en la tira compartida
+(`EditorTabStripView`), así que **también cambia en la predeterminada**: la pestaña sigue al puntero, las demás
+le abren hueco, la franja se desplaza sola y con la rueda, Esc cancela y Ctrl+Mayús+RePág/AvPág la mueve. Por
+indicación del propietario no se pasaron pruebas después de este cambio: solo se compiló.
+
+**Cómo quedó la 1B:**
+
+- Las vistas mejoradas heredan de las predeterminadas y recolocan los mismos controles; no se copia
+  comportamiento (`views/enhanced/`, `DesignSlot`).
+- La columna de 720 se aplica mientras Ajustes › Editor conserve el ancho de fábrica; si el usuario elige otro,
+  manda el suyo.
+- Grupos de la barra lateral, en el orden en que aparece su primera sección; Administración, al final.
+
+**Pendiente que deja la 1B:**
+
+| Qué | Fase |
+| --- | --- |
+| Los botones flotantes, la paleta y los emergentes de `MainWindow.axaml` no toman los tamaños nuevos hasta reiniciar | 3 |
+| Con el panel lateral abierto a 980 px la columna queda estrecha: falta el plegado automático de la barra | 3 |
+| El editor mejorado construye la cabecera predeterminada y después la recoloca: medir en la puerta de rendimiento | 4 |
+| Secciones plegables del panel lateral | 4 |
+| Los botones de plegar grupo de la barra de formato se ven muy pequeños | 4 |
+| El código y las tablas sobresalen 8 px de la columna de lectura (ya pasaba antes) | 4 |
+| El texto del botón «Insertar tabla» queda alto | 2 |
+| Con muchas pestañas, la barra de desplazamiento se dibuja sobre su borde inferior | 4 |
+| `AssistantViewUiTests.Section_EmptyChat_CentersTheComposer_AndDocksItOnceTheChatHasMessages` fallaba antes de esta fase (15,5 px de desvío) | 7a |
 
 **Pendiente que deja la 1A:**
 

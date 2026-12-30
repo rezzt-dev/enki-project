@@ -10716,4 +10716,7 @@ Bonne rédaction.</value>
   <data name="Polar_Recurrence_Yearly_Sentence" xml:space="preserve">
     <value>Annuel</value>
   </data>
+  <data name="Shell_CommandField" xml:space="preserve"><value>Rechercher ou exécuter</value></data>
+  <data name="Editor_Toolbar_More" xml:space="preserve"><value>Plus de mise en forme</value></data>
+  <data name="Editor_NoteActions" xml:space="preserve"><value>Actions sur la note</value></data>
 </root>

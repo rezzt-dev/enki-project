@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedTopStrip"
+             x:DataType="vm:MainWindowViewModel">
+
+  <!-- Franja superior: el campo abre la paleta de comandos. Los avisos, la captura y los botones de ventana
+       flotan a su derecha (MainWindow.axaml), que reserva su ancho. El resto arrastra la ventana. -->
+  <Border x:Name="DragArea" Classes="top-strip" Background="Transparent">
+    <Button x:Name="CommandField" Classes="command-field" Command="{Binding OpenCommandPaletteCommand}"
+            IsVisible="{Binding !IsZenMode}" AutomationProperties.Name="{loc:Tr Shell_CommandField}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" />
+        <TextBlock Grid.Column="1" Classes="command-field-text" Text="{loc:Tr Shell_CommandField}" />
+        <TextBlock x:Name="ShortcutText" Grid.Column="2" Classes="command-field-keys" />
+      </Grid>
+    </Button>
+  </Border>
+</UserControl>

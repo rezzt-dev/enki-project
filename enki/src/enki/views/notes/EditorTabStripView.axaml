@@ -26,13 +26,13 @@
           Background="{DynamicResource AppBackgroundBrush}"
           IsVisible="{Binding !IsZenMode}">
     <Grid ColumnDefinitions="*,Auto">
-      <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+      <ScrollViewer x:Name="TabScroll" Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <!-- El botón "+" vive dentro de este mismo StackPanel horizontal, como un elemento más
              después del ItemsControl — así queda pegado a la última pestaña (con el mismo
              Spacing="8" de separación) y se desplaza con ellas al abrir/cerrar, en vez de quedar
              fijo en el borde derecho del contenedor. -->
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,8,8,8">
-          <ItemsControl ItemsSource="{Binding OpenEditors}" VerticalAlignment="Center">
+          <ItemsControl x:Name="Tabs" ItemsSource="{Binding OpenEditors}" VerticalAlignment="Center">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="8" />

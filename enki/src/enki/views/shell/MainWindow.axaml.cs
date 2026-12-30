@@ -56,6 +56,8 @@ public partial class MainWindow : Window
     {
         _settingsService = settingsService;
         InitializeComponent();
+        // Cambia con los avisos activados y con la barra de título del sistema.
+        TitleActions.SizeChanged += (_, _) => ReserveTitleActions();
         StartupTrace.Mark("XAML de la ventana inflado");
 
         // Tamaño inicial vía ClientSize en vez de Width/Height en el XAML: Avalonia deja Width/Height
@@ -210,7 +212,15 @@ public partial class MainWindow : Window
         _shell = (IShellView)shell;
         _shell.SetBrandIcon(_brandLogo);
         ShellHost.Content = shell;
+
+        // La paleta se abre bajo el campo de la franja superior cuando la shell lo tiene.
+        CommandPalettePopup.PlacementTarget = _shell.SearchAnchor ?? GlobalSearchTrigger;
+        CommandPalettePopup.Placement = _shell.SearchAnchor is null
+            ? PlacementMode.BottomEdgeAlignedRight : PlacementMode.Bottom;
+        ReserveTitleActions();
     }
+
+    private void ReserveTitleActions() => _shell?.ReserveTitleActions(TitleActions.Bounds.Width + TitleActions.Margin.Right);
 
     // El cambio llega desde un control de la propia shell (Ajustes › Apariencia), que sigue atendiendo su
     // evento: la reconstrucción se deja para cuando termine.
