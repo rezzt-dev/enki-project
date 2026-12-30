@@ -95,7 +95,7 @@ public sealed partial class RemindersViewModel : ViewModelBase
     private static List<string> BuildWeekdayLabels()
     {
         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-        return WeekOrderMondayFirst.Select(d => dtf.GetShortestDayName(d).ToUpper(CultureInfo.CurrentCulture)).ToList();
+        return WeekOrderMondayFirst.Select(d => DesignText.Day(dtf.GetShortestDayName(d), CultureInfo.CurrentCulture)).ToList();
     }
 
     [ObservableProperty]

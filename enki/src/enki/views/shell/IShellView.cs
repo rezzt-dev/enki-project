@@ -14,5 +14,9 @@ public interface IShellView
 
     /// <summary>Suelta las vistas de las secciones y las suscripciones al ViewModel antes de retirar la shell.
     /// El estado vive en los ViewModels, así que la shell que la sustituye lo recupera.</summary>
-    void Release();
+    /// <returns>Lo único que no está en ellos: las posiciones de desplazamiento.</returns>
+    ShellScroll Release();
+
+    /// <summary>Recupera las posiciones que devolvió <see cref="Release"/> en la shell anterior.</summary>
+    void RestoreScroll(ShellScroll scroll);
 }

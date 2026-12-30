@@ -1,3 +1,4 @@
+using enki.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -386,11 +387,11 @@ public sealed partial class StatisticsAggregationService
         {
             var dayOfWeek = (DayOfWeek)((i + 1) % 7);
             return new ChartDatum(
-                format.GetDayName(dayOfWeek).ToUpper(CultureInfo.CurrentCulture),
+                DesignText.Label(format.GetDayName(dayOfWeek), CultureInfo.CurrentCulture),
                 totals[i],
                 $"{notes[i]} · {tasks[i]}")
             {
-                ShortLabel = format.GetShortestDayName(dayOfWeek).ToUpper(CultureInfo.CurrentCulture)
+                ShortLabel = DesignText.Day(format.GetShortestDayName(dayOfWeek), CultureInfo.CurrentCulture)
             };
         })];
     }

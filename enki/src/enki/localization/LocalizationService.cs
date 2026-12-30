@@ -23,13 +23,19 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string this[string key] => Resolve(key);
 
+    /// <summary>Texto de <paramref name="key"/> para el diseño activo: la interfaz mejorada usa la variante
+    /// en frase (<c>_Sentence</c>) de los textos guardados en mayúsculas.</summary>
+    internal static string? Lookup(string key, CultureInfo culture) =>
+        (DesignText.Caps ? null : Strings.ResourceManager.GetString(key + "_Sentence", culture))
+        ?? Strings.ResourceManager.GetString(key, culture);
+
     /// <summary>In Debug, a key missing from the active culture (and from the source fallback) renders as
     /// <c>[[Key]]</c> so a hole in translation coverage is obvious at a glance while running the app. In
     /// Release it instead falls back silently to the source (en-US) string, then to the bare key, so an
     /// incomplete language degrades gracefully for real users instead of showing brackets — see §1.2/§1.5.</summary>
     private string Resolve(string key)
     {
-        var value = Strings.ResourceManager.GetString(key, CurrentCulture);
+        var value = Lookup(key, CurrentCulture);
         if (value is not null) return value;
 
 #if DEBUG

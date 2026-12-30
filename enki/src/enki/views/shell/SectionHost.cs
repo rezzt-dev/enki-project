@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -18,6 +19,7 @@ public sealed class SectionHost : Panel
         AvaloniaProperty.Register<SectionHost, object?>(nameof(Scope));
 
     private readonly Dictionary<Type, Control> _views = [];
+    private readonly Dictionary<Type, ScrollMemory> _pendingScroll = [];
     private Control? _activeView;
     private bool _released;
 
@@ -31,14 +33,37 @@ public sealed class SectionHost : Panel
     /// <summary>Retira las vistas mientras el panel sigue en la ventana, para que cada una reciba su aviso de
     /// salida del árbol y suelte sus suscripciones. El panel no vuelve a construir ninguna: sigue enlazado al
     /// ViewModel hasta que se recoge y, sin esto, montaría vistas sueltas al cambiar de sección.</summary>
-    public void Release()
+    /// <returns>El desplazamiento de cada sección, incluidas las que aún no habían recuperado el suyo.</returns>
+    public IReadOnlyDictionary<Type, ScrollMemory> Release()
     {
         _released = true;
+        foreach (var (type, view) in _views)
+            if (ScrollMemory.Capture(view) is { IsEmpty: false } memory) _pendingScroll[type] = memory;
         // Una sección precargada y aún sin mostrar no ha montado lo que va dentro de sus controles de contenido
         // —el editor de Notas, ya suscrito—, así que no recibiría el aviso. Se monta antes de retirarla.
         foreach (var view in _views.Values) view.IsVisible = true;
         UpdateLayout();
+        var retired = _views.Values.ToList();
         ClearViews();
+        // Una vista retirada sigue en memoria hasta que se recoge: sin su DataContext, sus opciones no reescriben
+        // en el ViewModel cuando este cambia.
+        foreach (var view in retired) view.DataContext = null;
+        // Copia: al desconectarse después, este panel vacía la suya.
+        return new Dictionary<Type, ScrollMemory>(_pendingScroll);
+    }
+
+    /// <summary>Devuelve a cada sección su desplazamiento: a la visible ahora y a las demás cuando se abran.</summary>
+    public void RestoreScroll(IReadOnlyDictionary<Type, ScrollMemory> memories)
+    {
+        foreach (var (type, memory) in memories) _pendingScroll[type] = memory;
+        if (_activeView is not null) RestorePending(_activeView);
+    }
+
+    // En segundo plano: la vista se coloca antes en su posición inicial (el calendario, en la hora actual).
+    private void RestorePending(Control view)
+    {
+        if (view.DataContext is { } page && _pendingScroll.Remove(page.GetType(), out var memory))
+            Dispatcher.UIThread.Post(() => memory.Restore(view), DispatcherPriority.Background);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -47,6 +72,8 @@ public sealed class SectionHost : Panel
         if (change.Property == ScopeProperty)
         {
             ClearViews();
+            // Otro vault: las posiciones guardadas ya no describen nada.
+            _pendingScroll.Clear();
             // El binding de Page puede cambiar en el mismo ciclo al abrir otro vault.
             Dispatcher.UIThread.Post(ShowPage, DispatcherPriority.Loaded);
         }
@@ -86,6 +113,7 @@ public sealed class SectionHost : Panel
         if (_activeView is not null) _activeView.IsVisible = false;
         _activeView = view;
         view.IsVisible = true;
+        RestorePending(view);
     }
 
     /// <summary>Devuelve la vista ya construida para <paramref name="page"/> o la crea oculta y la ancla.

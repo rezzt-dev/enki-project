@@ -218,7 +218,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         : LocalizationService.Instance["Kanban_CardEditor_SelectDatePlaceholder"];
 
     public string CalendarMonthLabel =>
-        $"{CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month).ToUpper(CultureInfo.CurrentCulture)} {CalendarMonth.Year}";
+        $"{DesignText.Label(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(CalendarMonth.Month), CultureInfo.CurrentCulture)} {CalendarMonth.Year}";
 
     /// <summary>The actual franja horaria the duration produces (e.g. "21:30 – 22:15"), shown read-only
     /// next to the minutes stepper so the user never has to do the arithmetic themselves — same principle

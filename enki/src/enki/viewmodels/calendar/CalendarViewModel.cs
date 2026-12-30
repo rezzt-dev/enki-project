@@ -230,7 +230,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
             var order = RotateToWeekStart(WeekOrderMondayFirst);
             if (!ShowWeekends) order = order.Where(d => d is not (DayOfWeek.Saturday or DayOfWeek.Sunday)).ToList();
             var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-            return order.Select(d => dtf.GetAbbreviatedDayName(d).ToUpper(CultureInfo.CurrentCulture)).ToList();
+            return order.Select(d => DesignText.Day(dtf.GetAbbreviatedDayName(d), CultureInfo.CurrentCulture)).ToList();
         }
     }
 
@@ -242,7 +242,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
         get
         {
             var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-            return RotateToWeekStart(WeekOrderMondayFirst).Select(d => dtf.GetShortestDayName(d).ToUpper(CultureInfo.CurrentCulture)).ToList();
+            return RotateToWeekStart(WeekOrderMondayFirst).Select(d => DesignText.Day(dtf.GetShortestDayName(d), CultureInfo.CurrentCulture)).ToList();
         }
     }
 
@@ -1000,7 +1000,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
     /// <summary>Las dos capas fijas van en mayúsculas (como el resto de encabezados de la barra
     /// lateral); los títulos de columnas y listas se muestran tal cual los escribió el usuario.</summary>
     private static string UpperLayerLabel(string key) =>
-        LocalizationService.Instance[key].ToUpper(CultureInfo.CurrentCulture);
+        DesignText.Label(LocalizationService.Instance[key], CultureInfo.CurrentCulture);
 
     private void HandleLayerToggled(CalendarLayerViewModel layer)
     {
@@ -1461,12 +1461,12 @@ public sealed partial class CalendarViewModel : ViewModelBase
     /// <summary>Culture-derived, all-caps abbreviated month name — replaces the old hardcoded
     /// <c>SpanishMonthsShort</c> array (docs/agent-docs/internacionalizacion-i18n.md §1.7).</summary>
     private static string AbbrMonth(int month) =>
-        CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(month).ToUpper(CultureInfo.CurrentCulture);
+        DesignText.Word(CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(month), CultureInfo.CurrentCulture);
 
     /// <summary>Culture-derived, all-caps full month name — replaces the old hardcoded
     /// <c>SpanishMonths</c> array (docs/agent-docs/internacionalizacion-i18n.md §1.7).</summary>
     private static string FullMonth(int month) =>
-        CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month).ToUpper(CultureInfo.CurrentCulture);
+        DesignText.Word(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month), CultureInfo.CurrentCulture);
 
     private static string FormatWeekLabel(DateTime start, DateTime end)
     {
@@ -1480,8 +1480,9 @@ public sealed partial class CalendarViewModel : ViewModelBase
     private static string FormatDayLabel(DateTime date)
     {
         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-        var weekday = dtf.GetDayName(date.DayOfWeek).ToUpper(CultureInfo.CurrentCulture);
-        return string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Calendar_Header_FullDate"], weekday, date.Day, FullMonth(date.Month));
+        var weekday = DesignText.Word(dtf.GetDayName(date.DayOfWeek), CultureInfo.CurrentCulture);
+        return DesignText.Sentence(
+            string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Calendar_Header_FullDate"], weekday, date.Day, FullMonth(date.Month)), CultureInfo.CurrentCulture);
     }
 
     private static string FormatAgendaRangeLabel(DateTime start, DateTime end)

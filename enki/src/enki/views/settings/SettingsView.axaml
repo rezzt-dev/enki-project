@@ -3556,9 +3556,9 @@
                   <StackPanel Spacing="10">
                     <TextBlock Text="{loc:Tr Settings_Ai_Web_Engine_Label}" FontSize="{StaticResource FontSizeBody}" />
                     <WrapPanel ItemSpacing="0" LineSpacing="6">
-                      <RadioButton Classes="segment" GroupName="AiWebEngine" Content="DUCKDUCKGO"
+                      <RadioButton Classes="segment" GroupName="AiWebEngine" Content="{Binding Source='DuckDuckGo', Converter={StaticResource UpperCaseConverter}}"
                                    IsChecked="{Binding IsAiWebDuckDuckGo, Mode=OneWay}" Command="{Binding UseDuckDuckGoSearchCommand}" />
-                      <RadioButton Classes="segment" GroupName="AiWebEngine" Content="BRAVE SEARCH"
+                      <RadioButton Classes="segment" GroupName="AiWebEngine" Content="{Binding Source='Brave Search', Converter={StaticResource UpperCaseConverter}}"
                                    IsChecked="{Binding IsAiWebBrave, Mode=OneWay}" Command="{Binding UseBraveSearchCommand}" />
                     </WrapPanel>
                     <TextBlock Text="{loc:Tr Settings_Ai_Web_DuckDuckGoHelp}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap"

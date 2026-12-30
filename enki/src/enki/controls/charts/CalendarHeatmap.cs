@@ -1,3 +1,4 @@
+using enki.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -139,8 +140,8 @@ public sealed class CalendarHeatmap : ChartBase
 
             var week = (heat.Date.DayNumber - firstMonday.DayNumber) / 7;
             var x = gridLeft + week * pitch;
-            var text = Text(CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(heat.Date.Month)
-                .ToUpper(CultureInfo.CurrentCulture), LabelBrush);
+            var text = Text(DesignText.Label(
+                CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(heat.Date.Month), CultureInfo.CurrentCulture), LabelBrush);
             if (x < lastRight + 10 || x + text.Width > area.Right) continue;
 
             context.DrawText(text, new Point(x, area.Y));

@@ -10,7 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
-- añadir la base para que la interfaz mejorada conviva con la predeterminada: tokens propios (`styles/enhanced/Tokens.axaml`), eleccion de vista segun el diseño (`DesignViews`) y reconstruccion de la shell al cambiar sin perder seccion, pestañas, texto sin guardar, cursor ni historial de deshacer
+- añadir la base para que la interfaz mejorada conviva con la predeterminada: tokens propios (`styles/enhanced/Tokens.axaml`), eleccion de vista segun el diseño (`DesignViews`) y reconstruccion de la shell al cambiar sin perder seccion, pestañas, texto sin guardar, cursor, historial de deshacer ni posiciones de desplazamiento (`ScrollMemory`)
 - añadir `MicroLabelConverter` para los micro-rotulos, las variables `ENKI_UI_AUDIT_DESIGN` y `ENKI_UI_AUDIT_CUSTOM_THEME` de capturas y las pruebas de `InterfaceDesignUiTests` e `InterfaceDesignSwitchUiTests`
 - añadir `.docs/rework-interfaz/inventario.md`, con el inventario y las medidas previas a la interfaz mejorada, y sus capturas de partida en `.docs/rework-interfaz/capturas/antes/`
 - añadir `UiMetricsTests` y ampliar `UiAuditCaptureTests` con otros idiomas, el marco de la ventana y el primer arranque, con datos aislados del usuario (`IsolatedUserProfile`)
@@ -211,7 +211,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
-- escribir en frase la interfaz mejorada: `UpperCaseConverter` y `UpperCaseSpacedBulletConverter` solo pasan el texto a mayusculas en la predeterminada
+- escribir en frase la interfaz mejorada: `UpperCaseConverter` y `UpperCaseSpacedBulletConverter` solo pasan el texto a mayusculas en la predeterminada, los textos guardados en mayusculas tienen su variante `_Sentence` en los siete recursos y los que componen los ViewModels pasan por `DesignText`
 - actualizar las guias del repositorio para que el desarrollo parta de `beta-v3.0`
 - reorganizar `readme.md` y `readme.en.md` con capturas, guía de descarga e instalación, preguntas frecuentes y, al final, el resumen técnico
 - acelerar el arranque publicando con `PublishReadyToRun` y leyendo los ajustes (`StartupSettings`) y el índice del vault en paralelo a la carga de la interfaz; el ejecutable publicado ocupa más
@@ -368,6 +368,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
 - impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
 - corregir en linux la deteccion de otra instancia abierta desde una sesion distinta, como el lanzador y una terminal (`SystemMutexName`), tambien en el bloqueo de los json compartidos (`JsonFileStore`)
 - abrir directamente el vault guardado si ninguna otra instancia lo tiene abierto, y mostrar en la pantalla de vault y en el selector los que ya estan en uso, sin escribir en ellos
@@ -454,7 +455,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
-- add the groundwork for the enhanced interface to live alongside the default one: its own tokens (`styles/enhanced/Tokens.axaml`), per-design view selection (`DesignViews`) and a shell rebuild on switch that keeps the section, tabs, unsaved text, caret and undo history
+- add the groundwork for the enhanced interface to live alongside the default one: its own tokens (`styles/enhanced/Tokens.axaml`), per-design view selection (`DesignViews`) and a shell rebuild on switch that keeps the section, tabs, unsaved text, caret, undo history and scroll positions (`ScrollMemory`)
 - add `MicroLabelConverter` for micro labels, the `ENKI_UI_AUDIT_DESIGN` and `ENKI_UI_AUDIT_CUSTOM_THEME` capture variables and the `InterfaceDesignUiTests` and `InterfaceDesignSwitchUiTests` tests
 - add `.docs/rework-interfaz/inventario.md`, with the inventory and measurements taken before the enhanced interface, and its baseline captures in `.docs/rework-interfaz/capturas/antes/`
 - add `UiMetricsTests` and extend `UiAuditCaptureTests` with other languages, the window frame and first run, with data isolated from the user (`IsolatedUserProfile`)
@@ -655,7 +656,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
-- write the enhanced interface in sentence case: `UpperCaseConverter` and `UpperCaseSpacedBulletConverter` only uppercase text in the default design
+- write the enhanced interface in sentence case: `UpperCaseConverter` and `UpperCaseSpacedBulletConverter` only uppercase text in the default design, strings stored in capitals have a `_Sentence` variant in all seven resource files and the ones composed by view models go through `DesignText`
 - update the repository guides so that development starts from `beta-v3.0`
 - restructure `readme.md` and `readme.en.md` with screenshots, a download and installation guide, faqs and a closing technical summary
 - speed up startup by publishing with `PublishReadyToRun` and loading settings (`StartupSettings`) and the vault index in parallel with the interface; the published executable is larger
@@ -811,6 +812,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- remove the spanish word «DE» from the date heading of the agenda and day views in french
 - prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly
 - fix detection on linux of another instance started from a different session, such as the launcher and a terminal (`SystemMutexName`), also for the lock on shared json files (`JsonFileStore`)
 - open the saved vault directly when no other instance has it open, and show vaults already in use in the vault screen and the switcher, without writing to them

@@ -19,7 +19,7 @@ public sealed class TrashedTaskCardViewModel(KanbanTrashedCard trashedCard, stri
     public string WasInColumnLabel => string.Format(
         CultureInfo.CurrentCulture,
         LocalizationService.Instance["Trash_Task_WasInColumn"],
-        ColumnTitle.ToUpper(CultureInfo.CurrentCulture));
+        DesignText.Word(ColumnTitle, CultureInfo.CurrentCulture));
 
     public string DeletedLabel => RelativeTimeFormatter.Format(TrashedCard.DeletedUtc);
 }

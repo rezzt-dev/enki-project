@@ -50,8 +50,8 @@ public sealed partial class CalendarWeekColumnViewModel : ObservableObject
         // docs/agent-docs/internacionalizacion-i18n.md §1.7 (that section only counts 6 across the rest
         // of the app) — same fix as the other three in this batch: CultureInfo instead of a fixed array,
         // composed through a resource-key template instead of a raw interpolation (§1.3).
-        var abbreviatedDayName = CultureInfo.CurrentCulture.DateTimeFormat
-            .GetAbbreviatedDayName(Date.DayOfWeek).ToUpper(CultureInfo.CurrentCulture);
+        var abbreviatedDayName = DesignText.Day(
+            CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(Date.DayOfWeek), CultureInfo.CurrentCulture);
         DayLabel = string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Calendar_Header_WeekdayDay"], abbreviatedDayName, Date.Day);
 
         AllDayItems = dayItems.Where(i => i.IsAllDay).ToList();
