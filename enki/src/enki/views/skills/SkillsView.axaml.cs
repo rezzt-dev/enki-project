@@ -22,6 +22,10 @@ public partial class SkillsView : UserControl
 
         DataContextChanged += (_, _) => ApplyLayout();
         Loaded += (_, _) => ApplyLayout();
+        Unloaded += (_, _) =>
+        {
+            if (Vm is { } vm) vm.PropertyChanged -= OnViewModelPropertyChanged;
+        };
     }
 
     private SkillsViewModel? Vm => DataContext as SkillsViewModel;

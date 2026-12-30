@@ -1,3 +1,4 @@
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -13,7 +14,7 @@ namespace enki.Views;
 /// mandándole lo que le corresponde —su <c>DataContext</c> es el mismo <c>MainWindowViewModel</c>, heredado
 /// de la ventana— así que esto no es una frontera de arquitectura, solo el orden en el que se paga el
 /// trabajo de arranque.</para></summary>
-public partial class ShellView : UserControl
+public partial class ShellView : UserControl, IShellView
 {
     private bool _resizingAssistantPanel;
     private double _assistantResizeStartX;
@@ -78,6 +79,17 @@ public partial class ShellView : UserControl
     /// solo haya que hacerla visible (ver <c>SectionHost.Preload</c>). Lo pide el ViewModel por
     /// <c>SectionPreloadRequested</c>, que la ventana traduce a esta llamada.</summary>
     public void Preload(object page) => PageHost.Preload(page);
+
+    public void Release()
+    {
+        if (_subscribed is not null) _subscribed.PropertyChanged -= OnViewModelPropertyChanged;
+        _subscribed = null;
+        PageHost.Release();
+        // El panel y los diálogos del asistente salen del árbol para soltar sus propias suscripciones.
+        foreach (var panel in AssistantPanelHost.Children.OfType<AssistantPanelView>().ToList())
+            AssistantPanelHost.Children.Remove(panel);
+        AssistantDialogsHost.Children.Clear();
+    }
 
     /// <summary>Pinta el logo del brand header. Quien decide qué imagen toca —el personalizado del usuario
     /// o el icono adaptativo al tema— es <c>MainWindow.UpdateBrandIcon</c>, que es también quien se lo pone a

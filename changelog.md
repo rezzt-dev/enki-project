@@ -10,6 +10,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir la base para que la interfaz mejorada conviva con la predeterminada: tokens propios (`styles/enhanced/Tokens.axaml`), eleccion de vista segun el diseño (`DesignViews`) y reconstruccion de la shell al cambiar sin perder seccion, pestañas, texto sin guardar, cursor ni historial de deshacer
+- añadir `MicroLabelConverter` para los micro-rotulos, las variables `ENKI_UI_AUDIT_DESIGN` y `ENKI_UI_AUDIT_CUSTOM_THEME` de capturas y las pruebas de `InterfaceDesignUiTests` e `InterfaceDesignSwitchUiTests`
 - añadir `.docs/rework-interfaz/inventario.md`, con el inventario y las medidas previas a la interfaz mejorada, y sus capturas de partida en `.docs/rework-interfaz/capturas/antes/`
 - añadir `UiMetricsTests` y ampliar `UiAuditCaptureTests` con otros idiomas, el marco de la ventana y el primer arranque, con datos aislados del usuario (`IsolatedUserProfile`)
 - añadir `.docs/rework-interfaz/prompt-fase.md`, un prompt para desarrollar una fase de la interfaz mejorada, y el estado de las fases en su plan
@@ -209,6 +211,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- escribir en frase la interfaz mejorada: `UpperCaseConverter` y `UpperCaseSpacedBulletConverter` solo pasan el texto a mayusculas en la predeterminada
 - actualizar las guias del repositorio para que el desarrollo parta de `beta-v3.0`
 - reorganizar `readme.md` y `readme.en.md` con capturas, guía de descarga e instalación, preguntas frecuentes y, al final, el resumen técnico
 - acelerar el arranque publicando con `PublishReadyToRun` y leyendo los ajustes (`StartupSettings`) y el índice del vault en paralelo a la carga de la interfaz; el ejecutable publicado ocupa más
@@ -451,6 +454,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the groundwork for the enhanced interface to live alongside the default one: its own tokens (`styles/enhanced/Tokens.axaml`), per-design view selection (`DesignViews`) and a shell rebuild on switch that keeps the section, tabs, unsaved text, caret and undo history
+- add `MicroLabelConverter` for micro labels, the `ENKI_UI_AUDIT_DESIGN` and `ENKI_UI_AUDIT_CUSTOM_THEME` capture variables and the `InterfaceDesignUiTests` and `InterfaceDesignSwitchUiTests` tests
 - add `.docs/rework-interfaz/inventario.md`, with the inventory and measurements taken before the enhanced interface, and its baseline captures in `.docs/rework-interfaz/capturas/antes/`
 - add `UiMetricsTests` and extend `UiAuditCaptureTests` with other languages, the window frame and first run, with data isolated from the user (`IsolatedUserProfile`)
 - add `.docs/rework-interfaz/prompt-fase.md`, a prompt to develop one phase of the enhanced interface, and the phase status in its plan
@@ -650,6 +655,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- write the enhanced interface in sentence case: `UpperCaseConverter` and `UpperCaseSpacedBulletConverter` only uppercase text in the default design
 - update the repository guides so that development starts from `beta-v3.0`
 - restructure `readme.md` and `readme.en.md` with screenshots, a download and installation guide, faqs and a closing technical summary
 - speed up startup by publishing with `PublishReadyToRun` and loading settings (`StartupSettings`) and the vault index in parallel with the interface; the published executable is larger

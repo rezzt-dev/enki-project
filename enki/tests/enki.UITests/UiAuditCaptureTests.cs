@@ -22,6 +22,8 @@ namespace enki.UITests;
 /// <c>ENKI_UI_AUDIT_LANG</c> elige el idioma (<c>es-ES</c> si no está) y <c>ENKI_UI_AUDIT_SHAPE=Rounded</c> la
 /// forma redondeada. <c>ENKI_UI_AUDIT_PASS=sections|states|frame</c> captura solo una parte y
 /// <c>ENKI_UI_AUDIT_ONLY=dark-980x620</c> una sola configuración, para repartirlas en procesos paralelos.
+/// <c>ENKI_UI_AUDIT_DESIGN=Enhanced</c> captura la interfaz mejorada y
+/// <c>ENKI_UI_AUDIT_CUSTOM_THEME=high-contrast-dark</c> un tema integrado o de alto contraste.
 ///
 /// Solo se ejecuta con <c>ENKI_UI_AUDIT=&lt;carpeta&gt;</c> y <c>ENKI_GRAPH_PREVIEW</c> definida (Skia real);
 /// sin esas variables no hace nada, así que no altera la suite normal. Los datos viven en una carpeta
@@ -328,6 +330,9 @@ public sealed class UiAuditCaptureTests : IDisposable
             // ENKI_UI_AUDIT_SHAPE=Rounded captura el modo Redondeado; sin ella, el Cuadrado de siempre.
             settings.Settings.InterfaceCornerStyle = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_SHAPE") ?? "Square";
             ShapeService.Apply(ShapeService.Parse(settings.Settings.InterfaceCornerStyle));
+            settings.Settings.InterfaceDesign = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_DESIGN") ?? "Default";
+            InterfaceDesignService.Apply(InterfaceDesignService.Parse(settings.Settings.InterfaceDesign));
+            settings.Settings.ActiveCustomThemeId = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_CUSTOM_THEME");
             settings.Settings.SkillsPanelEnabled = true;
             settings.Settings.Ai.Enabled = true;
             settings.Settings.VaultPath = Path.Combine(_directory, "vault");
@@ -420,6 +425,7 @@ public sealed class UiAuditCaptureTests : IDisposable
             window?.Close();
             Dispatcher.UIThread.RunJobs();
             ShapeService.Apply(CornerStyle.Square);
+            InterfaceDesignService.Apply(InterfaceDesign.Default);
             firstInstance.SetValue(null, previous);
             enki.Localization.LocalizationService.Instance.SetLanguage(previousCulture);
         }

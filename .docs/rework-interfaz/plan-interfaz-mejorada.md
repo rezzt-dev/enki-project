@@ -249,7 +249,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | Fase | Estado |
 | --- | --- |
 | 0 | Terminada el 30-12-2026: `inventario.md` y `capturas/antes/` |
-| 1A | Pendiente |
+| 1A | Terminada el 30-12-2026: tokens, `DesignViews`, reconstrucción de la shell y conversores |
 | 1B | Pendiente |
 | 2 | Pendiente |
 | 3 | Pendiente |
@@ -259,4 +259,20 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
-**Decisiones aprobadas:** ninguna todavía.
+**Decisiones aprobadas:**
+
+- **0** (30-12-2026): vistas propias para la mejorada y ViewModels compartidos, como recomienda el apartado 3.
+- **3** (30-12-2026): retirar las mayúsculas de navegación y títulos, solo en la mejorada. Se aprobó antes de la
+  1A porque esa fase ya cambia `UpperCaseConverter`.
+
+**Pendiente que deja la 1A:**
+
+| Qué | Fase |
+| --- | --- |
+| `DesignViews` cubre la shell y las secciones. El editor va anidado en `FullNotesView` y `SimpleNotesView`: falta su punto de enganche | 1B |
+| Lo declarado en `MainWindow.axaml` (botones flotantes, búsqueda, paleta y emergentes) no se reconstruye: los tamaños de texto nuevos no llegarían hasta reiniciar | 1B y 3 |
+| La ventana de captura rápida, si está abierta al cambiar, conserva sus tamaños hasta cerrarla | 5 |
+| Los ViewModels que pasan textos a mayúsculas por código (calendario, hábitos, estadísticas, recordatorios, papelera) y los textos guardados en mayúsculas en los recursos siguen así en la mejorada | La de cada pantalla |
+| Al cambiar de diseño se pierde la posición de desplazamiento de las vistas | 8 |
+| Los antetítulos («Espacio de trabajo», «Organización») conservan en la mejorada el espaciado entre letras pensado para mayúsculas y se leen dispersos | 1B |
+| Visto en las capturas y ajeno a la 1A: el botón de notificaciones dice «LEIDO» sin tilde y la agenda en francés escribe «VENDREDI 1 DE JANVIER» | La de cada pantalla |

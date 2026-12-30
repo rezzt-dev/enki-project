@@ -58,6 +58,13 @@ public sealed class LocalizationService : INotifyPropertyChanged
         Thread.CurrentThread.CurrentCulture = CurrentCulture;
         Thread.CurrentThread.CurrentUICulture = CurrentCulture;
 
+        RefreshBindings();
+    }
+
+    /// <summary>Vuelve a evaluar todos los enlaces <c>{loc:Tr ...}</c>, con sus conversores. Lo usan el cambio de
+    /// idioma y el de diseño de la interfaz, que decide qué textos van en mayúsculas.</summary>
+    public void RefreshBindings()
+    {
         // Unlike WPF (which watches for the sentinel name "Item[]"), Avalonia's reflection indexer binding
         // (ReflectionIndexerNode.ShouldUpdate) refreshes when it sees a PropertyChanged whose PropertyName
         // matches the indexer's actual declared property name — "Item" for a plain `this[string key]` with

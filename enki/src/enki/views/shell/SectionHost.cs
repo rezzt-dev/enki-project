@@ -19,6 +19,7 @@ public sealed class SectionHost : Panel
 
     private readonly Dictionary<Type, Control> _views = [];
     private Control? _activeView;
+    private bool _released;
 
     public object? Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
     public object? Scope { get => GetValue(ScopeProperty); set => SetValue(ScopeProperty, value); }
@@ -26,6 +27,19 @@ public sealed class SectionHost : Panel
     /// <summary>Construye la vista de <paramref name="page"/> sin mostrarla, para que al navegar hacia ella
     /// solo haya que hacerla visible. Si la sección ya tiene vista, no hace nada.</summary>
     public void Preload(object page) => GetOrBuildView(page);
+
+    /// <summary>Retira las vistas mientras el panel sigue en la ventana, para que cada una reciba su aviso de
+    /// salida del árbol y suelte sus suscripciones. El panel no vuelve a construir ninguna: sigue enlazado al
+    /// ViewModel hasta que se recoge y, sin esto, montaría vistas sueltas al cambiar de sección.</summary>
+    public void Release()
+    {
+        _released = true;
+        // Una sección precargada y aún sin mostrar no ha montado lo que va dentro de sus controles de contenido
+        // —el editor de Notas, ya suscrito—, así que no recibiría el aviso. Se monta antes de retirarla.
+        foreach (var view in _views.Values) view.IsVisible = true;
+        UpdateLayout();
+        ClearViews();
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -78,6 +92,7 @@ public sealed class SectionHost : Panel
     /// Reconstruye la vista si el DataContext guardado apunta a otra instancia del ViewModel.</summary>
     private Control? GetOrBuildView(object page)
     {
+        if (_released) return null;
         var type = page.GetType();
         if (_views.TryGetValue(type, out var view))
         {
@@ -87,8 +102,8 @@ public sealed class SectionHost : Panel
             if (ReferenceEquals(_activeView, view)) _activeView = null;
         }
 
-        var template = this.FindDataTemplate(page);
-        if (template?.Build(page) is not { } built) return null;
+        var built = DesignViews.CreateEnhanced(type) ?? this.FindDataTemplate(page)?.Build(page);
+        if (built is null) return null;
         built.DataContext = page;
         built.IsVisible = false;
         _views.Add(type, built);

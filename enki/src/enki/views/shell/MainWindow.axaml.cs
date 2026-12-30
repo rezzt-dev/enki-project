@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -32,7 +33,10 @@ public partial class MainWindow : Window
 
     /// <summary>La shell en sí (sidebar, barra de título, host de secciones), construida por
     /// <see cref="BuildShell"/> y nula hasta entonces.</summary>
-    private ShellView? _shell;
+    private IShellView? _shell;
+
+    /// <summary>Diseño con el que se construyó <see cref="_shell"/>.</summary>
+    private InterfaceDesign _shellDesign;
 
     /// <summary>Igual que <see cref="_shell"/>, pero para el ViewModel que la alimenta: casi todo el trabajo
     /// de arranque vive en su constructor, así que no puede existir antes de que haya cortina que lo tape.</summary>
@@ -138,10 +142,7 @@ public partial class MainWindow : Window
         {
             // 1. La vista de la shell. Su XAML no está en la ventana (ver ShellView) precisamente para
             //    poder construirla aquí.
-            var shell = new ShellView();
-            shell.SetBrandIcon(_brandLogo);
-            ShellHost.Content = shell;
-            _shell = shell;
+            MountShell();
             StartupTrace.Mark("vista de la shell construida");
 
             // 2. Los servicios y el ViewModel de todas las secciones. Es el otro tramo caro del arranque, y
@@ -182,6 +183,11 @@ public partial class MainWindow : Window
             //    animación de carga no vaya a tirones.
             UpdateLayout();
             StartupTrace.Mark("primer layout de la shell");
+
+            // Los ajustes del almacén pueden haber cambiado de diseño mientras se levantaban los servicios.
+            InterfaceDesignService.Changed += OnInterfaceDesignChanged;
+            Closed += (_, _) => InterfaceDesignService.Changed -= OnInterfaceDesignChanged;
+            RebuildShellIfDesignChanged();
         }
         catch (Exception ex)
         {
@@ -194,6 +200,52 @@ public partial class MainWindow : Window
             _isExplicitExit = true;
             Close();
         }
+    }
+
+    /// <summary>Crea la shell del diseño activo y la pone en la ventana.</summary>
+    private void MountShell()
+    {
+        _shellDesign = InterfaceDesignService.Current;
+        var shell = DesignViews.CreateEnhanced(typeof(ShellView)) ?? new ShellView();
+        _shell = (IShellView)shell;
+        _shell.SetBrandIcon(_brandLogo);
+        ShellHost.Content = shell;
+    }
+
+    // El cambio llega desde un control de la propia shell (Ajustes › Apariencia), que sigue atendiendo su
+    // evento: la reconstrucción se deja para cuando termine.
+    private void OnInterfaceDesignChanged() => Dispatcher.UIThread.Post(RebuildShellIfDesignChanged);
+
+    /// <summary>Vuelve a construir la shell y sus secciones con el diseño activo. Las vistas guardan los tamaños
+    /// de texto al crearse, así que no basta con cambiar los recursos. Lo que el usuario tiene abierto —sección,
+    /// pestañas, texto sin guardar, cursor e historial de deshacer— vive en los ViewModels y no se toca.</summary>
+    private void RebuildShellIfDesignChanged()
+    {
+        if (_closed || _shellDesign == InterfaceDesignService.Current || ShellHost.Content is not Control previous)
+            return;
+
+        // Para no dejar al teclado sin sitio, el foco pasa al control del mismo nombre de la shell nueva.
+        var focused = FocusManager?.GetFocusedElement() as Control;
+        var focusName = focused is not null && previous.IsVisualAncestorOf(focused) ? focused.Name : null;
+        // El anillo de foco solo se enseña si ya se veía: tras un clic de ratón no aparece.
+        var method = focused?.Classes.Contains(":focus-visible") == true ? NavigationMethod.Tab : NavigationMethod.Unspecified;
+
+        // Con su DataContext propio, la shell saliente no ve cómo la ventana le retira el heredado: sus enlaces
+        // no se recalculan en vacío ni escriben nada de vuelta en los ViewModels mientras se desmonta.
+        previous.DataContext = DataContext;
+        _shell?.Release();
+        MountShell();
+        UpdateLayout();
+
+        if (focusName is null) return;
+        // Después de la carga: las secciones se anclan en el primer ciclo de la shell nueva.
+        Dispatcher.UIThread.Post(() =>
+        {
+            var target = (ShellHost.Content as Control)?.GetVisualDescendants()
+                .OfType<Control>()
+                .FirstOrDefault(control => control.Name == focusName && control.IsEffectivelyVisible);
+            target?.Focus(method);
+        }, DispatcherPriority.Background);
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

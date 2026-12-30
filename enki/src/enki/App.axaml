@@ -23,6 +23,7 @@
             </ResourceDictionary.MergedDictionaries>
             <conv:UpperCaseConverter x:Key="UpperCaseConverter" />
             <conv:UpperCaseSpacedBulletConverter x:Key="UpperCaseSpacedBulletConverter" />
+            <conv:MicroLabelConverter x:Key="MicroLabelConverter" />
             <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
             <conv:DepthIndentConverter x:Key="DepthIndentConverter" />
             <conv:ExpandChevronConverter x:Key="ExpandChevronConverter" />

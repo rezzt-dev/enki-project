@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Markup.Xaml.Styling;
+using enki.Localization;
 
 namespace enki.Services;
 
@@ -15,16 +16,18 @@ public enum InterfaceDesign
 
 /// <summary>Activa o retira la interfaz mejorada sin reiniciar. En modo <see cref="InterfaceDesign.Default"/>
 /// no se carga nada de ella, así que la interfaz de siempre no cambia.
-/// <para>Para desarrollar la interfaz nueva: los estilos van en <c>styles/Enhanced.axaml</c>; las vistas que
-/// necesiten otra disposición consultan <see cref="Current"/> y se suscriben a <see cref="Changed"/>.</para></summary>
+/// <para>Para desarrollar la interfaz nueva: los tokens van en <c>styles/enhanced/Tokens.axaml</c>, los estilos en
+/// <c>styles/Enhanced.axaml</c> y las pantallas con otra composición en <c>views/enhanced/</c>, registradas en
+/// <c>views/DesignViews.cs</c>.</para></summary>
 public static class InterfaceDesignService
 {
     private static readonly Uri BaseUri = new("avares://enki/");
     private static StyleInclude? _enhancedStyles;
+    private static ResourceInclude? _enhancedTokens;
 
     public static InterfaceDesign Current { get; private set; } = InterfaceDesign.Default;
 
-    /// <summary>Se dispara cuando cambia el diseño activo.</summary>
+    /// <summary>Se dispara cuando cambia el diseño activo, con sus recursos y estilos ya puestos o retirados.</summary>
     public static event Action? Changed;
 
     /// <summary>Interpreta el valor guardado en los ajustes; cualquier valor desconocido vuelve al predeterminado.</summary>
@@ -39,14 +42,25 @@ public static class InterfaceDesignService
         Current = design;
         if (Application.Current is { } app)
         {
+            // Primero los tokens: los estilos y las vistas que se creen después ya los encuentran.
+            var dictionaries = app.Resources.MergedDictionaries;
             if (design == InterfaceDesign.Enhanced)
             {
+                _enhancedTokens ??= new ResourceInclude(BaseUri) { Source = new Uri(BaseUri, "styles/enhanced/Tokens.axaml") };
+                // Al final de las dos listas para que ganen a los de la interfaz predeterminada.
+                if (!dictionaries.Contains(_enhancedTokens)) dictionaries.Add(_enhancedTokens);
                 _enhancedStyles ??= new StyleInclude(BaseUri) { Source = new Uri(BaseUri, "styles/Enhanced.axaml") };
-                // Al final de la lista para que sus estilos ganen a los de la interfaz predeterminada.
                 if (!app.Styles.Contains(_enhancedStyles)) app.Styles.Add(_enhancedStyles);
             }
-            else if (_enhancedStyles is not null) app.Styles.Remove(_enhancedStyles);
+            else
+            {
+                if (_enhancedStyles is not null) app.Styles.Remove(_enhancedStyles);
+                if (_enhancedTokens is not null) dictionaries.Remove(_enhancedTokens);
+            }
         }
-        if (changed) Changed?.Invoke();
+        if (!changed) return;
+        // Los conversores de mayúsculas dependen del diseño: se vuelven a evaluar los textos ya enlazados.
+        LocalizationService.Instance.RefreshBindings();
+        Changed?.Invoke();
     }
 }

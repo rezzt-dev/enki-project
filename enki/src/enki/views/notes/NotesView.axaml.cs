@@ -33,7 +33,12 @@ public partial class NotesView : UserControl
             BuildKeyBindings();
             ApplyLayout();
         };
-        Unloaded += (_, _) => ShortcutRegistry.Changed -= BuildKeyBindings;
+        Unloaded += (_, _) =>
+        {
+            ShortcutRegistry.Changed -= BuildKeyBindings;
+            // Una vista retirada no puede montar otra disposición: su EditorView atendería por duplicado.
+            if (Vm is { } vm) vm.PropertyChanged -= OnViewModelPropertyChanged;
+        };
     }
 
     private NotesViewModel? Vm => DataContext as NotesViewModel;

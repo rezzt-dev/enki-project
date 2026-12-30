@@ -1345,10 +1345,10 @@
                   <TextBlock Text="{loc:Tr Settings_Appearance_Design_Title, Converter={StaticResource UpperCaseConverter}}" Classes="section-title" />
                   <TextBlock Text="{loc:Tr Settings_Appearance_Design_Description}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
                   <StackPanel Orientation="Horizontal" Spacing="0">
-                    <RadioButton Classes="segment" Content="{loc:Tr Settings_Appearance_Design_Default, Converter={StaticResource UpperCaseConverter}}"
+                    <RadioButton x:Name="DefaultDesignOption" Classes="segment" Content="{loc:Tr Settings_Appearance_Design_Default, Converter={StaticResource UpperCaseConverter}}"
                                  AutomationProperties.Name="{loc:Tr Settings_Appearance_Design_Default}" AutomationProperties.HelpText="{loc:Tr Settings_Appearance_Design_Title}"
                                  GroupName="InterfaceDesign" IsChecked="{Binding !UseEnhancedInterface, Mode=TwoWay}" />
-                    <RadioButton Classes="segment" Content="{loc:Tr Settings_Appearance_Design_Enhanced, Converter={StaticResource UpperCaseConverter}}"
+                    <RadioButton x:Name="EnhancedDesignOption" Classes="segment" Content="{loc:Tr Settings_Appearance_Design_Enhanced, Converter={StaticResource UpperCaseConverter}}"
                                  AutomationProperties.Name="{loc:Tr Settings_Appearance_Design_Enhanced}" AutomationProperties.HelpText="{loc:Tr Settings_Appearance_Design_Title}"
                                  GroupName="InterfaceDesign" IsChecked="{Binding UseEnhancedInterface, Mode=TwoWay}" />
                   </StackPanel>
