@@ -357,8 +357,8 @@ public sealed class EnhancedDesignUiTests : IDisposable
         Assert.Equal(InWindow(tabs[0]).Right, InWindow(tabs[1]).Left, 0.5);
         Assert.Equal(InWindow(strip).Height, tabs[1].Bounds.Height, 0.5);
 
-        // La línea de arriba y la de abajo de la franja; la elegida cambia la de arriba por su marca.
-        Assert.Equal(new Thickness(0, 1, 1, 1), tabs[0].BorderThickness);
+        // La franja solo lleva línea por abajo, y la elegida ni esa.
+        Assert.Equal(new Thickness(0, 0, 1, 1), tabs[0].BorderThickness);
         Assert.Equal(new Thickness(0, 0, 1, 0), tabs[1].BorderThickness);
 
         // Cerrar y el estado de guardado, a la vista en todas; la marca, solo en la elegida.

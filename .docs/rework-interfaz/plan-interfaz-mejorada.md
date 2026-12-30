@@ -270,7 +270,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
   1A porque esa fase ya cambia `UpperCaseConverter`.
 
 **Pedido durante la 1B** (30-12-2026): las pestañas de la mejorada siguen la imagen de referencia del
-propietario (contiguas, franja con línea arriba y abajo, elegida marcada arriba, icono de estado y «×» siempre
+propietario (contiguas, franja con línea solo abajo, elegida marcada arriba, icono de estado y «×» siempre
 visible). Manda sobre el §6 de la especificación en el cierre, que allí solo se muestra en la elegida y con el
 puntero. El icono dice el estado de guardado: comprobación verde, punto si quedan cambios y aviso si ha fallado.
 
