@@ -74,7 +74,7 @@ para no hacer preguntas innecesarias, estas decisiones ya estan tomadas:
 
 solo se pregunta cuando la respuesta cambia lo que se hace y no hay default:
 
-- la rama base de una pr cuando la rama de origen no encaja en `branching-guide.md` (por ejemplo, una rama `changes/*` sin `beta-version-1.0.0` activa).
+- la rama base de una pr cuando la rama de origen no encaja en `branching-guide.md` (por ejemplo, una rama `changes/*` sin `beta-v3.0` activa).
 - el numero y el resumen de una version nueva que aun no esta en el changelog.
 - si hay dos cambios no relacionados en el arbol y no se puede decidir si van en un commit o en dos.
 

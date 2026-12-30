@@ -12,9 +12,9 @@
 
 ## 1. RAMAS VERIFICADAS
 
-ramas remotas consultadas el 2026-11-06: `beta-version`, `beta-version-1.0.0`, `main`.
+ramas remotas consultadas el 2026-12-30: `beta-v3.0`, `beta-version`, `main`.
 
-la rama por defecto de github es `main`. el trabajo actual de documentacion parte de `beta-version-1.0.0`; no se cambia la rama por defecto ni se fusionan lineas de version por copiar este modelo.
+la rama por defecto de github es `main`. el trabajo actual de desarrollo y documentacion parte de `beta-v3.0`; no se cambia la rama por defecto ni se fusionan lineas de version por copiar este modelo.
 
 ## 2. RAMAS DE TRABAJO
 
@@ -22,14 +22,14 @@ la rama por defecto de github es `main`. el trabajo actual de documentacion part
 | --- | --- | --- |
 | `feature/` | funcionalidad nueva | rama de desarrollo acordada |
 | `fix/` | correcciones | rama que contiene el fallo |
-| `changes/` | documentacion, estructura y tooling | `beta-version-1.0.0` para esta tarea |
+| `changes/` | documentacion, estructura y tooling | `beta-v3.0` |
 | `hotfix/` | urgencia sobre una version publicada | rama del codigo publicado verificada |
 
 una rama por tema. este trabajo usa `changes/repo-management-complete`. comprobar siempre `git log <base>..<rama>` y `git diff <base>...<rama>` antes de abrir la pr.
 
 ## 3. FLUJO Y VERSIONES
 
-`changes/repo-management-complete` → `beta-version-1.0.0` mediante pull request. usar merge commit si se solicita fusionar. una pr de documentacion no cierra una version ni publica artefactos.
+`changes/repo-management-complete` → `beta-v3.0` mediante pull request. usar merge commit si se solicita fusionar. una pr de documentacion no cierra una version ni publica artefactos.
 
 para otras versiones, verificar el historial y las ramas vigentes antes de decidir la base. no crear ramas de alfa, beta o release inexistentes. no copiar un modelo de promociones de otro proyecto.
 

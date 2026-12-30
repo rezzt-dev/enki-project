@@ -12,7 +12,7 @@
 
 read [`agents.md`](./agents.md) for the project architecture, module commands, existing conventions and security requirements. this repository implements avalonia desktop workspace for markdown notes, kanban, calendar and local knowledge management.
 
-the active source lives in `enki/`; the changelog is `changelog.md`. the remote default is `main`, and repository-management work currently targets `beta-version-1.0.0`.
+the active source lives in `enki/`; the changelog is `changelog.md`. the remote default is `main`, and development and repository-management work currently targets `beta-v3.0`.
 
 preserve mvvm and manual service composition; use vaultservice.writecontentchecked for note writes; keep test storage isolated from real vaults.
 
@@ -38,7 +38,7 @@ read `.docs/manager.md` first, then the selected guide in `.docs/-github-guides/
 - update `changelog.md` under `## SIN PUBLICAR / UNRELEASED` in matching `### CASTELLANO` and `### ENGLISH` sections
 - use the existing changelog category vocabulary and preserve language parity; describe only changes in the actual diff
 - summarize pull requests in 1 to 3 bullets per category and language, at most 110 characters per bullet
-- documentation and repository-management work targets `beta-version-1.0.0`; the remote default is `main`; do not silently promote development work to the default branch
+- development, documentation and repository-management work targets `beta-v3.0`; the remote default is `main`; do not silently promote development work to the default branch
 - the authorization for a requested action remains valid throughout that task; creating a pull request includes pushing its branch, but does not authorize merging or publishing
 - use merge commits when a merge is requested; never force-push, rewrite published history or remove branches without an explicit instruction
 - releases use the approved version and an immutable tag on the verified release commit, with english notes from the closed changelog; do not create a release for documentation work

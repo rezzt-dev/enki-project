@@ -48,7 +48,7 @@ changelog, no el changelog entero. el detalle completo vive en
 
 ### pr de trabajo normal
 
-rama `feature/...`, `fix/...`, `changes/...` o similar hacia `beta-version-1.0.0` u otra rama de trabajo. mismo formato que un commit (ver `commit-guide.md`):
+rama `feature/...`, `fix/...`, `changes/...` o similar hacia `beta-v3.0` u otra rama de trabajo. mismo formato que un commit (ver `commit-guide.md`):
 
 ```
 <prefijo> | <resumen corto en imperativo>

@@ -203,6 +203,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- actualizar las guias del repositorio para que el desarrollo parta de `beta-v3.0`
 - reorganizar `readme.md` y `readme.en.md` con capturas, guía de descarga e instalación, preguntas frecuentes y, al final, el resumen técnico
 - acelerar el arranque publicando con `PublishReadyToRun` y leyendo los ajustes (`StartupSettings`) y el índice del vault en paralelo a la carga de la interfaz; el ejecutable publicado ocupa más
 - reducir la permanencia mínima de la pantalla de arranque de 2 segundos a medio segundo, con la misma animación
@@ -637,6 +638,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- update the repository guides so that development starts from `beta-v3.0`
 - restructure `readme.md` and `readme.en.md` with screenshots, a download and installation guide, faqs and a closing technical summary
 - speed up startup by publishing with `PublishReadyToRun` and loading settings (`StartupSettings`) and the vault index in parallel with the interface; the published executable is larger
 - reduce the minimum time on the launch screen from 2 seconds to half a second, keeping the same animation
