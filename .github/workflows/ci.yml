@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, beta-version, beta-version-1.0.0]
+    branches: [main, beta-version, beta-v3.0]
   pull_request:
-    branches: [main, beta-version, beta-version-1.0.0]
+    branches: [main, beta-version, beta-v3.0]
 
 # Cancela una ejecución en curso si llega un push nuevo a la misma rama/PR, en vez de acumular runs
 # redundantes.
