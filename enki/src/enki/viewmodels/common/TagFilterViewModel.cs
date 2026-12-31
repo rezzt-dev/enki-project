@@ -43,6 +43,9 @@ public sealed partial class TagFilterViewModel : ObservableObject
     /// <summary>Etiquetas actualmente seleccionadas. Si está vacío, el consumidor debe mostrar todo.</summary>
     public IEnumerable<string> SelectedTags => Items.Where(i => i.IsSelected).Select(i => i.Tag);
 
+    /// <summary>Cuántas etiquetas filtran ahora, para quien no tiene los chips a la vista.</summary>
+    public int SelectedCount => Items.Count(i => i.IsSelected);
+
     /// <summary>Se dispara cada vez que un chip cambia de estado.</summary>
     public event Action? Changed;
 
@@ -73,6 +76,7 @@ public sealed partial class TagFilterViewModel : ObservableObject
         }
 
         IsEmpty = Items.Count == 0;
+        OnPropertyChanged(nameof(SelectedCount));
     }
 
     /// <summary>Deselecciona todos los chips sin reconstruir la lista — respalda el "limpiar filtros" de
@@ -89,7 +93,7 @@ public sealed partial class TagFilterViewModel : ObservableObject
             changed = true;
         }
 
-        if (changed) Changed?.Invoke();
+        if (changed) OnSelectionChanged();
     }
 
     /// <summary>Aplica una selección guardada a los chips disponibles y notifica un solo cambio.</summary>
@@ -104,8 +108,14 @@ public sealed partial class TagFilterViewModel : ObservableObject
             item.IsSelected = shouldSelect;
             changed = true;
         }
-        if (changed) Changed?.Invoke();
+        if (changed) OnSelectionChanged();
     }
 
-    private void OnItemToggled(TagFilterItemViewModel _) => Changed?.Invoke();
+    private void OnItemToggled(TagFilterItemViewModel _) => OnSelectionChanged();
+
+    private void OnSelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectedCount));
+        Changed?.Invoke();
+    }
 }

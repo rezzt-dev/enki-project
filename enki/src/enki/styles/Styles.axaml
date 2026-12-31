@@ -3211,4 +3211,68 @@
     <Setter Property="Margin" Value="8" />
   </Style>
 
+  <!-- ===================== Kanban: medidas que la mejorada recompone ===================== -->
+  <!-- Viven en clases, y no en la vista, para que styles/Enhanced.axaml pueda cambiarlas. -->
+  <Style Selector="Button.kanban-card.stacked">
+    <Setter Property="Margin" Value="0,0,0,10" />
+  </Style>
+  <Style Selector="StackPanel.card-body">
+    <Setter Property="Spacing" Value="9" />
+  </Style>
+  <Style Selector="StackPanel.kanban-column-cards">
+    <Setter Property="Margin" Value="14,14,14,4" />
+  </Style>
+  <Style Selector="TextBlock.kanban-column-title">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+  </Style>
+  <Style Selector="TextBlock.kanban-priority, TextBlock.card-meta, TextBlock.detail-priority">
+    <Setter Property="LetterSpacing" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.add-card-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.menu-option-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+  </Style>
+  <Style Selector="TextBlock.clear-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.5" />
+  </Style>
+  <Style Selector="TextBlock.boards-heading">
+    <Setter Property="LetterSpacing" Value="2" />
+  </Style>
+  <Style Selector="TextBlock.column-option">
+    <Setter Property="LetterSpacing" Value="1.2" />
+  </Style>
+  <Style Selector="Border.modal-card.kanban-sheet">
+    <Setter Property="MaxWidth" Value="760" />
+    <Setter Property="MaxHeight" Value="680" />
+  </Style>
+  <Style Selector="Border.modal-card.task-editor">
+    <Setter Property="MaxHeight" Value="720" />
+  </Style>
+  <Style Selector="Border.modal-card.card-detail">
+    <Setter Property="MaxHeight" Value="640" />
+  </Style>
+  <Style Selector="Grid.kanban-sheet-body">
+    <Setter Property="MinWidth" Value="640" />
+  </Style>
+  <Style Selector="Button.note-card.polar-task-row">
+    <Setter Property="Padding" Value="14,12" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="Border.polar-home-group">
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="16,0,0,0" />
+    <Setter Property="Margin" Value="0,0,0,28" />
+  </Style>
+  <Style Selector="StackPanel.polar-home-body">
+    <Setter Property="Spacing" Value="14" />
+  </Style>
 </Styles>

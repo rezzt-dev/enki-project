@@ -10732,4 +10732,19 @@ Happy writing.</value>
   <data name="Palette_KeyOpen" xml:space="preserve"><value>Open</value></data>
   <data name="Palette_KeyRun" xml:space="preserve"><value>Run</value></data>
   <data name="Shell_ResizePanel" xml:space="preserve"><value>Resize panel</value></data>
+  <data name="Kanban_Filter_Tags" xml:space="preserve">
+    <value>Filter by tags</value>
+  </data>
+  <data name="Kanban_Move_Earlier" xml:space="preserve">
+    <value>Move earlier</value>
+  </data>
+  <data name="Kanban_Move_Later" xml:space="preserve">
+    <value>Move later</value>
+  </data>
+  <data name="Kanban_Move_PreviousColumn" xml:space="preserve">
+    <value>Move to previous column</value>
+  </data>
+  <data name="Kanban_Move_NextColumn" xml:space="preserve">
+    <value>Move to next column</value>
+  </data>
 </root>
