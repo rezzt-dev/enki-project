@@ -60,16 +60,17 @@
         <Setter Property="MinHeight" Value="{DynamicResource HeaderActionHeight}" />
     </Style>
 
-    <!-- Secundario: contorno de 1 px, sin relleno y sin invertirse. -->
+    <!-- Secundario: relleno tenue y contorno de 1 px, sin invertirse. -->
     <Style Selector="Button.pill">
         <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
     </Style>
     <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource Ink05}" />
+        <Setter Property="Background" Value="{DynamicResource Ink10}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button.pill:pressed /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource Ink10}" />
+        <Setter Property="Background" Value="{DynamicResource Ink15}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button.pill:pointerover, Button.pill:pressed">
@@ -243,7 +244,7 @@
         <Setter Property="Background" Value="{DynamicResource Ink10}" />
     </Style>
     <Style Selector="RadioButton.segment:checked">
-        <Setter Property="Background" Value="{DynamicResource Ink10}" />
+        <Setter Property="Background" Value="{DynamicResource Ink15}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
@@ -559,6 +560,7 @@
     <Style Selector="Border.tag">
         <Setter Property="MinHeight" Value="24" />
         <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
@@ -639,7 +641,7 @@
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Background" Value="{DynamicResource Ink15}" />
         <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
     </Style>
     <!-- Con la cifra escrita al lado. -->
     <Style Selector="ProgressBar.labeled">

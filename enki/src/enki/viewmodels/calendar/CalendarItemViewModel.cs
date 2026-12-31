@@ -126,6 +126,20 @@ public sealed record CalendarItemViewModel
     /// <see cref="CalendarItemPriority.None"/> item leaves the icon column clean.</summary>
     public bool HasPriority => Priority != CalendarItemPriority.None;
 
+    /// <summary>La prioridad escrita, para listas que no usan el punto de color; vacía sin prioridad.</summary>
+    public string PriorityLabel => Priority switch
+    {
+        CalendarItemPriority.High => LocalizationService.Instance["Kanban_Priority_High"],
+        CalendarItemPriority.Medium => LocalizationService.Instance["Kanban_Priority_Medium"],
+        CalendarItemPriority.Low => LocalizationService.Instance["Kanban_Priority_Low"],
+        _ => string.Empty
+    };
+
+    /// <summary>Margen de la lista «Hoy» de la mejorada: la hora si es de hoy y la tiene; si no, la fecha.</summary>
+    public string GutterLabel => !IsAllDay && MomentLocal.Date == DateTime.Today
+        ? TimeLabel
+        : MomentLocal.ToString("dd MMM", CultureInfo.CurrentCulture);
+
     /// <summary>Copied from <c>PolarTask.Tags</c> — empty for every other source (docs/calendar-feature/
     /// 03-glosario-y-modelo-de-datos.md §2.2: subtasks don't carry their own tags).</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];

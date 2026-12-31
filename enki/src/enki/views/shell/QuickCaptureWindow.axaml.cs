@@ -7,16 +7,20 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using enki.Services;
 using enki.ViewModels;
+using enki.Views;
 
 namespace enki;
 
 public partial class QuickCaptureWindow : Window
 {
     private QuickCaptureViewModel? _subscribedViewModel;
+    private readonly object? _defaultContent;
 
     public QuickCaptureWindow()
     {
         InitializeComponent();
+        _defaultContent = Content;
+        ApplyDesign();
         DataContextChanged += (_, _) => SubscribeToViewModel();
         Activated += (_, _) => Dispatcher.UIThread.Post(FocusEditor, DispatcherPriority.Input);
         Closed += (_, _) =>
@@ -42,6 +46,14 @@ public partial class QuickCaptureWindow : Window
         else this.Bind(BackgroundProperty, this.GetResourceObservable("AppBackgroundBrush"));
     }
 
+    /// <summary>Pone el contenido del diseño activo (ver <see cref="DesignViews"/>). El borrador y el destino
+    /// viven en el ViewModel, así que cambiar de diseño con la ventana abierta no los toca.</summary>
+    public void ApplyDesign()
+    {
+        var content = DesignViews.CreateEnhanced(typeof(QuickCaptureWindow)) ?? _defaultContent;
+        if (!ReferenceEquals(Content, content)) Content = content;
+    }
+
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
 
     private void SubscribeToViewModel()
@@ -64,6 +76,12 @@ public partial class QuickCaptureWindow : Window
 
     private void FocusEditor()
     {
+        if (Content is EnhancedCaptureWindowView enhanced)
+        {
+            enhanced.FocusEditor();
+            return;
+        }
+
         var editor = this.FindControl<TextBox>("CaptureTextBox");
         editor?.Focus();
         editor?.CaretIndex = editor.Text?.Length ?? 0;

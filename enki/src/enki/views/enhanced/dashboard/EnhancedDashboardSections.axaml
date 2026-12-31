@@ -1,0 +1,605 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+                    xmlns:vm="clr-namespace:enki.ViewModels"
+                    xmlns:c="clr-namespace:enki.Controls"
+                    xmlns:loc="clr-namespace:enki.Localization">
+
+  <!-- Las diez secciones de Inicio en la mejorada: una tarjeta con rótulo y contenido que llena su alto.
+       Cada plantilla recibe el DashboardViewModel entero; las listas usan HomeFitPanel para enseñar solo las
+       filas que caben, igual que en la predeterminada. -->
+
+  <ItemsPanelTemplate x:Key="HomeFitPanel">
+    <c:FitStackPanel PreferredCount="5" MinimumCount="3" MaxRowStretch="12" />
+  </ItemsPanelTemplate>
+
+  <!-- Sesiones: hasta ocho, con su barra. -->
+  <ItemsPanelTemplate x:Key="HomeRankPanel">
+    <c:FitStackPanel MinimumCount="3" MaxRowStretch="24" />
+  </ItemsPanelTemplate>
+
+  <!-- Tarjetas del tablero: caben más con más alto, pero ninguna se estira. -->
+  <ItemsPanelTemplate x:Key="HomeCardsPanel">
+    <c:FitStackPanel PreferredCount="4" MinimumCount="2" />
+  </ItemsPanelTemplate>
+
+  <!-- ============================== Accesos rápidos ============================== -->
+  <DataTemplate x:Key="Home_QuickAccess" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_QuickAccess}" />
+        </Grid>
+        <!-- Fichas de igual ancho: pasan a otra fila cuando no caben. -->
+        <c:TilePanel Grid.Row="1" MinTileWidth="176" KeepsAllRows="True" Margin="10,0,8,0">
+          <Button Classes="home-shortcut" IsVisible="{Binding IsCalendarEnabled}" Command="{Binding NavigateToCalendarCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickAccess_Calendar_Title}"
+                  AutomationProperties.HelpText="{loc:Tr Dashboard_QuickAccess_Calendar_Subtitle}">
+            <Grid ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Classes="home-glyph" Kind="CalendarBlankOutline" Width="20" Height="20" Margin="0,0,12,0" />
+              <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="home-strong" Text="{loc:Tr Dashboard_QuickAccess_Calendar_Title}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="home-meta" Text="{loc:Tr Dashboard_QuickAccess_Calendar_Subtitle}" />
+              </Grid>
+            </Grid>
+          </Button>
+          <Button Classes="home-shortcut" IsVisible="{Binding IsRemindersEnabled}" Command="{Binding OpenRemindersCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickAccess_Reminders_Title}"
+                  AutomationProperties.HelpText="{loc:Tr Dashboard_QuickAccess_Reminders_Subtitle}">
+            <Grid ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Classes="home-glyph" Kind="CalendarClockOutline" Width="20" Height="20" Margin="0,0,12,0" />
+              <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="home-strong" Text="{loc:Tr Dashboard_QuickAccess_Reminders_Title}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="home-meta" Text="{loc:Tr Dashboard_QuickAccess_Reminders_Subtitle}" />
+              </Grid>
+            </Grid>
+          </Button>
+          <Button Classes="home-shortcut" IsVisible="{Binding IsNotificationsEnabled}" Command="{Binding OpenNotificationsCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickAccess_Notifications_Title}"
+                  AutomationProperties.HelpText="{loc:Tr Dashboard_QuickAccess_Notifications_Subtitle}">
+            <Grid ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Classes="home-glyph" Kind="BellOutline" Width="20" Height="20" Margin="0,0,12,0" />
+              <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="home-strong" Text="{loc:Tr Dashboard_QuickAccess_Notifications_Title}" />
+                <TextBlock Grid.Column="1" Classes="home-count" Margin="8,0,0,0" Text="{Binding UnreadNotificationCount}" IsVisible="{Binding HasUnreadNotifications}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="home-meta" Text="{loc:Tr Dashboard_QuickAccess_Notifications_Subtitle}" />
+              </Grid>
+            </Grid>
+          </Button>
+          <Button Classes="home-shortcut" Command="{Binding OpenSettingsCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickAccess_Settings_Title}"
+                  AutomationProperties.HelpText="{loc:Tr Dashboard_QuickAccess_Settings_Subtitle}">
+            <Grid ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Classes="home-glyph" Kind="CogOutline" Width="20" Height="20" Margin="0,0,12,0" />
+              <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="home-strong" Text="{loc:Tr Dashboard_QuickAccess_Settings_Title}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="home-meta" Text="{loc:Tr Dashboard_QuickAccess_Settings_Subtitle}" />
+              </Grid>
+            </Grid>
+          </Button>
+        </c:TilePanel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Hoy ============================== -->
+  <DataTemplate x:Key="Home_Today" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Today}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Classes="home-meta" Text="{Binding TodayUnreadChipLabel}" IsVisible="{Binding HasUnreadNotifications}" />
+            <TextBlock Classes="home-meta" Text="{Binding TodayPolarChipLabel}" IsVisible="{Binding IsPolarLinked}" />
+          </StackPanel>
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding TodayItems}" IsVisible="{Binding HasTodayItems}" ItemsPanel="{StaticResource HomeFitPanel}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:CalendarItemViewModel">
+                <Button Classes="list-row" AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToCalendarCommand}">
+                  <!-- Margen: la hora, o la fecha si no la tiene o viene de otro día. -->
+                  <c:ListRow Gutter="{Binding GutterLabel}">
+                    <Grid RowDefinitions="Auto,Auto">
+                      <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                        <mi:MaterialIcon Classes="home-glyph" Kind="{Binding IconKind}" Width="12" Height="12"
+                                         Foreground="{Binding LayerColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
+                        <TextBlock Classes="home-meta" Text="{Binding SourceLabel}" />
+                        <TextBlock Classes="home-meta" Text="{Binding ParentContextLabel}" IsVisible="{Binding HasParentContext}" />
+                        <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_HasSubtasksLabel}" IsVisible="{Binding HasSubtasksOrChildren}" />
+                        <TextBlock Classes="home-meta" Text="{Binding PriorityLabel}" IsVisible="{Binding HasPriority}" />
+                        <!-- El atraso se dice con icono y palabra, no solo con color; la fecha está en el margen. -->
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsPastDue}">
+                          <mi:MaterialIcon Classes="home-danger" Kind="AlertCircleOutline" Width="12" Height="12" />
+                          <TextBlock Classes="home-meta home-danger" Text="{loc:Tr Calendar_Item_Overdue}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Grid>
+                  </c:ListRow>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Today_EmptyState}" IsVisible="{Binding !HasTodayItems}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Tareas del tablero ============================== -->
+  <DataTemplate x:Key="HomeBoardRow" x:DataType="vm:KanbanCardViewModel">
+    <Button Classes="home-task" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenTaskCommand}">
+      <StackPanel Spacing="2">
+        <!-- Dos líneas: tres columnas en una ventana estrecha dejan poco ancho a cada título. -->
+        <TextBlock Classes="home-name" MaxLines="2" TextWrapping="Wrap" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+        <!-- Envuelve: en una columna estrecha la fecha pasa debajo en vez de cortarse. -->
+        <WrapPanel ItemSpacing="8">
+          <TextBlock Classes="home-meta" Text="{Binding PriorityLabel}" />
+          <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasDueDate}">
+            <mi:MaterialIcon Classes="home-danger" Kind="AlertCircleOutline" Width="12" Height="12" IsVisible="{Binding IsOverdue}" />
+            <TextBlock Classes="home-meta" Classes.home-danger="{Binding IsOverdue}" Text="{Binding DueDateLabel}" />
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Button>
+  </DataTemplate>
+
+  <DataTemplate x:Key="Home_BoardTasks" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_BoardTasks}" />
+          <Button Classes="ghost home-action" Command="{Binding NavigateToKanbanCommand}"
+                  ToolTip.Tip="{loc:Tr Kanban_Multi_VaultScope}" AutomationProperties.HelpText="{loc:Tr Kanban_Multi_VaultScope}">
+            <TextBlock Text="{loc:Tr Dashboard_BoardTasks_GoToBoard}" />
+          </Button>
+        </c:HeadPanel>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*">
+          <!-- Hecho, en progreso y pendiente, a todo el ancho: la tinta baja de intensidad y la cifra lo escribe. -->
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="10,0,8,12" IsVisible="{Binding HasBoardCards}">
+            <c:SegmentBar Classes="home-progress">
+              <Border Classes="done" c:SegmentBar.Weight="{Binding DoneTaskCount}" />
+              <Border Classes="doing" c:SegmentBar.Weight="{Binding InProgressTaskCount}" />
+              <Border Classes="pending" c:SegmentBar.Weight="{Binding NotStartedOrOtherCount}" />
+            </c:SegmentBar>
+            <TextBlock Grid.Column="1" Classes="home-meta" Text="{Binding BoardProgressLabel}" />
+          </Grid>
+          <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="10,0,8,0">
+            <Border Classes="home-well home-lane">
+              <Grid RowDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,0,0,8">
+                  <c:StatusMark Kind="Neutral" ShowText="False" Text="{loc:Tr Dashboard_BoardTasks_PendingColumnTitle}" />
+                  <TextBlock Classes="home-label" Text="{loc:Tr Dashboard_BoardTasks_PendingColumnTitle}" />
+                  <TextBlock Classes="home-count" Text="{Binding PendingTaskCount}" />
+                </StackPanel>
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding PendingTasks}" IsVisible="{Binding HasPendingTasks}"
+                              ItemTemplate="{StaticResource HomeBoardRow}" ItemsPanel="{StaticResource HomeCardsPanel}" />
+                <TextBlock Grid.Row="1" Classes="home-empty" Text="{loc:Tr Dashboard_BoardTasks_PendingEmptyState}" IsVisible="{Binding !HasPendingTasks}" />
+              </Grid>
+            </Border>
+            <Border Grid.Column="1" Classes="home-well home-lane">
+              <Grid RowDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,0,0,8">
+                  <c:StatusMark Kind="Active" ShowText="False" Text="{loc:Tr Dashboard_BoardTasks_InProgressColumnTitle}" />
+                  <TextBlock Classes="home-label" Text="{loc:Tr Dashboard_BoardTasks_InProgressColumnTitle}" />
+                  <TextBlock Classes="home-count" Text="{Binding InProgressTaskCount}" />
+                </StackPanel>
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding InProgressTasks}" IsVisible="{Binding HasInProgressTasks}"
+                              ItemTemplate="{StaticResource HomeBoardRow}" ItemsPanel="{StaticResource HomeCardsPanel}" />
+                <TextBlock Grid.Row="1" Classes="home-empty" Text="{loc:Tr Dashboard_BoardTasks_InProgressEmptyState}" IsVisible="{Binding !HasInProgressTasks}" />
+              </Grid>
+            </Border>
+            <Border Grid.Column="2" Classes="home-well home-lane">
+              <Grid RowDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,0,0,8">
+                  <c:StatusMark Kind="Done" ShowText="False" Text="{loc:Tr Dashboard_BoardTasks_DoneColumnTitle}" />
+                  <TextBlock Classes="home-label" Text="{loc:Tr Dashboard_BoardTasks_DoneColumnTitle}" />
+                  <TextBlock Classes="home-count" Text="{Binding DoneTaskCount}" />
+                </StackPanel>
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding DoneTasks}" IsVisible="{Binding HasDoneTasks}"
+                              ItemTemplate="{StaticResource HomeBoardRow}" ItemsPanel="{StaticResource HomeCardsPanel}" />
+                <TextBlock Grid.Row="1" Classes="home-empty" Text="{loc:Tr Dashboard_BoardTasks_DoneEmptyState}" IsVisible="{Binding !HasDoneTasks}" />
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Notas recientes ============================== -->
+  <DataTemplate x:Key="Home_RecentNotes" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_RecentNotes}" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="ghost home-action" Command="{Binding NavigateToTrashCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_RecentNotes_TrashButton}" />
+            </Button>
+            <Button Classes="ghost home-action" Command="{Binding NavigateToNotesCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_RecentNotes_GoToNotes}" />
+            </Button>
+          </StackPanel>
+        </c:HeadPanel>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding HasFeaturedNote}">
+          <!-- La más reciente, con dos líneas de vista previa; las demás, en lista. -->
+          <Button Classes="list-row" Command="{Binding OpenCardCommand}" CommandParameter="{Binding FeaturedNote}"
+                  AutomationProperties.Name="{Binding FeaturedNote.Title, FallbackValue={x:Null}}">
+            <c:ListRow>
+              <StackPanel Spacing="2">
+                <TextBlock Classes="home-strong" Text="{Binding FeaturedNote.Title, FallbackValue={x:Null}}" />
+                <TextBlock Classes="home-preview" MaxLines="2" Text="{Binding FeaturedNote.Preview, FallbackValue={x:Null}}" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <TextBlock Classes="home-meta" Text="{Binding FeaturedNote.ModifiedLabel, FallbackValue={x:Null}}" />
+                  <TextBlock Classes="home-meta" Text="{Binding FeaturedNote.WordCountLabel, FallbackValue={x:Null}}" />
+                </StackPanel>
+              </StackPanel>
+            </c:ListRow>
+          </Button>
+          <Panel Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding OtherRecentNotes}" IsVisible="{Binding HasOtherRecentNotes}" ItemsPanel="{StaticResource HomeFitPanel}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:NoteCardViewModel">
+                  <Button Classes="list-row" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenCardCommand}">
+                    <c:ListRow>
+                      <c:ListRow.Meta>
+                        <TextBlock Classes="home-meta" Text="{Binding ModifiedLabel}" />
+                      </c:ListRow.Meta>
+                      <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                    </c:ListRow>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_RecentNotes_EmptyOthers}" IsVisible="{Binding !HasOtherRecentNotes}" />
+          </Panel>
+        </Grid>
+        <StackPanel Grid.Row="1" Classes="home-start" IsVisible="{Binding !HasFeaturedNote}">
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_RecentNotes_EmptyState}" />
+          <Button Classes="pill" Command="{Binding NewNoteCommand}">
+            <TextBlock Text="{loc:Tr Dashboard_RecentNotes_CreateFirstNote}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Hábitos ============================== -->
+  <DataTemplate x:Key="Home_Habits" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Habits}" />
+          <Button Classes="ghost home-action" Command="{Binding NavigateToHabitsCommand}">
+            <TextBlock Text="{loc:Tr Dashboard_Habits_GoLabel}" />
+          </Button>
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding TodayHabits}" IsVisible="{Binding HasTodayHabits}" ItemsPanel="{StaticResource HomeFitPanel}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:HabitItemViewModel">
+                <Border Classes="home-line">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button Classes="icon-btn home-check" Classes.active="{Binding IsDoneToday}"
+                            Command="{Binding $parent[ItemsControl].((vm:DashboardViewModel)DataContext).ToggleHabitTodayCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Habits_ToggleTodayTooltip}"
+                            AutomationProperties.Name="{Binding Name}">
+                      <mi:MaterialIcon Kind="{Binding ToggleIconKind}" Width="16" Height="16" />
+                    </Button>
+                    <TextBlock Grid.Column="1" Classes="home-name" Margin="8,0,0,0" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Grid.Column="2" Classes="home-meta" Margin="8,0,0,0" Text="{Binding FrequencyLabel}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Classes="home-start" IsVisible="{Binding !HasTodayHabits}">
+            <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Habits_EmptyState}" />
+            <Button Classes="pill" Command="{Binding NavigateToHabitsCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_Habits_CreateFirstHabit}" />
+            </Button>
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Fijados ============================== -->
+  <DataTemplate x:Key="Home_Pinned" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Pinned}" />
+        </Grid>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding Pinned.Items}" IsVisible="{Binding Pinned.HasItems, FallbackValue=False}"
+                        ItemsPanel="{StaticResource HomeFitPanel}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:PinnedEntryViewModel">
+                <Grid ColumnDefinitions="*,Auto" Classes.pinned-missing="{Binding IsMissing}">
+                  <Button Classes="list-row" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.OpenCommand}">
+                    <c:ListRow>
+                      <c:ListRow.Meta>
+                        <!-- Recuento en vivo de una búsqueda guardada fijada. -->
+                        <TextBlock Classes="home-count" Text="{Binding Search.CountLabel, FallbackValue=''}"
+                                   IsVisible="{Binding Search.HasCount, FallbackValue=False}" ToolTip.Tip="{Binding Search.CountAccessibleName, FallbackValue=''}" />
+                      </c:ListRow.Meta>
+                      <Grid ColumnDefinitions="Auto,*">
+                        <mi:MaterialIcon Classes="home-glyph" Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                          <TextBlock Classes="home-meta" Text="{Binding Detail}" />
+                        </StackPanel>
+                      </Grid>
+                    </c:ListRow>
+                  </Button>
+                  <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.UnpinCommand}"
+                          ToolTip.Tip="{loc:Tr Pinned_Unpin}" AutomationProperties.Name="{Binding UnpinAccessibleName}">
+                    <mi:MaterialIcon Kind="PinOffOutline" Width="16" Height="16" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Pinned_EmptyState}" IsVisible="{Binding !Pinned.HasItems, FallbackValue=True}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Actividad ============================== -->
+  <DataTemplate x:Key="Home_Activity" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Activity}" />
+        </Grid>
+        <TextBlock Grid.Row="1" Classes="home-note" Text="{Binding ActivityPolarSummaryLabel}" IsVisible="{Binding IsPolarLinked}" />
+        <Panel Grid.Row="2">
+          <ItemsControl ItemsSource="{Binding RecentNotifications}" IsVisible="{Binding HasRecentNotifications}" ItemsPanel="{StaticResource HomeFitPanel}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:NotificationItemViewModel">
+                <c:ListRow>
+                  <c:ListRow.Meta>
+                    <TextBlock Classes="home-meta" Text="{Binding TimeLabel}" />
+                  </c:ListRow.Meta>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <mi:MaterialIcon Classes="severity-icon" Kind="{Binding SeverityIcon}" Width="14" Height="14" Margin="0,0,8,0"
+                                     Classes.success="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Success}"
+                                     Classes.warning="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Warning}"
+                                     Classes.error="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Error}" />
+                    <TextBlock Grid.Column="1" Classes="home-name" Classes.home-read="{Binding IsRead}" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                  </Grid>
+                </c:ListRow>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Activity_EmptyState}" IsVisible="{Binding HasNoActivity}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Redescubrir ============================== -->
+  <DataTemplate x:Key="Home_Rediscover" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Rediscover}" />
+          <Panel>
+            <Button x:Name="RediscoverFilterTrigger" Classes="icon-btn" Classes.active="{Binding HasRediscoverFilter}"
+                    Command="{Binding ToggleRediscoverFilterCommand}"
+                    ToolTip.Tip="{loc:Tr Dashboard_Rediscover_Filters}" AutomationProperties.Name="{loc:Tr Dashboard_Rediscover_Filters}">
+              <Panel>
+                <mi:MaterialIcon Kind="FilterVariant" Width="16" Height="16" IsVisible="{Binding !HasRediscoverFilter}" />
+                <mi:MaterialIcon Kind="FilterCheck" Width="16" Height="16" IsVisible="{Binding HasRediscoverFilter}" />
+              </Panel>
+            </Button>
+            <Popup PlacementTarget="{Binding #RediscoverFilterTrigger}" Placement="BottomEdgeAlignedRight" VerticalOffset="4"
+                   IsLightDismissEnabled="True" IsOpen="{Binding IsRediscoverFilterOpen, Mode=TwoWay}">
+              <Border Classes="dropdown-popover" Width="280">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="home-strong" Text="{loc:Tr Dashboard_Rediscover_Filters}" />
+                  <CheckBox IsChecked="{Binding RediscoverIncludeSessions}">
+                    <TextBlock Classes="home-name" TextWrapping="Wrap" Text="{loc:Tr Dashboard_Rediscover_IncludeSessions}" />
+                  </CheckBox>
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Rediscover_Tag}" />
+                    <TextBox Text="{Binding RediscoverTag, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                             PlaceholderText="{loc:Tr Dashboard_Rediscover_TagHint}"
+                             AutomationProperties.Name="{loc:Tr Dashboard_Rediscover_Tag}" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Rediscover_Age}" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding RediscoverAgeOptions}" SelectedItem="{Binding SelectedRediscoverAge}"
+                              AutomationProperties.Name="{loc:Tr Dashboard_Rediscover_Age}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="vm:RediscoverAgeOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <TextBlock Classes="home-preview" Text="{loc:Tr Dashboard_Rediscover_FiltersHint}" />
+                  <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding ClearRediscoverFiltersCommand}" IsEnabled="{Binding HasRediscoverFilter}">
+                    <TextBlock Text="{loc:Tr Dashboard_Rediscover_ClearFilters}" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Panel>
+        </c:HeadPanel>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" VerticalAlignment="Top">
+          <c:SkeletonRows Rows="3" Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsRediscoverLoading}" />
+          <!-- Un día como hoy: es la lista que cede filas si falta alto. -->
+          <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" IsVisible="{Binding !IsRediscoverLoading}">
+            <TextBlock Classes="home-label home-sub" Text="{loc:Tr Dashboard_Rediscover_OnThisDay}" />
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding OnThisDayNotes}" IsVisible="{Binding HasOnThisDay}" ItemsPanel="{StaticResource HomeFitPanel}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:RediscoverNoteViewModel">
+                  <Button Classes="list-row" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRediscoverNoteCommand}">
+                    <c:ListRow>
+                      <c:ListRow.Meta>
+                        <TextBlock Classes="home-meta" Text="{Binding Label}" />
+                      </c:ListRow.Meta>
+                      <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                    </c:ListRow>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Grid.Row="2" Classes="home-note" Text="{loc:Tr Dashboard_Rediscover_OnThisDayEmpty}" IsVisible="{Binding ShowOnThisDayEmpty}" />
+          </Grid>
+          <!-- Nota al azar, la misma todo el día. -->
+          <StackPanel Grid.Row="2" IsVisible="{Binding !IsRediscoverLoading}">
+            <c:HeadPanel Classes="home-head">
+              <TextBlock Classes="home-label home-sub" Text="{loc:Tr Dashboard_Rediscover_Random}" />
+              <Button Classes="ghost home-action" Command="{Binding ShuffleRandomNoteCommand}" IsEnabled="{Binding HasRandomNote}">
+                <TextBlock Text="{loc:Tr Dashboard_Rediscover_Another}" />
+              </Button>
+            </c:HeadPanel>
+            <Button Classes="list-row" IsVisible="{Binding HasRandomNote}" Command="{Binding OpenRediscoverNoteCommand}" CommandParameter="{Binding RandomNote}"
+                    AutomationProperties.Name="{Binding RandomNote.Title, FallbackValue={x:Null}}">
+              <c:ListRow>
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="home-strong" Text="{Binding RandomNote.Title, FallbackValue={x:Null}}" />
+                  <TextBlock Classes="home-preview" MaxLines="3" Text="{Binding RandomNote.Preview, FallbackValue={x:Null}}" />
+                  <TextBlock Classes="home-meta" Text="{Binding RandomNote.Label, FallbackValue={x:Null}}" />
+                </StackPanel>
+              </c:ListRow>
+            </Button>
+            <StackPanel Classes="home-start" IsVisible="{Binding ShowRandomNoteEmpty}">
+              <TextBlock Classes="home-note" Text="{loc:Tr Dashboard_Rediscover_RandomEmpty}" />
+              <Button Classes="pill" IsVisible="{Binding HasRediscoverFilter}" Command="{Binding ClearRediscoverFiltersCommand}">
+                <TextBlock Text="{loc:Tr Dashboard_Rediscover_ClearFilters}" />
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Almacén ============================== -->
+  <DataTemplate x:Key="Home_Vault" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <!-- La ruta comparte línea con el rótulo; si no cabe, se acorta por delante. -->
+        <Grid Classes="home-head" ColumnDefinitions="Auto,*">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Vault}" />
+          <TextBlock x:Name="VaultPathText" Grid.Column="1" Classes="home-meta" HorizontalAlignment="Right" Margin="8,0,8,0"
+                     Text="{Binding VaultPath}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding VaultPath}"
+                     c:TrimmedTip.OnlyWhenTrimmed="True" />
+        </Grid>
+        <c:TilePanel Grid.Row="1" MinTileWidth="96" MaxColumns="2" Margin="10,0,8,2">
+          <Border Classes="home-well" ToolTip.Tip="{loc:Tr Dashboard_Vault_InventoryHint}">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Vault_NotesLabel}" />
+              <TextBlock Classes="figure" Text="{Binding TotalNoteCount}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="home-well" ToolTip.Tip="{loc:Tr Dashboard_Vault_InventoryHint}">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Vault_FilesLabel}" />
+              <TextBlock Classes="figure" Text="{Binding TotalFileCount}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="home-well">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Vault_SessionsLabel}" />
+              <TextBlock Classes="figure" Text="{Binding SessionCount}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="home-well" ToolTip.Tip="{loc:Tr Dashboard_Vault_SizeHint}">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Vault_SizeLabel}" />
+              <TextBlock Classes="figure" Text="{Binding VaultSizeLabel}" />
+            </StackPanel>
+          </Border>
+        </c:TilePanel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Sesiones ============================== -->
+  <DataTemplate x:Key="Home_Sessions" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Sessions}" />
+          <Button Classes="ghost home-action" Command="{Binding NavigateToSessionsCommand}">
+            <TextBlock Text="{loc:Tr Dashboard_Sessions_GoLabel}" />
+          </Button>
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <c:SkeletonRows Rows="3" Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsGraphLoading}" />
+          <StackPanel Classes="home-start">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsGraphLoading" />
+                <Binding Path="!HasGraphNotes" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Sessions_EmptyState}" />
+            <TextBlock Classes="home-meta" TextWrapping="Wrap" TextAlignment="Center" Margin="10,0,8,0" Text="{loc:Tr Dashboard_Sessions_Subtitle}" />
+          </StackPanel>
+          <Grid RowDefinitions="Auto,*">
+            <Grid.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsGraphLoading" />
+                <Binding Path="HasGraphNotes" />
+              </MultiBinding>
+            </Grid.IsVisible>
+            <c:TilePanel MinTileWidth="72" MaxColumns="3" KeepsAllRows="True" Margin="10,0,8,8">
+              <Border Classes="home-well">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Sessions_NotesLabel}" />
+                  <TextBlock Classes="figure" Text="{Binding GraphNodeCount}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="home-well">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Sessions_LinksLabel}" />
+                  <TextBlock Classes="figure" Text="{Binding GraphEdgeCount}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="home-well" ToolTip.Tip="{Binding GraphOrphansHintLabel}">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Sessions_LinkedLabel}" />
+                  <TextBlock Classes="figure" Text="{Binding GraphLinkedPercentLabel}" />
+                </StackPanel>
+              </Border>
+            </c:TilePanel>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding SessionBreakdown}" ItemsPanel="{StaticResource HomeRankPanel}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SessionBreakdownItemViewModel">
+                  <!-- Cada fila abre su sesión en Notas; el resto de la tarjeta no se pulsa. -->
+                  <Button Classes="list-row home-boxed" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
+                          AutomationProperties.HelpText="{Binding NoteCountLabel}"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenSessionCommand}">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,4" VerticalAlignment="Center">
+                      <!-- El color es el de sus nodos en el grafo: la lista hace de leyenda. -->
+                      <Ellipse Width="8" Height="8" Fill="{Binding ColorBrush}" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Classes="home-name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="2" Classes="home-meta" Text="{Binding NoteCountLabel}" Margin="8,0,0,0" />
+                      <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Minimum="0" Maximum="100" Value="{Binding SharePercent}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+</ResourceDictionary>

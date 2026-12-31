@@ -254,7 +254,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 2 | Terminada el 31-12-2026: componentes, controles nuevos y galería de prueba (`ComponentGalleryUiTests`) |
 | 3 | Terminada el 31-12-2026: franja superior, plegado automático, paleta, búsqueda global, avisos, recordatorios, tirador del panel y foco de los diálogos |
 | 4 | Terminada el 31-12-2026: cabecera, filtros, rejilla y estados de Notas; secciones plegables y barra de controles del editor |
-| 5 | Pendiente |
+| 5 | Terminada el 31-12-2026: Inicio con sus 30 secciones y widgets, arranque, elección de idioma y almacén, captura rápida y «Guardar página web» |
 | 6a, 6b, 6c, 6d, 6e | Pendiente |
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
@@ -270,6 +270,10 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
   1A porque esa fase ya cambia `UpperCaseConverter`.
 
 - **Dirección «Cuaderno» de la 1B** (31-12-2026): aprobada antes de empezar la 2.
+
+- **5** (31-12-2026): disposición de fábrica de Inicio en dos columnas, solo para quien no tenga la suya: lo
+  pendiente a la izquierda, con dos tercios del ancho (Hoy, Tareas del tablero, Notas recientes y Accesos
+  rápidos), y el contexto a la derecha (Hábitos, Fijados, Actividad, Redescubrir, Almacén y Sesiones).
 
 **Pedido durante la 1B** (30-12-2026): las pestañas de la mejorada siguen la imagen de referencia del
 propietario (contiguas, franja con línea solo abajo, elegida marcada arriba, icono de estado y «×» siempre
@@ -360,6 +364,46 @@ controles del documento y no en la fila de datos. Las fases posteriores deben co
   de la interfaz mejorada y las unitarias.
 - De lo pendiente de la 1B quedan resueltos la medida de rendimiento, las secciones plegables, los botones de
   plegar grupo y la barra de desplazamiento de las pestañas.
+
+**Pedido tras la 5** (31-12-2026): el propietario rechazó Inicio y sus componentes tal como estaban. Manda sobre
+la «sección sin tarjeta» del §6 y del §8.1: cada sección de Inicio es una tarjeta con un escalón de tono, los
+accesos rápidos y las cifras son fichas, el tablero son tres carriles con sus tareas y los botones secundarios,
+las etiquetas y la opción elegida llevan un relleno tenue. Los contornos siguen a 3:1. Las fases 6 y 7 deben
+seguir este criterio de superficies.
+
+También pidió que Inicio ocupe siempre todo el alto. Las filas se reparten el sobrante (Accesos rápidos no crece)
+y la página solo se desplaza si no caben los mínimos: tres filas por lista. Por eso «Ajustar las secciones a su
+contenido» no tiene efecto en la mejorada y se oculta en Ajustes. La ruta del almacén va en la línea de su rótulo.
+
+Y rechazó cómo respondían al puntero: en Inicio se pulsa cada fila, tarjeta o día, nunca el cuerpo entero de una
+sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre, solo si está recortado).
+
+**Cómo quedó la 5:**
+
+- Inicio tiene vista propia (`views/enhanced/dashboard/`), con las 10 secciones y los 20 widgets sobre el mismo
+  `DashboardViewModel`. La vista previa de widgets de Ajustes usa la misma vista.
+- La disposición de fábrica solo se pinta (`DashboardLayoutEngine.HasOwnLayout`); no escribe nada en los ajustes
+  del vault. Por debajo de 640 px de contenido las dos columnas se apilan.
+- Cuentan como disposición propia una plantilla, otra rejilla, posiciones, secciones ocultas, widgets u otro
+  orden. En cuanto el usuario toca cualquiera de ellas, ve la suya en una columna, como hasta ahora. Quien
+  eligió «Clásico» sin tocar nada más no se distingue de quien nunca lo tocó, y ve la nueva.
+- Elección de idioma y almacén, captura rápida (ventana y desplegable) y «Guardar página web» tienen vista
+  propia y cambian en caliente, también con la ventana de captura abierta. El arranque solo cambia el
+  espaciado de la marca.
+- De lo pendiente quedan resueltos los accesos rápidos cortados de la 3, la composición de la captura rápida y
+  de «Guardar página web» de la 3 y los tamaños de la ventana de captura de la 1A.
+- Las capturas de la predeterminada no cambian salvo la hora y las rutas temporales.
+- Pruebas sobre el código final: pasan las 3564 unitarias (compilación `Release`) y las 6 dirigidas de Inicio
+  (pulsaciones, ayuda y alto completo). La batería de interfaz completa se detuvo por petición del propietario con
+  540 de 690 ejecutadas, sin ningún fallo; queda pendiente pasarla entera.
+
+**Pendiente que deja la 5:**
+
+| Qué | Fase |
+| --- | --- |
+| El editor de la rejilla de Inicio en Ajustes dibuja la disposición en una columna, no las dos de fábrica de la mejorada | 7b |
+| En el primer arranque, los botones de la franja superior (avisos, recordatorios, captura) se ven sobre la elección de idioma y almacén (ya pasaba antes) | Sin asignar |
+| La fecha en inglés calcada del español, anotada en la 1A, no aparece en las pantallas de esta fase | La de su pantalla |
 
 **Pendiente que deja la 4:**
 

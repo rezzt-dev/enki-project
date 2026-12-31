@@ -70,6 +70,26 @@ public class DashboardViewModelTests : IDisposable
     }
 
     [Fact]
+    public void FactoryLayout_SplitsTheSections_IntoTwoColumns_UntilTheUserChangesIt()
+    {
+        var h = CreateViewModel();
+
+        Assert.True(h.Dashboard.IsFactoryLayout);
+        Assert.Equal(DashboardLayoutEngine.FactoryLeadOrder, h.Dashboard.LeadSections.Select(s => s.Key));
+        Assert.Equal(DashboardLayoutEngine.FactoryAsideOrder, h.Dashboard.AsideSections.Select(s => s.Key));
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder, h.Dashboard.Sections.Select(s => s.Key));
+        Assert.Empty(h.VaultSettings.Settings.DashboardSectionOrder);
+
+        h.VaultSettings.Settings.DashboardHiddenSections = ["Vault"];
+        h.VaultSettings.Save();
+        h.Dashboard.Reload();
+
+        Assert.False(h.Dashboard.IsFactoryLayout);
+        Assert.Empty(h.Dashboard.LeadSections);
+        Assert.Empty(h.Dashboard.AsideSections);
+    }
+
+    [Fact]
     public void ModuleTiles_ShowSixMainModules_WhenAllAreEnabled()
     {
         var h = CreateViewModel();

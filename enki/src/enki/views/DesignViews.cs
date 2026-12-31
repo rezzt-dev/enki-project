@@ -18,7 +18,11 @@ public static class DesignViews
         [typeof(TitleBarView)] = () => new EnhancedTitleBarView(),
         [typeof(EditorView)] = () => new EnhancedEditorView(),
         [typeof(EditorTabStripView)] = () => new EnhancedEditorTabStripView(),
-        [typeof(FullNotesView)] = () => new EnhancedFullNotesView()
+        [typeof(FullNotesView)] = () => new EnhancedFullNotesView(),
+        [typeof(enki.ViewModels.DashboardViewModel)] = () => new EnhancedDashboardView(),
+        [typeof(LanguageSetupView)] = () => new EnhancedLanguageSetupView(),
+        [typeof(VaultSetupView)] = () => new EnhancedVaultSetupView(),
+        [typeof(QuickCaptureWindow)] = () => new EnhancedCaptureWindowView()
     };
 
     /// <summary>Variantes que añaden las pruebas; ganan a las propias y se pueden vaciar sin perderlas.</summary>

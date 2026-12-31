@@ -115,6 +115,14 @@ public sealed class DashboardModuleTileViewModel
     public required MaterialIconKind Icon { get; init; }
     public required Action Open { get; init; }
 
+    /// <summary>Módulo sin cifra propia (Estadísticas, Calendario): la mejorada enseña su detalle.</summary>
+    public bool HasFigure => Value != "↗";
+
+    /// <summary>Ayuda de la cifra; sin cifra, el detalle ya está escrito en la ficha.</summary>
+    public string? FigureHint => HasFigure ? Detail : null;
+
+    public string DetailSentence => Detail.Length == 0 ? Detail : char.ToUpper(Detail[0], LocalizationService.Instance.CurrentCulture) + Detail[1..];
+
     private CommunityToolkit.Mvvm.Input.RelayCommand? _openCommand;
 
     /// <summary>La ficha se abre a sí misma: cada una navega a una página distinta.</summary>

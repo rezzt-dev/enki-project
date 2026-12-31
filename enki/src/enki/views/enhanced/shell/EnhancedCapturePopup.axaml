@@ -1,0 +1,19 @@
+<views:EnhancedFlyout xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedCapturePopup"
+             x:DataType="vm:QuickCaptureViewModel">
+
+  <!-- Bandeja de entrada de la franja: el mismo borrador y destino que la mini-ventana. -->
+  <Border Classes="dropdown-popover" Width="{DynamicResource DialogWidth}">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="popover-title" Text="{loc:Tr QuickCapture_Title}" />
+      <views:EnhancedCaptureForm x:Name="Form" />
+    </StackPanel>
+  </Border>
+</views:EnhancedFlyout>

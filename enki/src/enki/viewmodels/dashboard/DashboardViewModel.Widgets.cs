@@ -45,6 +45,15 @@ public sealed partial class DashboardViewModel
     /// <summary>Abre un tablero Kanban concreto por su id.</summary>
     public Action<string>? OpenKanbanBoardAction { get; set; }
 
+    /// <summary>Abre en Notas una sesión por su id; null son las notas sueltas del almacén.</summary>
+    public Action<string?>? OpenSessionAction { get; set; }
+
+    /// <summary>Abre el detalle de una tarjeta Kanban por su id.</summary>
+    public Action<string>? OpenKanbanCardAction { get; set; }
+
+    /// <summary>Abre el calendario en una fecha, con la vista que tenga elegida.</summary>
+    public Action<DateOnly>? OpenCalendarDayAction { get; set; }
+
     /// <summary>Aplica en Notas una vista guardada por su nombre.</summary>
     public Action<string>? ApplySavedViewAction { get; set; }
 
@@ -83,8 +92,12 @@ public sealed partial class DashboardViewModel
 
     private static CultureInfo UiCulture => LocalizationService.Instance.CurrentCulture;
 
-    private static string ShortDayName(DateOnly date) =>
-        UiCulture.DateTimeFormat.ShortestDayNames[(int)date.DayOfWeek];
+    private static string ShortDayName(DateOnly date)
+    {
+        var name = UiCulture.DateTimeFormat.ShortestDayNames[(int)date.DayOfWeek];
+        // La predeterminada lo pone en mayúsculas al pintar; la mejorada no usa mayúsculas sostenidas.
+        return DesignText.Caps ? name : DesignText.Day(name, UiCulture);
+    }
 
     // ===================== Accesos: crear y módulos =====================
 

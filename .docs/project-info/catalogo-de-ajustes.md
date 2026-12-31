@@ -411,7 +411,7 @@ El guardado automático está siempre activo y no es configurable.
 | Posición y tamaño de cada ficha | `DashboardCustomLayout` | mapa | `{}` | Clave → posición y tamaño | V | C |
 | Ancho del contenido | `DashboardContentWidth` | enum | `Normal` | `Narrow` (1100 px), `Normal` (1200), `Wide` (1320), `Full` | V | C |
 | Barra de desplazamiento | `DashboardShowScrollbar` | bool | `true` | | V | C |
-| Ajustar secciones a su contenido | `DashboardFitToContent` | bool | `true` | | V | C |
+| Ajustar secciones a su contenido | `DashboardFitToContent` | bool | `true` | Sin efecto en la interfaz mejorada, que lo oculta | V | C |
 | Un día como hoy: incluir sesiones | `RediscoverIncludeSessions` | bool | `true` | | V | E |
 | Nota al azar: limitar a una etiqueta | `RediscoverTag` | string | `""` | | V | C |
 | Nota al azar: antigüedad mínima (días) | `RediscoverMinAgeDays` | int | `0` | 0 o más | V | C |

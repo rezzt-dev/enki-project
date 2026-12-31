@@ -23,9 +23,11 @@ public partial class DashboardView : UserControl
     /// y recursos, y con <paramref name="dashboard"/> como contexto para los enlaces
     /// <c>$parent[UserControl]</c> de las plantillas — en el que la cabecera y la rejilla se sustituyen por
     /// la sección sola. Así la vista previa no es un dibujo aparte que pueda desfasarse del widget real.</summary>
-    public static DashboardView CreateWidgetPreview(DashboardViewModel dashboard, DashboardSectionViewModel section)
+    public static UserControl CreateWidgetPreview(DashboardViewModel dashboard, DashboardSectionViewModel section)
     {
-        var view = new DashboardView { DataContext = dashboard };
+        // Con la mejorada, la vista previa sale de su Inicio: enseña lo mismo que se verá.
+        var view = DesignViews.CreateEnhanced(typeof(DashboardViewModel)) as UserControl ?? new DashboardView();
+        view.DataContext = dashboard;
         view.Content = new ContentControl
         {
             Content = section,

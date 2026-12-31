@@ -241,7 +241,13 @@ public partial class MainWindow : Window
 
     // El cambio llega desde un control de la propia shell (Ajustes › Apariencia), que sigue atendiendo su
     // evento: la reconstrucción se deja para cuando termine.
-    private void OnInterfaceDesignChanged() => Dispatcher.UIThread.Post(RebuildShellIfDesignChanged);
+    private void OnInterfaceDesignChanged() => Dispatcher.UIThread.Post(() =>
+    {
+        LanguageSetupScreen.ApplyDesign();
+        VaultSetupScreen.ApplyDesign();
+        _quickCaptureWindow?.ApplyDesign();
+        RebuildShellIfDesignChanged();
+    });
 
     /// <summary>Vuelve a construir la shell y sus secciones con el diseño activo. Las vistas guardan los tamaños
     /// de texto al crearse, así que no basta con cambiar los recursos. Lo que el usuario tiene abierto —sección,

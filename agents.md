@@ -135,6 +135,17 @@ ver `.docs/agent-docs/tema-diseno-estilo-enki.md` §5.1), salvo indicadores circ
 `Border.dropdown-popover`) en vez de crear estilos nuevos, tipografía space grotesk/jetbrains mono ya
 empaquetadas en `assets/fonts/`.
 
+## INTERFAZ MEJORADA
+
+`Ajustes > Apariencia > Diseño de la interfaz` alterna entre la predeterminada y la mejorada, en desarrollo
+(`InterfaceDesignService`). la mejorada tiene vistas propias en `views/enhanced/`, controles en
+`controls/enhanced/` y estilos en `styles/Enhanced.axaml` y `styles/enhanced/`; la vista de cada diseño se
+elige en `views/DesignViews.cs` y los viewmodels son comunes. un cambio de la mejorada no debe alterar la
+predeterminada. alcance, fases y decisiones: `.docs/rework-interfaz/plan-interfaz-mejorada.md`.
+
+en su inicio se pulsa cada fila, tarjeta o día, nunca el cuerpo entero de una sección, y la ayuda emergente
+solo sale si añade algo (`TrimmedTip` para la que repite un nombre).
+
 ## TESTS
 
 xunit en `enki/tests/enki.Tests/`, en la carpeta `Services/` o `ViewModels/` según corresponda, siguiendo

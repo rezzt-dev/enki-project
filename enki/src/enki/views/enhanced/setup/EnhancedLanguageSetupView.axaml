@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedLanguageSetupView"
+             x:DataType="vm:LanguageSetupViewModel">
+
+  <!-- Elección de idioma: una columna sobre un mismo eje; cada idioma es una fila con su nombre propio. -->
+  <ScrollViewer Background="{DynamicResource AppBackgroundBrush}">
+    <Grid Background="Transparent" PointerPressed="Background_PointerPressed">
+      <StackPanel Width="{DynamicResource DialogWidth}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,48,16,32">
+        <!-- El margen pone el texto en el eje del nombre de cada fila de idioma. -->
+        <StackPanel Margin="10,0,0,0">
+          <TextBlock Classes="setup-brand" Text="Enki" />
+          <TextBlock Classes="setup-title" Text="{loc:Tr LanguageSetup_Title}" />
+          <TextBlock Classes="setup-text" Text="{loc:Tr LanguageSetup_Subtitle}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Languages}" Margin="0,16,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="loc:SupportedLanguageInfo">
+              <Button Classes="list-row" CommandParameter="{Binding CultureCode}" AutomationProperties.Name="{Binding NativeName}"
+                      Command="{Binding $parent[ItemsControl].((vm:LanguageSetupViewModel)DataContext).SelectLanguageCommand}">
+                <c:ListRow Content="{Binding NativeName}" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <c:InlineNotice Kind="Error" Margin="0,16,0,0" Message="{Binding ErrorMessage}"
+                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

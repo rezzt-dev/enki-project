@@ -26,7 +26,7 @@ namespace enki.UITests;
 /// alto y que todo lo que la predeterminada ofrecía siga al alcance. Con <c>ENKI_UI_AUDIT=&lt;carpeta&gt;</c> y
 /// Skia real guarda además las capturas. Usa un almacén y un perfil desechables.</summary>
 [Collection(AvaloniaHeadlessCollection.Name)]
-public sealed class EnhancedDesignUiTests : IDisposable
+public sealed partial class EnhancedDesignUiTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"enki-enhanced-{Guid.NewGuid():N}");
     private readonly IsolatedUserProfile _profile;

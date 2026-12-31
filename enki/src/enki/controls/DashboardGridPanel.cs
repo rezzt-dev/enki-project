@@ -80,8 +80,17 @@ public sealed class DashboardGridPanel : Panel
     public static readonly StyledProperty<bool> CenterNaturalRowsProperty =
         AvaloniaProperty.Register<DashboardGridPanel, bool>(nameof(CenterNaturalRows));
 
+    /// <summary>La sección ya está completa a su alto natural (accesos rápidos): una fila solo con secciones
+    /// así no toma parte del alto sobrante, que va a las demás.</summary>
+    public static readonly AttachedProperty<bool> KeepsHeightProperty =
+        AvaloniaProperty.RegisterAttached<DashboardGridPanel, Control, bool>("KeepsHeight");
+
+    public static bool GetKeepsHeight(Control control) => control.GetValue(KeepsHeightProperty);
+    public static void SetKeepsHeight(Control control, bool value) => control.SetValue(KeepsHeightProperty, value);
+
     static DashboardGridPanel()
     {
+        AffectsParentMeasure<DashboardGridPanel>(KeepsHeightProperty);
         AffectsMeasure<DashboardGridPanel>(
             ColumnsProperty, RowsProperty, ColumnSpacingProperty, RowSpacingProperty,
             MinRowHeightProperty, RowHeightProperty, FillHeightProperty, ViewportHeightProperty, ViewportReserveProperty,
@@ -218,6 +227,9 @@ public sealed class DashboardGridPanel : Panel
             ComputeLayout(finalSize.Width, _filled ? finalSize.Height : double.NaN, measureChildren: true);
         else if (_filled && !_natural && Math.Abs(_layoutHeight - finalSize.Height) > 0.5)
             ComputeLayout(finalSize.Width, finalSize.Height, measureChildren: true);
+        // Página que se desplaza, junto a una columna más alta: se reparte también hasta el mismo final.
+        else if (!_filled && FillHeight && !CenterNaturalRows && finalSize.Height > DesiredSize.Height + 0.5)
+            ComputeLayout(finalSize.Width, finalSize.Height, measureChildren: true);
 
         var cols = Math.Max(1, Columns);
 
@@ -226,7 +238,13 @@ public sealed class DashboardGridPanel : Panel
             if (!child.IsVisible) continue;
 
             var (row, column, rowSpan, columnSpan) = GetPlacement(child, cols);
-            child.Arrange(GetCellBounds(row, column, rowSpan, columnSpan));
+            var cell = GetCellBounds(row, column, rowSpan, columnSpan);
+            // Repartiendo todo el alto las celdas salen con decimales y el recorte de cada sección se comía el
+            // borde de su tarjeta: se llevan a píxel entero.
+            if (FillHeight && !CenterNaturalRows)
+                cell = new Rect(new Point(Math.Floor(cell.X), Math.Floor(cell.Y)),
+                    new Point(Math.Floor(cell.Right + 0.01), Math.Floor(cell.Bottom + 0.01)));
+            child.Arrange(cell);
         }
 
         var height = 0.0;
@@ -406,7 +424,7 @@ public sealed class DashboardGridPanel : Panel
         if (filling)
         {
             if (!_natural)
-                heights = DistributeHeights(heights, minimums ?? heights, usable);
+                heights = DistributeHeights(heights, minimums ?? heights, usable, GrowingRows(rowCount, cols));
             _rowHeights = heights;
 
             // Pasada final con el alto real de cada celda: así las secciones se adaptan a lo que les ha
@@ -425,6 +443,21 @@ public sealed class DashboardGridPanel : Panel
         }
 
         _rowHeights = heights;
+    }
+
+    /// <summary>Filas que pueden crecer: las que tienen alguna sección sin <c>KeepsHeight</c>. Si no hay
+    /// ninguna, crecen todas.</summary>
+    private bool[]? GrowingRows(int rowCount, int cols)
+    {
+        var grows = new bool[rowCount];
+        var any = false;
+        foreach (var child in Children)
+        {
+            if (!child.IsVisible || GetKeepsHeight(child)) continue;
+            var (row, _, rowSpan, _) = GetPlacement(child, cols);
+            for (var i = row; i < row + rowSpan && i < rowCount; i++) grows[i] = any = true;
+        }
+        return any ? grows : null;
     }
 
     /// <summary>Alto de cada fila según lo que pidan sus hijos. Con <paramref name="childHeight"/> NaN no
@@ -485,7 +518,7 @@ public sealed class DashboardGridPanel : Panel
     ///   saben enseñar menos elementos— se reparten el resto a partes iguales.
     /// - Si ni los mínimos caben, se respetan de arriba abajo: las primeras filas se ven enteras y las que
     ///   no caben quedan recortadas, en vez de aplastar todas las secciones hasta dejarlas ilegibles.</summary>
-    internal static double[] DistributeHeights(double[] desired, double[] minimum, double available)
+    internal static double[] DistributeHeights(double[] desired, double[] minimum, double available, bool[]? grows = null)
     {
         var count = desired.Length;
         var result = new double[count];
@@ -506,8 +539,13 @@ public sealed class DashboardGridPanel : Panel
         if (totalDesired <= available)
         {
             var extra = available - totalDesired;
+            var growing = 0.0;
             for (var i = 0; i < count; i++)
-                result[i] = totalDesired > 0 ? wants[i] + extra * wants[i] / totalDesired : available / count;
+                if (grows?[i] ?? true) growing += wants[i];
+            for (var i = 0; i < count; i++)
+                result[i] = growing > 0 ? wants[i] + ((grows?[i] ?? true) ? extra * wants[i] / growing : 0)
+                    : totalDesired > 0 ? wants[i] + extra * wants[i] / totalDesired
+                    : available / count;
             return result;
         }
 

@@ -641,6 +641,9 @@ public sealed partial class MainWindowViewModel
             NewHabitAction = () => { Navigate(AppPage.Habits); Habits.NewHabitCommand.Execute(null); },
             NavigateToPageAction = Navigate,
             OpenKanbanBoardAction = boardId => { Navigate(AppPage.Kanban); Kanban?.OpenBoardById(boardId); },
+            OpenSessionAction = sessionId => { Navigate(AppPage.Notes); Notes?.SelectSession(sessionId); },
+            OpenKanbanCardAction = OpenKanbanCard,
+            OpenCalendarDayAction = day => { Navigate(AppPage.Calendar); Calendar?.ShowDate(day); },
             ApplySavedViewAction = name => { Navigate(AppPage.Notes); Notes?.ApplySavedQuery(name); }
         };
         ApplyDashboardFrame();

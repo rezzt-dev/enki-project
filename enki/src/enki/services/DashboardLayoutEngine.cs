@@ -134,6 +134,29 @@ public static class DashboardLayoutEngine
     public const int DefaultRows = 4;
     public const int DefaultColumns = 6;
 
+    /// <summary>Disposición de fábrica de la interfaz mejorada: lo pendiente en la columna ancha y el
+    /// contexto en la estrecha. Solo se pinta (ver <see cref="HasOwnLayout"/>); no se guarda en el vault.</summary>
+    public static readonly IReadOnlyList<string> FactoryLeadOrder =
+        Array.AsReadOnly(new[] { "Today", "BoardTasks", "RecentNotes", "QuickAccess" });
+
+    public static readonly IReadOnlyList<string> FactoryAsideOrder =
+        Array.AsReadOnly(new[] { "Habits", "Pinned", "Activity", "Rediscover", "Vault", "Sessions" });
+
+    /// <summary>Si el vault guarda una disposición distinta de la de fábrica: plantilla, rejilla, posiciones,
+    /// secciones visibles u orden. Haber guardado justo lo de fábrica (p. ej. tras restablecer, o al activar
+    /// un widget y volver a ocultarlo) no cuenta.</summary>
+    public static bool HasOwnLayout(Models.VaultSettings? settings)
+    {
+        if (settings is null) return false;
+        if ((settings.DashboardLayoutStyle ?? Classic) != Classic) return true;
+        if (settings.DashboardGridRows != DefaultRows || settings.DashboardGridColumns != DefaultColumns) return true;
+        if (settings.DashboardCustomLayout is { Count: > 0 }) return true;
+        var order = settings.DashboardSectionOrder;
+        return !ResolveOrder(order)
+            .Where(key => IsShown(key, order, settings.DashboardHiddenSections))
+            .SequenceEqual(DefaultSectionOrder);
+    }
+
     /// <summary>Largest either grid dimension can be. El tope era 6 mientras el Dashboard vertía las
     /// secciones en un <c>Grid</c> de columnas estrella escrito a mano en XAML (Avalonia puede quedarse
     /// midiendo en bucle una rejilla estrella grande dentro de un ScrollViewer). Desde el editor de

@@ -1,0 +1,766 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+                    xmlns:vm="clr-namespace:enki.ViewModels"
+                    xmlns:c="clr-namespace:enki.Controls"
+                    xmlns:loc="clr-namespace:enki.Localization">
+
+  <!-- Los veinte widgets complementarios de Inicio en la mejorada, con la misma anatomía que las secciones
+       (EnhancedDashboardSections.axaml). Mismos datos y órdenes que la predeterminada. -->
+
+  <ItemsPanelTemplate x:Key="WidgetFit">
+    <c:FitStackPanel PreferredCount="6" MinimumCount="3" MaxRowStretch="12" />
+  </ItemsPanelTemplate>
+
+  <ItemsPanelTemplate x:Key="WidgetColumns">
+    <UniformGrid Rows="1" />
+  </ItemsPanelTemplate>
+
+  <!-- Columna de una gráfica de barras: la barra crece desde abajo y el día va debajo. -->
+  <DataTemplate x:Key="HomeDayBar" x:DataType="vm:DashboardDayBarViewModel">
+    <Grid Classes="home-daybar" RowDefinitions="*,Auto" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+      <Panel>
+        <c:BarSlot Value="{Binding BarHeight}">
+          <Border Classes="home-bar" Classes.today="{Binding IsToday}" />
+        </c:BarSlot>
+        <Border Classes="home-baseline" />
+      </Panel>
+      <TextBlock Grid.Row="1" Classes="home-day" Classes.today="{Binding IsToday}" Text="{Binding DayLabel}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- Fila clasificada: icono o punto de color, título y detalle, valor a la derecha y barra de peso. -->
+  <DataTemplate x:Key="HomeRank" x:DataType="vm:DashboardRankItemViewModel">
+    <c:ListRow>
+      <c:ListRow.Meta>
+        <TextBlock Classes="home-count" Text="{Binding Value}" />
+      </c:ListRow.Meta>
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*">
+        <Panel Width="16" Margin="0,0,8,0">
+          <Ellipse Width="8" Height="8" Fill="{Binding ColorBrush}" IsVisible="{Binding HasColor}" />
+          <mi:MaterialIcon Classes="home-glyph" Kind="{Binding Icon}" Width="14" Height="14" IsVisible="{Binding !HasColor}" />
+        </Panel>
+        <StackPanel Grid.Column="1">
+          <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+          <TextBlock Classes="home-meta" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+        </StackPanel>
+        <ProgressBar Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Minimum="0" Maximum="100" Value="{Binding Percent}" IsVisible="{Binding HasBar}" />
+      </Grid>
+    </c:ListRow>
+  </DataTemplate>
+
+  <!-- La misma fila, pulsable: abre la nota. -->
+  <DataTemplate x:Key="HomeRankButton" x:DataType="vm:DashboardRankItemViewModel">
+    <Button Classes="list-row" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+            Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenRankItemCommand}">
+      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeRank}" />
+    </Button>
+  </DataTemplate>
+
+  <!-- ============================== Accesos rápidos · Crear ============================== -->
+  <DataTemplate x:Key="Widget_QuickCreate" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_QuickCreate}" />
+        </Grid>
+        <c:FitStackPanel Grid.Row="1" MinimumCount="4" MaxRowStretch="24">
+          <Button Classes="list-row" Command="{Binding NewNoteCommand}" AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_NewNote}">
+            <c:ListRow>
+              <Grid ColumnDefinitions="Auto,*">
+                <mi:MaterialIcon Classes="home-glyph" Kind="NotePlusOutline" Width="16" Height="16" Margin="0,0,8,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="home-name" Text="{loc:Tr Dashboard_QuickCreate_NewNote}" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_QuickCreate_NewNoteHint}" />
+                </StackPanel>
+              </Grid>
+            </c:ListRow>
+          </Button>
+          <Button Classes="list-row" IsVisible="{Binding CanOpenDailyNote}" Command="{Binding OpenDailyNoteCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_DailyNote}">
+            <c:ListRow>
+              <Grid ColumnDefinitions="Auto,*">
+                <mi:MaterialIcon Classes="home-glyph" Kind="CalendarToday" Width="16" Height="16" Margin="0,0,8,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="home-name" Text="{loc:Tr Dashboard_QuickCreate_DailyNote}" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_QuickCreate_DailyNoteHint}" />
+                </StackPanel>
+              </Grid>
+            </c:ListRow>
+          </Button>
+          <Button Classes="list-row" IsVisible="{Binding CanQuickCapture}" Command="{Binding OpenQuickCaptureCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_QuickCapture}">
+            <c:ListRow>
+              <Grid ColumnDefinitions="Auto,*">
+                <mi:MaterialIcon Classes="home-glyph" Kind="LightningBoltOutline" Width="16" Height="16" Margin="0,0,8,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="home-name" Text="{loc:Tr Dashboard_QuickCreate_QuickCapture}" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_QuickCreate_QuickCaptureHint}" />
+                </StackPanel>
+              </Grid>
+            </c:ListRow>
+          </Button>
+          <Button Classes="list-row" IsVisible="{Binding CanCreateHabit}" Command="{Binding NewHabitCommand}"
+                  AutomationProperties.Name="{loc:Tr Dashboard_QuickCreate_NewHabit}">
+            <c:ListRow>
+              <Grid ColumnDefinitions="Auto,*">
+                <mi:MaterialIcon Classes="home-glyph" Kind="CheckboxMarkedCirclePlusOutline" Width="16" Height="16" Margin="0,0,8,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="home-name" Text="{loc:Tr Dashboard_QuickCreate_NewHabit}" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_QuickCreate_NewHabitHint}" />
+                </StackPanel>
+              </Grid>
+            </c:ListRow>
+          </Button>
+        </c:FitStackPanel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Accesos rápidos · Módulos ============================== -->
+  <DataTemplate x:Key="Widget_Modules" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Modules}" />
+        </Grid>
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding ModuleTiles}" Margin="10,0,8,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <c:TilePanel MinTileWidth="112" MaxColumns="3" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DashboardModuleTileViewModel">
+              <Button Classes="home-shortcut" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding FigureHint}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Classes="home-meta" Text="{Binding Title}" />
+                    <Panel>
+                      <TextBlock Classes="figure" Text="{Binding Value}" IsVisible="{Binding HasFigure}" />
+                      <TextBlock Classes="home-name" Text="{Binding DetailSentence}" IsVisible="{Binding !HasFigure}" />
+                    </Panel>
+                  </StackPanel>
+                  <mi:MaterialIcon Grid.Column="1" Classes="home-glyph" Kind="{Binding Icon}" Width="18" Height="18" Margin="8,0,0,0" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Hoy · Semana ============================== -->
+  <DataTemplate x:Key="Widget_Week" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Week}" />
+          <Button Classes="ghost home-action" Command="{Binding NavigateToCalendarCommand}">
+            <TextBlock Text="{loc:Tr Dashboard_Upcoming_Open}" />
+          </Button>
+        </c:HeadPanel>
+        <TextBlock Grid.Row="1" Classes="home-meta home-sub" Text="{Binding WeekSummaryLabel}" />
+        <ItemsControl Grid.Row="2" Margin="8,0,6,0" ItemsSource="{Binding WeekBars}" ItemsPanel="{StaticResource WidgetColumns}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DashboardDayBarViewModel">
+              <!-- Cada día abre el calendario en su fecha. -->
+              <Button Classes="home-daycolumn" CommandParameter="{Binding}" ToolTip.Tip="{Binding Tooltip}"
+                      AutomationProperties.Name="{Binding Tooltip}"
+                      Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenWeekDayCommand}">
+                <Grid RowDefinitions="*,Auto,Auto">
+                  <Panel>
+                    <!-- La cifra va pegada a su barra, crezca lo que crezca la gráfica. -->
+                    <c:BarSlot Value="{Binding BarHeight}" Header="20">
+                      <Grid RowDefinitions="20,*">
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Top">
+                          <mi:MaterialIcon Classes="home-danger" Kind="AlertCircleOutline" Width="12" Height="12" IsVisible="{Binding HasAlert}" />
+                          <TextBlock Classes="home-count" Text="{Binding Count}" />
+                        </StackPanel>
+                        <Border Grid.Row="1" Classes="home-bar" Classes.today="{Binding IsToday}" />
+                      </Grid>
+                    </c:BarSlot>
+                    <Border Classes="home-baseline" />
+                  </Panel>
+                  <TextBlock Grid.Row="1" Classes="home-day" Classes.today="{Binding IsToday}" Text="{Binding DayLabel}" />
+                  <TextBlock Grid.Row="2" Classes="home-count" Classes.today="{Binding IsToday}" HorizontalAlignment="Center" Text="{Binding DayNumber}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Hoy · Próximamente ============================== -->
+  <DataTemplate x:Key="Widget_Upcoming" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Upcoming}" />
+          <Button Classes="ghost home-action" Command="{Binding NavigateToCalendarCommand}">
+            <TextBlock Text="{loc:Tr Dashboard_Upcoming_Open}" />
+          </Button>
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding UpcomingItems}" IsVisible="{Binding HasUpcomingItems}" ItemsPanel="{StaticResource WidgetFit}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardUpcomingItemViewModel">
+                <Button Classes="list-row" AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).NavigateToCalendarCommand}">
+                  <c:ListRow Gutter="{Binding DayLabel}">
+                    <StackPanel>
+                      <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <mi:MaterialIcon Kind="{Binding IconKind}" Width="12" Height="12"
+                                         Foreground="{Binding LayerColorHex, Converter={StaticResource HexColorToBrushConverter}}" />
+                        <TextBlock Classes="home-meta" Text="{Binding SourceLabel}" />
+                        <TextBlock Classes="home-meta" Text="{Binding TimeLabel}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </c:ListRow>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Upcoming_EmptyState}" IsVisible="{Binding !HasUpcomingItems}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Almacén · Etiquetas ============================== -->
+  <DataTemplate x:Key="Widget_VaultTags" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_VaultTags}" />
+          <Button Classes="ghost home-action" Command="{Binding OpenTagManagerCommand}">
+            <TextBlock Text="{loc:Tr Dashboard_VaultTags_Manage}" />
+          </Button>
+        </c:HeadPanel>
+        <TextBlock Grid.Row="1" Classes="home-meta home-sub" Text="{Binding TagsSummaryLabel}" IsVisible="{Binding HasTopTags}" />
+        <Panel Grid.Row="2">
+          <ItemsControl ItemsSource="{Binding TopTags}" IsVisible="{Binding HasTopTags}" ItemTemplate="{StaticResource HomeRank}"
+                        ItemsPanel="{StaticResource WidgetFit}" />
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsDiskWidgetsLoading}" />
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_VaultTags_EmptyState}">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasTopTags" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Almacén · Composición ============================== -->
+  <DataTemplate x:Key="Widget_VaultComposition" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_VaultComposition}" />
+          <TextBlock Classes="home-meta" Text="{Binding VaultSizeLabel}" ToolTip.Tip="{loc:Tr Dashboard_Vault_SizeHint}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding FileComposition}" IsVisible="{Binding HasFileComposition}" ItemsPanel="{StaticResource WidgetFit}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardRankItemViewModel">
+                <c:ListRow>
+                  <c:ListRow.Meta>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="home-meta" Text="{Binding Detail}" />
+                      <TextBlock Classes="home-count" Text="{Binding Value}" />
+                    </StackPanel>
+                  </c:ListRow.Meta>
+                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*">
+                    <mi:MaterialIcon Classes="home-glyph" Kind="{Binding Icon}" Width="14" Height="14" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Classes="home-name" Text="{Binding Title}" />
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Minimum="0" Maximum="100" Value="{Binding Percent}" />
+                  </Grid>
+                </c:ListRow>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsDiskWidgetsLoading}" />
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_VaultComposition_EmptyState}">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasFileComposition" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Actividad · Avisos ============================== -->
+  <DataTemplate x:Key="Widget_Alerts" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Alerts}" />
+          <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Alerts_Window}" />
+        </c:HeadPanel>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+          <TextBlock Classes="home-name" Margin="10,0,8,0" Text="{Binding AlertsUnreadLabel}" />
+          <c:TilePanel Grid.Row="1" MinTileWidth="104" Margin="10,0,8,0">
+            <Border Classes="home-well">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <mi:MaterialIcon Classes="severity-icon error" Kind="AlertOctagonOutline" Width="14" Height="14" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Alerts_Errors}" />
+                </StackPanel>
+                <TextBlock Classes="figure" Text="{Binding AlertErrorCount}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="home-well">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <mi:MaterialIcon Classes="severity-icon warning" Kind="AlertOutline" Width="14" Height="14" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Alerts_Warnings}" />
+                </StackPanel>
+                <TextBlock Classes="figure" Text="{Binding AlertWarningCount}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="home-well">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <mi:MaterialIcon Classes="severity-icon success" Kind="CheckCircleOutline" Width="14" Height="14" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Alerts_Successes}" />
+                </StackPanel>
+                <TextBlock Classes="figure" Text="{Binding AlertSuccessCount}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="home-well">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <mi:MaterialIcon Classes="severity-icon" Kind="InformationOutline" Width="14" Height="14" />
+                  <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Alerts_Infos}" />
+                </StackPanel>
+                <TextBlock Classes="figure" Text="{Binding AlertInfoCount}" />
+              </StackPanel>
+            </Border>
+          </c:TilePanel>
+          <WrapPanel Grid.Row="2" ItemSpacing="4" LineSpacing="4" Margin="2,0,0,0">
+            <Button Classes="ghost home-action" Command="{Binding OpenNotificationsCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_Alerts_Open}" />
+            </Button>
+            <Button Classes="ghost home-action" Command="{Binding MarkAllNotificationsReadCommand}" IsEnabled="{Binding HasUnreadNotifications}">
+              <TextBlock Text="{loc:Tr Dashboard_Alerts_MarkAllRead}" />
+            </Button>
+          </WrapPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Actividad · Polar ============================== -->
+  <DataTemplate x:Key="Widget_Polar" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Polar}" />
+          <TextBlock Classes="home-meta" Text="{Binding TodayPolarChipLabel}" IsVisible="{Binding IsPolarLinked}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding PolarTasks}" IsVisible="{Binding HasPolarTasks}" ItemsPanel="{StaticResource WidgetFit}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardPolarTaskViewModel">
+                <c:ListRow>
+                  <c:ListRow.Meta>
+                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasDueDate}">
+                      <mi:MaterialIcon Classes="home-danger" Kind="AlertCircleOutline" Width="12" Height="12" IsVisible="{Binding IsOverdue}" />
+                      <TextBlock Classes="home-meta" Classes.home-danger="{Binding IsOverdue}" Text="{Binding DueLabel}" />
+                    </StackPanel>
+                  </c:ListRow.Meta>
+                  <TextBlock Classes="home-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                </c:ListRow>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Polar_EmptyState}" IsVisible="{Binding ShowPolarEmpty}" />
+          <StackPanel Classes="home-start" IsVisible="{Binding !IsPolarLinked}">
+            <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Polar_NotLinked}" />
+            <Button Classes="pill" Command="{Binding OpenSettingsCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_Polar_Link}" />
+            </Button>
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Sesiones · Notas centrales ============================== -->
+  <DataTemplate x:Key="Widget_GraphHubs" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_GraphHubs}" />
+          <TextBlock Classes="home-meta" Text="{Binding SessionsGraphSummaryLabel}" IsVisible="{Binding HasGraphNotes}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding GraphHubs}" IsVisible="{Binding HasGraphHubs}" ItemTemplate="{StaticResource HomeRankButton}"
+                        ItemsPanel="{StaticResource WidgetFit}" />
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsGraphLoading}" />
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_GraphHubs_EmptyState}" IsVisible="{Binding ShowGraphHubsEmpty}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Sesiones · Notas sin enlaces ============================== -->
+  <DataTemplate x:Key="Widget_GraphOrphans" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_GraphOrphans}" />
+          <TextBlock Classes="home-count" Text="{Binding GraphOrphanCount}" ToolTip.Tip="{Binding GraphOrphansHintLabel}"
+                     IsVisible="{Binding HasGraphOrphans}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding GraphOrphans}" IsVisible="{Binding HasGraphOrphans}" ItemTemplate="{StaticResource HomeRankButton}"
+                        ItemsPanel="{StaticResource WidgetFit}" />
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsGraphLoading}" />
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_GraphOrphans_EmptyState}" IsVisible="{Binding ShowGraphOrphansEmpty}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Tablero · Tableros ============================== -->
+  <DataTemplate x:Key="Widget_Boards" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Boards}" />
+          <TextBlock Classes="home-count" Text="{Binding BoardSummaries.Count}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding BoardSummaries}" IsVisible="{Binding HasBoardSummaries}" ItemsPanel="{StaticResource WidgetFit}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardBoardItemViewModel">
+                <Button Classes="list-row" AutomationProperties.Name="{Binding Name}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenBoardCommand}">
+                  <c:ListRow>
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="home-name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Classes="home-count" Text="{Binding ProgressLabel}" Margin="8,0,0,0" />
+                      </Grid>
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="home-meta" Text="{Binding CountsLabel}" />
+                        <mi:MaterialIcon Classes="home-danger" Kind="AlertCircleOutline" Width="12" Height="12" IsVisible="{Binding HasOverdue}" />
+                        <TextBlock Classes="home-meta home-danger" Text="{Binding OverdueLabel}" IsVisible="{Binding HasOverdue}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </c:ListRow>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Boards_EmptyState}" IsVisible="{Binding !HasBoardSummaries}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Tablero · Ritmo ============================== -->
+  <DataTemplate x:Key="Widget_Throughput" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Throughput}" />
+          <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Trend_Window}" />
+        </c:HeadPanel>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="12" Margin="10,0,8,2">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Classes="home-glyph" Kind="{Binding ThroughputTrendIcon}" Width="16" Height="16" />
+            <TextBlock Classes="home-strong" Text="{Binding ThroughputThisWeekLabel}" />
+            <TextBlock Classes="home-meta" Text="{Binding ThroughputLastWeekLabel}" />
+          </StackPanel>
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding ThroughputBars}" ItemsPanel="{StaticResource WidgetColumns}"
+                        ItemTemplate="{StaticResource HomeDayBar}" IsVisible="{Binding HasThroughput}" />
+          <TextBlock Grid.Row="1" Classes="home-empty" Text="{loc:Tr Dashboard_Throughput_EmptyState}" IsVisible="{Binding !HasThroughput}" />
+        </Grid>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Notas · Nota diaria ============================== -->
+  <DataTemplate x:Key="Widget_DailyNote" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_DailyNote}" />
+          <TextBlock Classes="home-meta" Text="{Binding DailyNotesWeekLabel}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <Button Classes="list-row" VerticalAlignment="Top" IsVisible="{Binding HasTodayDailyNote}" Command="{Binding OpenTodayDailyNoteCommand}"
+                  AutomationProperties.Name="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}">
+            <c:ListRow>
+              <StackPanel Spacing="2">
+                <TextBlock Classes="home-strong" Text="{Binding TodayDailyNote.Title, FallbackValue={x:Null}}" />
+                <TextBlock Classes="home-preview" MaxLines="3" Text="{Binding TodayDailyNote.Preview, FallbackValue={x:Null}}" />
+                <TextBlock Classes="home-meta" Text="{Binding TodayDailyNote.WordCountLabel, FallbackValue={x:Null}}" />
+              </StackPanel>
+            </c:ListRow>
+          </Button>
+          <StackPanel Classes="home-start">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasTodayDailyNote" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_DailyNote_EmptyState}" />
+            <Button Classes="pill" Command="{Binding OpenDailyNoteCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_DailyNote_Write}" />
+            </Button>
+          </StackPanel>
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsDiskWidgetsLoading}" />
+        </Panel>
+        <!-- Los siete últimos días: casilla llena si ese día tiene nota diaria. -->
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding DailyNoteDots}" ItemsPanel="{StaticResource WidgetColumns}" Margin="0,8,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DashboardDailyDotViewModel">
+              <StackPanel Spacing="4" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+                <Border Classes="home-cell" Classes.done="{Binding HasNote}" Classes.today="{Binding IsToday}" />
+                <TextBlock Classes="home-day" Text="{Binding DayLabel}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Notas · Ritmo de escritura ============================== -->
+  <DataTemplate x:Key="Widget_Writing" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Writing}" />
+          <TextBlock Classes="home-meta" Text="{loc:Tr Dashboard_Trend_Window}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1" Margin="10,0,8,2">
+          <Grid RowDefinitions="Auto,*" RowSpacing="12" IsVisible="{Binding !IsDiskWidgetsLoading}">
+            <WrapPanel ItemSpacing="8">
+              <TextBlock Classes="home-strong" Text="{Binding WritingWeekLabel}" />
+              <TextBlock Classes="home-meta" Text="{Binding WritingWordsLabel}" />
+            </WrapPanel>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding WritingBars}" ItemsPanel="{StaticResource WidgetColumns}" ItemTemplate="{StaticResource HomeDayBar}" />
+          </Grid>
+          <c:SkeletonRows Fill="{DynamicResource Ink05}" IsVisible="{Binding IsDiskWidgetsLoading}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Hábitos · Rachas ============================== -->
+  <DataTemplate x:Key="Widget_HabitStreaks" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_HabitStreaks}" />
+        </Grid>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding HabitStreaks}" IsVisible="{Binding HasHabitStreaks}" ItemsPanel="{StaticResource WidgetFit}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardHabitStreakViewModel">
+                <c:ListRow>
+                  <c:ListRow.Meta>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="home-count" Text="{Binding CurrentLabel}" />
+                      <TextBlock Classes="home-meta" Text="{Binding BestLabel}" />
+                    </StackPanel>
+                  </c:ListRow.Meta>
+                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*">
+                    <mi:MaterialIcon Classes="home-glyph" Kind="Fire" Width="14" Height="14" Margin="0,0,8,0" Classes.lit="{Binding IsDoneToday}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                      <TextBlock Classes="home-name" Text="{Binding Name}" MaxWidth="180" ToolTip.Tip="{Binding Name}" />
+                      <mi:MaterialIcon Classes="home-glyph" Kind="TrophyOutline" Width="12" Height="12" IsVisible="{Binding IsRecord}"
+                                       ToolTip.Tip="{loc:Tr Dashboard_HabitStreaks_Record}" />
+                    </StackPanel>
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Minimum="0" Maximum="100" Value="{Binding Percent}" />
+                  </Grid>
+                </c:ListRow>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Classes="home-start" IsVisible="{Binding !HasHabitStreaks}">
+            <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Habits_EmptyState}" />
+            <Button Classes="pill" Command="{Binding NewHabitCommand}">
+              <TextBlock Text="{loc:Tr Dashboard_Habits_CreateFirstHabit}" />
+            </Button>
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Hábitos · Semana ============================== -->
+  <DataTemplate x:Key="Widget_HabitWeek" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_HabitWeek}" />
+          <TextBlock Classes="home-meta" Text="{Binding HabitWeekPercentLabel}" IsVisible="{Binding HasHabitWeekRows}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding HasHabitWeekRows}" Margin="10,0,8,0">
+            <Grid ColumnDefinitions="*,140,40">
+              <ItemsControl Grid.Column="1" ItemsSource="{Binding HabitWeekDayLabels}" ItemsPanel="{StaticResource WidgetColumns}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Classes="home-day" Text="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding HabitWeekRows}" ItemsPanel="{StaticResource WidgetFit}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:DashboardHabitWeekRowViewModel">
+                  <Grid ColumnDefinitions="*,140,40" MinHeight="{DynamicResource RowHeight}">
+                    <TextBlock Classes="home-name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" Margin="0,0,8,0" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}" ItemsPanel="{StaticResource WidgetColumns}" VerticalAlignment="Center">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:DashboardHabitCellViewModel">
+                          <Border Classes="home-cell" Classes.done="{Binding IsDone}" Classes.missed="{Binding IsMissed}"
+                                  Classes.na="{Binding !IsApplicable}" Classes.today="{Binding IsToday}" ToolTip.Tip="{Binding Tooltip}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Column="2" Classes="home-count" HorizontalAlignment="Right" Text="{Binding ScoreLabel}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Habits_EmptyState}" IsVisible="{Binding !HasHabitWeekRows}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Fijados · Búsquedas guardadas ============================== -->
+  <DataTemplate x:Key="Widget_SavedSearches" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_SavedSearches}" />
+        </Grid>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding Pinned.SavedSearches.Items, FallbackValue={x:Null}}" ItemsPanel="{StaticResource WidgetFit}"
+                        IsVisible="{Binding Pinned.SavedSearches.HasItems, FallbackValue=False}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:SavedSearchItemViewModel">
+                <Button Classes="list-row" AutomationProperties.Name="{Binding Name}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Pinned.SavedSearches.ApplyCommand, FallbackValue={x:Null}}">
+                  <c:ListRow>
+                    <c:ListRow.Meta>
+                      <TextBlock Classes="home-count" Text="{Binding CountLabel}" IsVisible="{Binding HasCount}" ToolTip.Tip="{Binding CountAccessibleName}" />
+                    </c:ListRow.Meta>
+                    <StackPanel>
+                      <TextBlock Classes="home-name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Classes="home-meta" Text="{Binding Summary}" />
+                    </StackPanel>
+                  </c:ListRow>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_SavedSearches_EmptyState}" IsVisible="{Binding !Pinned.SavedSearches.HasItems, FallbackValue=True}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Fijados · Vistas guardadas ============================== -->
+  <DataTemplate x:Key="Widget_SavedViews" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_SavedViews}" />
+          <TextBlock Classes="home-count" Text="{Binding SavedViews.Count}" IsVisible="{Binding HasSavedViews}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding SavedViews}" IsVisible="{Binding HasSavedViews}" ItemsPanel="{StaticResource WidgetFit}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DashboardSavedViewViewModel">
+                <Button Classes="list-row" AutomationProperties.Name="{Binding Name}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ApplySavedViewCommand}">
+                  <c:ListRow>
+                    <StackPanel>
+                      <TextBlock Classes="home-name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Classes="home-meta" Text="{Binding Summary}" />
+                    </StackPanel>
+                  </c:ListRow>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_SavedViews_EmptyState}" IsVisible="{Binding !HasSavedViews}" />
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Redescubrir · Olvidadas ============================== -->
+  <DataTemplate x:Key="Widget_Forgotten" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Forgotten}" />
+        </Grid>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding ForgottenNotes}" IsVisible="{Binding HasForgottenNotes}" ItemTemplate="{StaticResource HomeRankButton}"
+                        ItemsPanel="{StaticResource WidgetFit}" />
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsDiskWidgetsLoading}" />
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Forgotten_EmptyState}">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasForgottenNotes" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <!-- ============================== Redescubrir · Borradores ============================== -->
+  <DataTemplate x:Key="Widget_Drafts" x:DataType="vm:DashboardViewModel">
+    <Border Classes="home-section">
+      <Grid RowDefinitions="Auto,*">
+        <c:HeadPanel Classes="home-head">
+          <TextBlock Classes="home-title" Text="{loc:Tr DashboardSection_Drafts}" />
+          <TextBlock Classes="home-meta" Text="{Binding DraftCountLabel}" IsVisible="{Binding HasDraftNotes}" />
+        </c:HeadPanel>
+        <Panel Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding DraftNotes}" IsVisible="{Binding HasDraftNotes}" ItemTemplate="{StaticResource HomeRankButton}"
+                        ItemsPanel="{StaticResource WidgetFit}" />
+          <c:SkeletonRows Margin="10,0,8,0" Fill="{DynamicResource Ink05}" IsVisible="{Binding IsDiskWidgetsLoading}" />
+          <TextBlock Classes="home-empty" Text="{loc:Tr Dashboard_Drafts_EmptyState}">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsDiskWidgetsLoading" />
+                <Binding Path="!HasDraftNotes" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </Panel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+</ResourceDictionary>

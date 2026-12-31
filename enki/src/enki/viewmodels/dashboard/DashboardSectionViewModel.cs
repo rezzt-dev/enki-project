@@ -15,6 +15,9 @@ public abstract partial class DashboardSectionViewModel : ObservableObject
     /// Resolved from <see cref="LocalizationService"/> when the section is built.</summary>
     public required string Title { get; init; }
 
+    /// <summary>La sección no gana nada con más alto (ver <c>DashboardGridPanel.KeepsHeight</c>).</summary>
+    public bool KeepsHeight => Key == "QuickAccess";
+
     [ObservableProperty]
     private bool _isVisible = true;
 
