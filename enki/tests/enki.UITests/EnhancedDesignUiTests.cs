@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
+using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -123,9 +124,15 @@ public sealed class EnhancedDesignUiTests : IDisposable
         var text = editor.FindControl<TextEditor>("Editor")!;
         var strip = Assert.Single(Shown<EnhancedTopStrip>());
 
-        // Pestañas, barra y fila de datos: menos de 100 px fijos sobre el texto, sin contar la franja.
+        // Pestañas, barra y fila de datos, sin contar la franja. El propietario pidió 8 px de aire sobre el nombre
+        // (antes, menos de 100): salen del margen superior del texto, que sigue empezando donde empezaba.
         var above = InWindow(text).Top - InWindow(strip).Bottom;
-        Assert.InRange(above, 1, 99.5);
+        Assert.InRange(above, 1, 107.5);
+        Assert.InRange(above + text.Padding.Top, 1, 115.5);
+        // Toda la zona de escritura va con el color de los campos.
+        Assert.True(Application.Current!.TryFindResource("InputBackgroundColor", Application.Current!.ActualThemeVariant, out var surface));
+        Assert.Equal((Color)surface!,
+            Assert.IsAssignableFrom<ISolidColorBrush>(editor.FindControl<Border>("EditorBorder")!.Background).Color);
 
         // Una sola fila, y nada de la barra se sale de ella.
         var buttons = bar.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).ToList();
@@ -260,7 +267,24 @@ public sealed class EnhancedDesignUiTests : IDisposable
         Spin(300);
         _window.UpdateLayout();
         Assert.Equal(56, sidebar.Bounds.Width);
+        // Plegada, el botón sale de la barra y queda al principio de la franja.
+        var strip = Assert.Single(Shown<EnhancedTopStrip>());
+        var unfold = strip.FindControl<Button>("UnfoldButton")!;
+        var fold = sidebar.FindControl<Button>("FoldButton")!;
+        Assert.False(fold.IsEffectivelyVisible);
+        Assert.True(unfold.IsEffectivelyVisible);
+        Assert.InRange(InWindow(unfold).Left - InWindow(sidebar).Right, 0, 16);
+        Assert.True(InWindow(unfold).Right <= InWindow(strip.FindControl<Button>("CommandField")!).Left);
         Capture($"barra-plegada-1320x820-{language}");
+
+        // Con el teclado, el foco sigue al botón.
+        Assert.True(unfold.Focus(Avalonia.Input.NavigationMethod.Tab));
+        _window.KeyPress(Avalonia.Input.Key.Enter, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Enter, null);
+        Spin(300);
+        _window.UpdateLayout();
+        Assert.Equal(248, sidebar.Bounds.Width);
+        Assert.False(unfold.IsEffectivelyVisible);
+        Assert.True(fold.IsFocused);
     }
 
     [Fact]

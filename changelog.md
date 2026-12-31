@@ -218,6 +218,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- dar a la zona de escritura del editor de la interfaz mejorada el color de los campos del tema, distinto del lienzo
+- dejar en el editor de la interfaz mejorada más aire sobre el nombre de la nota, para que no quede pegado a la barra de formato
+- mover en la interfaz mejorada el botón que despliega la barra lateral plegada a la franja superior, fuera de la barra
 - escribir en frase en la interfaz mejorada los nombres de sección personalizados que estén enteros en mayusculas, respetando siglas como `ia`; lo guardado no cambia
 - manejar las pestañas de notas como en un navegador, en las dos interfaces: la que se arrastra sigue al puntero y las demas le abren hueco, la franja se desplaza en los bordes y con la rueda, `esc` cancela, la elegida queda a la vista y `ctrl+mayus+repag/avpag` la mueve sin raton
 - escribir en frase la interfaz mejorada: `UpperCaseConverter` y `UpperCaseSpacedBulletConverter` solo pasan el texto a mayusculas en la predeterminada, los textos guardados en mayusculas tienen su variante `_Sentence` en los siete recursos y los que componen los ViewModels pasan por `DesignText`
@@ -672,6 +675,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- give the writing area of the enhanced interface editor the field colour of the theme, apart from the canvas
+- leave more room above the note name in the enhanced interface editor, so it no longer sits against the format bar
+- move the button that unfolds the collapsed sidebar in the enhanced interface to the top strip, outside the sidebar
 - write custom section names typed in all capitals in sentence case in the enhanced design, keeping acronyms such as `ai`; the stored names do not change
 - handle note tabs like a browser, in both designs: the dragged tab follows the pointer while the others make room, the strip scrolls at its edges and with the wheel, `esc` cancels, the chosen tab stays in view and `ctrl+shift+pageup/pagedown` moves it without a mouse
 - write the enhanced interface in sentence case: `UpperCaseConverter` and `UpperCaseSpacedBulletConverter` only uppercase text in the default design, strings stored in capitals have a `_Sentence` variant in all seven resource files and the ones composed by view models go through `DesignText`

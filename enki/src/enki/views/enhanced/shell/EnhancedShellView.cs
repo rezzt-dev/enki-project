@@ -1,6 +1,8 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Threading;
 using enki.Services;
 
 namespace enki.Views;
@@ -35,9 +37,19 @@ public sealed class EnhancedShellView : ShellView
         content.Children[0] = _strip;
         DragsWindow(_strip.DragArea);
 
+        // El botón cambia de sitio al plegar: el foco del teclado se va con él.
+        FollowFocus(sidebar.FoldButton, _strip.UnfoldButton);
+        FollowFocus(_strip.UnfoldButton, sidebar.FoldButton);
+
         // Sin textura de grano sobre el contenido.
         foreach (var grain in ((Grid)content.Children[1]).Children.OfType<Border>().ToList()) grain.IsVisible = false;
     }
+
+    private static void FollowFocus(Button from, Button to) => from.Click += (_, _) =>
+    {
+        if (!from.Classes.Contains(":focus-visible")) return;
+        Dispatcher.UIThread.Post(() => to.Focus(NavigationMethod.Tab));
+    };
 
     public override Control? SearchAnchor => _strip.CommandField;
 
