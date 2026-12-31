@@ -257,7 +257,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 5 | Terminada el 31-12-2026: Inicio con sus 30 secciones y widgets, arranque, elección de idioma y almacén, captura rápida y «Guardar página web» |
 | 6a | Terminada el 31-12-2026: Archivos, Habilidades, Etiquetas y el diálogo de carpetas |
 | 6b | Terminada el 31-12-2026: Sesiones y grafo |
-| 6c, 6d, 6e | Pendiente |
+| 6c | Terminada el 31-12-2026: Calendario |
+| 6d, 6e | Pendiente |
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
@@ -418,6 +419,28 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | Qué | Fase |
 | --- | --- |
 | El diálogo del grafo global y los de sesiones conservan la composición anterior | 7c |
+
+**Cómo quedó la 6c:**
+
+- `EnhancedCalendarView` (`views/enhanced/calendar/`) hereda la vista completa; el arrastre, el redimensionado, los
+  menús, los diálogos y los atajos son los de siempre. Cabecera de una fila con el selector de vista, exportar y
+  crear; «Hoy» pasa a la barra de navegación por fechas, sobre la rejilla, y el panel lateral baja a 280 px.
+- En Mes, cada casilla enseña los chips que caben enteros y «+N» para el resto (`MonthCellLines`, que solo fija la
+  mejorada; sin él siguen siendo tres). En Semana, con columnas de menos de 130 px, la hora sale del chip y queda
+  en su ayuda.
+- En la Agenda, la hora o «Todo el día» van en un margen de 64 px y las filas se separan con una línea, sin caja.
+  Las columnas de horas de Semana y Día usan el mismo margen.
+- Hoy se marca igual en el mes y en el minicalendario, con un círculo de tinta.
+- La marca de «elegido» de los selectores segmentados sigue ahora las esquinas del botón en forma redondeada.
+  El cambio está en el componente común de la mejorada, así que vale para todas sus pantallas.
+- La vista predeterminada solo recibe nombres en sus controles y el margen de la casilla pasa a una clase de
+  `styles/Styles.axaml`, con el mismo valor.
+
+**Pendiente que deja la 6c:**
+
+| Qué | Fase |
+| --- | --- |
+| Los diálogos de Calendario conservan la composición anterior | 7c |
 
 **Cómo quedó la 5:**
 

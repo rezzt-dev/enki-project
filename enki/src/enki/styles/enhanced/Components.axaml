@@ -227,20 +227,23 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border x:Name="Segment"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{DynamicResource FieldBorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{TemplateBinding CornerRadius}">
-                    <Panel>
+                <Panel>
+                    <Border x:Name="Segment"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{DynamicResource FieldBorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           Padding="{TemplateBinding Padding}"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center" />
-                        <Border x:Name="SegmentMark" Height="2" VerticalAlignment="Bottom" IsVisible="False"
-                                Background="{DynamicResource InkBrush}" />
-                    </Panel>
-                </Border>
+                    </Border>
+                    <!-- Marca de «elegido»: borde inferior con el mismo radio que el botón, para que siga sus
+                         esquinas en la forma redondeada. -->
+                    <Border x:Name="SegmentMark" IsVisible="False" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource InkBrush}" BorderThickness="0,0,0,2"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                </Panel>
             </ControlTemplate>
         </Setter>
     </Style>

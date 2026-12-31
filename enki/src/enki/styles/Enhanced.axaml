@@ -707,4 +707,65 @@
         <Setter Property="BorderThickness" Value="0,0,0,2" />
     </Style>
 
+    <!-- ===================== Calendario ===================== -->
+
+    <Style Selector="Button.pill.calendar-toolbar-btn, RadioButton.segment.calendar-toolbar-btn">
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="Button.icon-btn.calendar-toolbar-btn">
+        <Setter Property="Width" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+    </Style>
+    <Style Selector="Border.calendar-period-bar">
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style Selector="Border.calendar-sidebar.enhanced-sidebar">
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <!-- Hoy se marca igual en el mes y en el minicalendario: un círculo de tinta. -->
+    <Style Selector="Button.calendar-day.today /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusDayCircle}" />
+    </Style>
+    <Style Selector="Button.calendar-day.today TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource InkOnBrush}" />
+    </Style>
+    <Style Selector="Button.calendar-day.today Border.calendar-mini-dot">
+        <Setter Property="Background" Value="{DynamicResource InkOnBrush}" />
+    </Style>
+    <Style Selector="Button.calendar-day.selected:not(.today) /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Ink15}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button.calendar-day.selected:not(.today) TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <!-- Casillas y chips compactos, para que se vean enteros a 980 × 620. -->
+    <Style Selector="Grid.calendar-cell-content">
+        <Setter Property="Margin" Value="4,2" />
+    </Style>
+    <Style Selector="ToggleButton.calendar-chip">
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector=":is(UserControl).compact-columns TextBlock.calendar-chip-start-time">
+        <Setter Property="Width" Value="0" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector=":is(UserControl).compact-columns TextBlock.calendar-chip-end-time">
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+
+    <!-- Agenda: filas separadas por una línea, sin caja. -->
+    <Style Selector="ToggleButton.calendar-agenda-card">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    </Style>
+
 </Styles>

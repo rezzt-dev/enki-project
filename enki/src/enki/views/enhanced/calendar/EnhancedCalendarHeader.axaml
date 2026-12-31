@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedCalendarHeader"
+             x:DataType="vm:CalendarViewModel">
+
+  <!-- Cabecera de una fila de Calendario: titular, la vista elegida, exportar y crear. La navegación por fechas
+       va en la barra de debajo, junto a la rejilla. -->
+  <Border Classes="section-header">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+      <TextBlock Classes="page-title" Text="{loc:Tr Calendar_PageTitle}" />
+      <Decorator x:Name="ViewsSlot" Grid.Column="2" VerticalAlignment="Center" />
+      <Decorator x:Name="ActionsSlot" Grid.Column="3" VerticalAlignment="Center" Margin="8,0,0,0" />
+    </Grid>
+  </Border>
+</UserControl>
