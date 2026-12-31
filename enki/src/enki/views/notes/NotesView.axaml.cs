@@ -60,7 +60,9 @@ public partial class NotesView : UserControl
         if (_hostedLayoutIsSimplified == vm.IsSimplifiedView && LayoutHost.Content is not null) return;
 
         _hostedLayoutIsSimplified = vm.IsSimplifiedView;
-        LayoutHost.Content = vm.IsSimplifiedView ? new SimpleNotesView() : (Control)new FullNotesView();
+        LayoutHost.Content = vm.IsSimplifiedView
+            ? new SimpleNotesView()
+            : DesignViews.CreateEnhanced(typeof(FullNotesView)) ?? new FullNotesView();
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

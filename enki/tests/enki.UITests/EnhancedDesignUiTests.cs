@@ -212,6 +212,12 @@ public sealed class EnhancedDesignUiTests : IDisposable
 
         OpenNote("Informe trimestral");
         Assert.True(title.IsVisible);
+        // El nombre va en la franja de los controles, no encima del texto.
+        var strip = Assert.Single(Editor.GetVisualDescendants().OfType<EnhancedEditorBar>());
+        Assert.Contains(title, strip.GetVisualDescendants().OfType<TextBox>());
+        var more = strip.FindControl<Button>("MoreButton")!;
+        Assert.InRange(InWindow(title).Center.Y - InWindow(more).Center.Y, -1, 1);
+        Assert.True(InWindow(title).Right < InWindow(more).Left);
         var text = Editor.FindControl<TextEditor>("Editor")!;
         text.Document.Insert(0, "# Informe trimestral\n\n");
         Spin(100);
@@ -585,6 +591,11 @@ public sealed class EnhancedDesignUiTests : IDisposable
             Assert.DoesNotContain(Editor.GetVisualDescendants().OfType<Border>(),
                 border => border.Name == "TagsBox" && border.IsEffectivelyVisible);
             Capture("simplificada-980x620");
+            // El nombre se ve entero: sin barra de formato hay sitio.
+            var name = Editor.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("title-caption"));
+            Assert.False(name.TextLayout.TextLines[0].HasCollapsed);
+            Assert.All(Shown<Grid>().Where(grid => grid.Classes.Contains("simple-tree-line")),
+                line => Assert.Equal(32, line.Bounds.Height));
         }
         finally
         {
@@ -607,6 +618,14 @@ public sealed class EnhancedDesignUiTests : IDisposable
         while (!note.IsExternalConflictOpen && DateTime.UtcNow < deadline) Spin(100);
         Assert.True(note.IsExternalConflictOpen);
         Spin(600);
+        // Las cuatro salidas, a la vista y sin pisarse.
+        var choices = Shown<Button>().Where(button => button.Command == note.ToggleExternalDiffCommand
+            || button.Command == note.SaveMineAsCopyCommand || button.Command == note.LoadFromDiskCommand
+            || button.Command == note.KeepMineCommand).Select(InWindow).ToList();
+        Assert.Equal(4, choices.Count);
+        for (var i = 0; i < choices.Count; i++)
+            for (var j = i + 1; j < choices.Count; j++)
+                Assert.False(choices[i].Deflate(1).Intersects(choices[j]));
         Capture("conflicto-dialogo-980x620");
         note.IsExternalConflictOpen = false;
         Spin(300);
@@ -654,21 +673,40 @@ public sealed class EnhancedDesignUiTests : IDisposable
         Assert.Equal([Material.Icons.MaterialIconKind.CheckCircleOutline, Material.Icons.MaterialIconKind.CircleMedium], kinds);
         Assert.Equal([false, true], tabs.Select(tab => tab.GetVisualDescendants().OfType<Border>()
             .Single(border => border.Classes.Contains("tab-mark")).IsVisible));
+    }
 
-        // Las del panel lateral, con el mismo aspecto y en frase.
-        _vm.Notes!.ActiveEditor!.ToggleSidePanelCommand.Execute(null);
-        if (!_vm.Notes.ActiveEditor.IsSidePanelVisible) _vm.Notes.ActiveEditor.ToggleSidePanelCommand.Execute(null);
+    [Fact]
+    public void SidePanel_HasCollapsibleSections_ThatLoadWhenOpened()
+    {
+        Open(1320, 820);
+        OpenNote("Bienvenida");
+        var note = _vm.Notes!.ActiveEditor!;
+        if (!note.IsSidePanelVisible) note.ToggleSidePanelCommand.Execute(null);
         Spin(300);
-        var panelTabs = Shown<RadioButton>().Where(b => b.Classes.Contains("side-panel-tab")).ToList();
-        Assert.Equal(["Esquema", "Enlaces", "Estadísticas", "Historial"],
-            panelTabs.Select(tab => ((TextBlock)tab.Content!).Text));
-        Assert.All(panelTabs, tab => Assert.Equal(tab.IsChecked == true, tab.GetVisualDescendants().OfType<Border>()
-            .Single(border => border.Classes.Contains("tab-mark")).IsVisible));
-        Capture("pestanas-1320x820");
 
-        tabs[0].GetVisualDescendants().OfType<Button>().Single().Command!.Execute(tabs[0].DataContext);
-        Spin(300);
-        Assert.Single(_vm.Notes.OpenEditors);
+        // En frase, en este orden y sin pestañas; el esquema y los enlaces entrantes, abiertos.
+        var panel = Assert.Single(Shown<EnhancedEditorSections>());
+        var sections = panel.GetVisualDescendants().OfType<Expander>().Where(section => section.IsVisible).ToList();
+        Assert.Equal(["Esquema", "Enlaces entrantes", "Adjuntos y multimedia", "Estadísticas", "Historial"],
+            sections.Select(section => (string)section.Header!).Where(header => header is not ("Notas relacionadas" or "Menciones sin enlazar")));
+        Assert.Equal([true, true], sections.Take(2).Select(section => section.IsExpanded));
+        // Plegada, solo su cabecera y la línea.
+        Assert.All(sections.Where(section => !section.IsExpanded), section => Assert.InRange(section.Bounds.Height, 32, 34));
+        Assert.DoesNotContain(Shown<RadioButton>(), tab => tab.Classes.Contains("side-panel-tab"));
+        Assert.Contains(panel.GetVisualDescendants().OfType<Button>(),
+            button => button.IsEffectivelyVisible && button.DataContext is EditorOutlineItemViewModel);
+
+        // Con teclado: la cabecera recibe el foco y con Espacio abre la sección, que entonces lee el documento.
+        var attachments = sections.Single(section => (string)section.Header! == "Adjuntos y multimedia");
+        Editor.FindControl<TextEditor>("Editor")!.Document.Insert(0, "![](Adjuntos/foto.png)\n");
+        var header = attachments.GetVisualDescendants().OfType<ToggleButton>().First();
+        Assert.True(header.Focus(NavigationMethod.Tab));
+        _window!.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+        _window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+        Spin(600);
+        Assert.True(attachments.IsExpanded);
+        Assert.Equal("Adjuntos/foto.png", Assert.Single(note.Attachments).Target);
+        Capture("panel-secciones-1320x820");
     }
 
     [Fact]
@@ -763,6 +801,142 @@ public sealed class EnhancedDesignUiTests : IDisposable
         Capture($"{name}-zen");
         _vm.Notes.ActiveEditor.ToggleZenModeCommand.Execute(null);
         Spin(200);
+    }
+
+    private static void SeedNotes(string vault)
+    {
+        Directory.CreateDirectory(Path.Combine(vault, "Proyectos"));
+        File.WriteAllText(Path.Combine(vault, "Larga.md"),
+            "---\ntags: [trabajo, seguimiento]\n---\n# " + new string('a', 300) + "\n");
+        for (var i = 0; i < 500; i++) File.WriteAllText(Path.Combine(vault, $"Nota {i:000}.md"), $"Texto {i}.");
+    }
+
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    public void Notes_HeaderIsOneRow_AndContentStartsUnder144(string language)
+    {
+        Open(980, 620, language, seed: SeedNotes);
+        _vm.NavigateCommand.Execute(AppPage.Notes);
+        Spin(800);
+
+        var header = Assert.Single(Shown<EnhancedNotesHeader>());
+        var bar = header.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("section-header"));
+        Assert.Equal(48, bar.Bounds.Height);
+        var buttons = header.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible)
+            .Select(InWindow).OrderBy(r => r.Left).ToList();
+        Assert.All(buttons, button => Assert.InRange(button.Right, 0, InWindow(bar).Right));
+
+        // Con etiquetas, la segunda fila sigue dentro del tope.
+        var body = Assert.Single(Shown<enki.Controls.SidePanelGrid>());
+        Assert.InRange(InWindow(body).Top, 0, 144);
+
+        Assert.All(Shown<Grid>().Where(g => g.Classes.Contains("note-folder-line")),
+            line => Assert.Equal(32, line.Bounds.Height));
+        var cards = Shown<Button>().Where(b => b.Classes.Contains("browser-card")).Select(InWindow).ToList();
+        Assert.True(cards.Count(card => Math.Abs(card.Top - cards[0].Top) < 1) >= 2);
+        Capture($"notas-980x620-{language}");
+    }
+
+    [Fact]
+    public void Notes_FiltersOpenWithTheKeyboard_AndNoMatchesOffersClearing()
+    {
+        Open(980, 620);
+        _vm.NavigateCommand.Execute(AppPage.Notes);
+        Spin(500);
+        var notes = _vm.Notes!;
+        var header = Assert.Single(Shown<EnhancedNotesHeader>());
+        var filters = header.GetVisualDescendants().OfType<Button>().Single(b => b.Command == notes.ToggleQueryPanelCommand);
+
+        Assert.True(filters.Focus(NavigationMethod.Tab));
+        _window!.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+        _window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+        Spin(400);
+        Assert.True(notes.IsQueryPanelOpen);
+        // Las vistas guardadas y «Limpiar filtros» están dentro del panel.
+        Assert.Contains(Shown<ComboBox>(), combo => ReferenceEquals(combo.ItemsSource, notes.SavedQueries));
+        Assert.Contains(Shown<Button>(), button => button.Command == notes.ClearQueryCommand);
+        Capture("notas-filtros-980x620");
+
+        filters.Command!.Execute(null);
+        notes.SearchText = "nada coincide con esto";
+        Spin(800);
+        var state = Assert.Single(Shown<enki.Controls.EmptyState>());
+        Assert.Equal("Sin resultados", state.Title);
+        Capture("notas-sin-resultados-980x620");
+        state.GetVisualDescendants().OfType<Button>().Single().Command!.Execute(null);
+        Spin(500);
+        Assert.Empty(Shown<enki.Controls.EmptyState>());
+        Assert.NotEmpty(notes.Notes);
+    }
+
+    [Fact]
+    public void Notes_MoreMenu_KeepsTemplatesImportAndWebClip()
+    {
+        Open(980, 620);
+        _vm.NavigateCommand.Execute(AppPage.Notes);
+        Spin(500);
+        var header = Assert.Single(Shown<EnhancedNotesHeader>());
+        var more = header.FindControl<Button>("MoreButton")!;
+        var items = ((MenuFlyout)more.Flyout!).Items.OfType<MenuItem>().ToList();
+        more.Flyout!.ShowAt(more);
+        Spin(300);
+        Assert.Equal([_vm.Notes!.ShowTemplatePickerCommand, _vm.Notes.ImportCommand, _vm.WebClip.ShowCommand],
+            items.Select(item => item.Command));
+        more.Flyout.Hide();
+    }
+
+    [Fact]
+    public void Editor_InSourceMode_LinksUseTheTextColor()
+    {
+        Open(980, 620);
+        OpenNote("Informe trimestral");
+        _vm.Notes!.ActiveEditor!.ToggleSourceModeCommand.Execute(null);
+        Spin(300);
+        Assert.True(Application.Current!.TryFindResource("TextPrimaryBrush", Application.Current!.ActualThemeVariant, out var ink));
+        Assert.Same(ink, Editor.FindControl<TextEditor>("Editor")!.TextArea.TextView.LinkTextForegroundBrush);
+    }
+
+    [Fact]
+    public void Editor_InZenMode_KeepsTheSaveStateInSight()
+    {
+        Open(980, 620);
+        OpenNote("Informe trimestral");
+        var note = _vm.Notes!.ActiveEditor!;
+        Control SaveLabel() => Editor.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "SaveStatusLabel");
+
+        _vm.Notes.ToggleZenModeCommand.Execute(null);
+        Spin(500);
+        Assert.True(note.IsZenMode);
+        Assert.True(SaveLabel().IsEffectivelyVisible);
+        Capture("zen-estado-980x620");
+
+        _vm.Notes.ToggleZenModeCommand.Execute(null);
+        Spin(500);
+        var bar = Assert.Single(Editor.GetVisualDescendants().OfType<EnhancedEditorBar>());
+        Assert.Contains(SaveLabel(), bar.GetVisualDescendants().OfType<TextBlock>());
+    }
+
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("de-DE")]
+    public void Notes_WithTheAssistantOpen_HeaderStaysInOneRow(string language)
+    {
+        Open(980, 620, language);
+        _vm.NavigateCommand.Execute(AppPage.Notes);
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        Spin(800);
+
+        var header = Assert.Single(Shown<EnhancedNotesHeader>());
+        var bar = header.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("section-header"));
+        Assert.Equal(48, bar.Bounds.Height);
+        var buttons = header.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible)
+            .Select(InWindow).OrderBy(r => r.Left).ToList();
+        Assert.All(buttons, button => Assert.InRange(button.Right, 0, InWindow(bar).Right + 0.5));
+        for (var i = 1; i < buttons.Count; i++) Assert.True(buttons[i].Left >= buttons[i - 1].Right - 0.5);
+        Capture($"notas-asistente-980x620-{language}");
+        _vm.ToggleAssistantPanelCommand.Execute(null);
     }
 
     private void Capture(string name)

@@ -1424,7 +1424,7 @@
             </ScrollViewer>
           </Border>
 
-          <Grid Grid.Row="3" Margin="0,16,0,0" ColumnDefinitions="Auto,*,Auto,Auto">
+          <Grid x:Name="ExternalConflictActions" Grid.Row="3" Margin="0,16,0,0" ColumnDefinitions="Auto,*,Auto,Auto">
             <Button Grid.Column="0" Classes="ghost" Command="{Binding ToggleExternalDiffCommand}">
               <TextBlock Text="{Binding ExternalDiffToggleLabel, Converter={StaticResource UpperCaseConverter}}" />
             </Button>

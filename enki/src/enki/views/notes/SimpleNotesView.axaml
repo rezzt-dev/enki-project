@@ -96,7 +96,7 @@
           <!-- Columna 0 fija (no Auto): reserva el hueco de la flechita también en las notas y en las
                carpetas vacías, donde el botón no se dibuja — si no, sus iconos se desplazarían a la
                izquierda y dejarían de alinearse con los de sus hermanos. -->
-          <Grid ColumnDefinitions="20,Auto,*" Height="30">
+          <Grid ColumnDefinitions="20,Auto,*" Classes="simple-tree-line">
             <Button Grid.Column="0" Classes="icon-btn" Width="20" Height="20"
                     IsVisible="{Binding HasChildren}"
                     Command="{Binding ToggleExpandCommand}"
@@ -281,7 +281,7 @@
            hueco lo ocupa una llamada a la acción en vez de un panel vacío. -->
       <StackPanel Grid.Row="1" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                   MaxWidth="320" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
-        <mi:MaterialIcon Kind="NoteTextOutline" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}"
+        <mi:MaterialIcon Classes="state-icon" Kind="NoteTextOutline" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}"
                          HorizontalAlignment="Center" />
         <TextBlock Text="{loc:Tr Notes_SimpleView_NoNoteOpen}" Classes="muted" HorizontalAlignment="Center"
                    TextAlignment="Center" TextWrapping="Wrap" />
@@ -294,7 +294,7 @@
            lanzaría SessionLockedException, hay que desbloquearla desde Sesiones primero. -->
       <StackPanel Grid.Row="1" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center"
                   MaxWidth="280" IsVisible="{Binding IsSelectedSessionLocked}">
-        <mi:MaterialIcon Kind="LockOutline" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}"
+        <mi:MaterialIcon Classes="state-icon" Kind="LockOutline" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}"
                          HorizontalAlignment="Center" />
         <TextBlock Text="{loc:Tr Notes_LockedSession_Message}" Classes="muted" HorizontalAlignment="Center"
                    TextAlignment="Center" TextWrapping="Wrap" />
@@ -360,22 +360,22 @@
                dentro de una carpeta concreta está su menú contextual en el árbol. -->
           <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="2" Margin="8,8,8,4"
                       HorizontalAlignment="Center">
-            <Button Classes="icon-btn" Width="30" Height="30" Command="{Binding NewNoteAtRootCommand}"
+            <Button Classes="icon-btn simple-action" Command="{Binding NewNoteAtRootCommand}"
                     ToolTip.Tip="{loc:Tr Notes_SimpleView_NewNote_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Notes_SimpleView_NewNote_Tooltip}">
               <mi:MaterialIcon Kind="NotePlusOutline" Width="16" Height="16" />
             </Button>
-            <Button Classes="icon-btn" Width="30" Height="30" Command="{Binding ShowTemplatePickerCommand}"
+            <Button Classes="icon-btn simple-action" Command="{Binding ShowTemplatePickerCommand}"
                     ToolTip.Tip="{loc:Tr Notes_Templates_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Notes_Templates_Tooltip}">
               <mi:MaterialIcon Kind="FileDocumentMultipleOutline" Width="16" Height="16" />
             </Button>
-            <Button Classes="icon-btn" Width="30" Height="30" Command="{Binding CreateFolderDialogCommand}" CommandParameter="{Binding EffectiveRootPath}"
+            <Button Classes="icon-btn simple-action" Command="{Binding CreateFolderDialogCommand}" CommandParameter="{Binding EffectiveRootPath}"
                     ToolTip.Tip="{loc:Tr Notes_SimpleView_NewFolder_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Notes_SimpleView_NewFolder_Tooltip}">
               <mi:MaterialIcon Kind="FolderPlusOutline" Width="16" Height="16" />
             </Button>
-            <Button Classes="icon-btn" Width="30" Height="30" Command="{Binding OpenDailyNoteCommand}"
+            <Button Classes="icon-btn simple-action" Command="{Binding OpenDailyNoteCommand}"
                     ToolTip.Tip="{loc:Tr Notes_SimpleView_DailyNote_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Notes_SimpleView_DailyNote_Tooltip}">
               <mi:MaterialIcon Kind="CalendarToday" Width="16" Height="16" />
@@ -383,8 +383,8 @@
             <!-- Mismo calendario de constancia que la vista completa (views/notes/DailyConsistencyView.axaml),
                  aquí como un icono más de la fila de acciones del árbol. -->
             <Panel>
-              <Button x:Name="ConsistencyTrigger" Classes="icon-btn" Classes.active="{Binding IsConsistencyOpen}"
-                      Width="30" Height="30" Command="{Binding ToggleConsistencyCommand}"
+              <Button x:Name="ConsistencyTrigger" Classes="icon-btn simple-action" Classes.active="{Binding IsConsistencyOpen}"
+                      Command="{Binding ToggleConsistencyCommand}"
                       ToolTip.Tip="{loc:Tr Notes_Consistency_Tooltip}"
                       AutomationProperties.Name="{loc:Tr Notes_Consistency_Tooltip}">
                 <mi:MaterialIcon Kind="CalendarCheckOutline" Width="16" Height="16" />
@@ -397,7 +397,7 @@
                 </Border>
               </Popup>
             </Panel>
-            <Button Classes="icon-btn" Width="30" Height="30" Command="{Binding CollapseSimpleTreeCommand}"
+            <Button Classes="icon-btn simple-action" Command="{Binding CollapseSimpleTreeCommand}"
                     ToolTip.Tip="{loc:Tr Notes_SimpleView_Collapse_Tooltip}"
                     AutomationProperties.Name="{loc:Tr Notes_SimpleView_Collapse_Tooltip}">
               <mi:MaterialIcon Kind="UnfoldLessHorizontal" Width="16" Height="16" />
@@ -498,7 +498,7 @@
                                   CommandParameter="{Binding}" />
                       </ContextMenu>
                     </Border.ContextMenu>
-                    <Grid ColumnDefinitions="Auto,*" Height="34">
+                    <Grid ColumnDefinitions="Auto,*" Classes="simple-result-line">
                       <mi:MaterialIcon Grid.Column="0" Kind="FileDocumentOutline" Width="15" Height="15"
                                        Margin="6,0,8,0" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">

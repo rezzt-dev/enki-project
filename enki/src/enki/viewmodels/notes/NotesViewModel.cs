@@ -395,6 +395,7 @@ public sealed partial class NotesViewModel : ViewModelBase
             IsEmpty = true;
             TagFilter.Reload([]);
             ReloadSimpleTree();
+            NotifyFilterState();
             return;
         }
 
@@ -458,6 +459,7 @@ public sealed partial class NotesViewModel : ViewModelBase
         ReloadSimpleTree();
         UpdateCutAppearance();
         ApplyPinnedState();
+        NotifyFilterState();
     }
 
     public void ReloadFolders()

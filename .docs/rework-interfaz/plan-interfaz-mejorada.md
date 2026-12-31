@@ -253,7 +253,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 1B | Terminada el 31-12-2026: marco (barra lateral y franja superior), editor y pestañas. Aprobada por el propietario el 31-12-2026 |
 | 2 | Terminada el 31-12-2026: componentes, controles nuevos y galería de prueba (`ComponentGalleryUiTests`) |
 | 3 | Terminada el 31-12-2026: franja superior, plegado automático, paleta, búsqueda global, avisos, recordatorios, tirador del panel y foco de los diálogos |
-| 4 | Pendiente |
+| 4 | Terminada el 31-12-2026: cabecera, filtros, rejilla y estados de Notas; secciones plegables y barra de controles del editor |
 | 5 | Pendiente |
 | 6a, 6b, 6c, 6d, 6e | Pendiente |
 | 7a, 7b, 7c | Pendiente |
@@ -337,6 +337,38 @@ antes, pero el control del editor baja esos 8 px y el tope de «menos de 100 px 
 - Sobre el código final pasan las 3561 pruebas unitarias. De interfaz se pasaron las de la fase y las de cambio
   de diseño mientras se desarrollaba; por indicación del propietario, **no se completó la batería de interfaz**:
   queda pendiente antes de dar por buena la puerta. La referencia previa a la fase es 634 de 635.
+
+**Pedido durante la 4** (31-12-2026): en el editor mejorado, el nombre de la nota va en la franja de los
+controles del documento y no en la fila de datos. Las fases posteriores deben conservarlo.
+
+**Cómo quedó la 4:**
+
+- Notas: `EnhancedFullNotesView` hereda de `FullNotesView` y recoloca sus controles. Cabecera de 48 px
+  (`EnhancedNotesHeader`), etiquetas, filtros en un panel de 280 px como máximo y columna de carpetas de 220.
+  El contenido empieza a 92 px tanto a 980 como a 1320 (antes, 348 y 302).
+- La vista simplificada usa el XAML de la predeterminada y la mejorada solo le cambia medidas. Los tamaños que
+  había que sustituir pasaron de la vista a clases en `styles/Styles.axaml`, con los mismos valores.
+- Editor: el panel lateral pasa de pestañas a secciones plegables (`EnhancedEditorSections`), con Esquema y
+  Enlaces entrantes abiertas de entrada; Adjuntos e Historial leen al abrirse. La barra de formato cabe en una
+  fila a 980. El nombre no se repite en la franja mientras la primera cabecera de la nota ya lo dice.
+- Rendimiento: `scripts/editor-benchmark` sale igual (0,084 ms al no haber cambios y 198 ms al guardar, frente a
+  0,092 y 204) y el pintado, igual o mejor. Construir el editor mejorado cuesta alrededor de 1 ms más que el
+  predeterminado (19,8 frente a 18,7 ms, medidos alternando el orden).
+- Las capturas de la predeterminada no cambian.
+- Pruebas: pasan las 3561 unitarias y 659 de las 660 de interfaz; falla la del Asistente ya anotada para la 7a.
+  Después se corrigió el color de los enlaces en modo fuente, solo en la mejorada, y se repitieron las pruebas
+  de la interfaz mejorada y las unitarias.
+- De lo pendiente de la 1B quedan resueltos la medida de rendimiento, las secciones plegables, los botones de
+  plegar grupo y la barra de desplazamiento de las pestañas.
+
+**Pendiente que deja la 4:**
+
+| Qué | Fase |
+| --- | --- |
+| El panel lateral del editor sigue a la derecha. La especificación admite izquierda o derecha, no hay ajuste que lo decida y no se ha inventado: hay que preguntar al propietario | Sin asignar |
+| El código y las tablas siguen sobresaliendo 8 px de la columna de lectura: así el texto del código queda en el mismo eje que la prosa | Ninguna |
+| En la predeterminada, los botones del diálogo de conflicto con cambios externos se montan unos sobre otros. Solo se ha corregido en la mejorada | Sin asignar |
+| Los diálogos de Notas, el de plantillas y la comparación del historial conservan la composición anterior | 7c |
 
 **Pendiente que deja la 3:**
 

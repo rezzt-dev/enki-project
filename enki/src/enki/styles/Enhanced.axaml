@@ -444,59 +444,156 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
+    <!-- Encima de la caja del nombre: su margen y su relleno. -->
+    <Style Selector="Border.editor-bar TextBlock.title-caption">
+        <Setter Property="Margin" Value="8,0,4,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="Grid.editor-meta">
         <Setter Property="Height" Value="28" />
-        <!-- Aire sobre el nombre de la nota, para que no quede pegado a la barra de formato. -->
+        <!-- Aire entre la barra y los datos de la nota. -->
         <Setter Property="Margin" Value="24,8,24,0" />
     </Style>
-    <Style Selector="Grid.editor-meta TextBox.title-edit">
+    <Style Selector="Border.editor-bar TextBox.title-edit">
+        <Setter Property="Margin" Value="4,0,0,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="MinHeight" Value="24" />
         <Setter Property="Padding" Value="4,0" />
     </Style>
 
-    <Style Selector="RadioButton.side-panel-tab">
-        <Setter Property="Height" Value="{DynamicResource TabHeight}" />
-        <Setter Property="MinHeight" Value="{DynamicResource TabHeight}" />
-        <Setter Property="Padding" Value="4,0" />
-        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,1,1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
+    <!-- ===================== Panel lateral del editor ===================== -->
+
+    <Style Selector="Expander.panel-section">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        Transitions="{TemplateBinding Transitions}">
-                    <Panel>
-                        <ContentPresenter Content="{TemplateBinding Content}"
-                                          Padding="{TemplateBinding Padding}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        <Border Classes="tab-mark" />
-                    </Panel>
+                <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <StackPanel>
+                        <ToggleButton Classes="panel-section-header"
+                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel Margin="0,0,4,0">
+                                    <mi:MaterialIcon Kind="ChevronRight" Width="14" Height="14"
+                                                     IsVisible="{Binding !IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <mi:MaterialIcon Kind="ChevronDown" Width="14" Height="14"
+                                                     IsVisible="{TemplateBinding IsExpanded}" />
+                                </Panel>
+                                <TextBlock Grid.Column="1" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Grid>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                          IsVisible="{TemplateBinding IsExpanded}" Padding="12,4,12,12" />
+                    </StackPanel>
                 </Border>
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="RadioButton.side-panel-tab:pointerover">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+    <Style Selector="ToggleButton.panel-section-header">
+        <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="RadioButton.side-panel-tab:checked">
-        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Ink15}" />
-        <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <!-- Abierta no es «elegida»: se ve en el contenido y en la flecha. -->
+    <Style Selector="ToggleButton.panel-section-header /template/ ContentPresenter, ToggleButton.panel-section-header:checked /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
-    <Style Selector="RadioButton.side-panel-tab:checked /template/ Border.tab-mark">
-        <Setter Property="IsVisible" Value="True" />
+    <Style Selector="ToggleButton.panel-section-header:pointerover /template/ ContentPresenter, ToggleButton.panel-section-header:checked:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
-    <Style Selector="RadioButton.side-panel-tab TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
-        <Setter Property="FontWeight" Value="Normal" />
+    <!-- Las versiones, en filas separadas por una línea en vez de tarjetas. -->
+    <Style Selector="Expander.panel-section Border.card">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    </Style>
+
+    <!-- ===================== Cabecera de sección ===================== -->
+
+    <Style Selector="Border.section-header">
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.section-header TextBlock.page-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+        <Setter Property="LetterSpacing" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.section-header TextBlock.result-count">
+        <Setter Property="Margin" Value="8,0,0,0" />
         <Setter Property="LetterSpacing" Value="0" />
     </Style>
-    <Style Selector="RadioButton.side-panel-tab:checked TextBlock">
-        <Setter Property="FontWeight" Value="Bold" />
+    <Style Selector="Border.section-header TextBox.search">
+        <Setter Property="Margin" Value="16,0,8,0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Sin sitio, los secundarios se quedan en icono y después el recuento y el rótulo de crear. -->
+    <Style Selector="Border.section-header.narrow TextBlock.narrow-hides, Border.section-header.tight TextBlock.tight-hides">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- ===================== Notas: navegador ===================== -->
+
+    <Style Selector="Button.note-card.browser-card">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="Height" Value="144" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.browser-card mi|MaterialIcon.card-folder-icon">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+    </Style>
+    <Style Selector="Button.browser-card TextBlock.card-title">
+        <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <!-- El punto no decía nada. -->
+    <Style Selector="Button.browser-card Ellipse.card-dot">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.note-folder-line, StackPanel.note-folder-line, Button.dropdown-item.pinned-row">
+        <Setter Property="Height" Value="{DynamicResource RowHeight}" />
+    </Style>
+    <!-- Vista simplificada: las mismas filas y botones que el resto. -->
+    <Style Selector="Grid.simple-tree-line">
+        <Setter Property="Height" Value="{DynamicResource RowHeight}" />
+    </Style>
+    <Style Selector="Grid.simple-result-line">
+        <Setter Property="Height" Value="{DynamicResource TwoLineRowHeight}" />
+    </Style>
+    <Style Selector="Button.icon-btn.simple-action">
+        <Setter Property="Width" Value="{DynamicResource IconButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource IconButtonSize}" />
+    </Style>
+    <!-- Los estados vacíos, sin icono gigante. -->
+    <Style Selector="mi|MaterialIcon.state-icon">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.group-label">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Control).notes-state">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="16" />
     </Style>
 
 </Styles>

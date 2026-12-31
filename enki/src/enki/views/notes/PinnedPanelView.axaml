@@ -18,7 +18,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:PinnedEntryViewModel">
           <Grid ColumnDefinitions="*,Auto" Classes.pinned-missing="{Binding IsMissing}">
-            <Button Classes="dropdown-item" Padding="12,0" Height="34" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+            <Button Classes="dropdown-item pinned-row" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Command="{Binding $parent[UserControl].((vm:PinnedListViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
                     ToolTip.Tip="{Binding Detail}" AutomationProperties.Name="{Binding Title}">
               <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">

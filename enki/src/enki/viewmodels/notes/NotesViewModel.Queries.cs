@@ -30,6 +30,31 @@ public sealed partial class NotesViewModel
     [ObservableProperty] private string _queryError = string.Empty;
 
     public bool HasQueryError => QueryError.Length > 0;
+
+    /// <summary>Algún campo de la consulta está filtrando. La búsqueda y las etiquetas no cuentan: se ven
+    /// sin abrir el panel.</summary>
+    public bool HasQueryFilters => SelectedQuery is not null || QueryIncludeSubfolders
+        || new[] { QueryTag, QueryPropertyKey, QueryPropertyValue, QueryDatePropertyKey, QueryModifiedFrom, QueryModifiedTo }
+            .Any(value => value.Trim().Length > 0);
+
+    /// <summary>El botón de filtros se marca con el panel abierto o con filtros puestos, aunque esté cerrado.</summary>
+    public bool IsFilterButtonMarked => IsQueryPanelOpen || HasQueryFilters;
+
+    /// <summary>La lista está vacía porque nada coincide, no porque falten notas.</summary>
+    public bool HasNoMatches => ShowEmptyState
+        && (SearchText.Trim().Length > 0 || HasQueryFilters || TagFilter.SelectedTags.Any());
+
+    public bool HasNoNotes => ShowEmptyState && !HasNoMatches;
+
+    partial void OnIsQueryPanelOpenChanged(bool value) => OnPropertyChanged(nameof(IsFilterButtonMarked));
+
+    private void NotifyFilterState()
+    {
+        OnPropertyChanged(nameof(HasQueryFilters));
+        OnPropertyChanged(nameof(IsFilterButtonMarked));
+        OnPropertyChanged(nameof(HasNoMatches));
+        OnPropertyChanged(nameof(HasNoNotes));
+    }
     partial void OnQueryTagChanged(string value) => QueryChanged();
     partial void OnQueryPropertyKeyChanged(string value) => QueryChanged();
     partial void OnQueryPropertyValueChanged(string value) => QueryChanged();

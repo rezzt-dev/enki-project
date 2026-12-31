@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedNotesStates"
+             x:DataType="vm:NotesViewModel">
+
+  <!-- Estados de la rejilla de Notas: sin notas, sin coincidencias y sesión bloqueada. -->
+  <Panel>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Notes_EmptyState_Message}" IsVisible="{Binding HasNoNotes}">
+      <Button Classes="pill" Command="{Binding NewNoteCommand}" Content="{loc:Tr Notes_EmptyState_CreateButton, Converter={StaticResource UpperCaseConverter}}" />
+    </c:EmptyState>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Search_NoResults}" IsVisible="{Binding HasNoMatches}">
+      <Button Classes="pill" Command="{Binding ClearQueryCommand}" Content="{loc:Tr Notes_Query_Clear, Converter={StaticResource UpperCaseConverter}}" />
+    </c:EmptyState>
+    <TextBlock Classes="state-description notes-state" Text="{loc:Tr Notes_LockedSession_Message}"
+               IsVisible="{Binding IsSelectedSessionLocked}" />
+  </Panel>
+</UserControl>

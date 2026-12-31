@@ -4,10 +4,9 @@
              x:Class="enki.Views.EnhancedEditorMeta"
              x:DataType="vm:EditorViewModel">
 
-  <!-- Datos de la nota sobre el texto, en su misma columna: título (solo si no lo dice ya el primer
-       encabezado), aviso de codificación, nota diaria, tareas vinculadas, etiquetas y propiedades. -->
+  <!-- Datos de la nota sobre el texto, en su misma columna: aviso de codificación, nota diaria, tareas
+       vinculadas, etiquetas y propiedades. El nombre va en la barra de arriba. -->
   <Grid Classes="editor-meta" ColumnDefinitions="*,Auto,Auto,Auto,Auto" IsVisible="{Binding !IsZenMode}">
-    <Panel x:Name="TitleHost" Grid.Column="0" />
     <Panel x:Name="WarningHost" Grid.Column="1" />
     <Panel x:Name="DailyHost" Grid.Column="2" />
     <Panel x:Name="LinkedHost" Grid.Column="3" />
