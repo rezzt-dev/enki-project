@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using enki.Controls;
 using enki.Localization;
 using enki.Models;
 
@@ -85,6 +86,14 @@ public sealed partial class ReminderItemViewModel : ViewModelBase
         _ => LocalizationService.Instance["Reminder_Bucket_Soon"]
     };
 
+    /// <summary>Forma y color de la marca de urgencia; el nombre es <see cref="BucketLabel"/>.</summary>
+    public StatusKind Status => Bucket switch
+    {
+        ReminderBucket.Overdue => StatusKind.Error,
+        ReminderBucket.Today => StatusKind.Warning,
+        _ => StatusKind.Neutral
+    };
+
     /// <summary>Equivalente en <see cref="Models.SnoozeSourceKind"/> de <see cref="SourceKind"/>, para
     /// hablar con <see cref="Services.SnoozedReminderService"/> sin que <c>Models</c> tenga que conocer el
     /// enum de los viewmodels.</summary>
@@ -93,6 +102,9 @@ public sealed partial class ReminderItemViewModel : ViewModelBase
         : Models.SnoozeSourceKind.KanbanCard;
 
     public string DueDateLabel => KanbanCard.FormatDueLabel(DueDateUtc);
+
+    /// <summary>Fecha u hora para el margen del panel de la interfaz mejorada.</summary>
+    public string MarginLabel => RelativeTimeFormatter.FormatMargin(DueDateUtc);
 
     public ReminderItemViewModel(KanbanCard card, string columnTitle)
     {

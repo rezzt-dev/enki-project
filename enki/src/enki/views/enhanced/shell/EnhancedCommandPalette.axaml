@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedCommandPalette"
+             x:DataType="vm:MainWindowViewModel">
+
+  <Border Classes="palette shell-palette">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <controls:SearchBox x:Name="Search"
+                          Text="{Binding CommandPalette.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          PlaceholderText="{loc:Tr CommandPalette_SearchPlaceholder}"
+                          AutomationProperties.Name="{loc:Tr CommandPalette_SearchPlaceholder}" />
+
+      <Panel Grid.Row="1" Margin="0,8">
+        <TextBlock Classes="palette-note" Text="{loc:Tr CommandPalette_NoResults}"
+                   IsVisible="{Binding CommandPalette.ShowNoResults}" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding CommandPalette.HasResults}">
+          <ItemsControl ItemsSource="{Binding CommandPalette.Results}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CommandPaletteItemViewModel">
+                <Button Classes="dropdown-item" Classes.active="{Binding IsSelected}"
+                        Command="{Binding $parent[views:EnhancedCommandPalette].((vm:MainWindowViewModel)DataContext).CommandPalette.ExecuteItemCommand}"
+                        CommandParameter="{Binding .}"
+                        AutomationProperties.Name="{Binding Title}">
+                  <Grid ColumnDefinitions="16,*">
+                    <mi:MaterialIcon Kind="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="row-title" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+
+      <Border Grid.Row="2" Classes="palette-foot">
+        <views:EnhancedPaletteKeys ActionName="{loc:Tr Palette_KeyRun}" />
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

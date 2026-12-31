@@ -121,25 +121,25 @@
             <Grid Grid.Row="2" Name="VaultSwitcherRow">
               <Button Name="VaultSwitcherTrigger" Classes="nav-item" Margin="0,4,0,0"
                       HorizontalContentAlignment="Stretch"
-                      Classes.collapsed="{Binding !IsSidebarExpanded}"
+                      Classes.collapsed="{Binding !IsSidebarShownExpanded}"
                       Classes.active="{Binding VaultSwitcher.IsOpen}"
                       IsVisible="{Binding VaultSwitcherEnabled}"
                       Command="{Binding VaultSwitcher.ToggleCommand}"
                       ToolTip.Tip="{Binding VaultSwitcher.ActiveVaultName}"
-                      ToolTip.ServiceEnabled="{Binding !IsSidebarExpanded}"
+                      ToolTip.ServiceEnabled="{Binding !IsSidebarShownExpanded}"
                       AutomationProperties.Name="{loc:Tr VaultSwitcher_Tooltip}">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                   <mi:MaterialIcon Grid.Column="0" Kind="SafeSquareOutline" Width="20" Height="20"
                                    VerticalAlignment="Center" />
                   <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" MinWidth="0"
-                              IsVisible="{Binding IsSidebarExpanded}">
+                              IsVisible="{Binding IsSidebarShownExpanded}">
                     <TextBlock Text="{loc:Tr VaultSwitcher_Eyebrow, Converter={StaticResource UpperCaseConverter}}"
                                Classes="faint" FontSize="{StaticResource FontSizeMicro}" LetterSpacing="1.5" />
                     <TextBlock Text="{Binding VaultSwitcher.ActiveVaultName}" FontSize="{StaticResource FontSizeRow}"
                                TextTrimming="CharacterEllipsis" MaxLines="1" />
                   </StackPanel>
                   <mi:MaterialIcon Grid.Column="2" Kind="ChevronDown" Width="16" Height="16"
-                                   VerticalAlignment="Center" IsVisible="{Binding IsSidebarExpanded}" />
+                                   VerticalAlignment="Center" IsVisible="{Binding IsSidebarShownExpanded}" />
                 </Grid>
               </Button>
 
@@ -344,7 +344,7 @@
              izquierdo y se guarda al soltar. Su vista no se construye hasta que se abre por primera vez (ver
              ShellView.EnsureAssistantSurfaces): con la IA apagada, la shell no paga su XAML. -->
         <Grid x:Name="AssistantPanelHost" Grid.Column="1" Width="{Binding AssistantPanelWidth}" IsVisible="{Binding IsAssistantPanelVisible}">
-          <Panel Width="7" HorizontalAlignment="Left" Cursor="SizeWestEast" Background="Transparent"
+          <Panel x:Name="AssistantPanelGrip" Width="7" HorizontalAlignment="Left" Cursor="SizeWestEast" Background="Transparent"
                  PointerPressed="AssistantPanelGrip_PointerPressed"
                  PointerMoved="AssistantPanelGrip_PointerMoved"
                  PointerReleased="AssistantPanelGrip_PointerReleased" />

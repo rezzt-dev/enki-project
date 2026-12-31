@@ -70,6 +70,18 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
     /// </summary>
     public bool HasResults => Results.Count > 0;
 
+    /// <summary>La fila señalada: la primera al llegar los resultados.</summary>
+    public GlobalSearchResultViewModel? SelectedResult => Results.FirstOrDefault(result => result.IsSelected);
+
+    /// <summary>Mueve la señal <paramref name="step"/> filas, dando la vuelta en los extremos.</summary>
+    public void MoveSelection(int step)
+    {
+        if (Results.Count == 0) return;
+        var current = SelectedResult is { } selected ? Results.IndexOf(selected) : -1;
+        if (current >= 0) Results[current].IsSelected = false;
+        Results[((current + step) % Results.Count + Results.Count) % Results.Count].IsSelected = true;
+    }
+
     // ===================== Filtros (FC-08) =====================
     // Los mismos criterios que guarda una búsqueda guardada; cualquier cambio relanza la búsqueda con el
     // mismo debounce que el texto.
@@ -421,6 +433,7 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
 
             Results.Clear();
             foreach (var result in combined) Results.Add(result);
+            if (Results.Count > 0) Results[0].IsSelected = true;
 
             IsSearching = false;
             NotifySearchStateChanged();

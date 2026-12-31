@@ -375,10 +375,14 @@ public sealed class InterfaceDesignSwitchUiTests : IDisposable
         Assert.Single(Attached<HabitsView>());
 
         Switch(true);
+        // La franja también se reconstruye: los tamaños se leen al crear cada vista.
+        var bar = Assert.Single(_window.GetLogicalDescendants().OfType<TitleBarView>());
+        Assert.IsType<EnhancedTitleBarView>(bar);
         Assert.Empty(Attached<HabitsView>());
         Assert.Same(_vm.Habits, Named<Border>("EnhancedHabits").DataContext);
 
         Switch(false);
+        Assert.IsType<TitleBarView>(Assert.Single(_window.GetLogicalDescendants().OfType<TitleBarView>()));
         Assert.Single(Attached<HabitsView>());
         Assert.DoesNotContain(Attached<Border>(), border => border.Name == "EnhancedHabits");
     }

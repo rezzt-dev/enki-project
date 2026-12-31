@@ -229,6 +229,28 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _isSidebarExpanded;
 
+    // ===================== Plegado por falta de sitio (interfaz mejorada) =====================
+    // Con un panel secundario abierto y la ventana estrecha, la barra se pliega sola y vuelve al cerrarlo.
+    // La preferencia guardada no se toca: esto solo cambia lo que se ve.
+
+    private bool _isSidebarSpaceConstrained;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSidebarShownExpanded))]
+    private bool _isSidebarAutoFolded;
+
+    /// <summary>Si la barra se ve desplegada: la preferencia, salvo que esté plegada por falta de sitio.</summary>
+    public bool IsSidebarShownExpanded => IsSidebarExpanded && !IsSidebarAutoFolded;
+
+    /// <summary>La shell avisa de si hay un panel secundario abierto en una ventana estrecha. Lo que el usuario
+    /// decida mientras tanto con el botón manda hasta que el sitio vuelva a cambiar.</summary>
+    public void SetSidebarSpaceConstrained(bool constrained)
+    {
+        if (_isSidebarSpaceConstrained == constrained) return;
+        _isSidebarSpaceConstrained = constrained;
+        IsSidebarAutoFolded = constrained;
+    }
+
     [ObservableProperty]
     private double _sidebarWidth;
 
@@ -397,7 +419,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public MaterialIconKind SidebarToggleIcon =>
         IsSidebarExpanded ? MaterialIconKind.ChevronDoubleLeft : MaterialIconKind.ChevronDoubleRight;
 
-    partial void OnIsSidebarExpandedChanged(bool value) => OnPropertyChanged(nameof(SidebarToggleIcon));
+    partial void OnIsSidebarExpandedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SidebarToggleIcon));
+        OnPropertyChanged(nameof(IsSidebarShownExpanded));
+    }
 
     /// <summary>Solicita una entrada visual; la vista gestiona los fotogramas y su cancelación.</summary>
     [ObservableProperty]
@@ -453,6 +479,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleSidebar()
     {
+        // Plegada o desplegada solo por falta de sitio: el cambio es de este momento y no se guarda.
+        if (_isSidebarSpaceConstrained && IsSidebarExpanded)
+        {
+            IsSidebarAutoFolded = !IsSidebarAutoFolded;
+            return;
+        }
+        // Quien tenía la barra plegada y la despliega la quiere ver, aunque falte sitio.
+        IsSidebarAutoFolded = false;
         IsSidebarExpanded = !IsSidebarExpanded;
         SidebarWidth = IsSidebarExpanded ? 248 : 76;
         _settingsService.Settings.SidebarExpanded = IsSidebarExpanded;

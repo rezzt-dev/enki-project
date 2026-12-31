@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
+        xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:c="clr-namespace:enki.Controls">
 
     <!-- Interfaz mejorada (Ajustes › Apariencia › Diseño de la interfaz). Solo se carga cuando está activa
          (ver InterfaceDesignService), así que los estilos de este fichero no necesitan ningún selector
@@ -114,6 +115,133 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
         <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- El foco entra en cualquier diálogo y vuelve al cerrarlo. -->
+    <Style Selector="c|ModalOverlayHost">
+        <Setter Property="ManagesFocus" Value="True" />
+    </Style>
+
+    <!-- ===================== Desplegables de la franja ===================== -->
+
+    <Style Selector="Border.shell-palette">
+        <Setter Property="Width" Value="{DynamicResource PaletteWidth}" />
+    </Style>
+    <Style Selector="Border.notice-panel">
+        <Setter Property="Width" Value="360" />
+    </Style>
+    <Style Selector="TextBlock.popover-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.palette-note">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBlock.palette-error">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.filter-name">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+
+    <!-- Filas: sin el margen negativo de la predeterminada, que aquí sacaba la marca fuera de la hoja. -->
+    <Style Selector="Border.shell-palette Button.dropdown-item">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+        <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="Border.shell-palette Button.dropdown-item.two-lines">
+        <Setter Property="MinHeight" Value="{DynamicResource TwoLineRowHeight}" />
+    </Style>
+    <Style Selector="TextBlock.row-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.shell-palette TextBlock.row-title">
+        <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <Style Selector="Border.notice-panel TextBlock.row-title">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.notice-panel TextBlock.row-title.unread">
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="StackPanel.row-text">
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.row-name">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.row-detail">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.shell-palette TextBlock.row-detail">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.row-count">
+        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+
+    <Style Selector="Border.panel-row">
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.notice-panel Button.list-row">
+        <Setter Property="Padding" Value="0,4" />
+    </Style>
+    <Style Selector="StackPanel.panel-gutter">
+        <Setter Property="Width" Value="{DynamicResource GutterWidth}" />
+        <Setter Property="Spacing" Value="4" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="StackPanel.panel-gutter TextBlock.list-row-gutter">
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.notice-panel Button.panel-link">
+        <Setter Property="Margin" Value="64,0,0,0" />
+    </Style>
+
+    <!-- ===================== Tirador del panel lateral ===================== -->
+
+    <!-- Como el de carpetas: la línea solo se ve con el puntero, el foco o al arrastrar. -->
+    <!-- La propia línea, más gruesa, es la señal de foco: el recuadro se vería como otro panel. -->
+    <Style Selector="Panel.panel-grip">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+    </Style>
+    <Style Selector="Panel.panel-grip > Border.panel-grip-line">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Panel.panel-grip:pointerover > Border.panel-grip-line, Panel.panel-grip.dragging > Border.panel-grip-line">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Panel.panel-grip:focus > Border.panel-grip-line">
+        <Setter Property="Width" Value="2" />
+        <Setter Property="Opacity" Value="1" />
     </Style>
 
     <!-- ===================== Barra lateral ===================== -->

@@ -10722,4 +10722,8 @@ Happy writing.</value>
   <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="Common_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Palette_KeyMove" xml:space="preserve"><value>Move</value></data>
+  <data name="Palette_KeyOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="Palette_KeyRun" xml:space="preserve"><value>Run</value></data>
+  <data name="Shell_ResizePanel" xml:space="preserve"><value>Resize panel</value></data>
 </root>

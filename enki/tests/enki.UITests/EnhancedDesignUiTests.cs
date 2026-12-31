@@ -287,13 +287,272 @@ public sealed class EnhancedDesignUiTests : IDisposable
         Assert.True(fold.IsFocused);
     }
 
+    // ===================== Franja, desplegables y panel lateral (fase 3) =====================
+
+    private TitleBarView TitleBar => Assert.Single(_window.GetLogicalDescendants().OfType<TitleBarView>());
+
+    private IInputElement? Focused => _window.FocusManager?.GetFocusedElement();
+
+    private void Press(Key key, PhysicalKey physical)
+    {
+        _window.KeyPress(key, RawInputModifiers.None, physical, null);
+        _window.KeyRelease(key, RawInputModifiers.None, physical, null);
+        Spin(250);
+        _window.UpdateLayout();
+    }
+
+    private static T Panel<T>(Popup popup) where T : Control => Assert.IsType<T>(popup.Child);
+
+    [Fact]
+    public void SidePanel_BelowTheFoldWidth_FoldsTheSidebarWithoutSavingIt()
+    {
+        Open(1000, 700);
+        var sidebar = Assert.Single(Shown<EnhancedSidebar>());
+        var strip = Assert.Single(Shown<EnhancedTopStrip>());
+        var fold = sidebar.FindControl<Button>("FoldButton")!;
+        var unfold = strip.FindControl<Button>("UnfoldButton")!;
+        Assert.Equal(248, sidebar.Bounds.Width);
+
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        Spin(500);
+        _window.UpdateLayout();
+        Assert.True(_vm.IsAssistantPanelVisible);
+        Assert.Equal(56, sidebar.Bounds.Width);
+        Assert.True(unfold.IsEffectivelyVisible);
+        Assert.False(fold.IsEffectivelyVisible);
+        // La preferencia no se toca.
+        Assert.True(_vm.IsSidebarExpanded);
+        Assert.True(new SettingsService(_directory).Settings.SidebarExpanded);
+        Capture("barra-plegada-sola-1000x700");
+
+        // A mano se puede volver a abrir, y tampoco se guarda.
+        _vm.ToggleSidebarCommand.Execute(null);
+        Spin(300);
+        _window.UpdateLayout();
+        Assert.Equal(248, sidebar.Bounds.Width);
+        Assert.True(new SettingsService(_directory).Settings.SidebarExpanded);
+
+        _vm.ToggleSidebarCommand.Execute(null);
+        Spin(300);
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        Spin(500);
+        _window.UpdateLayout();
+        Assert.Equal(248, sidebar.Bounds.Width);
+    }
+
+    [Fact]
+    public void SidePanel_AtTheFoldWidthOrMore_LeavesTheSidebar()
+    {
+        Open(1100, 700);
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        Spin(500);
+        _window.UpdateLayout();
+        Assert.Equal(248, Assert.Single(Shown<EnhancedSidebar>()).Bounds.Width);
+    }
+
+    [Fact]
+    public void AssistantPanelGrip_ResizesWithTheArrowKeys()
+    {
+        Open(1320, 820);
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        Spin(500);
+        _window.UpdateLayout();
+        var grip = Assert.Single(Shown<Panel>(), panel => panel.Classes.Contains("panel-grip"));
+        Assert.False(string.IsNullOrEmpty(Avalonia.Automation.AutomationProperties.GetName(grip)));
+        var before = _vm.AssistantPanelWidth;
+
+        Assert.True(grip.Focus(NavigationMethod.Tab));
+        Press(Key.Left, PhysicalKey.ArrowLeft);
+        Assert.Equal(before + 16, _vm.AssistantPanelWidth);
+        Press(Key.Right, PhysicalKey.ArrowRight);
+        Assert.Equal(before, _vm.AssistantPanelWidth);
+        Capture("tirador-1320x820");
+    }
+
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    public void Palette_WorksWithTheKeyboard_AndGivesTheFocusBack(string language)
+    {
+        Open(980, 620, language);
+        var field = Assert.Single(Shown<EnhancedTopStrip>()).FindControl<Button>("CommandField")!;
+        Assert.True(field.Focus(NavigationMethod.Tab));
+        Press(Key.Enter, PhysicalKey.Enter);
+        Assert.True(_vm.CommandPalette.IsOpen);
+        var palette = Panel<EnhancedCommandPalette>(TitleBar.FindControl<Popup>("CommandPalettePopup")!);
+        var search = palette.FindControl<enki.Controls.SearchBox>("Search")!;
+        Assert.True(search.IsFocused);
+        Assert.True(palette.Bounds.Width <= 560 && palette.Bounds.Height <= 420);
+        Assert.True(_vm.CommandPalette.Results[0].IsSelected);
+
+        Press(Key.Down, PhysicalKey.ArrowDown);
+        Assert.True(_vm.CommandPalette.Results[1].IsSelected);
+        Capture($"paleta-teclado-980x620-{language}");
+
+        Press(Key.Escape, PhysicalKey.Escape);
+        Assert.False(_vm.CommandPalette.IsOpen);
+        Assert.Same(field, Focused);
+    }
+
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("de-DE")]
+    public void GlobalSearch_MarksTheFirstResult_AndEnterOpensItAndCloses(string language)
+    {
+        Open(980, 620, language);
+        _vm.OpenGlobalSearch();
+        Spin(300);
+        var panel = Panel<EnhancedGlobalSearch>(TitleBar.FindControl<Popup>("GlobalSearchPopup")!);
+        _vm.GlobalSearch.SearchText = "nota";
+        var deadline = DateTime.UtcNow.AddSeconds(8);
+        while (_vm.GlobalSearch.Results.Count < 2 && DateTime.UtcNow < deadline) Spin(100);
+        _window.UpdateLayout();
+        Assert.True(_vm.GlobalSearch.Results[0].IsSelected);
+        Assert.True(panel.Bounds.Width <= 560 && panel.Bounds.Height <= 420);
+        Capture($"busqueda-resultados-980x620-{language}");
+
+        Press(Key.Down, PhysicalKey.ArrowDown);
+        Assert.True(_vm.GlobalSearch.Results[1].IsSelected);
+        Press(Key.Up, PhysicalKey.ArrowUp);
+        Press(Key.Enter, PhysicalKey.Enter);
+        Assert.False(_vm.GlobalSearch.IsOpen);
+        Assert.IsNotType<DashboardViewModel>(_vm.CurrentPage);
+    }
+
+    [Fact]
+    public void QuickSwitcher_OpensTheMarkedNoteWithTheKeyboard()
+    {
+        Open(980, 620);
+        _vm.OpenQuickSwitcher();
+        Spin(300);
+        _ = Panel<EnhancedQuickSwitcher>(TitleBar.FindControl<Popup>("QuickSwitcherPopup")!);
+        Assert.True(_vm.QuickSwitcher.Results.Count > 1);
+        Press(Key.Down, PhysicalKey.ArrowDown);
+        var chosen = _vm.QuickSwitcher.Results[1].Title;
+        Capture("selector-980x620");
+        Press(Key.Enter, PhysicalKey.Enter);
+        Assert.False(_vm.QuickSwitcher.IsOpen);
+        Assert.Equal(chosen, _vm.Notes!.ActiveEditor!.Title);
+    }
+
+    private void SeedNotices()
+    {
+        var service = (NotificationService)typeof(MainWindowViewModel)
+            .GetField("_notificationService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(_vm)!;
+        service.Push("Nota exportada", "Guardada en Documentos/Informe trimestral.pdf", enki.Models.NotificationSeverity.Success);
+        service.MarkAllAsRead();
+        service.Push("Error de sincronización con Polar", "No se ha podido conectar. Enki lo intentará de nuevo.",
+            enki.Models.NotificationSeverity.Error);
+        service.PushWithLink(enki.Localization.LocalizedTextFormatter.Format("Notification_UpdateAvailable_Title", "3.1"),
+            enki.Localization.LocalizedTextFormatter.Format("Notification_UpdateAvailable_Message"), "https://example.org/release",
+            enki.Models.NotificationSeverity.Info);
+        service.PushDue(enki.Localization.LocalizedTextFormatter.Format("Notification_ReminderDue_Title", "Enviar el informe trimestral"),
+            enki.Localization.LocalizedTextFormatter.Format("Notification_ReminderSnoozeElapsed_Message"),
+            new enki.Models.SnoozeTarget(enki.Models.SnoozeSourceKind.Reminder, "uno", DateTime.UtcNow), enki.Models.NotificationSeverity.Warning);
+        Spin(200);
+    }
+
+    [Theory]
+    [InlineData("es-ES", "Dark")]
+    [InlineData("de-DE", "Light")]
+    [InlineData("fr-FR", "Dark")]
+    public void Notifications_ShowMarginMarksAndSnoozeMenu_AndCloseWithEscape(string language, string theme)
+    {
+        Open(980, 620, language, theme);
+        SeedNotices();
+        var trigger = TitleBar.FindControl<Button>("NotificationsTrigger")!;
+        Assert.True(trigger.Focus(NavigationMethod.Tab));
+        Press(Key.Enter, PhysicalKey.Enter);
+        Assert.True(_vm.NotificationCenter.IsOpen);
+        var panel = Panel<EnhancedNotificationsPanel>(TitleBar.FindControl<Popup>("NotificationsPopup")!);
+        Assert.Equal(4, panel.GetVisualDescendants().OfType<enki.Controls.StatusMark>().Count());
+        Assert.All(panel.GetVisualDescendants().OfType<enki.Controls.StatusMark>(),
+            mark => Assert.False(string.IsNullOrEmpty(mark.Text)));
+        // Ningún botón dentro de otro.
+        Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Button>(),
+            button => button.GetVisualAncestors().OfType<Button>().Any());
+        Assert.True(panel.Bounds.Height <= 420);
+        Capture($"avisos-980x620-{language}");
+
+        _vm.NotificationCenter.SnoozeMenuItem = _vm.NotificationCenter.Items.First(item => item.CanSnooze);
+        Spin(300);
+        Capture($"avisos-aplazar-980x620-{language}");
+
+        Press(Key.Tab, PhysicalKey.Tab);
+        Press(Key.Escape, PhysicalKey.Escape);
+        Assert.False(_vm.NotificationCenter.IsOpen);
+        Assert.Same(trigger, Focused);
+    }
+
+    private void SeedReminder(string title)
+    {
+        _vm.NavigateCommand.Execute(AppPage.Reminders);
+        Spin(200);
+        _vm.Reminders!.OpenCreateEditorCommand.Execute(null);
+        _vm.Reminders.Editor!.Title = title;
+        _vm.Reminders.SaveEditorCommand.Execute(null);
+        Spin(200);
+    }
+
+    [Theory]
+    [InlineData("es-ES", "Light")]
+    [InlineData("de-DE", "Dark")]
+    [InlineData("fr-FR", "Dark")]
+    public void Reminders_ListSnoozeAndUndo(string language, string theme)
+    {
+        Open(980, 620, language, theme);
+        SeedReminder("Enviar el informe trimestral");
+        SeedReminder("Revisar el plan de diseño con el equipo antes de la entrega del viernes");
+        _vm.NavigateCommand.Execute(AppPage.Dashboard);
+        _vm.ReminderInbox.IsOpen = true;
+        Spin(300);
+        var panel = Panel<EnhancedRemindersPanel>(TitleBar.FindControl<Popup>("RemindersPopup")!);
+        Assert.Contains(_vm.ReminderInbox.Items, item => item.Title == "Enviar el informe trimestral");
+        _vm.ReminderInbox.SnoozeTomorrowCommand.Execute(_vm.ReminderInbox.Items[0]);
+        _vm.ReminderInbox.DismissCommand.Execute(_vm.ReminderInbox.Items[0]);
+        Spin(300);
+        _window.UpdateLayout();
+        Assert.True(panel.Bounds.Height <= 420);
+        Capture($"recordatorios-980x620-{language}");
+
+        _vm.ReminderInbox.ToggleSnoozeMenuCommand.Execute(_vm.ReminderInbox.Items[0]);
+        Spin(300);
+        Capture($"recordatorios-aplazar-980x620-{language}");
+        Press(Key.Escape, PhysicalKey.Escape);
+        Assert.False(_vm.ReminderInbox.IsOpen);
+    }
+
+    [Fact]
+    public void Dialog_TakesTheFocusOnTheSafeOption_AndGivesItBack()
+    {
+        Open(980, 620);
+        _vm.NavigateCommand.Execute(AppPage.Notes);
+        Spin(300);
+        var note = _vm.Notes!.Notes.First();
+        var field = Assert.Single(Shown<EnhancedTopStrip>()).FindControl<Button>("CommandField")!;
+        Assert.True(field.Focus(NavigationMethod.Tab));
+
+        _vm.Notes.RequestDeleteNoteCommand.Execute(note);
+        Spin(500);
+        var focused = Assert.IsType<Button>(Focused);
+        Assert.Contains("modal-cancel", focused.Classes);
+        Capture("dialogo-foco-980x620");
+
+        _vm.Notes.CancelDeleteNoteCommand.Execute(null);
+        Spin(300);
+        Assert.Same(field, Focused);
+    }
+
     [Fact]
     public void CommandField_ShowsTheShortcutAndOpensThePaletteUnderIt()
     {
         Open(980, 620);
         var strip = Assert.Single(Shown<EnhancedTopStrip>());
         var field = strip.FindControl<Button>("CommandField")!;
-        var actions = _window.FindControl<StackPanel>("TitleActions")!;
+        // Los botones de la franja viven en su propia vista, que la ventana reconstruye al cambiar de diseño.
+        var actions = TitleBar.FindControl<StackPanel>("TitleActions")!;
 
         Assert.Equal(ShortcutRegistry.GetGestureDisplay(ShortcutIds.CommandPalette),
             strip.FindControl<TextBlock>("ShortcutText")!.Text);
@@ -303,7 +562,10 @@ public sealed class EnhancedDesignUiTests : IDisposable
         field.Command!.Execute(null);
         Spin(300);
         Assert.True(_vm.CommandPalette.IsOpen);
-        Assert.Same(field, _window.FindControl<Popup>("CommandPalettePopup")!.PlacementTarget);
+        // Se ancla al hueco del campo (que sigue ahí en modo zen) y sale justo bajo él.
+        var slot = strip.FindControl<Panel>("CommandSlot")!;
+        Assert.Same(slot, TitleBar.FindControl<Popup>("CommandPalettePopup")!.PlacementTarget);
+        Assert.Same(slot, field.Parent);
         Capture("paleta-980x620");
     }
 

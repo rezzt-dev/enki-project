@@ -86,7 +86,7 @@ public partial class ShellView : UserControl, IShellView
         Avalonia.Threading.Dispatcher.UIThread.Post(() => scroll.Frame.Restore(this), Avalonia.Threading.DispatcherPriority.Background);
     }
 
-    public ShellScroll Release()
+    public virtual ShellScroll Release()
     {
         var frame = ScrollMemory.Capture(this);
         if (_subscribed is not null) _subscribed.PropertyChanged -= OnViewModelPropertyChanged;

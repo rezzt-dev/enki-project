@@ -252,7 +252,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 1A | Terminada el 30-12-2026: tokens, `DesignViews`, reconstrucción de la shell y conversores |
 | 1B | Terminada el 31-12-2026: marco (barra lateral y franja superior), editor y pestañas. Aprobada por el propietario el 31-12-2026 |
 | 2 | Terminada el 31-12-2026: componentes, controles nuevos y galería de prueba (`ComponentGalleryUiTests`) |
-| 3 | Pendiente |
+| 3 | Terminada el 31-12-2026: franja superior, plegado automático, paleta, búsqueda global, avisos, recordatorios, tirador del panel y foco de los diálogos |
 | 4 | Pendiente |
 | 5 | Pendiente |
 | 6a, 6b, 6c, 6d, 6e | Pendiente |
@@ -319,12 +319,39 @@ antes, pero el control del editor baja esos 8 px y el tope de «menos de 100 px 
 - Sobre el código final compila y pasan las 3560 pruebas unitarias y las 21 de la galería. Por indicación del
   propietario, **no se pasó la batería completa de interfaz**: queda pendiente antes de dar por buena la puerta.
 
+**Cómo quedó la 3:**
+
+- Los botones flotantes y sus emergentes salieron de `MainWindow.axaml` a `views/shell/TitleBarView`, y la
+  ventana los construye de nuevo al cambiar de diseño. La mejorada usa `EnhancedTitleBarView`.
+- Paleta, selector de notas, búsqueda global, avisos y recordatorios tienen vista propia en
+  `views/enhanced/shell/`, con los mismos ViewModels y las mismas órdenes. La captura rápida y «Guardar página
+  web» conservan su contenido.
+- El plegado automático vive en `IsSidebarShownExpanded`; la preferencia guardada no se toca y el botón sigue
+  mandando mientras dura.
+- El tirador que cambia de ancho es el del asistente: también responde a las flechas, de 16 en 16.
+- En todos los diálogos de la mejorada el foco entra (primer campo u opción segura) y vuelve al cerrar
+  (`ModalOverlayHost.ManagesFocus`). Esc sigue dependiendo de `CancelCommand`, diálogo a diálogo.
+- Cambios de teclado solo en la mejorada: en los campos de búsqueda el primer Esc borra el texto y el segundo
+  cierra, y la búsqueda global señala la primera fila y se recorre con las flechas e Intro.
+- La barra lateral no se desplaza a 820 px de alto (`Sidebar_At820_ShowsEverySectionWithoutScrolling`).
+- Sobre el código final pasan las 3561 pruebas unitarias. De interfaz se pasaron las de la fase y las de cambio
+  de diseño mientras se desarrollaba; por indicación del propietario, **no se completó la batería de interfaz**:
+  queda pendiente antes de dar por buena la puerta. La referencia previa a la fase es 634 de 635.
+
+**Pendiente que deja la 3:**
+
+| Qué | Fase |
+| --- | --- |
+| La captura rápida y «Guardar página web» siguen con la composición anterior | 5 |
+| Con el panel lateral abierto entre 1000 y 1320 px, los accesos rápidos de Inicio se cortan | 5 |
+| Los resultados de la búsqueda muestran el Markdown sin interpretar (ya pasaba antes) | 8 |
+| Solo 6 de los 72 diálogos asignan `CancelCommand`: en el resto Esc no cierra | 7c |
+
 **Pendiente que deja la 2** (casi todo ya pasaba antes; se ve ahora en las capturas):
 
 | Qué | Fase |
 | --- | --- |
-| La paleta y la búsqueda global no usan todavía `Border.palette` (560 × 420 y pie de teclas) ni los campos de búsqueda `SearchBox` | 3 |
-| Cada pantalla tiene que adoptar `SearchBox`, la etiqueta, la marca de estado y los contenedores nuevos | 3 a 7 |
+| Cada pantalla tiene que adoptar `SearchBox`, la etiqueta, la marca de estado y los contenedores nuevos | 4 a 7 |
 | Las vistas separan con márgenes las opciones de muchos selectores segmentados, en vez de mostrarlos unidos | 4 a 7 |
 | A 980 px las acciones de cabecera de Notas, Archivos, Habilidades y Recordatorios ocupan dos filas | 4, 6a y 6e |
 | «Filtrar» del grafo conserva su estilo propio, con contorno grueso | 6b |
@@ -337,8 +364,6 @@ antes, pero el control del editor baja esos 8 px y el tope de «menos de 100 px 
 
 | Qué | Fase |
 | --- | --- |
-| Los botones flotantes, la paleta y los emergentes de `MainWindow.axaml` no toman los tamaños nuevos hasta reiniciar | 3 |
-| Con el panel lateral abierto a 980 px la columna queda estrecha: falta el plegado automático de la barra | 3 |
 | El editor mejorado construye la cabecera predeterminada y después la recoloca: medir en la puerta de rendimiento | 4 |
 | Secciones plegables del panel lateral | 4 |
 | Los botones de plegar grupo de la barra de formato se ven muy pequeños | 4 |
@@ -352,7 +377,6 @@ antes, pero el control del editor baja esos 8 px y el tope de «menos de 100 px 
 | Qué | Fase |
 | --- | --- |
 | `DesignViews` cubre la shell y las secciones. El editor va anidado en `FullNotesView` y `SimpleNotesView`: falta su punto de enganche | 1B |
-| Lo declarado en `MainWindow.axaml` (botones flotantes, búsqueda, paleta y emergentes) no se reconstruye: los tamaños de texto nuevos no llegarían hasta reiniciar | 1B y 3 |
 | La ventana de captura rápida, si está abierta al cambiar, conserva sus tamaños hasta cerrarla | 5 |
 | Los antetítulos («Espacio de trabajo», «Organización») conservan en la mejorada el espaciado entre letras pensado para mayúsculas y se leen dispersos | 1B |
 | En la predeterminada, a 11 px en mayúsculas la tilde de la «Í» se funde con la letra («LEÍDO» parece «LEIDO»). El texto es correcto y en la mejorada se lee bien | Ninguna |
