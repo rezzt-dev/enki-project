@@ -133,7 +133,7 @@
     <!-- Tarjeta de carpeta (incluida la ".." de subir un nivel). Es destino de arrastre como la fila del
          panel —mover ahí una tarjeta, o importar ahí lo que venga del sistema—, y se renombra en línea. -->
     <DataTemplate DataType="vm:FileFolderCardViewModel">
-      <Button Classes="file-card" Classes.cut="{Binding IsCut}" Classes.drag-over="{Binding IsDropTarget}" Margin="0,0,16,16" Width="184" Height="204"
+      <Button Classes="file-card file-tile" Classes.cut="{Binding IsCut}" Classes.drag-over="{Binding IsDropTarget}"
               Initialized="FolderDrag_Initialized"
               Command="{Binding $parent[UserControl].((vm:FilesViewModel)DataContext).OpenFolderCardCommand}"
               CommandParameter="{Binding}"
@@ -221,7 +221,7 @@
     <!-- Tarjeta de archivo: miniatura (o icono por tipo) con la extensión encima, nombre, carpeta —solo en
          resultados de búsqueda, que bajan a las subcarpetas— y tamaño · fecha. -->
     <DataTemplate DataType="vm:FileCardViewModel">
-      <Button Classes="file-card" Classes.cut="{Binding IsCut}" Margin="0,0,16,16" Width="184" Height="204"
+      <Button Classes="file-card file-tile" Classes.cut="{Binding IsCut}"
               Command="{Binding $parent[UserControl].((vm:FilesViewModel)DataContext).OpenCardCommand}"
               CommandParameter="{Binding}"
               ToolTip.Tip="{Binding FileName}" AutomationProperties.Name="{Binding FileName}"
@@ -312,12 +312,12 @@
 
   <Grid x:Name="DragSurface">
 
-    <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
+    <Grid x:Name="Browsing" RowDefinitions="Auto,Auto,*" IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
            acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
            pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
-      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <Grid x:Name="HeaderBlock" Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Files_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -330,7 +330,7 @@
             </Button>
 
             <!-- Filtro por tipo de archivo — mismo tratamiento visual que el selector de sesión. -->
-            <ComboBox Height="36" MinWidth="150"
+            <ComboBox x:Name="KindPicker" Height="36" MinWidth="150"
                       ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilterOption}"
                       AutomationProperties.Name="{loc:Tr A11y_Files_FilterSelector}">
               <ComboBox.ItemTemplate>
@@ -343,7 +343,7 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <ComboBox Height="36" MinWidth="150"
+            <ComboBox x:Name="SortPicker" Height="36" MinWidth="150"
                       ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}"
                       ToolTip.Tip="{loc:Tr A11y_Files_SortSelector}"
                       AutomationProperties.Name="{loc:Tr A11y_Files_SortSelector}">
@@ -384,7 +384,7 @@
 
       <!-- Ámbito, búsqueda y contador en su propia fila, como en Notas: en una sola fila con las acciones la
            búsqueda se quedaba en «Bus…» a 1320 px y fuera de la pantalla a 980. -->
-      <StackPanel Grid.Row="1" Margin="36,0,36,18" Spacing="12">
+      <StackPanel x:Name="ToolbarBlock" Grid.Row="1" Margin="36,0,36,18" Spacing="12">
 
         <Grid>
           <Grid.ColumnDefinitions>
@@ -395,7 +395,7 @@
           </Grid.ColumnDefinitions>
           <!-- Workspace selector: mismas sesiones que ya ve Notas — un archivo soltado en la sesión "X" es
                visible desde Notas y Archivos sin ningún concepto nuevo (docs/agent-docs/seccion-archivos.md §3). -->
-          <ComboBox Grid.Column="0" Height="36" Margin="0,0,10,0" MinWidth="180"
+          <ComboBox x:Name="SessionPicker" Grid.Column="0" Height="36" Margin="0,0,10,0" MinWidth="180"
                     ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
                     AutomationProperties.Name="{loc:Tr A11y_Files_SessionSelector}">
             <ComboBox.ItemTemplate>
@@ -422,7 +422,7 @@
         </Grid>
       </StackPanel>
 
-      <controls:SidePanelGrid Grid.Row="2" Margin="24,0,24,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.FilesOnRight}">
+      <controls:SidePanelGrid x:Name="BrowserBody" Grid.Row="2" Margin="24,0,24,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.FilesOnRight}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="260" MinWidth="180" MaxWidth="480" />
           <ColumnDefinition Width="Auto" />
@@ -430,11 +430,11 @@
         </Grid.ColumnDefinitions>
 
         <!-- ===================== Panel de carpetas ===================== -->
-        <Border Grid.Column="0" Classes="panel-frame" BorderBrush="{DynamicResource Ink10}"
+        <Border x:Name="FolderPanel" Grid.Column="0" Classes="panel-frame" BorderBrush="{DynamicResource Ink10}"
                 Background="{DynamicResource AppBackgroundAltBrush}" Padding="10,12">
-          <Grid RowDefinitions="Auto,Auto,*">
+          <Grid x:Name="FolderColumn" RowDefinitions="Auto,Auto,*">
 
-            <Button Grid.Row="0" Classes="pill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+            <Button x:Name="NewFolderButton" Grid.Row="0" Classes="pill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Padding="10,8" Margin="0,0,0,12" Command="{Binding CreateFolderDialogCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderPlusOutline" Width="13" Height="13" />
@@ -479,7 +479,7 @@
         <!-- ===================== Rejilla de archivos ===================== -->
         <!-- Objetivo del arrastre-y-soltar desde el explorador del SO (docs/agent-docs/seccion-archivos.md §8):
              DragDrop.AllowDrop + los cuatro handlers, resueltos vía e.DataTransfer.TryGetFiles(). -->
-        <Border Grid.Column="2" ClipToBounds="True" Classes="files-grid-panel"
+        <Border x:Name="BrowserPanel" Grid.Column="2" ClipToBounds="True" Classes="files-grid-panel"
                 Classes.drag-over="{Binding IsGridDropTarget}"
                 BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                 Background="{DynamicResource AppBackgroundAltBrush}"
@@ -508,7 +508,7 @@
 
             <!-- Miga de pan: dónde se está y cómo volver a cualquier nivel de un clic. Con una búsqueda activa
                  dice además que los resultados salen de esa carpeta y de sus subcarpetas. -->
-            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="18,12,18,0" IsVisible="{Binding !IsSelectedSessionLocked}">
+            <Grid x:Name="BreadcrumbRow" Grid.Row="0" ColumnDefinitions="Auto,*" Margin="18,12,18,0" IsVisible="{Binding !IsSelectedSessionLocked}">
               <Button Grid.Column="0" Classes="icon-btn" Width="26" Height="26" Margin="0,0,8,0"
                       Command="{Binding NavigateUpCommand}"
                       IsEnabled="{Binding CurrentFolder, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
@@ -545,7 +545,7 @@
 
             <Panel Grid.Row="1">
               <ScrollViewer>
-                <ItemsControl ItemsSource="{Binding BrowserItems}" Margin="18,14,2,18">
+                <ItemsControl x:Name="BrowserList" ItemsSource="{Binding BrowserItems}" Margin="18,14,2,18">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <WrapPanel Orientation="Horizontal" />
@@ -555,7 +555,7 @@
               </ScrollViewer>
 
               <!-- Almacén (o sesión) sin nada todavía: las dos formas de empezar, a un clic. -->
-              <StackPanel IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <StackPanel x:Name="EmptyNotice" IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="400" Margin="24">
                 <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="FileUploadOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
@@ -580,7 +580,7 @@
                 </StackPanel>
               </StackPanel>
 
-              <StackPanel IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="380" Margin="24">
                 <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
@@ -597,7 +597,7 @@
                 </Button>
               </StackPanel>
 
-              <StackPanel IsVisible="{Binding ShowSearchEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <StackPanel x:Name="SearchEmptyNotice" IsVisible="{Binding ShowSearchEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="420" Margin="24">
                 <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
@@ -610,7 +610,7 @@
 
               <!-- Sesión protegida y bloqueada: ni siquiera los nombres de los adjuntos se listan — hay que
                    desbloquearla desde Sesiones primero. -->
-              <StackPanel IsVisible="{Binding IsSelectedSessionLocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <StackPanel x:Name="LockedNotice" IsVisible="{Binding IsSelectedSessionLocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="14" MaxWidth="320" Margin="24">
                 <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                   <mi:MaterialIcon Kind="LockOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"

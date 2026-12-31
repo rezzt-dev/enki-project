@@ -163,6 +163,21 @@
         <Setter Property="Opacity" Value="0.76" />
     </Style>
 
+    <!-- Opción elegida entre varios botones (operaciones de una carpeta): relleno y marca, como en un selector
+         segmentado. Sin esto, el texto de la principal quedaba sobre el fondo del secundario. -->
+    <Style Selector="Button.pill.pill-primary, Button.pill.pill-primary:pointerover, Button.pill.pill-primary:pressed">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.pill.pill-primary /template/ ContentPresenter, Button.pill.pill-primary:pointerover /template/ ContentPresenter, Button.pill.pill-primary:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Ink15}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+        <Setter Property="BorderThickness" Value="1,1,1,2" />
+    </Style>
+    <Style Selector="Button.pill.pill-primary TextBlock, Button.pill.pill-primary:pointerover TextBlock, Button.pill.pill-primary:pressed TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
     <!-- Fantasma: sin contorno en filas y cabeceras. -->
     <Style Selector="Button.ghost, Button.ghost:pointerover, Button.ghost:focus-visible">
         <Setter Property="BorderBrush" Value="Transparent" />

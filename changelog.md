@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada Archivos y Habilidades con la cabecera en una fila de 48 px, las carpetas a la izquierda, tarjetas que reparten el ancho, estados vacíos con su acción y las mismas filas y franjas en su vista de árbol
+- añadir el detalle de cada habilidad con «Editar» y el resto de acciones en «⋯», y «Guardar» como acción principal de su editor
+- añadir su gestor de etiquetas con la cabecera en una fila y la tabla a ras, y la operación elegida de «Gestionar carpeta» legible en claro y en oscuro
+- añadir las pruebas de Archivos, Habilidades y Etiquetas mejorados en `EnhancedDesignUiTests` y sus capturas en `KnowledgeCaptureTests`
 - añadir a la interfaz mejorada su Inicio, con las diez secciones y los veinte widgets en tarjetas, accesos rápidos y cifras en fichas (`TilePanel`), el tablero en tres carriles con sus tareas, el avance a todo el ancho (`SegmentBar`), estados vacíos con su acción y lo atrasado marcado con icono y texto
 - añadir su disposición de fábrica en dos columnas, lo pendiente a la izquierda y el contexto a la derecha, solo para quien no tenga la suya y sin escribir en los ajustes del vault (`DashboardLayoutEngine.HasOwnLayout`)
 - añadir un relleno tenue a los botones secundarios, las etiquetas y la opción elegida de la interfaz mejorada, con las barras de progreso redondeadas según la forma elegida
@@ -486,6 +490,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add to the enhanced interface Files and Skills with a single 48 px header row, folders on the left, cards that share the width, empty states with their action and the same rows and bars in their tree view
+- add each skill's detail with «Edit» and the remaining actions under «⋯», and «Save» as the main action of its editor
+- add its tag manager with a one-row header and a borderless table, and a readable selected operation in «Manage folder» in light and dark themes
+- add tests for the enhanced Files, Skills and Tags in `EnhancedDesignUiTests` and their captures in `KnowledgeCaptureTests`
 - add the enhanced interface Home, with its ten sections and twenty widgets as cards, quick access and figures as tiles (`TilePanel`), the board in three lanes with their tasks, full-width progress (`SegmentBar`), empty states with their action and overdue items marked with icon and text
 - add its two-column factory layout, pending work on the left and context on the right, only for people without a layout of their own and without writing to the vault settings (`DashboardLayoutEngine.HasOwnLayout`)
 - add a faint fill to secondary buttons, tags and the selected option of the enhanced interface, with progress bars rounded to the chosen shape

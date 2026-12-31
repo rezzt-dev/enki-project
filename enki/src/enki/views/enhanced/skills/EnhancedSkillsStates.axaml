@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedSkillsStates"
+             x:DataType="vm:SkillsViewModel">
+
+  <!-- Estados de la rejilla de Habilidades: biblioteca vacía, carpeta vacía y sin coincidencias. Qué es una
+       habilidad y que se pueden arrastrar archivos se dice aquí, donde resuelve la duda. -->
+  <Panel>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Skills_Empty_Title}" Description="{loc:Tr Skills_Page_StaticNotice}"
+                  IsVisible="{Binding IsEmpty}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="state-description" Text="{loc:Tr Skills_DropHint}" />
+        <Button Classes="pill" HorizontalAlignment="Left" Command="{Binding ImportSkillsCommand}"
+                Content="{loc:Tr Skills_Empty_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+      </StackPanel>
+    </c:EmptyState>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Skills_FolderEmpty_Title}" Description="{loc:Tr Skills_FolderEmpty_Description}"
+                  IsVisible="{Binding IsCurrentFolderEmpty}" />
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Skills_NoResults_Title}" Description="{Binding NoSearchResultsMessage}"
+                  IsVisible="{Binding HasNoSearchResults}" />
+  </Panel>
+</UserControl>

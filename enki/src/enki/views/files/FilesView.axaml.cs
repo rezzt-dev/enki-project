@@ -41,7 +41,9 @@ public partial class FilesView : UserControl
         if (_hostedLayoutIsTree == vm.IsTreeView && LayoutHost.Content is not null) return;
 
         _hostedLayoutIsTree = vm.IsTreeView;
-        LayoutHost.Content = vm.IsTreeView ? new FilesTreeView() : (Control)new FilesBrowserView();
+        LayoutHost.Content = vm.IsTreeView
+            ? new FilesTreeView()
+            : DesignViews.CreateEnhanced(typeof(FilesBrowserView)) ?? new FilesBrowserView();
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

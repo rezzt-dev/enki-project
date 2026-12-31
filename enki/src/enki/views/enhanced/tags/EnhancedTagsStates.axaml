@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedTagsStates"
+             x:DataType="vm:TagManagerViewModel">
+
+  <!-- Sin etiquetas y sin coincidencias. -->
+  <Panel Margin="16,48">
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr TagManager_Empty}" IsVisible="{Binding IsEmpty}" />
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr TagManager_NoResults}" IsVisible="{Binding HasNoSearchResults}" />
+  </Panel>
+</UserControl>

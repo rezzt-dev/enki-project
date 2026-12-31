@@ -118,7 +118,7 @@
          familia visual que la tarjeta de skill (Button.skill-card) para que la rejilla se lea como una
          sola cuadrícula y no como dos listas apiladas. -->
     <DataTemplate DataType="vm:SkillFolderCardViewModel">
-      <Button Classes="skill-card" Classes.drag-over="{Binding IsDropTarget}" Height="210" Margin="8"
+      <Button Classes="skill-card skill-tile" Classes.drag-over="{Binding IsDropTarget}"
               DragDrop.AllowDrop="True"
               DragDrop.DragEnter="FolderCard_DragEnter"
               DragDrop.DragOver="FolderCard_DragOver"
@@ -147,7 +147,7 @@
          (búsqueda o filtro de etiquetas activos): navegando una carpeta sería repetir en cada tarjeta la
          carpeta que ya dice la miga de pan. -->
     <DataTemplate DataType="vm:SkillViewModel">
-      <Button Classes="skill-card" Classes.active="{Binding IsSelected}" Height="210" Margin="8"
+      <Button Classes="skill-card skill-tile" Classes.active="{Binding IsSelected}"
               Initialized="SkillCard_Initialized"
               Command="{Binding $parent[ItemsControl].((vm:SkillsViewModel)DataContext).SelectSkillCommand}"
               CommandParameter="{Binding}"
@@ -236,13 +236,13 @@
   <Grid>
 
     <!-- ===================== Modo lista ===================== -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
+    <Grid x:Name="Browsing" RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
       <!-- Header de sección: eyebrow + título + subtítulo alineados a la izquierda. -->
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
            acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
            pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
-      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <Grid x:Name="HeaderBlock" Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Ai, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Skills_Page_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -311,7 +311,7 @@
            visible, como en el resto de secciones: el botón de lupa que la ocultaba, pegado a la propia caja
            de búsqueda, se leía como una segunda búsqueda. El conmutador vive aquí, en la propia sección, y no
            en Ajustes: es una decisión de cómo navegar que se toma mientras se navega. -->
-      <StackPanel Grid.Row="1" Margin="36,0,36,12" Spacing="12">
+      <StackPanel x:Name="ToolbarBlock" Grid.Row="1" Margin="36,0,36,12" Spacing="12">
 
         <Grid>
           <Grid.ColumnDefinitions>
@@ -334,13 +334,13 @@
 
       <!-- Filtro de etiquetas: misma pieza reutilizable que Notas/Kanban/Polar. Se colapsa sola
            (TagFilterView no pinta nada visible) cuando ninguna skill tiene etiquetas todavía. -->
-      <views:TagFilterView Grid.Row="2" DataContext="{Binding TagFilter}" Margin="36,0,36,12" />
+      <views:TagFilterView x:Name="TagRow" Grid.Row="2" DataContext="{Binding TagFilter}" Margin="36,0,36,12" />
 
       <!-- Banner de comunidad: fila delgada integrada, sin tooltip flotante. -->
-      <TextBlock Grid.Row="3" Text="{loc:Tr Skills_DropHint}" Classes="muted" Margin="36,0,36,16" TextWrapping="Wrap" />
+      <TextBlock x:Name="DropHint" Grid.Row="3" Text="{loc:Tr Skills_DropHint}" Classes="muted" Margin="36,0,36,16" TextWrapping="Wrap" />
 
       <!-- Grid principal: panel de carpetas + rejilla + panel de detalle. -->
-      <controls:SidePanelGrid Grid.Row="4" Margin="36,0,36,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.SkillsOnRight}">
+      <controls:SidePanelGrid x:Name="BrowserBody" Grid.Row="4" Margin="36,0,36,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.SkillsOnRight}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="240" MinWidth="180" MaxWidth="480" />
           <ColumnDefinition Width="Auto" />
@@ -349,10 +349,10 @@
         </Grid.ColumnDefinitions>
 
         <!-- ===================== Panel de carpetas ===================== -->
-        <Border Grid.Column="0" Classes="panel-frame" BorderBrush="{DynamicResource Ink10}"
+        <Border x:Name="FolderPanel" Grid.Column="0" Classes="panel-frame" BorderBrush="{DynamicResource Ink10}"
                 Background="{DynamicResource AppBackgroundAltBrush}" Padding="10,12">
-          <Grid RowDefinitions="Auto,Auto,*">
-            <Button Grid.Row="0" Classes="pill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+          <Grid x:Name="FolderColumn" RowDefinitions="Auto,Auto,*">
+            <Button x:Name="NewFolderButton" Grid.Row="0" Classes="pill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Padding="10,8" Margin="0,0,0,12" Command="{Binding NewFolderCommand}"
                     ToolTip.Tip="{loc:Tr Skills_NewFolder_Tooltip}">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
@@ -441,7 +441,7 @@
               </ScrollViewer>
             </Grid>
 
-            <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+            <StackPanel x:Name="EmptyNotice" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
               <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="Brain" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -457,7 +457,7 @@
               </Button>
             </StackPanel>
 
-            <StackPanel IsVisible="{Binding IsCurrentFolderEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
+            <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding IsCurrentFolderEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
               <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -467,7 +467,7 @@
                          Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380" />
             </StackPanel>
 
-            <StackPanel IsVisible="{Binding HasNoSearchResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+            <StackPanel x:Name="SearchEmptyNotice" IsVisible="{Binding HasNoSearchResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
               <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="Magnify" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -482,14 +482,14 @@
         <!-- ===================== Panel de detalle / inspector ===================== -->
         <Border Grid.Column="0" Grid.ColumnSpan="4" Margin="0"
                 IsVisible="{Binding SelectedSkill, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-          <views:SkillDetailView />
+          <views:DesignSlot For="{x:Type views:SkillDetailView}" />
         </Border>
       </controls:SidePanelGrid>
     </Grid>
 
     <!-- ===================== Modo editor ===================== -->
     <Grid RowDefinitions="Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="36,26,36,18">
+      <Grid x:Name="EditorBar" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="36,26,36,18">
         <Button Grid.Column="0" Classes="icon-btn" Command="{Binding CloseEditorCommand}"
                 ToolTip.Tip="{loc:Tr Skills_Editor_BackTooltip}" AutomationProperties.Name="{loc:Tr Skills_Editor_BackTooltip}" Margin="0,0,14,0">
           <mi:MaterialIcon Kind="ArrowLeft" Width="18" Height="18" />
@@ -505,8 +505,8 @@
         </StackPanel>
       </Grid>
 
-      <Border Grid.Row="1" Classes="card" Margin="36,0,36,26" Padding="4">
-        <views:SkillEditorView DataContext="{Binding ActiveEditor}" />
+      <Border x:Name="EditorFrame" Grid.Row="1" Classes="card" Margin="36,0,36,26" Padding="4">
+        <views:DesignSlot For="{x:Type views:SkillEditorView}" DataContext="{Binding ActiveEditor}" />
       </Border>
     </Grid>
 

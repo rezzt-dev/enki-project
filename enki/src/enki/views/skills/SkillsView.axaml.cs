@@ -42,7 +42,9 @@ public partial class SkillsView : UserControl
         if (_hostedLayoutIsTree == vm.IsTreeView && LayoutHost.Content is not null) return;
 
         _hostedLayoutIsTree = vm.IsTreeView;
-        LayoutHost.Content = vm.IsTreeView ? new SkillsTreeView() : (Control)new SkillsBrowserView();
+        LayoutHost.Content = vm.IsTreeView
+            ? new SkillsTreeView()
+            : DesignViews.CreateEnhanced(typeof(SkillsBrowserView)) ?? new SkillsBrowserView();
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

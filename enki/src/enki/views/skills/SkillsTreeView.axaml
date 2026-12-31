@@ -77,7 +77,7 @@
           <!-- Columna 0 fija (no Auto): reserva el hueco de la flechita también en las skills y en las
                carpetas vacías, donde el botón no se dibuja — si no, sus iconos se desplazarían a la
                izquierda y dejarían de alinearse con los de sus hermanos. -->
-          <Grid ColumnDefinitions="20,Auto,*,Auto" Height="38">
+          <Grid Classes="skill-tree-row" ColumnDefinitions="20,Auto,*,Auto">
             <Button Grid.Column="0" Classes="icon-btn" Width="20" Height="20"
                     IsVisible="{Binding HasChildren}"
                     Command="{Binding ToggleExpandCommand}"
@@ -149,7 +149,7 @@
 
         <!-- Barra superior: modo árbol / modo búsqueda a la izquierda, ocultar el panel a la derecha.
              Alto fijo de 58 para casar al píxel con la cabecera del panel derecho. -->
-        <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Classes="pane-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
                 Background="{DynamicResource AppBackgroundBrush}" Padding="8,0">
           <Grid ColumnDefinitions="Auto,Auto,*,Auto">
             <Button Grid.Column="0" Classes="icon-btn" Classes.active="{Binding !IsTreeSearchMode}"
@@ -257,7 +257,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:SkillViewModel">
                   <Border Classes="folder-row" Padding="6,0,10,0" PointerPressed="SearchResult_PointerPressed">
-                    <Grid ColumnDefinitions="Auto,*" Height="38">
+                    <Grid Classes="two-line-tree-row" ColumnDefinitions="Auto,*">
                       <mi:MaterialIcon Grid.Column="0" Kind="Brain" Width="15" Height="15"
                                        Margin="6,0,8,0" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -301,7 +301,7 @@
             Background="{DynamicResource AppBackgroundBrush}">
         <Border Classes="panel-seam" Grid.Row="0" Grid.RowSpan="3" Width="1"
                 Background="{DynamicResource Ink10}" IsHitTestVisible="False" />
-        <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Classes="pane-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
                 Background="{DynamicResource AppBackgroundBrush}">
           <Button Classes="icon-btn" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Command="{Binding ToggleTreeSidebarCommand}"
@@ -403,7 +403,7 @@
 
       <!-- Cabecera: nombre de lo abierto + conmutador de navegación. Mismo alto que la barra superior del
            panel lateral, para que la costura no quede cortada a media ventana. -->
-      <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+      <Border Grid.Row="0" Classes="pane-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
               Background="{DynamicResource AppBackgroundBrush}" Padding="18,0">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto">
           <Button Grid.Column="0" Classes="icon-btn" Margin="0,0,10,0"
@@ -418,7 +418,7 @@
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                      IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
           <TextBlock Grid.Column="1" Text="{loc:Tr Skills_Page_Title, Converter={StaticResource UpperCaseConverter}}"
-                     Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center"
+                     Classes="eyebrow pane-title" VerticalAlignment="Center"
                      IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}" />
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="10,0,14,0"
@@ -458,20 +458,20 @@
       <!-- Editor: ocupa el panel entero cuando hay una skill en edición, con el árbol intacto al lado. -->
       <Border Grid.Row="1" Classes="card" Margin="18" Padding="4"
               IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-        <views:SkillEditorView DataContext="{Binding ActiveEditor}" />
+        <views:DesignSlot For="{x:Type views:SkillEditorView}" DataContext="{Binding ActiveEditor}" />
       </Border>
 
       <!-- Detalle de la seleccionada. -->
       <Grid Grid.Row="1" Margin="18"
             IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
-        <views:SkillDetailView HorizontalAlignment="Stretch"
-                               IsVisible="{Binding SelectedSkill, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+        <views:DesignSlot For="{x:Type views:SkillDetailView}" HorizontalAlignment="Stretch"
+                          IsVisible="{Binding SelectedSkill, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
 
         <StackPanel Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="540"
                     IsVisible="{Binding SelectedSkill, Converter={x:Static conv:ObjectConverters.IsNull}}">
           <!-- Un solo estado vacío: icono, título, una frase según haya o no biblioteca y la acción secundaria.
                Crear ya es la acción primaria de la cabecera, siempre a la vista. -->
-          <mi:MaterialIcon Kind="Brain" Width="40" Height="40" Foreground="{DynamicResource Ink40}"
+          <mi:MaterialIcon Classes="state-icon" Kind="Brain" Width="40" Height="40" Foreground="{DynamicResource Ink40}"
                            HorizontalAlignment="Center" />
           <TextBlock Text="{loc:Tr Skills_WorkspaceTitle}" FontSize="{StaticResource FontSizeSubtitle}" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" />
           <TextBlock Text="{loc:Tr Skills_Tree_NoSelection}" Classes="muted" HorizontalAlignment="Center"

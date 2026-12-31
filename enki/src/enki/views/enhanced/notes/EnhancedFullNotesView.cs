@@ -6,6 +6,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Layout;
 using enki.Controls;
+using static enki.Views.EnhancedLayout;
 
 namespace enki.Views;
 
@@ -117,12 +118,4 @@ public sealed class EnhancedFullNotesView : FullNotesView
         BrowserArea.Children.Add(new EnhancedNotesStates());
     }
 
-    // Sin fondo propio: va sobre el lienzo. El recurso del XAML hay que soltarlo, no basta con pisarlo.
-    private static void OnCanvas(Border panel)
-    {
-        BindingOperations.GetBindingExpressionBase(panel, Border.BackgroundProperty)?.Dispose();
-        panel.Background = null;
-    }
-
-    private static void Detach(Control control) => ((Panel)control.Parent!).Children.Remove(control);
 }

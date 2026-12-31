@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedFilesHeader"
+             x:DataType="vm:FilesViewModel">
+
+  <!-- Cabecera de una fila de Archivos: titular, búsqueda, tipo, disposición e importar. La sesión va con las
+       carpetas y el orden, con la miga de pan. -->
+  <Border x:Name="Bar" Classes="section-header">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <TextBlock Classes="page-title" Text="{loc:Tr Files_PageTitle}" />
+      <TextBlock Grid.Column="1" Classes="result-count narrow-hides" Text="{Binding FilesCountLabel}" />
+
+      <c:SearchBox Grid.Column="2" Text="{Binding SearchText}" PlaceholderText="{loc:Tr Files_SearchPlaceholder}"
+                   AutomationProperties.Name="{loc:Tr Files_SearchPlaceholder}" />
+
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+        <Decorator x:Name="KindSlot" VerticalAlignment="Center" Margin="0,0,4,0" />
+
+        <Button Classes="icon-btn active" Command="{Binding ShowBrowserViewCommand}"
+                ToolTip.Tip="{loc:Tr Files_Nav_Browser}" AutomationProperties.Name="{loc:Tr Files_Nav_Browser}">
+          <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-btn" Command="{Binding ShowTreeViewCommand}"
+                ToolTip.Tip="{loc:Tr Files_Nav_Tree}" AutomationProperties.Name="{loc:Tr Files_Nav_Tree}">
+          <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
+        </Button>
+
+        <Button Classes="pill-primary header-action" Margin="4,0,0,0" Command="{Binding ImportCommand}"
+                ToolTip.Tip="{loc:Tr Files_ImportButton}" AutomationProperties.Name="{loc:Tr Files_ImportButton}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="TrayArrowDown" Width="16" Height="16" />
+            <TextBlock Classes="tight-hides" Text="{loc:Tr Files_ImportButton}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

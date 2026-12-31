@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedTagsHeader"
+             x:DataType="vm:TagManagerViewModel">
+
+  <!-- Cabecera de una fila de Etiquetas: titular, búsqueda, cuántas hay elegidas y fusionarlas. -->
+  <Border x:Name="Bar" Classes="section-header">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <TextBlock Classes="page-title" Text="{loc:Tr TagManager_Title}" />
+
+      <c:SearchBox Grid.Column="1" Text="{Binding SearchQuery}" PlaceholderText="{loc:Tr TagManager_Search}"
+                   AutomationProperties.Name="{loc:Tr TagManager_Search}" />
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <TextBlock Classes="result-count narrow-hides" Text="{Binding SelectedCountLabel}" />
+        <Button Classes="pill-primary header-action" Command="{Binding RequestMergeCommand}" IsEnabled="{Binding CanMerge}"
+                ToolTip.Tip="{loc:Tr TagManager_Merge}" AutomationProperties.Name="{loc:Tr TagManager_Merge}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Merge" Width="16" Height="16" />
+            <TextBlock Classes="tight-hides" Text="{loc:Tr TagManager_Merge}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

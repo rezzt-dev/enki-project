@@ -13,11 +13,11 @@
     <!-- Cabecera alineada con el resto de secciones (microetiqueta, titular en mayúsculas, explicación) y
          barra de búsqueda con el mismo alto, icono y contador que Notas o Archivos. Antes era la única página
          con el título en minúsculas, sin microetiqueta y con la acción principal en texto normal. -->
-    <Grid RowDefinitions="Auto,Auto,*" Margin="36,30,36,36" MaxWidth="1120" HorizontalAlignment="Stretch">
+    <Grid x:Name="Page" RowDefinitions="Auto,Auto,*" Margin="36,30,36,36" MaxWidth="1120" HorizontalAlignment="Stretch">
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
            acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
            pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
-      <Grid Grid.Row="0" Margin="0,0,0,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <Grid x:Name="HeaderBlock" Grid.Row="0" Margin="0,0,0,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.ColumnSpan="2" Classes="eyebrow" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" />
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Classes="page-title" Text="{loc:Tr TagManager_Title, Converter={StaticResource UpperCaseConverter}}" />
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -38,7 +38,7 @@
         </StackPanel>
       </Grid>
 
-      <Grid Grid.Row="1" Margin="0,0,0,16">
+      <Grid x:Name="SearchRow" Grid.Row="1" Margin="0,0,0,16">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="3*" MaxWidth="480" />
           <ColumnDefinition Width="*" />
@@ -55,7 +55,7 @@
         </TextBox>
       </Grid>
 
-      <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True">
+      <Border x:Name="TableFrame" Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSurface}" ClipToBounds="True">
         <Grid RowDefinitions="Auto,*">
           <Grid Grid.Row="0" ColumnDefinitions="32,*,88,88,88,90" Margin="16,12" IsVisible="{Binding !IsEmpty}">
             <TextBlock Grid.Column="1" Classes="eyebrow" Text="{loc:Tr TagManager_Column_Name, Converter={StaticResource UpperCaseConverter}}" />
@@ -96,11 +96,11 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <StackPanel IsVisible="{Binding IsEmpty}" Spacing="10" Margin="20,70" HorizontalAlignment="Center">
+              <StackPanel x:Name="EmptyNotice" IsVisible="{Binding IsEmpty}" Spacing="10" Margin="20,70" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="TagOffOutline" Width="28" Height="28" Foreground="{DynamicResource Ink30}" HorizontalAlignment="Center" />
                 <TextBlock Classes="muted" Text="{loc:Tr TagManager_Empty}" TextAlignment="Center" />
               </StackPanel>
-              <TextBlock IsVisible="{Binding HasNoSearchResults}" Classes="muted" Margin="20,60"
+              <TextBlock x:Name="NoResultsNotice" IsVisible="{Binding HasNoSearchResults}" Classes="muted" Margin="20,60"
                          Text="{loc:Tr TagManager_NoResults}" TextAlignment="Center" />
             </StackPanel>
           </ScrollViewer>
