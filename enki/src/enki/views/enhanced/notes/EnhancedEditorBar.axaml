@@ -6,15 +6,18 @@
              x:Class="enki.Views.EnhancedEditorBar"
              x:DataType="vm:EditorViewModel">
 
-  <!-- La única fila de controles del editor mejorado: volver, formato (lo que no cabe va a «⋯»), estado de
-       guardado y modos, y «⋮» con las acciones sobre la nota. Los controles los traslada aquí
+  <!-- La única fila de controles del editor mejorado: volver, nombre de la nota (solo si no lo dice ya el primer
+       encabezado), formato (lo que no cabe va a «⋯»), estado de guardado y modos, y «⋮» con las acciones sobre la
+       nota. Los controles los traslada aquí
        EnhancedEditorView desde la cabecera y la barra de formato del editor. -->
   <Border Classes="editor-bar" IsVisible="{Binding !IsZenMode}">
-    <Grid ColumnDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
       <StackPanel x:Name="LeadHost" Grid.Column="0" Orientation="Horizontal" />
 
+      <Panel x:Name="TitleHost" Grid.Column="1" />
+
       <!-- El ancho de este hueco decide cuántos botones de formato caben. -->
-      <Panel x:Name="FormatViewport" Grid.Column="1" ClipToBounds="True">
+      <Panel x:Name="FormatViewport" Grid.Column="2" ClipToBounds="True">
         <StackPanel x:Name="FormatRow" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Left"
                     IsVisible="{Binding ShowFormattingToolbar}" IsEnabled="{Binding !IsEditorReadOnly}">
           <Button x:Name="OverflowButton" Classes="icon-btn" IsVisible="False"
@@ -25,14 +28,14 @@
       </Panel>
 
       <!-- Un Popup y no un Flyout, como el resto de desplegables de la aplicación: así escala con el zoom. -->
-      <Popup x:Name="OverflowPopup" Grid.Column="1" PlacementTarget="{Binding #OverflowButton}"
+      <Popup x:Name="OverflowPopup" Grid.Column="2" PlacementTarget="{Binding #OverflowButton}"
              Placement="BottomEdgeAlignedRight" VerticalOffset="4" IsLightDismissEnabled="True">
         <Border Classes="dropdown-popover" Padding="4">
           <WrapPanel x:Name="OverflowPanel" MaxWidth="240" KeyboardNavigation.TabNavigation="Cycle" />
         </Border>
       </Popup>
 
-      <StackPanel x:Name="StateHost" Grid.Column="2" Orientation="Horizontal" Spacing="2">
+      <StackPanel x:Name="StateHost" Grid.Column="3" Orientation="Horizontal" Spacing="2">
         <Button x:Name="MoreButton" Classes="icon-btn"
                 ToolTip.Tip="{loc:Tr Editor_NoteActions}" AutomationProperties.Name="{loc:Tr Editor_NoteActions}">
           <Panel>

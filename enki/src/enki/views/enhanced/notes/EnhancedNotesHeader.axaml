@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedNotesHeader"
+             x:DataType="vm:NotesViewModel">
+
+  <!-- Cabecera de Notas: una sola fila con el titular, la búsqueda, los filtros y crear. Las otras formas de
+       crear o traer una nota van en «⋯». -->
+  <Border x:Name="Bar" Classes="section-header">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <TextBlock Classes="page-title" Text="{loc:Tr Notes_PageTitle}" />
+      <TextBlock Grid.Column="1" Classes="result-count tight-hides" Text="{Binding NotesCountLabel}" />
+
+      <c:SearchBox Grid.Column="2" Text="{Binding SearchText}" PlaceholderText="{loc:Tr Notes_SearchPlaceholder}"
+                   AutomationProperties.Name="{loc:Tr Notes_SearchPlaceholder}" />
+
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+        <Button Classes="ghost daily-note" Command="{Binding OpenDailyNoteCommand}"
+                ToolTip.Tip="{loc:Tr Notes_DailyNoteButton}" AutomationProperties.Name="{loc:Tr Notes_DailyNoteButton}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="CalendarToday" Width="16" Height="16" />
+            <TextBlock Classes="narrow-hides" Text="{loc:Tr Notes_DailyNoteButton}" />
+          </StackPanel>
+        </Button>
+
+        <Button x:Name="ConsistencyTrigger" Classes="icon-btn" Classes.active="{Binding IsConsistencyOpen}"
+                Command="{Binding ToggleConsistencyCommand}"
+                ToolTip.Tip="{loc:Tr Notes_Consistency_Tooltip}"
+                AutomationProperties.Name="{loc:Tr Notes_Consistency_Tooltip}">
+          <mi:MaterialIcon Kind="CalendarCheckOutline" Width="16" Height="16" />
+        </Button>
+        <Popup PlacementTarget="{Binding #ConsistencyTrigger}" Placement="BottomEdgeAlignedRight" VerticalOffset="4"
+               IsLightDismissEnabled="True" IsOpen="{Binding IsConsistencyOpen, Mode=TwoWay}">
+          <Border Classes="dropdown-popover" MaxHeight="560">
+            <views:DailyConsistencyView />
+          </Border>
+        </Popup>
+
+        <Button Classes="icon-btn query-toggle" Classes.active="{Binding IsFilterButtonMarked}"
+                Command="{Binding ToggleQueryPanelCommand}"
+                ToolTip.Tip="{loc:Tr Notes_Query_Toggle}" AutomationProperties.Name="{loc:Tr Notes_Query_Toggle}">
+          <Panel>
+            <mi:MaterialIcon Kind="FilterVariant" Width="16" Height="16" IsVisible="{Binding !HasQueryFilters}" />
+            <mi:MaterialIcon Kind="FilterCheck" Width="16" Height="16" IsVisible="{Binding HasQueryFilters}" />
+          </Panel>
+        </Button>
+
+        <Button Classes="pill-primary header-action" Margin="4,0,0,0" Command="{Binding NewNoteCommand}"
+                ToolTip.Tip="{loc:Tr Notes_NewNoteButton}" AutomationProperties.Name="{loc:Tr Notes_NewNoteButton}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="NotePlusOutline" Width="16" Height="16" />
+            <TextBlock Classes="tight-hides" Text="{loc:Tr Notes_NewNoteButton}" />
+          </StackPanel>
+        </Button>
+
+        <Button x:Name="MoreButton" Classes="icon-btn"
+                ToolTip.Tip="{loc:Tr Files_MoreActionsTooltip}" AutomationProperties.Name="{loc:Tr Files_MoreActionsTooltip}">
+          <mi:MaterialIcon Kind="DotsHorizontal" Width="16" Height="16" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="{loc:Tr Notes_Templates_Button, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ShowTemplatePickerCommand}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="FileDocumentMultipleOutline" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{loc:Tr Notes_ImportButton, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ImportCommand}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="TrayArrowDown" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="WebClipItem" Header="{loc:Tr WebClip_Title, Converter={StaticResource UpperCaseConverter}}">
+                <MenuItem.Icon>
+                  <mi:MaterialIcon Kind="WebPlus" Width="14" Height="14" />
+                </MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

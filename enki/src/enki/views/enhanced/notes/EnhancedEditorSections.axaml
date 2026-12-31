@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedEditorSections"
+             x:DataType="vm:EditorViewModel">
+
+  <!-- Panel lateral del editor en secciones plegables. El contenido de las que ya existían lo traslada aquí
+       EnhancedEditorSections desde las pestañas; la de adjuntos es un acceso a los visores de siempre. -->
+  <StackPanel>
+    <Expander x:Name="OutlineSection" Classes="panel-section" IsExpanded="True" Header="{loc:Tr Editor_Outline_TabLabel}" />
+    <Expander x:Name="LinksSection" Classes="panel-section" IsExpanded="True" Header="{loc:Tr Editor_Backlinks_Tooltip}" />
+    <Expander x:Name="RelatedSection" Classes="panel-section" Header="{loc:Tr Editor_Related_Title}"
+              IsVisible="{Binding Backlinks.HasRelated}" />
+    <Expander x:Name="MentionsSection" Classes="panel-section" Header="{loc:Tr Editor_Mentions_Title}"
+              IsVisible="{Binding Backlinks.HasMentions}" />
+    <Expander x:Name="AttachmentsSection" Classes="panel-section" Header="{loc:Tr Editor_Attachments_Title}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="state-description" Text="{loc:Tr Editor_Attachments_Empty}" IsVisible="{Binding !Attachments.Count}" />
+        <ItemsControl ItemsSource="{Binding Attachments}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NoteAttachmentItemViewModel">
+              <Button Classes="nav-item" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                      ToolTip.Tip="{Binding Target}" Click="OnAttachmentClick">
+                <TextBlock Text="{Binding FileName}" FontSize="{StaticResource FontSizeRow}" TextTrimming="CharacterEllipsis" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="pill pill-compact" Command="{Binding RequestAttachmentPickerCommand}" Content="{loc:Tr Editor_Attachments_Add, Converter={StaticResource UpperCaseConverter}}" />
+      </StackPanel>
+    </Expander>
+    <Expander x:Name="StatsSection" Classes="panel-section" Header="{loc:Tr Editor_Stats_TabLabel}" />
+    <Expander x:Name="HistorySection" Classes="panel-section" Header="{loc:Tr Editor_History_TabLabel}" />
+  </StackPanel>
+</UserControl>

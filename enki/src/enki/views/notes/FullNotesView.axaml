@@ -68,7 +68,7 @@
                folders, where the button is hidden — otherwise a childless folder's icon shifts left
                to fill that gap and lines up almost flush under its parent's icon instead of reading
                as nested one level in. -->
-          <Grid ColumnDefinitions="20,Auto,*,Auto,Auto" Height="34">
+          <Grid ColumnDefinitions="20,Auto,*,Auto,Auto" Classes="note-folder-line">
             <Button Grid.Column="0" Classes="icon-btn" Width="20" Height="20"
                     IsVisible="{Binding Children.Count, Converter={StaticResource CountToBoolConverter}}"
                     Command="{Binding ToggleExpandCommand}"
@@ -110,7 +110,7 @@
     </DataTemplate>
 
     <DataTemplate DataType="vm:NoteFolderCardViewModel">
-      <Button Classes="note-card" Classes.cut="{Binding IsCut}" Classes.drag-over="{Binding IsDropTarget}" Margin="0,0,16,16" Width="224" Height="150"
+      <Button Classes="note-card browser-card" Classes.cut="{Binding IsCut}" Classes.drag-over="{Binding IsDropTarget}"
               Initialized="NoteCard_Initialized"
               DragDrop.AllowDrop="True"
               DragDrop.DragEnter="FolderCard_DragEnter"
@@ -132,9 +132,9 @@
           </ContextMenu>
         </Button.ContextMenu>
         <Grid RowDefinitions="*,Auto">
-          <mi:MaterialIcon Grid.Row="0" Kind="FolderOutline" Width="48" Height="48"
+          <mi:MaterialIcon Grid.Row="0" Kind="FolderOutline" Classes="card-folder-icon"
                             Foreground="{DynamicResource Ink40}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.3"
+          <TextBlock Grid.Row="1" Classes="card-title" Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
                      TextTrimming="CharacterEllipsis" MaxLines="1" HorizontalAlignment="Center" Margin="0,10,0,0" />
         </Grid>
       </Button>
@@ -143,7 +143,7 @@
 
   <Grid x:Name="DragSurface">
     <!-- ===================== Browsing mode ===================== -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
+    <Grid x:Name="Browsing" RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding ActiveEditor, Converter={x:Static conv:ObjectConverters.IsNull}}">
 
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
            acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
@@ -237,7 +237,7 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <!-- Workspace selector: the vault itself, o una de sus sesiones aisladas (§ sesiones). -->
-          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="0,0,10,0">
+          <StackPanel x:Name="SessionPicker" Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="0,0,10,0">
           <ComboBox Height="36" MinWidth="190"
                     ItemsSource="{Binding SessionOptions}" SelectedItem="{Binding SelectedSessionOption}"
                     AutomationProperties.Name="{loc:Tr A11y_Notes_SessionSelector}">
@@ -276,13 +276,13 @@
         </Grid>
       </StackPanel>
 
-      <views:TagFilterView Grid.Row="2" DataContext="{Binding TagFilter}" Margin="36,0,36,12" />
+      <views:TagFilterView x:Name="TagRow" Grid.Row="2" DataContext="{Binding TagFilter}" Margin="36,0,36,12" />
 
       <StackPanel Grid.Row="3" Margin="36,0,36,12" Spacing="8">
         <!-- Misma altura (36) y mismo tratamiento en mayúsculas que la fila de acciones de arriba; el rótulo
              «Vistas guardadas» pasa a ser el texto de ayuda del propio selector y limpiar es una acción
              secundaria, subordinada a abrir los filtros. -->
-        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+        <WrapPanel x:Name="QueryActions" Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
           <Button Classes="pill" Height="36" Command="{Binding ToggleQueryPanelCommand}"
                   AutomationProperties.Name="{loc:Tr Notes_Query_Toggle}">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -303,8 +303,8 @@
             </StackPanel>
           </Button>
         </WrapPanel>
-        <Border Classes="calendar-popover" IsVisible="{Binding IsQueryPanelOpen}" Padding="14">
-          <StackPanel Spacing="10">
+        <Border x:Name="QueryPanel" Classes="calendar-popover" IsVisible="{Binding IsQueryPanelOpen}" Padding="14">
+          <StackPanel x:Name="QueryFields" Spacing="10">
             <TextBlock Classes="eyebrow" Text="{loc:Tr Notes_Query_Title}" />
             <WrapPanel Orientation="Horizontal" ItemWidth="180" ItemHeight="62">
               <StackPanel Margin="0,0,10,0"><TextBlock Text="{loc:Tr Notes_Query_Tag}" Classes="faint" /><TextBox Text="{Binding QueryTag}" AutomationProperties.Name="{loc:Tr Notes_Query_Tag}" PlaceholderText="{loc:Tr Notes_Query_TagHint}" /></StackPanel>
@@ -336,7 +336,7 @@
         </Border>
       </StackPanel>
 
-      <controls:SidePanelGrid Grid.Row="4" Margin="24,0,24,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.NotesOnRight}">
+      <controls:SidePanelGrid x:Name="BrowserBody" Grid.Row="4" Margin="24,0,24,24" IsPanelOnRight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SidePanels.NotesOnRight}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="260" MinWidth="180" MaxWidth="480" />
           <ColumnDefinition Width="Auto" />
@@ -344,18 +344,18 @@
         </Grid.ColumnDefinitions>
 
         <!-- ===================== Panel de carpetas ===================== -->
-        <Border Grid.Column="0" Classes="panel-frame" BorderBrush="{DynamicResource Ink10}"
+        <Border x:Name="FolderPanel" Grid.Column="0" Classes="panel-frame" BorderBrush="{DynamicResource Ink10}"
                 Background="{DynamicResource AppBackgroundAltBrush}" Padding="10,12">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+          <Grid x:Name="FolderColumn" RowDefinitions="Auto,Auto,Auto,Auto,*">
 
-            <views:PinnedPanelView Grid.Row="0" DataContext="{Binding PinnedList}" />
+            <views:PinnedPanelView x:Name="Pinned" Grid.Row="0" DataContext="{Binding PinnedList}" />
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,10">
+            <StackPanel x:Name="FolderHeading" Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,10">
               <mi:MaterialIcon Kind="FolderOutline" Width="14" Height="14" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
               <TextBlock Text="{loc:Tr Notes_FoldersEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" VerticalAlignment="Center" />
             </StackPanel>
 
-            <Button Grid.Row="2" Classes="pill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+            <Button x:Name="NewFolderButton" Grid.Row="2" Classes="pill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Padding="10,8" Margin="0,0,0,12" Command="{Binding CreateFolderDialogCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="FolderPlusOutline" Width="13" Height="13" />
@@ -372,7 +372,7 @@
                     DragDrop.DragOver="RootFolderRow_DragOver"
                     DragDrop.DragLeave="RootFolderRow_DragLeave"
                     DragDrop.Drop="RootFolderRow_Drop">
-              <StackPanel Orientation="Horizontal" Spacing="8" Height="34" VerticalAlignment="Center" Margin="14,0,0,0">
+              <StackPanel Classes="note-folder-line" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="14,0,0,0">
                 <mi:MaterialIcon Kind="ViewGridOutline" Width="15" Height="15" Foreground="{DynamicResource Ink40}" />
                 <TextBlock Text="{loc:Tr Notes_AllFolderLabel}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" />
               </StackPanel>
@@ -402,7 +402,7 @@
                       AutomationProperties.Name="{loc:Tr A11y_Notes_FolderPanelSplitter}" />
 
         <!-- ===================== Rejilla de notas ===================== -->
-        <Border Grid.Column="2" ClipToBounds="True"
+        <Border x:Name="BrowserPanel" Grid.Column="2" ClipToBounds="True"
                 BorderBrush="{DynamicResource Ink10}" BorderThickness="1"
                 Background="{DynamicResource AppBackgroundAltBrush}">
           <Border.ContextMenu>
@@ -428,15 +428,15 @@
           </Border.ContextMenu>
           <Grid RowDefinitions="Auto,*">
 
-            <TextBlock Grid.Row="0" Text="{Binding CurrentFolderLabel, Converter={StaticResource UpperCaseConverter}}"
+            <TextBlock x:Name="FolderLabel" Grid.Row="0" Text="{Binding CurrentFolderLabel, Converter={StaticResource UpperCaseConverter}}"
                        Classes="eyebrow" Margin="24,16,24,0" />
 
-            <Grid Grid.Row="1">
+            <Grid x:Name="BrowserArea" Grid.Row="1">
               <!-- Margin en el contenido en vez de Padding en el ScrollViewer (mismo motivo que en
                    DashboardView: Avalonia 12 resta el padding del extent scrolleable, así que la última
                    fila de tarjetas quedaba cortada al llegar al final del scroll). -->
               <ScrollViewer>
-                <ItemsControl ItemsSource="{Binding BrowserItems}" Margin="24">
+                <ItemsControl x:Name="BrowserList" ItemsSource="{Binding BrowserItems}" Margin="24">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <WrapPanel Orientation="Horizontal" />
@@ -444,7 +444,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:NoteCardViewModel">
-                      <Button Classes="note-card" Classes.cut="{Binding IsCut}" Margin="0,0,16,16" Width="224" Height="150"
+                      <Button Classes="note-card browser-card" Classes.cut="{Binding IsCut}"
                               Command="{Binding $parent[ItemsControl].((vm:NotesViewModel)DataContext).OpenCardCommand}"
                               CommandParameter="{Binding}"
                               Initialized="NoteCard_Initialized"
@@ -516,15 +516,15 @@
                         <Grid RowDefinitions="Auto,*,Auto,Auto">
                           <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                              <Ellipse Width="6" Height="6" Fill="{DynamicResource InkBrush}" />
+                              <Ellipse Classes="card-dot" Width="6" Height="6" Fill="{DynamicResource InkBrush}" />
                               <TextBlock Text="{Binding ModifiedLabel}" Classes="faint" />
                             </StackPanel>
                             <mi:MaterialIcon Grid.Column="2" Kind="Pin" Width="13" Height="13" Foreground="{DynamicResource Ink40}"
                                               IsVisible="{Binding IsPinned}" ToolTip.Tip="{loc:Tr Pinned_Badge}" />
                           </Grid>
                           <StackPanel Grid.Row="1" Spacing="5" Margin="0,10,0,0">
-                            <TextBlock Text="{Binding Title}"
-                                       FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" LetterSpacing="0.3"
+                            <TextBlock Classes="card-title" Text="{Binding Title}"
+                                       FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
                                        TextTrimming="CharacterEllipsis" MaxLines="1"
                                        IsVisible="{Binding !IsRenaming}" />
                             <TextBox Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
@@ -547,7 +547,7 @@
                 </ItemsControl>
               </ScrollViewer>
 
-              <StackPanel IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <StackPanel x:Name="EmptyNotice" IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="12">
                 <mi:MaterialIcon Kind="NoteTextOutline" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}"
                         HorizontalAlignment="Center" />
@@ -560,7 +560,7 @@
               <!-- Sesión protegida y bloqueada: leer el contenido de sus notas lanzaría SessionLockedException
                    (docs/version-alfa-3/01-analisis-detallado.md §4.1) — hay que desbloquearla desde Sesiones
                    primero, mismo tratamiento que ya tiene Archivos para el mismo caso. -->
-              <StackPanel IsVisible="{Binding IsSelectedSessionLocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <StackPanel x:Name="LockedNotice" IsVisible="{Binding IsSelectedSessionLocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="12" MaxWidth="280">
                 <mi:MaterialIcon Kind="LockOutline" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}"
                         HorizontalAlignment="Center" />

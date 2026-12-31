@@ -10,9 +10,11 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using AvaloniaEdit.Rendering;
 using enki.Models;
 using enki.Services;
 using enki.ViewModels;
+using Material.Icons.Avalonia;
 
 namespace enki.Views;
 
@@ -31,6 +33,16 @@ public sealed class EnhancedEditorView : EditorView
     private readonly EnhancedEditorMeta _meta = new();
     private readonly List<Control> _formatItems = [];
     private readonly TextBox _title;
+    private readonly StackPanel _zenState = new()
+    {
+        Orientation = Orientation.Horizontal,
+        HorizontalAlignment = HorizontalAlignment.Right,
+        Margin = new Thickness(16, 8, 16, 0),
+        IsVisible = false,
+    };
+
+    private readonly Control _conflict;
+    private readonly Control _saveState;
     private EditorViewModel? _watched;
     private bool _renaming;
     private int _inRow = -1;
@@ -66,6 +78,8 @@ public sealed class EnhancedEditorView : EditorView
         root.Children.Insert(0, _bar);
 
         Move(back, _bar.LeadHost);
+        _conflict = conflict;
+        _saveState = saveState;
         var state = new[] { conflict, saveState, source, reading, toolbarToggle, sidePanelToggle, zen };
         for (var i = 0; i < state.Length; i++) Move(state[i], _bar.StateHost, i);
         foreach (var button in new[] { back, source, reading, toolbarToggle, sidePanelToggle, zen }) Square(button);
@@ -81,7 +95,7 @@ public sealed class EnhancedEditorView : EditorView
         }
         MenuItemNamed("RenameItem").Click += (_, _) => StartRename();
 
-        Move(_title, _meta.TitleHost);
+        Move(_title, _bar.TitleHost);
         Move(encoding, _meta.WarningHost);
         Move(daily, _meta.DailyHost);
         Move(linked, _meta.LinkedHost);
@@ -89,6 +103,12 @@ public sealed class EnhancedEditorView : EditorView
         BindingOperations.GetBindingExpressionBase(_title, TextBox.FontSizeProperty)?.Dispose();
         _title.Bind(TextBox.FontSizeProperty, _title.GetResourceObservable("FontSizeSubtitle"));
         _title.LetterSpacing = 0;
+        // Un nombre largo se corta en la barra: entero, en la ayuda.
+        _title.Bind(ToolTip.TipProperty, new Binding("Title"));
+        TrimTitle();
+        // Se queda con el hueco libre; con la barra de formato, sin comerse sus botones.
+        foreach (var part in new Control[] { _bar, _bar.LeadHost, _bar.StateHost }) part.SizeChanged += (_, _) => FitTitle();
+        _bar.FormatRow.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) FitTitle(); };
         _title.LostFocus += (_, _) =>
         {
             _renaming = false;
@@ -111,11 +131,18 @@ public sealed class EnhancedEditorView : EditorView
         EditorBorder.Padding = default;
         // La zona donde se escribe, con el color de los campos: a lo ancho y con la fila de datos incluida.
         EditorBorder.Bind(Border.BackgroundProperty, EditorBorder.GetResourceObservable("InputBackgroundBrush"));
+        // En modo fuente los enlaces salían en el azul del control, ilegible en oscuro: van con el color del
+        // texto y subrayados, como en lectura.
+        var textView = Editor.TextArea.TextView;
+        textView.Bind(TextView.LinkTextForegroundBrushProperty, textView.GetResourceObservable("TextPrimaryBrush"));
         var body = (Grid)EditorBorder.Child!;
         body.RowDefinitions.Insert(1, new RowDefinition(GridLength.Auto));
         Grid.SetRow(CodeBlockInputHost, 2);
         Grid.SetRow(_meta, 1);
         body.Children.Add(_meta);
+        // En modo zen no hay barra: el estado de guardado y el conflicto bajan a la fila de datos.
+        Grid.SetRow(_zenState, 1);
+        body.Children.Add(_zenState);
         EditorColumnHost.Margin = default;
         // Arriba, la mitad: el resto lo deja la fila de datos sobre el nombre, y el texto empieza donde antes. Sin
         // esa fila, en modo zen, vuelve a ser entero.
@@ -126,12 +153,14 @@ public sealed class EnhancedEditorView : EditorView
 
         SidePanel.Classes.Remove("card");
         SidePanel.Width = 360;
-        // El panel va sobre el lienzo para que la pestaña elegida se una a su contenido.
+        // El panel va sobre el lienzo, sin caja: secciones separadas por una línea.
         BindingOperations.GetBindingExpressionBase(SidePanel, Border.BackgroundProperty)?.Dispose();
         SidePanel.Bind(Border.BackgroundProperty, SidePanel.GetResourceObservable("AppBackgroundBrush"));
         // ApplyHeaderDensity decide si el estado de guardado lleva texto, también en la vista simplificada.
         BindingOperations.GetBindingExpressionBase(SaveStatusLabel, IsVisibleProperty)?.Dispose();
         ((Border)SidePanelHost.Children[0]).Margin = default;
+        ArrangeConflictActions();
+        new EnhancedEditorSections().Adopt(SidePanel);
 
         _bar.FormatViewport.SizeChanged += (_, _) => FitFormatRow();
         foreach (var item in _formatItems) item.PropertyChanged += OnFormatItemChanged;
@@ -184,6 +213,7 @@ public sealed class EnhancedEditorView : EditorView
             // 24 es el mínimo pulsable.
             toggle.Width = 24;
             toggle.Height = 28;
+            foreach (var arrow in ((Panel)toggle.Content!).Children.OfType<MaterialIcon>()) arrow.Width = arrow.Height = 14;
             _formatItems.Add(toggle);
             group.Children.Remove(toggle);
             foreach (var action in actions.Children.ToList())
@@ -259,7 +289,61 @@ public sealed class EnhancedEditorView : EditorView
         e.Handled = true;
     }
 
+    // ===================== Estado y conflicto =====================
+
+    private void PlaceState()
+    {
+        var zen = _watched?.IsZenMode == true;
+        var host = zen ? _zenState : _bar.StateHost;
+        _zenState.IsVisible = zen;
+        if (_saveState.Parent == host) return;
+        Move(_conflict, host, 0);
+        Move(_saveState, host, 1);
+    }
+
+    // Las cuatro salidas del conflicto, seguidas y en varias líneas si no caben: en la predeterminada dos se
+    // pintan una encima de la otra.
+    private void ArrangeConflictActions()
+    {
+        var buttons = ExternalConflictActions.Children.ToArray();
+        ExternalConflictActions.Children.Clear();
+        ExternalConflictActions.ColumnDefinitions.Clear();
+        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, ItemSpacing = 8, LineSpacing = 8 };
+        var (diff, load, keep, copy) = (buttons[0], buttons[1], buttons[2], buttons[3]);
+        load.Margin = default;
+        row.Children.AddRange([diff, copy, load, keep]);
+        ExternalConflictActions.Children.Add(row);
+    }
+
     // ===================== Título =====================
+
+    // Una caja de texto corta sin puntos suspensivos: mientras no se edita, el nombre se pinta encima.
+    private void TrimTitle()
+    {
+        var caption = new TextBlock { IsHitTestVisible = false, TextTrimming = TextTrimming.CharacterEllipsis };
+        caption.Classes.Add("title-caption");
+        caption.Bind(TextBlock.TextProperty, _title.GetObservable(TextBox.TextProperty));
+        caption.Bind(TextBlock.FontSizeProperty, _title.GetObservable(TextBox.FontSizeProperty));
+        caption.Bind(TextBlock.FontWeightProperty, _title.GetObservable(TextBox.FontWeightProperty));
+        void Sync()
+        {
+            var editing = _title.IsKeyboardFocusWithin;
+            caption.IsVisible = _title.IsVisible && !editing;
+            _title.Opacity = caption.IsVisible ? 0 : 1;
+        }
+        _title.GotFocus += (_, _) => Sync();
+        _title.LostFocus += (_, _) => Dispatcher.UIThread.Post(Sync);
+        _title.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) Sync(); };
+        _bar.TitleHost.Children.Add(caption);
+        Sync();
+    }
+
+    private void FitTitle()
+    {
+        // 16 es el relleno de la barra.
+        var free = _bar.Bounds.Width - _bar.LeadHost.Bounds.Width - _bar.StateHost.Bounds.Width - 16;
+        _bar.TitleHost.MaxWidth = Math.Max(96, free * (_bar.FormatRow.IsVisible ? 0.4 : 1));
+    }
 
     private void Watch(EditorViewModel? vm)
     {
@@ -268,11 +352,13 @@ public sealed class EnhancedEditorView : EditorView
         _renaming = false;
         if (vm is not null) vm.PropertyChanged += OnWatchedChanged;
         UpdateTitle();
+        PlaceState();
     }
 
     private void OnWatchedChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(EditorViewModel.Title)) UpdateTitle();
+        else if (e.PropertyName is nameof(EditorViewModel.IsZenMode)) PlaceState();
     }
 
     /// <summary>El título no se repite cuando el primer encabezado de la nota ya lo dice; «Renombrar» lo

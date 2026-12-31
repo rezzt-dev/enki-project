@@ -333,6 +333,34 @@
     <Setter Property="Opacity" Value="0.42" />
   </Style>
 
+  <!-- Medidas de las tarjetas y las filas del navegador de Notas. Van como estilos, y no en la vista, para
+       que la interfaz mejorada pueda darles las suyas. -->
+  <Style Selector="Button.note-card.browser-card">
+    <Setter Property="Width" Value="224" />
+    <Setter Property="Height" Value="150" />
+    <Setter Property="Margin" Value="0,0,16,16" />
+  </Style>
+  <Style Selector="Button.browser-card mi|MaterialIcon.card-folder-icon">
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Height" Value="48" />
+  </Style>
+  <Style Selector="Button.browser-card TextBlock.card-title">
+    <Setter Property="LetterSpacing" Value="0.3" />
+  </Style>
+  <Style Selector="Grid.simple-tree-line">
+    <Setter Property="Height" Value="30" />
+  </Style>
+  <Style Selector="Grid.simple-result-line">
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="Button.icon-btn.simple-action">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+  </Style>
+  <Style Selector="Grid.note-folder-line, StackPanel.note-folder-line, Button.dropdown-item.pinned-row">
+    <Setter Property="Height" Value="34" />
+  </Style>
+
   <Style Selector="Border.folder-row">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="3,0,0,0" />

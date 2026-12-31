@@ -1,6 +1,7 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using enki.ViewModels;
@@ -15,7 +16,10 @@ public sealed class EnhancedEditorTabStripView : EditorTabStripView
     public EnhancedEditorTabStripView()
     {
         var grid = (Grid)TabStripBar.Child!;
-        var row = (StackPanel)((ScrollViewer)grid.Children[0]).Content!;
+        var scroll = (ScrollViewer)grid.Children[0];
+        // Se desplaza con la rueda y sola hasta la elegida; la barra pisaba el borde de las pestañas.
+        scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
+        var row = (StackPanel)scroll.Content!;
         row.Margin = default;
         row.Spacing = 4;
         var tabs = row.Children.OfType<ItemsControl>().Single();

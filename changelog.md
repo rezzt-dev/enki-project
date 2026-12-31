@@ -10,6 +10,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada la cabecera de Notas en una sola fila de 48 px, con búsqueda, filtros, nota diaria, «Nueva nota» y «⋯» para plantillas, importar y guardar una página web, con el contenido por debajo de 144 px también a 980 × 620
+- añadir en su rejilla los estados sin notas, sin coincidencias y sesión bloqueada, tarjetas que reparten el ancho y filas de 32 px también en la vista simplificada
+- añadir en el panel lateral de su editor las secciones plegables de esquema, enlaces, adjuntos, estadísticas e historial, que se manejan con el teclado y cargan al abrirse
+- añadir el nombre de la nota a la fila de controles del editor mejorado, con los enlaces legibles en modo fuente, el estado de guardado a la vista también en modo zen y los botones del conflicto con cambios externos sin solaparse
+- añadir las pruebas de Notas y del editor mejorados en `EnhancedDesignUiTests` y la medida de la interfaz mejorada en `UiMetricsTests`
 - añadir a la interfaz mejorada su paleta, su selector de notas y su búsqueda global, de hasta 560 × 420, con la primera fila señalada, flechas, intro y esc, y un pie con las teclas
 - añadir sus paneles de avisos y recordatorios, con la fecha y la marca de tipo o urgencia en el margen y sin botones dentro de otros
 - añadir el plegado automático de la barra lateral por debajo de 1100 px con un panel lateral abierto, sin cambiar la preferencia guardada
@@ -473,6 +478,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the Notes header to the enhanced interface as a single 48 px row, with search, filters, daily note, “New note” and “⋯” for templates, import and saving a web page, keeping content under 144 px at 980 × 620 too
+- add the no notes, no matches and locked session states to its grid, cards that share the width and 32 px rows in the simplified view too
+- add collapsible outline, links, attachments, stats and history sections to its editor side panel, usable from the keyboard and loaded when opened
+- add the note name to the enhanced editor control row, keeping links readable in source mode, the save state visible in zen mode too and the external change conflict buttons from overlapping
+- add tests for the enhanced Notes and editor in `EnhancedDesignUiTests` and the enhanced interface measurement in `UiMetricsTests`
 - add the enhanced interface command palette, note switcher and global search, up to 560 × 420, with the first row marked, arrows, enter and esc, and a footer listing the keys
 - add its notification and reminder panels, with the date and the type or urgency mark in the margin and no buttons nested inside others
 - add automatic sidebar folding below 1100 px while a side panel is open, without changing the saved preference

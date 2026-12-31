@@ -24,7 +24,8 @@ namespace enki.UITests;
 /// formato y tiempo de dibujo del editor.
 ///
 /// <para>Solo se ejecuta con <c>ENKI_UI_METRICS=&lt;carpeta&gt;</c> y <c>ENKI_GRAPH_PREVIEW</c> definida
-/// (Skia real); sin ellas no hace nada. Los datos viven en una carpeta temporal propia.</para></summary>
+/// (Skia real); sin ellas no hace nada. Con <c>ENKI_UI_AUDIT_DESIGN=Enhanced</c> mide la interfaz mejorada. Los datos
+/// viven en una carpeta temporal propia.</para></summary>
 [Collection(AvaloniaHeadlessCollection.Name)]
 public sealed class UiMetricsTests : IDisposable
 {
@@ -64,6 +65,8 @@ public sealed class UiMetricsTests : IDisposable
             settings.Settings.SkillsPanelEnabled = true;
             settings.Settings.Ai.Enabled = true;
             settings.Settings.VaultPath = Path.Combine(_directory, "vault");
+            settings.Settings.InterfaceDesign = Environment.GetEnvironmentVariable("ENKI_UI_AUDIT_DESIGN") ?? "Default";
+            InterfaceDesignService.Apply(InterfaceDesignService.Parse(settings.Settings.InterfaceDesign));
             SeedVault(settings.Settings.VaultPath);
             File.WriteAllText(Path.Combine(settings.Settings.VaultPath, "Grande.md"), LargeNote(128 * 1024));
             settings.Save();
@@ -84,6 +87,7 @@ public sealed class UiMetricsTests : IDisposable
         {
             window?.Close();
             Dispatcher.UIThread.RunJobs();
+            InterfaceDesignService.Apply(InterfaceDesign.Default);
             firstInstance.SetValue(null, previous);
             enki.Localization.LocalizationService.Instance.SetLanguage(previousCulture);
         }
@@ -175,8 +179,10 @@ public sealed class UiMetricsTests : IDisposable
             if (editorViewModel.IsSidePanelVisible != sidePanel) editorViewModel.ToggleSidePanelCommand.Execute(null);
             Settle(window);
             var view = window.GetVisualDescendants().OfType<EditorView>().First(v => v.IsEffectivelyVisible);
-            var header = view.FindControl<Grid>("EditorHeader")!;
-            var toolbar = view.FindControl<WrapPanel>("FormattingToolbar")!;
+            // La mejorada junta cabecera y formato en una barra: allí se cuentan las filas de sus botones.
+            var bar = view.GetVisualDescendants().OfType<EnhancedEditorBar>().FirstOrDefault();
+            Control header = (Control?)bar ?? view.FindControl<Grid>("EditorHeader")!;
+            Panel toolbar = bar?.FindControl<StackPanel>("FormatRow") ?? (Panel)view.FindControl<WrapPanel>("FormattingToolbar")!;
             var rows = toolbar.Children.Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0)
                 .Select(c => Math.Round(c.Bounds.Center.Y / 10)).Distinct().Count();
             var editor = view.GetVisualDescendants().OfType<TextEditor>().First();

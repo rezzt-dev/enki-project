@@ -17,7 +17,8 @@ public static class DesignViews
         [typeof(ShellView)] = () => new EnhancedShellView(),
         [typeof(TitleBarView)] = () => new EnhancedTitleBarView(),
         [typeof(EditorView)] = () => new EnhancedEditorView(),
-        [typeof(EditorTabStripView)] = () => new EnhancedEditorTabStripView()
+        [typeof(EditorTabStripView)] = () => new EnhancedEditorTabStripView(),
+        [typeof(FullNotesView)] = () => new EnhancedFullNotesView()
     };
 
     /// <summary>Variantes que añaden las pruebas; ganan a las propias y se pueden vaciar sin perderlas.</summary>
