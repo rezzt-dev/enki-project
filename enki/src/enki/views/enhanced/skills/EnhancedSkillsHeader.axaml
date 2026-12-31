@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedSkillsHeader"
+             x:DataType="vm:SkillsViewModel">
+
+  <!-- Cabecera de una fila de Habilidades: titular, búsqueda, disposición y crear. Importar, exportar y las
+       habilidades del sistema van en «⋯». -->
+  <Border x:Name="Bar" Classes="section-header">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <TextBlock Classes="page-title" Text="{loc:Tr Skills_Page_Title}" />
+      <TextBlock Grid.Column="1" Classes="result-count narrow-hides" Text="{Binding SkillsCountLabel}" />
+
+      <c:SearchBox Grid.Column="2" Text="{Binding SearchText}" PlaceholderText="{loc:Tr Skills_Search_Placeholder}"
+                   AutomationProperties.Name="{loc:Tr Skills_Search_Placeholder}" />
+
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+        <Button Classes="icon-btn active" Command="{Binding ShowBrowserViewCommand}"
+                ToolTip.Tip="{loc:Tr Skills_Nav_Browser}" AutomationProperties.Name="{loc:Tr Skills_Nav_Browser}">
+          <mi:MaterialIcon Kind="ViewGridOutline" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-btn" Command="{Binding ShowTreeViewCommand}"
+                ToolTip.Tip="{loc:Tr Skills_Nav_Tree}" AutomationProperties.Name="{loc:Tr Skills_Nav_Tree}">
+          <mi:MaterialIcon Kind="FileTreeOutline" Width="16" Height="16" />
+        </Button>
+
+        <Button Classes="pill-primary header-action" Margin="4,0,0,0" Command="{Binding NewSkillCommand}"
+                ToolTip.Tip="{loc:Tr Skills_NewSkill}" AutomationProperties.Name="{loc:Tr Skills_NewSkill}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+            <TextBlock Classes="tight-hides" Text="{loc:Tr Skills_NewSkill}" />
+          </StackPanel>
+        </Button>
+
+        <Button Classes="icon-btn" ToolTip.Tip="{loc:Tr Files_MoreActionsTooltip}"
+                AutomationProperties.Name="{loc:Tr Files_MoreActionsTooltip}">
+          <mi:MaterialIcon Kind="DotsHorizontal" Width="16" Height="16" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="{loc:Tr Skills_Import_Button, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ImportSkillsCommand}" ToolTip.Tip="{loc:Tr Skills_Import_Tooltip}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="TrayArrowDown" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{loc:Tr Skills_ImportFolder_Button, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ImportSkillsFolderCommand}" ToolTip.Tip="{loc:Tr Skills_ImportFolder_Tooltip}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="FolderOutline" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{loc:Tr Skills_Export_Button, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding ExportSkillsCommand}" ToolTip.Tip="{loc:Tr Skills_Export_Tooltip}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="TrayArrowUp" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{loc:Tr SkillInstall_System_Button, Converter={StaticResource UpperCaseConverter}}"
+                        Command="{Binding OpenSystemSkillsCommand}" IsVisible="{Binding IsSystemInstallAvailable}"
+                        ToolTip.Tip="{loc:Tr SkillInstall_System_Tooltip}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="PuzzleOutline" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

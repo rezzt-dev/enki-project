@@ -255,7 +255,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 3 | Terminada el 31-12-2026: franja superior, plegado automático, paleta, búsqueda global, avisos, recordatorios, tirador del panel y foco de los diálogos |
 | 4 | Terminada el 31-12-2026: cabecera, filtros, rejilla y estados de Notas; secciones plegables y barra de controles del editor |
 | 5 | Terminada el 31-12-2026: Inicio con sus 30 secciones y widgets, arranque, elección de idioma y almacén, captura rápida y «Guardar página web» |
-| 6a, 6b, 6c, 6d, 6e | Pendiente |
+| 6a | Terminada el 31-12-2026: Archivos, Habilidades, Etiquetas y el diálogo de carpetas |
+| 6b, 6c, 6d, 6e | Pendiente |
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
@@ -378,6 +379,28 @@ contenido» no tiene efecto en la mejorada y se oculta en Ajustes. La ruta del a
 Y rechazó cómo respondían al puntero: en Inicio se pulsa cada fila, tarjeta o día, nunca el cuerpo entero de una
 sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre, solo si está recortado).
 
+**Cómo quedó la 6a:**
+
+- Archivos y Habilidades heredan su explorador y recolocan las piezas (`views/enhanced/files/` y
+  `views/enhanced/skills/`), así que selección, renombrado, arrastre y menús son los de siempre. Etiquetas hace lo
+  mismo en `views/enhanced/tags/`.
+- En Archivos, la sesión va con las carpetas y el orden con la miga de pan. En Habilidades, importar, importar
+  carpeta, exportar y las del sistema van en «⋯»; en el detalle quedan a la vista «Editar», «Usar con el
+  asistente» y el código, y el resto en «⋯».
+- La vista de árbol no tiene variante: sus franjas, filas y estados vacíos se ajustan con clases de
+  `styles/Styles.axaml` que en la predeterminada conservan sus valores.
+- Desaparecen de la mejorada las bajadas de página y el aviso fijo de arrastrar; el de Habilidades y qué es una
+  habilidad se leen ahora en la biblioteca vacía.
+- Las capturas de la predeterminada no cambian salvo las rutas temporales.
+
+**Pendiente que deja la 6a:**
+
+| Qué | Fase |
+| --- | --- |
+| En la predeterminada, el estado de carpeta vacía de Archivos se monta sobre la tarjeta «..» a 980 × 620 (ya pasaba antes) | Sin asignar |
+| Las filas de carpeta de Habilidades no se alcanzan con el tabulador (ya pasaba antes) | 8 |
+| Los diálogos de Archivos, Habilidades, Etiquetas y carpetas conservan la composición anterior | 7c |
+
 **Cómo quedó la 5:**
 
 - Inicio tiene vista propia (`views/enhanced/dashboard/`), con las 10 secciones y los 20 widgets sobre el mismo
@@ -429,7 +452,7 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | --- | --- |
 | Cada pantalla tiene que adoptar `SearchBox`, la etiqueta, la marca de estado y los contenedores nuevos | 4 a 7 |
 | Las vistas separan con márgenes las opciones de muchos selectores segmentados, en vez de mostrarlos unidos | 4 a 7 |
-| A 980 px las acciones de cabecera de Notas, Archivos, Habilidades y Recordatorios ocupan dos filas | 4, 6a y 6e |
+| A 980 px las acciones de cabecera de Recordatorios ocupan dos filas | 6e |
 | «Filtrar» del grafo conserva su estilo propio, con contorno grueso | 6b |
 | El desplegable de columna y la prioridad de Kanban conservan el espaciado entre letras, fijado en la vista | 6d |
 | En alemán, el título de la columna «Zu erledigen» se corta a 980 px | 6d |

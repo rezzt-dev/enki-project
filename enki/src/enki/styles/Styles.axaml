@@ -3183,4 +3183,28 @@
     <Setter Property="Background" Value="{DynamicResource Ink10}" />
   </Style>
 
+  <!-- Medidas de Archivos y Habilidades. Van como estilos, y no en las vistas, para que la interfaz mejorada
+       pueda dar las suyas. -->
+  <Style Selector="Border.pane-bar">
+    <Setter Property="Height" Value="58" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow.pane-title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+  </Style>
+  <Style Selector="Grid.skill-tree-row">
+    <Setter Property="Height" Value="38" />
+  </Style>
+  <Style Selector="Grid.two-line-tree-row">
+    <Setter Property="Height" Value="38" />
+  </Style>
+  <Style Selector="Button.file-card.file-tile">
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Height" Value="204" />
+    <Setter Property="Margin" Value="0,0,16,16" />
+  </Style>
+  <Style Selector="Button.skill-card.skill-tile">
+    <Setter Property="Height" Value="210" />
+    <Setter Property="Margin" Value="8" />
+  </Style>
+
 </Styles>

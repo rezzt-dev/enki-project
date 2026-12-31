@@ -54,7 +54,7 @@
 
     <!-- ===================== Barra ===================== -->
     <!-- Alto fijo de 58: en el modo árbol casa al píxel con la barra superior del panel lateral. -->
-    <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+    <Border x:Name="PreviewBar" Grid.Row="0" Classes="pane-bar preview-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
             Background="{DynamicResource AppBackgroundBrush}" Padding="10,0,14,0">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
         <Button Grid.Column="0" Classes="icon-btn" Width="32" Height="32" Command="{Binding ClosePreviewCommand}"
@@ -156,7 +156,7 @@
         <!-- Herramientas del visor de código: lenguaje, ajuste de líneas y copiar. -->
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0"
                     IsVisible="{Binding ActivePreview.IsCodeViewer}">
-          <Border Classes="file-ext-badge" VerticalAlignment="Center" Margin="0,0,8,0">
+          <Border Classes="file-ext-badge narrow-hides" VerticalAlignment="Center" Margin="0,0,8,0">
             <TextBlock Text="{Binding ActivePreview.CodeLanguageLabel}" />
           </Border>
           <Button Classes="icon-btn" Width="28" Height="28" Click="SearchCode_Click"
@@ -179,11 +179,12 @@
           </Button>
         </StackPanel>
 
-        <Button Grid.Column="4" Classes="pill" Padding="10,6" Margin="0,0,4,0"
+        <Button Grid.Column="4" Classes="pill open-with" Padding="10,6" Margin="0,0,4,0"
+                AutomationProperties.Name="{loc:Tr Files_OpenWithSystemButton}"
                 Command="{Binding OpenWithSystemCommand}" CommandParameter="{Binding ActivePreview}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="OpenInNew" Width="13" Height="13" />
-            <TextBlock Text="{loc:Tr Files_OpenWithSystemButton, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" />
+            <TextBlock Classes="narrow-hides" Text="{loc:Tr Files_OpenWithSystemButton, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" />
           </StackPanel>
         </Button>
 

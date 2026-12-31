@@ -13,7 +13,7 @@
              x:DataType="vm:SkillsViewModel">
 
   <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource AppBackgroundAltBrush}">
-    <Border BorderBrush="{DynamicResource Ink10}" BorderThickness="1,1,1,0" Padding="24">
+    <Border x:Name="DetailHeader" BorderBrush="{DynamicResource Ink10}" BorderThickness="1,1,1,0" Padding="24">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="8" Margin="0,0,16,0">
           <TextBlock Text="{Binding SelectedSkill.Emoji}" FontSize="{StaticResource FontSizeTitle}" IsVisible="{Binding SelectedSkill.Emoji, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
@@ -173,13 +173,13 @@
     <Border Grid.Row="1" BorderBrush="{DynamicResource Ink10}" BorderThickness="1" Padding="0">
       <views:SkillEditorView x:Name="DetailEditor" PreviewText="{Binding #DetailRoot.((vm:SkillsViewModel)DataContext).SelectedSkill.Model.Content}" DataContext="{x:Null}" IsReadOnly="True" />
     </Border>
-    <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,1,1" Padding="24,16">
+    <Border x:Name="DetailFooter" Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="1,0,1,1" Padding="24,16">
       <StackPanel Spacing="12">
         <TextBlock Text="{Binding SelectedSkill.FilePath}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedSkill.FilePath}" />
         <Grid ColumnDefinitions="*,Auto">
-          <WrapPanel Orientation="Horizontal" Margin="0,0,16,0">
-            <Button Classes="pill-primary" Command="{Binding EditSkillCommand}" CommandParameter="{Binding SelectedSkill}" Margin="0,0,8,0" VerticalAlignment="Center" Content="{loc:Tr Skills_Detail_EditButton, Converter={StaticResource UpperCaseConverter}}" />
-            <Button Classes="pill" Command="{Binding UseWithAssistantCommand}" CommandParameter="{Binding SelectedSkill}" Margin="0,0,8,0" VerticalAlignment="Center"
+          <WrapPanel x:Name="FooterActions" Orientation="Horizontal" Margin="0,0,16,0">
+            <Button x:Name="EditButton" Classes="pill-primary" Command="{Binding EditSkillCommand}" CommandParameter="{Binding SelectedSkill}" Margin="0,0,8,0" VerticalAlignment="Center" Content="{loc:Tr Skills_Detail_EditButton, Converter={StaticResource UpperCaseConverter}}" />
+            <Button x:Name="UseButton" Classes="pill" Command="{Binding UseWithAssistantCommand}" CommandParameter="{Binding SelectedSkill}" Margin="0,0,8,0" VerticalAlignment="Center"
                     IsVisible="{Binding IsAssistantAvailable}" ToolTip.Tip="{loc:Tr Skills_Detail_UseWithAssistant_Tooltip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <mi:MaterialIcon Kind="Creation" Width="13" Height="13" />

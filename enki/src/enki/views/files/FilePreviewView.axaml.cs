@@ -34,6 +34,9 @@ public partial class FilePreviewView : UserControl
     {
         InitializeComponent();
 
+        // Solo la interfaz mejorada da estilo a esta clase: sin sitio, «abrir con el sistema» se queda en icono.
+        PreviewBar.SizeChanged += (_, e) => PreviewBar.Classes.Set("narrow", e.NewSize.Width < 860);
+
         _codeSearch = AvaloniaEdit.Search.SearchPanel.Install(CodeEditor);
         CodeEditor.Initialized += CodeEditor_Initialized;
         CodeEditor.DataContextChanged += CodeEditor_DataContextChanged;

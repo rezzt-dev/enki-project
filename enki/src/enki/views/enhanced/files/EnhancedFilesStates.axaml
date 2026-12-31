@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedFilesStates"
+             x:DataType="vm:FilesViewModel">
+
+  <!-- Estados de la rejilla de Archivos: sin archivos, carpeta vacía, sin coincidencias y sesión bloqueada. -->
+  <Panel>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Files_EmptyTitle}" Description="{loc:Tr Files_EmptyHint}"
+                  IsVisible="{Binding ShowEmptyState}">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+        <Button Classes="pill" Command="{Binding ImportCommand}" Content="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+        <Button Classes="pill" Command="{Binding CreateFolderDialogCommand}" Content="{loc:Tr Files_NewFolderButton, Converter={StaticResource UpperCaseConverter}}" />
+      </WrapPanel>
+    </c:EmptyState>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Files_FolderEmpty_Title}" Description="{loc:Tr Files_FolderEmpty_Hint}"
+                  IsVisible="{Binding ShowFolderEmptyState}">
+      <Button Classes="pill" Command="{Binding ImportCommand}" Content="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+    </c:EmptyState>
+    <c:EmptyState Classes="notes-state" Title="{loc:Tr Files_SearchEmpty_Title}" Description="{Binding SearchEmptyMessage}"
+                  IsVisible="{Binding ShowSearchEmptyState}" />
+    <TextBlock Classes="state-description notes-state" Text="{loc:Tr Files_LockedSession_Message}"
+               IsVisible="{Binding IsSelectedSessionLocked}" />
+  </Panel>
+</UserControl>

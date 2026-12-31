@@ -1,7 +1,8 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-        xmlns:c="clr-namespace:enki.Controls">
+        xmlns:c="clr-namespace:enki.Controls"
+        xmlns:loc="clr-namespace:enki.Localization">
 
     <!-- Interfaz mejorada (Ajustes › Apariencia › Diseño de la interfaz). Solo se carga cuando está activa
          (ver InterfaceDesignService), así que los estilos de este fichero no necesitan ningún selector
@@ -630,6 +631,55 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Margin" Value="16" />
+    </Style>
+
+    <!-- ===================== Archivos y Habilidades ===================== -->
+
+    <!-- Las franjas de panel y de la previsualización casan con las cabeceras de sección. -->
+    <Style Selector="Border.pane-bar">
+        <Setter Property="Height" Value="48" />
+    </Style>
+    <Style Selector="Border.pane-bar TextBlock.eyebrow.pane-title">
+        <Setter Property="FontFamily" Value="{DynamicResource DisplayFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Grid.skill-tree-row">
+        <Setter Property="Height" Value="{DynamicResource RowHeight}" />
+    </Style>
+    <Style Selector="Grid.two-line-tree-row">
+        <Setter Property="Height" Value="{DynamicResource TwoLineRowHeight}" />
+    </Style>
+    <Style Selector="Border.preview-bar.narrow :is(Control).narrow-hides">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.preview-bar.narrow Button.open-with">
+        <Setter Property="ToolTip.Tip" Value="{loc:Tr Files_OpenWithSystemButton}" />
+    </Style>
+    <Style Selector="Button.file-card.file-tile">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="Height" Value="152" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="Button.skill-card.skill-tile">
+        <Setter Property="Height" Value="184" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Button.skill-card.skill-tile /template/ ContentPresenter">
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <!-- La rejilla va sobre el lienzo: su borde solo se ve al arrastrar algo encima. -->
+    <Style Selector="Border.files-grid-panel.on-canvas">
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.files-grid-panel.on-canvas.drag-over">
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <!-- Los estados vacíos, sin recuadro con icono. -->
+    <Style Selector="Border.state-tile">
+        <Setter Property="IsVisible" Value="False" />
     </Style>
 
 </Styles>

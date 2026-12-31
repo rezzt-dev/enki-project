@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedSkillActions"
+             x:DataType="vm:SkillsViewModel">
+
+  <!-- Lo que se hace con la habilidad abierta, además de editarla y usarla. -->
+  <Button Classes="icon-btn" ToolTip.Tip="{loc:Tr Files_MoreActionsTooltip}"
+          AutomationProperties.Name="{loc:Tr Files_MoreActionsTooltip}">
+    <mi:MaterialIcon Kind="DotsHorizontal" Width="16" Height="16" />
+    <Button.Flyout>
+      <MenuFlyout Placement="TopEdgeAlignedLeft">
+        <MenuItem Header="{loc:Tr SkillInstall_Button, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding OpenInstallDialogCommand}" CommandParameter="{Binding SelectedSkill}"
+                  IsVisible="{Binding IsSystemInstallAvailable}" ToolTip.Tip="{loc:Tr SkillInstall_Button_Tooltip}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="DownloadOutline" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{loc:Tr Skills_Detail_DuplicateButton, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding DuplicateSkillCommand}" CommandParameter="{Binding SelectedSkill}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="ContentDuplicate" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{loc:Tr Skills_ConvertToPackage, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding ConvertToPackageCommand}" CommandParameter="{Binding SelectedSkill}"
+                  IsVisible="{Binding SelectedSkill.CanConvertToPackage}" ToolTip.Tip="{loc:Tr Skills_ConvertToPackage_Tooltip}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="PackageVariantClosed" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{loc:Tr Skills_Export_Button, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding ExportSkillsCommand}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="TrayArrowUp" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{loc:Tr Skills_Detail_CopyContent_Tooltip, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding CopySkillContentCommand}" CommandParameter="{Binding SelectedSkill}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="ContentCopy" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{loc:Tr Skills_OpenLocation_Tooltip, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding OpenSkillLocationCommand}" CommandParameter="{Binding SelectedSkill}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="FolderOpenOutline" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator IsVisible="{Binding !SelectedSkill.IsDefault}" />
+        <MenuItem Classes="danger" Header="{loc:Tr Skills_Detail_DeleteButton, Converter={StaticResource UpperCaseConverter}}"
+                  Command="{Binding RequestDeleteSkillCommand}" CommandParameter="{Binding SelectedSkill}"
+                  IsVisible="{Binding !SelectedSkill.IsDefault}">
+          <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuFlyout>
+    </Button.Flyout>
+  </Button>
+</UserControl>

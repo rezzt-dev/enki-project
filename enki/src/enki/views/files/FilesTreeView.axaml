@@ -114,7 +114,7 @@
           <!-- Columna 0 fija (no Auto): reserva el hueco de la flechita también en los archivos y en las
                carpetas vacías, donde el botón no se dibuja — si no, sus iconos se desplazarían a la
                izquierda y dejarían de alinearse con los de sus hermanos. -->
-          <Grid ColumnDefinitions="20,Auto,*" Height="30">
+          <Grid Classes="simple-tree-line" ColumnDefinitions="20,Auto,*">
             <Button Grid.Column="0" Classes="icon-btn" Width="20" Height="20" Focusable="False"
                     IsVisible="{Binding HasChildren}"
                     Command="{Binding ToggleExpandCommand}"
@@ -181,7 +181,7 @@
             Background="{DynamicResource AppBackgroundBrush}">
         <Border Classes="panel-seam" Grid.Row="0" Grid.RowSpan="3" Width="1"
                 Background="{DynamicResource Ink10}" IsHitTestVisible="False" />
-        <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Classes="pane-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
                 Background="{DynamicResource AppBackgroundBrush}">
           <Button Classes="icon-btn" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Command="{Binding ToggleTreeSidebarCommand}"
@@ -290,12 +290,12 @@
       <!-- Cabecera sin nada abierto: nombre de la sección + conmutador de navegación. Con un archivo abierto
            desaparece, porque la barra de la propia previsualización ya trae nombre, acciones y conmutador:
            tener las dos apiladas gastaba una franja entera de la ventana en repetir lo mismo. -->
-      <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+      <Border Grid.Row="0" Classes="pane-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
               Background="{DynamicResource AppBackgroundBrush}" Padding="18,0"
               IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Grid.Column="0" Text="{loc:Tr Files_PageTitle, Converter={StaticResource UpperCaseConverter}}"
-                     Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" VerticalAlignment="Center" />
+                     Classes="eyebrow pane-title" VerticalAlignment="Center" />
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
                       ToolTip.Tip="{loc:Tr Files_Nav_Tooltip}">
@@ -321,7 +321,7 @@
       <StackPanel Grid.Row="1" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380"
                   Margin="24"
                   IsVisible="{Binding ActivePreview, Converter={x:Static conv:ObjectConverters.IsNull}}">
-        <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+        <Border Classes="state-tile" CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
           <mi:MaterialIcon Kind="FileEyeOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
@@ -354,7 +354,7 @@
 
         <!-- Barra superior: modo árbol / modo búsqueda a la izquierda, ocultar el panel a la derecha.
              Alto fijo de 58 para casar al píxel con la barra de la previsualización. -->
-        <Border Grid.Row="0" Height="58" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Classes="pane-bar" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,0,0,1"
                 Background="{DynamicResource AppBackgroundBrush}" Padding="8,0">
           <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
             <Button Grid.Column="0" Classes="icon-btn" Classes.active="{Binding !IsTreeSearchMode}"
@@ -523,7 +523,7 @@
                                   CommandParameter="{Binding}" />
                       </ContextMenu>
                     </Border.ContextMenu>
-                    <Grid ColumnDefinitions="Auto,*" Height="38">
+                    <Grid Classes="two-line-tree-row" ColumnDefinitions="Auto,*">
                       <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="15" Height="15"
                                        Margin="6,0,8,0" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" />
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">
