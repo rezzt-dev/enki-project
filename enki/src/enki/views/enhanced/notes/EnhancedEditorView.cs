@@ -109,13 +109,20 @@ public sealed class EnhancedEditorView : EditorView
         // la descentra.
         EditorBorder.Classes.Remove("card");
         EditorBorder.Padding = default;
+        // La zona donde se escribe, con el color de los campos: a lo ancho y con la fila de datos incluida.
+        EditorBorder.Bind(Border.BackgroundProperty, EditorBorder.GetResourceObservable("InputBackgroundBrush"));
         var body = (Grid)EditorBorder.Child!;
         body.RowDefinitions.Insert(1, new RowDefinition(GridLength.Auto));
         Grid.SetRow(CodeBlockInputHost, 2);
         Grid.SetRow(_meta, 1);
         body.Children.Add(_meta);
         EditorColumnHost.Margin = default;
-        Editor.Padding = new Thickness(24, 16);
+        // Arriba, la mitad: el resto lo deja la fila de datos sobre el nombre, y el texto empieza donde antes. Sin
+        // esa fila, en modo zen, vuelve a ser entero.
+        var metaRow = (Control)_meta.Content!;
+        void PadText() => Editor.Padding = new Thickness(24, metaRow.IsVisible ? 8 : 16, 24, 16);
+        metaRow.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) PadText(); };
+        PadText();
 
         SidePanel.Classes.Remove("card");
         SidePanel.Width = 360;

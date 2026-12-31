@@ -6,16 +6,30 @@
              x:Class="enki.Views.EnhancedTopStrip"
              x:DataType="vm:MainWindowViewModel">
 
-  <!-- Franja superior: el campo abre la paleta de comandos. Los avisos, la captura y los botones de ventana
-       flotan a su derecha (MainWindow.axaml), que reserva su ancho. El resto arrastra la ventana. -->
+  <!-- Franja superior: con la barra lateral plegada, empieza por el botón que la despliega. El campo abre la
+       paleta de comandos. Los avisos, la captura y los botones de ventana flotan a su derecha (MainWindow.axaml),
+       que reserva su ancho. El resto arrastra la ventana. -->
   <Border x:Name="DragArea" Classes="top-strip" Background="Transparent">
-    <Button x:Name="CommandField" Classes="command-field" Command="{Binding OpenCommandPaletteCommand}"
-            IsVisible="{Binding !IsZenMode}" AutomationProperties.Name="{loc:Tr Shell_CommandField}">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" />
-        <TextBlock Grid.Column="1" Classes="command-field-text" Text="{loc:Tr Shell_CommandField}" />
-        <TextBlock x:Name="ShortcutText" Grid.Column="2" Classes="command-field-keys" />
-      </Grid>
-    </Button>
+    <Grid ColumnDefinitions="Auto,*">
+      <Button x:Name="UnfoldButton" Classes="icon-btn sidebar-unfold" Command="{Binding ToggleSidebarCommand}"
+              ToolTip.Tip="{loc:Tr Shell_ToggleSidebarTooltip}"
+              AutomationProperties.Name="{loc:Tr Shell_ToggleSidebarTooltip}">
+        <Button.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!IsSidebarExpanded" />
+            <Binding Path="!IsZenMode" />
+          </MultiBinding>
+        </Button.IsVisible>
+        <mi:MaterialIcon Kind="DockLeft" Width="16" Height="16" />
+      </Button>
+      <Button x:Name="CommandField" Grid.Column="1" Classes="command-field" Command="{Binding OpenCommandPaletteCommand}"
+              IsVisible="{Binding !IsZenMode}" AutomationProperties.Name="{loc:Tr Shell_CommandField}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <mi:MaterialIcon Kind="Magnify" Width="14" Height="14" />
+          <TextBlock Grid.Column="1" Classes="command-field-text" Text="{loc:Tr Shell_CommandField}" />
+          <TextBlock x:Name="ShortcutText" Grid.Column="2" Classes="command-field-keys" />
+        </Grid>
+      </Button>
+    </Grid>
   </Border>
 </UserControl>

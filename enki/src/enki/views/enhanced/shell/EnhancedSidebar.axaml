@@ -13,8 +13,8 @@
           Background="{DynamicResource SidebarBackgroundBrush}">
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-      <!-- Marca y plegado. Plegada, el botón pasa debajo de la marca. -->
-      <Grid x:Name="BrandRow" Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto"
+      <!-- Marca y plegado. Plegada, el botón sale de la barra: está en la franja superior. -->
+      <Grid x:Name="BrandRow" Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
             Background="Transparent">
         <Border Classes="sidebar-brand" Grid.Column="0" Width="20" Height="20"
                 CornerRadius="{Binding BrandLogoCornerRadius}" ClipToBounds="True">
@@ -22,10 +22,11 @@
                  RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Border>
         <TextBlock Grid.Column="1" Classes="sidebar-name" Text="Enki" />
-        <Button Classes="icon-btn sidebar-fold" Command="{Binding ToggleSidebarCommand}"
+        <Button x:Name="FoldButton" Classes="icon-btn sidebar-fold" Command="{Binding ToggleSidebarCommand}"
+                IsVisible="{Binding IsSidebarExpanded}"
                 ToolTip.Tip="{loc:Tr Shell_ToggleSidebarTooltip}"
                 AutomationProperties.Name="{loc:Tr Shell_ToggleSidebarTooltip}">
-          <mi:MaterialIcon Kind="{Binding SidebarToggleIcon}" Width="16" Height="16" />
+          <mi:MaterialIcon Kind="DockLeft" Width="16" Height="16" />
         </Button>
       </Grid>
 

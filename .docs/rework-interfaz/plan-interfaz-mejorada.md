@@ -289,6 +289,18 @@ indicación del propietario no se pasaron pruebas después de este cambio: solo 
   manda el suyo.
 - Grupos de la barra lateral, en el orden en que aparece su primera sección; Administración, al final.
 
+**Pedido tras la 2** (31-12-2026): el plegado de la barra lateral funciona como en la referencia del
+propietario (Z5). Desplegada, el botón está en la barra, junto a la marca; plegada, sale a la franja superior y
+el carril queda solo con la marca y los iconos. La fase 3 debe conservarlo.
+
+Además, la zona donde se escribe, con su fila de datos, va con el color de los campos del tema
+(`InputBackground`) y no con el del lienzo. La barra de formato, las pestañas y el panel lateral siguen sobre el
+lienzo. La fase 4 debe conservarlo.
+
+También pidió 8 px de aire sobre el nombre de la nota: salen del margen superior del texto, que empieza donde
+antes, pero el control del editor baja esos 8 px y el tope de «menos de 100 px fijos» de la especificación pasa a
+108 en `EnhancedDesignUiTests`. La fase 4 debe conservarlo.
+
 **Cómo quedó la 2:**
 
 - Los componentes ajustan las clases de siempre (`pill`, `ghost`, `segment`, `search`, `dropdown-item`,
