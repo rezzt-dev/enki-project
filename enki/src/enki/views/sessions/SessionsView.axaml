@@ -22,7 +22,7 @@
   <Grid>
 
     <!-- ===================== Empty state (no sessions yet) ===================== -->
-    <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center"
+    <StackPanel x:Name="EmptyNotice" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Spacing="14" MaxWidth="360">
       <mi:MaterialIcon Kind="SitemapOutline" Width="42" Height="42" Foreground="{DynamicResource TextMutedBrush}"
                         HorizontalAlignment="Center" />
@@ -35,12 +35,12 @@
     </StackPanel>
 
     <!-- ===================== Main content ===================== -->
-    <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding !IsEmpty}">
+    <Grid x:Name="Browsing" RowDefinitions="Auto,Auto,*" IsVisible="{Binding !IsEmpty}">
 
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
            acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,
            pasan a otra línea alineadas a la derecha y el titular se queda centrado en su fila. -->
-      <Grid Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <Grid x:Name="HeaderBlock" Grid.Row="0" Margin="36,30,36,20" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Knowledge, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Sessions_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
         <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -76,7 +76,7 @@
       </Grid>
 
 
-      <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="24,0,24,24">
+      <Grid x:Name="BrowserBody" Grid.Row="2" ColumnDefinitions="Auto,*" Margin="24,0,24,24">
 
         <!-- ===================== Panel de sesiones ===================== -->
         <!-- Plegable desde la barra del grafo: oculto, su columna Auto desaparece y el lienzo ocupa todo el
@@ -84,7 +84,7 @@
         <Border Grid.Column="0" x:Name="SessionListPanel" Width="260" IsVisible="{Binding IsSessionsListPanelVisible}"
                 BorderBrush="{DynamicResource Ink10}" BorderThickness="1,1,0,1"
                 Background="{DynamicResource AppBackgroundAltBrush}" Padding="10,12">
-          <Grid RowDefinitions="*,Auto">
+          <Grid x:Name="SessionColumn" RowDefinitions="*,Auto">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <ItemsControl x:Name="SessionList" ItemsSource="{Binding Sessions}">
                 <ItemsControl.ItemsPanel>
@@ -228,7 +228,7 @@
               </StackPanel>
             </Grid>
 
-            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Top" Margin="16,12">
+            <Grid x:Name="GraphToolbar" ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Top" Margin="16,12">
               <!-- Mostrar u ocultar el panel de sesiones de la izquierda: icono en tinta plena mientras está
                    desplegado (estado activo de los botones fantasma) y el texto describe la acción siguiente. -->
               <Button x:Name="SessionListPanelToggle" Classes="icon-btn" Classes.active="{Binding IsSessionsListPanelVisible}"
@@ -241,7 +241,7 @@
                       ToolTip.Tip="{Binding GraphSummaryLabel}">
                 <TextBlock Text="{Binding GraphSummaryLabel}" Classes="muted" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" />
               </Border>
-              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+              <StackPanel x:Name="GraphActions" Grid.Column="2" Orientation="Horizontal" Spacing="10">
                 <Button Classes="icon-btn" Command="{Binding RefreshGraphCommand}" ToolTip.Tip="{loc:Tr Sessions_RefreshGraphTooltip}"
                         AutomationProperties.Name="{loc:Tr Sessions_RefreshGraphTooltip}">
                   <mi:MaterialIcon Kind="Autorenew" Width="16" Height="16" />
@@ -308,11 +308,11 @@
                 </Button>
               </Grid>
             </Border>
-            <Border Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Padding="12,6">
+            <Border x:Name="GraphStatusBar" Grid.Row="2" BorderBrush="{DynamicResource Ink10}" BorderThickness="0,1,0,0" Padding="12,6">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{loc:Tr Sessions_Graph_NavigationHint}" Classes="muted" FontSize="{StaticResource FontSizeMeta}"
+                <TextBlock x:Name="GraphHint" Text="{loc:Tr Sessions_Graph_NavigationHint}" Classes="muted" FontSize="{StaticResource FontSizeMeta}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                <StackPanel x:Name="GraphCamera" Grid.Column="1" Orientation="Horizontal" Spacing="2">
                 <!-- Rotación de todas las esferas: icono en tinta plena mientras giran (estado activo del
                      sistema de botones fantasma) y secundario en pausa; el texto describe la acción siguiente. -->
                 <Button x:Name="GraphRotationToggle" Classes="icon-btn" Classes.active="{Binding IsGraphRotationEnabled}"

@@ -50,6 +50,13 @@ public sealed partial class SessionsViewModel : ViewModelBase
         Plural.Get("Sessions_Graph_Summary_Notes", NodeCount, NodeCount) + " · " +
         Plural.Get("Sessions_Graph_Summary_Links", EdgeCount, EdgeCount);
 
+    /// <summary>Explica por qué el grafo cuenta más notas que las sesiones: las de la raíz del almacén no son de
+    /// ninguna. <c>null</c> si no hay ninguna.</summary>
+    public string? UnassignedNotesHint =>
+        GraphGroupFilters.FirstOrDefault(f => f.GroupId == Models.SessionGraph.RootGroupId) is { NoteCount: > 0 } root
+            ? Plural.Get("Sessions_UnassignedHint", root.NoteCount, root.NoteCount)
+            : null;
+
     /// <summary>One row per group currently in the graph — every session plus the vault-root pseudo-group,
     /// each with an on/off toggle — so the floating filter popover can let the user isolate the global
     /// graph down to a subset (e.g. only "sin sesión", or exactly two sessions to see just what connects
@@ -514,6 +521,7 @@ public sealed partial class SessionsViewModel : ViewModelBase
 
         RebuildGraphDiscoveryFilters(graph);
         OnPropertyChanged(nameof(IsGraphFiltered));
+        OnPropertyChanged(nameof(UnassignedNotesHint));
     }
 
     private void OnGraphFilterToggled()

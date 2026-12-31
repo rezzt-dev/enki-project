@@ -13,7 +13,7 @@ using static enki.UITests.UiAuditCaptureTests;
 
 namespace enki.UITests;
 
-/// <summary>Archivos, Habilidades y Etiquetas en la interfaz mejorada (fase 6a): la cabecera de una fila cabe a
+/// <summary>Archivos, Habilidades, Etiquetas (fase 6a) y Sesiones (6b) en la interfaz mejorada: la cabecera de una fila cabe a
 /// 980 × 620, ninguna acción de la predeterminada se pierde al moverse a un menú y las rejillas no recortan
 /// filas.</summary>
 public sealed partial class EnhancedDesignUiTests
@@ -44,7 +44,7 @@ public sealed partial class EnhancedDesignUiTests
     public void Knowledge_AtTheMinimumWindow_EveryHeaderIsOneRow(string language)
     {
         Open(980, 620, language, seed: SeedKnowledge);
-        foreach (var page in new[] { AppPage.Files, AppPage.Skills, AppPage.TagManager })
+        foreach (var page in new[] { AppPage.Files, AppPage.Skills, AppPage.TagManager, AppPage.Sessions })
         {
             Show(page);
             var bar = Assert.Single(Shown<Border>(), border => border.Classes.Contains("section-header"));
@@ -122,6 +122,39 @@ public sealed partial class EnhancedDesignUiTests
         Spin(400);
         var editor = Assert.Single(Shown<EnhancedSkillEditorView>());
         Assert.Contains("pill-primary", editor.FindControl<Button>("SaveButton")!.Classes);
+    }
+
+    [Fact]
+    public void Sessions_KeepEveryControlAndExplainTheGraphCount()
+    {
+        Open(980, 620, seed: vault => File.WriteAllText(Path.Combine(vault, "Suelta.md"), "Sin sesión.\n"));
+        Show(AppPage.Sessions);
+        var view = Assert.Single(Shown<EnhancedSessionsView>());
+        var sessions = _vm.Sessions!;
+
+        var commands = view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible)
+            .Select(b => b.Command).ToList();
+        foreach (var command in new ICommand[]
+                 {
+                     sessions.BeginCreateSessionCommand, sessions.OpenInNotesCommand, sessions.RefreshGraphCommand,
+                     sessions.ToggleSessionsListPanelCommand, sessions.ToggleGraphFilterPopoverCommand,
+                     sessions.ZoomInGraphCommand, sessions.ZoomOutGraphCommand, sessions.FitGraphCommand,
+                     sessions.ToggleGraphRotationCommand
+                 })
+            Assert.Contains(command, commands);
+
+        // El fondo del grafo sigue por detrás de la barra de controles, hasta el borde del lienzo.
+        var strip = Assert.Single(view.GetVisualDescendants().OfType<GraphBackdropStrip>());
+        var canvas = view.FindControl<ContentControl>("GraphContentHost")!;
+        Assert.Equal(InWindow(canvas).Top, InWindow(strip).Bottom, 1.0);
+        Assert.Equal(InWindow(canvas).Width, InWindow(strip).Width, 1.0);
+        Assert.True(strip.Bounds.Height > 0);
+
+        // Las notas de la raíz no son de ninguna sesión, pero el grafo las cuenta.
+        Assert.NotNull(sessions.UnassignedNotesHint);
+        var footnote = Assert.Single(Shown<EnhancedSessionsFootnote>());
+        Assert.Contains(footnote.GetVisualDescendants().OfType<TextBlock>(),
+            text => text.IsEffectivelyVisible && text.Text == sessions.UnassignedNotesHint);
     }
 
     private void AssertMenuOffers(Control owner, params ICommand[] commands)

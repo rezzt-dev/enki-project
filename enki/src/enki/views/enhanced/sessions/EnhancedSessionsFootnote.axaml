@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+             x:Class="enki.Views.EnhancedSessionsFootnote"
+             x:DataType="vm:SessionsViewModel">
+
+  <!-- Por qué el grafo cuenta notas que ninguna sesión de la lista tiene. -->
+  <TextBlock Classes="muted" Margin="8,12,8,4" TextWrapping="Wrap" FontSize="{StaticResource FontSizeLabel}"
+             Text="{Binding UnassignedNotesHint}"
+             IsVisible="{Binding UnassignedNotesHint, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+</UserControl>

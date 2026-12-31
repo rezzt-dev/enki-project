@@ -682,4 +682,29 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
 
+    <!-- ===================== Sesiones y grafo ===================== -->
+
+    <Style Selector="Border.session-panel">
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+    <!-- El grafo manda: sin marco ni franja de separación. -->
+    <Style Selector="Border.graph-frame">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.graph-controls">
+        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Padding" Value="2" />
+    </Style>
+    <!-- Con filtros puestos, «Filtrar» queda marcado. -->
+    <Style Selector="Button.ghost.graph-filter.active /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Ink15}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,2" />
+    </Style>
+
 </Styles>

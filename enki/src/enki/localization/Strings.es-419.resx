@@ -2610,6 +2610,12 @@
   <data name="Sessions_Title" xml:space="preserve">
     <value>Sesiones</value>
   </data>
+  <data name="Sessions_UnassignedHint_one" xml:space="preserve">
+    <value>{0} nota no está en ninguna sesión: en el grafo sale como «Sin sesión».</value>
+  </data>
+  <data name="Sessions_UnassignedHint_other" xml:space="preserve">
+    <value>{0} notas no están en ninguna sesión: en el grafo salen como «Sin sesión».</value>
+  </data>
   <data name="Sessions_Unlock_ConfirmButton" xml:space="preserve">
     <value>Desbloquear</value>
   </data>
