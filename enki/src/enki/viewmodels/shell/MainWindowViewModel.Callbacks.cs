@@ -87,6 +87,11 @@ public sealed partial class MainWindowViewModel
     /// los dos activos no hay dónde enseñarlos, ni en la búsqueda ni en la paleta.</summary>
     private bool IsPolarSurfaceEnabled => CalendarPanelEnabled || KanbanPanelEnabled;
 
+    private string SectionLabel(string key, string labelKey) =>
+        SidebarSectionCatalog.CustomName(_settingsService.Settings.SidebarSectionNames, key) is { } custom
+            ? DesignText.Name(custom, LocalizationService.Instance.CurrentCulture)
+            : LocalizationService.Instance[labelKey];
+
     /// <summary>Rebuilds <see cref="NavItems"/>/<see cref="BottomNavItems"/> from scratch off
     /// <see cref="Models.AppSettings.SidebarMainSectionOrder"/>/<see cref="Models.AppSettings.SidebarBottomSectionOrder"/>
     /// (resolved via <see cref="SidebarSectionCatalog.Resolve"/>, so a missing/stale order list still falls
@@ -107,7 +112,7 @@ public sealed partial class MainWindowViewModel
             var page = Enum.Parse<AppPage>(key);
             if (!IsSidebarSectionEnabled(page)) continue;
             var meta = SidebarSectionCatalog.Meta[key];
-            NavItems.Add(new NavItemViewModel { Label = SidebarSectionCatalog.CustomName(_settingsService.Settings.SidebarSectionNames, key) ?? LocalizationService.Instance[meta.LabelKey], Icon = meta.Icon, Page = page });
+            NavItems.Add(new NavItemViewModel { Label = SectionLabel(key, meta.LabelKey), Icon = meta.Icon, Page = page });
         }
 
         BottomNavItems.Clear();
@@ -116,7 +121,7 @@ public sealed partial class MainWindowViewModel
             var page = Enum.Parse<AppPage>(key);
             if (!IsSidebarSectionEnabled(page)) continue;
             var meta = SidebarSectionCatalog.Meta[key];
-            BottomNavItems.Add(new NavItemViewModel { Label = SidebarSectionCatalog.CustomName(_settingsService.Settings.SidebarSectionNames, key) ?? LocalizationService.Instance[meta.LabelKey], Icon = meta.Icon, Page = page });
+            BottomNavItems.Add(new NavItemViewModel { Label = SectionLabel(key, meta.LabelKey), Icon = meta.Icon, Page = page });
         }
 
         foreach (var item in NavItems) item.IsActive = activePages.Contains(item.Page);
