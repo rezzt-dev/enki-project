@@ -2610,6 +2610,12 @@
   <data name="Sessions_Title" xml:space="preserve">
     <value>Sessions</value>
   </data>
+  <data name="Sessions_UnassignedHint_one" xml:space="preserve">
+    <value>{0} note is outside every session: the graph shows it as “No session”.</value>
+  </data>
+  <data name="Sessions_UnassignedHint_other" xml:space="preserve">
+    <value>{0} notes are outside every session: the graph shows them as “No session”.</value>
+  </data>
   <data name="Sessions_Unlock_ConfirmButton" xml:space="preserve">
     <value>Unlock</value>
   </data>

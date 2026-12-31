@@ -256,7 +256,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 4 | Terminada el 31-12-2026: cabecera, filtros, rejilla y estados de Notas; secciones plegables y barra de controles del editor |
 | 5 | Terminada el 31-12-2026: Inicio con sus 30 secciones y widgets, arranque, elección de idioma y almacén, captura rápida y «Guardar página web» |
 | 6a | Terminada el 31-12-2026: Archivos, Habilidades, Etiquetas y el diálogo de carpetas |
-| 6b, 6c, 6d, 6e | Pendiente |
+| 6b | Terminada el 31-12-2026: Sesiones y grafo |
+| 6c, 6d, 6e | Pendiente |
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
@@ -401,6 +402,23 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | Las filas de carpeta de Habilidades no se alcanzan con el tabulador (ya pasaba antes) | 8 |
 | Los diálogos de Archivos, Habilidades, Etiquetas y carpetas conservan la composición anterior | 7c |
 
+**Cómo quedó la 6b:**
+
+- `EnhancedSessionsView` (`views/enhanced/sessions/`) hereda la vista completa; la lista, el renombrado, el grafo y
+  los diálogos son los de siempre. Cabecera de una fila con «Abrir en notas», el asistente y «Nueva sesión».
+- El grafo ocupa hasta los bordes y su dibujo no cambia. Sus controles siguen en las franjas de arriba y abajo,
+  agrupados: no pueden flotar sobre el lienzo porque el navegador es una ventana nativa y los taparía.
+- A petición del usuario, el fondo del grafo (color, puntos y halo) continúa bajo la barra superior
+  (`controls/enhanced/GraphBackdropStrip.cs`). La inferior conserva su fondo liso.
+- Bajo la lista se explica cuántas notas no están en ninguna sesión, que el grafo cuenta como «Sin sesión»
+  (`UnassignedNotesHint`, `Sessions_UnassignedHint` en los siete recursos).
+
+**Pendiente que deja la 6b:**
+
+| Qué | Fase |
+| --- | --- |
+| El diálogo del grafo global y los de sesiones conservan la composición anterior | 7c |
+
 **Cómo quedó la 5:**
 
 - Inicio tiene vista propia (`views/enhanced/dashboard/`), con las 10 secciones y los 20 widgets sobre el mismo
@@ -453,7 +471,6 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | Cada pantalla tiene que adoptar `SearchBox`, la etiqueta, la marca de estado y los contenedores nuevos | 4 a 7 |
 | Las vistas separan con márgenes las opciones de muchos selectores segmentados, en vez de mostrarlos unidos | 4 a 7 |
 | A 980 px las acciones de cabecera de Recordatorios ocupan dos filas | 6e |
-| «Filtrar» del grafo conserva su estilo propio, con contorno grueso | 6b |
 | El desplegable de columna y la prioridad de Kanban conservan el espaciado entre letras, fijado en la vista | 6d |
 | En alemán, el título de la columna «Zu erledigen» se corta a 980 px | 6d |
 | A 980 px la descripción de la Papelera se corta por la derecha | 6e |

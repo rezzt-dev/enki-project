@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedSessionsStates"
+             x:DataType="vm:SessionsViewModel">
+
+  <c:EmptyState Title="{loc:Tr Sessions_Title}" Description="{loc:Tr Sessions_EmptyState_Description}"
+                IsVisible="{Binding IsEmpty}">
+    <Button Classes="pill-primary" Command="{Binding BeginCreateSessionCommand}"
+            Content="{loc:Tr Sessions_EmptyState_CreateButton, Converter={StaticResource UpperCaseConverter}}" />
+  </c:EmptyState>
+</UserControl>

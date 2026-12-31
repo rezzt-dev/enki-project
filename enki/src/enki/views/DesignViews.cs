@@ -23,6 +23,7 @@ public static class DesignViews
         [typeof(SkillsBrowserView)] = () => new EnhancedSkillsBrowserView(),
         [typeof(SkillDetailView)] = () => new EnhancedSkillDetailView(),
         [typeof(SkillEditorView)] = () => new EnhancedSkillEditorView(),
+        [typeof(enki.ViewModels.SessionsViewModel)] = () => new EnhancedSessionsView(),
         [typeof(enki.ViewModels.TagManagerViewModel)] = () => new EnhancedTagManagerView(),
         [typeof(enki.ViewModels.DashboardViewModel)] = () => new EnhancedDashboardView(),
         [typeof(LanguageSetupView)] = () => new EnhancedLanguageSetupView(),

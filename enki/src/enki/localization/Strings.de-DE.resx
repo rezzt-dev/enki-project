@@ -2610,6 +2610,12 @@
   <data name="Sessions_Title" xml:space="preserve">
     <value>Sitzungen</value>
   </data>
+  <data name="Sessions_UnassignedHint_one" xml:space="preserve">
+    <value>{0} Notiz gehört zu keiner Sitzung: Im Graphen erscheint sie als „Keine Sitzung“.</value>
+  </data>
+  <data name="Sessions_UnassignedHint_other" xml:space="preserve">
+    <value>{0} Notizen gehören zu keiner Sitzung: Im Graphen erscheinen sie als „Keine Sitzung“.</value>
+  </data>
   <data name="Sessions_Unlock_ConfirmButton" xml:space="preserve">
     <value>Entsperren</value>
   </data>

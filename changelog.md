@@ -10,6 +10,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada Sesiones y grafo con una cabecera de una fila, el grafo a sangre con su fondo también bajo la barra de controles y la ayuda completa a 980 × 620
+- añadir bajo la lista de sesiones cuántas notas no están en ninguna y por qué el grafo las cuenta
 - añadir a la interfaz mejorada Archivos y Habilidades con la cabecera en una fila de 48 px, las carpetas a la izquierda, tarjetas que reparten el ancho, estados vacíos con su acción y las mismas filas y franjas en su vista de árbol
 - añadir el detalle de cada habilidad con «Editar» y el resto de acciones en «⋯», y «Guardar» como acción principal de su editor
 - añadir su gestor de etiquetas con la cabecera en una fila y la tabla a ras, y la operación elegida de «Gestionar carpeta» legible en claro y en oscuro
@@ -490,6 +492,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add to the enhanced interface Sessions and graph with a one-row header, a full-bleed graph whose backdrop also runs under its control bar, and its whole help line at 980 × 620
+- add below the session list how many notes belong to none and why the graph counts them
 - add to the enhanced interface Files and Skills with a single 48 px header row, folders on the left, cards that share the width, empty states with their action and the same rows and bars in their tree view
 - add each skill's detail with «Edit» and the remaining actions under «⋯», and «Save» as the main action of its editor
 - add its tag manager with a one-row header and a borderless table, and a readable selected operation in «Manage folder» in light and dark themes

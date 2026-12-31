@@ -2610,6 +2610,12 @@
   <data name="Sessions_Title" xml:space="preserve">
     <value>Sessions</value>
   </data>
+  <data name="Sessions_UnassignedHint_one" xml:space="preserve">
+    <value>{0} note n’appartient à aucune session : le graphe l’affiche sous « Sans session ».</value>
+  </data>
+  <data name="Sessions_UnassignedHint_other" xml:space="preserve">
+    <value>{0} notes n’appartiennent à aucune session : le graphe les affiche sous « Sans session ».</value>
+  </data>
   <data name="Sessions_Unlock_ConfirmButton" xml:space="preserve">
     <value>Déverrouiller</value>
   </data>
