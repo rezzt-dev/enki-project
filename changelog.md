@@ -10,6 +10,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada Kanban con la cabecera en una fila de 48 px, las columnas en carriles con «Añadir tarjeta» al pie en vertical y a la derecha en horizontal, los nombres de columna enteros y el mismo diálogo de 640 px para el detalle y el editor (`EnhancedKanbanView`)
+- añadir a su tablero los filtros en una sola fila, con las etiquetas tras un botón en ventanas estrechas (`Kanban_Filter_Tags`)
+- añadir el movimiento de la tarjeta enfocada con Ctrl y las flechas y desde su menú contextual, con los textos `Kanban_Move_*` en los siete recursos
+- añadir a sus tareas de Polar la cabecera en una fila con una sola acción rellena, las listas y las tareas sin caja y la vista de inicio por grupos
+- añadir las pruebas de Kanban y de las tareas mejorados en `EnhancedDesignUiTests`
 - añadir a la interfaz mejorada Calendario con una cabecera de una fila, la navegación por fechas y «Hoy» en una línea sobre la rejilla, el mes con los chips que caben enteros y «+N» para el resto, y la agenda con la hora en un margen de 64 px (`EnhancedCalendarView`)
 - añadir las pruebas del Calendario mejorado en `EnhancedDesignUiTests` y `CalendarMonthDayCapacityTests`
 - añadir a la interfaz mejorada Sesiones y grafo con una cabecera de una fila, el grafo a sangre con su fondo también bajo la barra de controles y la ayuda completa a 980 × 620
@@ -496,6 +501,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add Kanban to the enhanced interface with a one-row 48 px header, columns as lanes with "Add card" at the bottom in vertical layout and on the right in horizontal layout, full column names and the same 640 px dialog for card details and editor (`EnhancedKanbanView`)
+- add one-row filters to its board, with the tags behind a button in narrow windows (`Kanban_Filter_Tags`)
+- add moving the focused card with Ctrl and the arrow keys and from its context menu, with the `Kanban_Move_*` strings in all seven resources
+- add to its Polar tasks a one-row header with a single filled action, boxless lists and tasks, and a home view by groups
+- add tests for the enhanced Kanban and tasks in `EnhancedDesignUiTests`
 - add to the enhanced interface Calendar with a one-row header, date navigation and «Today» on one line above the grid, a month showing only the chips that fit whole with «+N» for the rest, and an agenda with the time in a 64 px gutter (`EnhancedCalendarView`)
 - add tests for the enhanced Calendar in `EnhancedDesignUiTests` and `CalendarMonthDayCapacityTests`
 - add to the enhanced interface Sessions and graph with a one-row header, a full-bleed graph whose backdrop also runs under its control bar, and its whole help line at 980 × 620

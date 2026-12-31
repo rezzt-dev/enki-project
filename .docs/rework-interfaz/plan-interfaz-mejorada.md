@@ -258,7 +258,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 6a | Terminada el 31-12-2026: Archivos, Habilidades, Etiquetas y el diálogo de carpetas |
 | 6b | Terminada el 31-12-2026: Sesiones y grafo |
 | 6c | Terminada el 31-12-2026: Calendario |
-| 6d, 6e | Pendiente |
+| 6d | Terminada el 31-12-2026: Kanban y tareas de Polar |
+| 6e | Pendiente |
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
@@ -441,6 +442,45 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | Qué | Fase |
 | --- | --- |
 | Los diálogos de Calendario conservan la composición anterior | 7c |
+
+**Cómo quedó la 6d:**
+
+- `EnhancedKanbanView` (`views/enhanced/kanban/`) hereda la vista completa y sirve al tablero y a las tareas de
+  Polar; arrastre, orden, filtros, archivo y diálogos son los de siempre. Las dos páginas tienen una cabecera de
+  una fila de 48 px y como mucho una acción rellena: «Nueva columna» en el tablero; en las tareas, «Nueva lista»
+  en Inicio y «Nueva tarea» en Listas.
+- **Pedido durante la 6d** (31-12-2026): «Añadir tarjeta» está siempre al final del panel, al pie en vertical y en
+  el extremo derecho en horizontal. Manda sobre el §8.4 de la especificación, que la ponía junto a la última.
+- Las columnas son carriles de tono. Sus acciones aparecen al señalar o enfocar la cabecera, para que el nombre se
+  lea entero, y los datos de la tarjeta saltan de línea si no caben.
+- Los filtros del tablero caben en una fila de 32 px. Con menos de 1000 px de barra, las etiquetas se abren desde
+  su botón y «Limpiar» queda en icono; con más, van en línea y pliegan las que no caben. Así hay menos de 100 px
+  de cabecera también a 980 × 620.
+- Alternativa de teclado al arrastre: Ctrl y las flechas mueven la tarjeta enfocada (en horizontal se
+  intercambian los ejes) y su menú contextual tiene las cuatro opciones. Solo en la vista de tablero; usa el mismo
+  `MoveCard`, así que terminar una tarjeta bloqueada sigue pidiendo confirmación. El foco sigue a la tarjeta. El
+  tirador del panel de listas ya se movía con las flechas.
+- El detalle y el editor de tarjetas y tareas comparten una ventana de 640 px. Las listas y las tareas de Polar no
+  llevan caja.
+- Quedan resueltos el espaciado entre letras del desplegable de columna y de la prioridad, y el título alemán
+  cortado a 980 px, anotados en la 2.
+- La vista predeterminada solo recibe nombres, clases y dos ganchos de carga; los márgenes y tamaños que pasan a
+  `styles/Styles.axaml` conservan sus valores.
+- Pruebas: compila sin avisos y sobre el código final pasan las unitarias de localización y del filtro de etiquetas
+  (50). Las 3572 unitarias pasaron antes de juntar los filtros en una fila, y las dirigidas de Kanban y tareas,
+  antes del último ajuste de alineación, que después se comprobó con las 4 de la barra. La batería completa se
+  detuvo por petición del propietario; quedan pendientes las unitarias, la de interfaz y las capturas de
+  auditoría.
+
+**Pendiente que deja la 6d:**
+
+| Qué | Fase |
+| --- | --- |
+| Pasar entera la batería de unitarias, de interfaz y de capturas de auditoría sobre el código de la 6d | 8 |
+| Los diálogos de archivo, listas, tableros y columnas conservan la composición anterior | 7c |
+| «Mover a otro tablero» sigue arriba del detalle de la tarjeta | 7c |
+| En la predeterminada, el texto largo de las dependencias se sale del detalle de la tarjeta (ya pasaba antes) | Sin asignar |
+| En la predeterminada, «Añadir tarjeta» en horizontal sigue tras la última tarjeta: el pedido se aplicó a la mejorada | Sin asignar |
 
 **Cómo quedó la 5:**
 

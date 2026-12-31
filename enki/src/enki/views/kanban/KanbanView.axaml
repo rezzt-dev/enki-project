@@ -84,8 +84,9 @@
          —al que se llega con un clic o con Enter sobre la tarjeta— ofrece las mismas dos acciones de
          forma permanente, así que ninguna función depende del hover. -->
     <DataTemplate DataType="vm:KanbanCardViewModel">
-      <Button Classes="kanban-card" Classes.drag-over="{Binding IsDropTarget}"
-              HorizontalAlignment="Stretch" Margin="0,0,0,10"
+      <Button Classes="kanban-card stacked" Classes.drag-over="{Binding IsDropTarget}"
+              Loaded="KanbanCard_Loaded"
+              HorizontalAlignment="Stretch"
               IsVisible="{Binding IsVisible}"
               Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).OpenCardDetailCommand}"
               CommandParameter="{Binding}"
@@ -113,7 +114,7 @@
           </ContextMenu>
         </Button.ContextMenu>
 
-        <StackPanel Spacing="9">
+        <StackPanel Classes="card-body">
 
           <!-- Prioridad (clic para rotar Baja → Media → Alta) + acciones de la tarjeta.
                La etiqueta muestra siempre la prioridad actual junto al indicador. -->
@@ -127,8 +128,8 @@
                          Classes.low="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Low}"
                          Classes.medium="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Medium}"
                          Classes.high="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=High}" />
-                <TextBlock Text="{Binding PriorityLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint"
-                           LetterSpacing="1" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PriorityLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint kanban-priority"
+                           VerticalAlignment="Center" />
               </StackPanel>
             </Button>
 
@@ -169,11 +170,11 @@
 
           <!-- Metadatos compactos; las etiquetas usan el ancho completo en su propia fila
                para poder desplegarse sin estrechar la fecha ni el progreso de las subtareas. -->
-          <Grid Classes="icon-text-row" ColumnDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding HasStatusMetadata}">
+          <Grid Classes="icon-text-row card-data" ColumnDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding HasStatusMetadata}">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"
                         VerticalAlignment="Center" IsVisible="{Binding HasSubtasks}">
               <mi:MaterialIcon Kind="FormatListCheckbox" Width="11" Height="11" Margin="0,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink40}" />
-              <TextBlock Text="{Binding SubtaskProgressLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding SubtaskProgressLabel}" Classes="faint card-meta" VerticalAlignment="Center" />
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"
@@ -218,7 +219,7 @@
     <DataTemplate DataType="vm:KanbanColumnViewModel">
       <Border Classes="kanban-column" Classes.drag-over="{Binding IsDropTarget}"
               Width="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).BoardColumnWidth}"
-              Margin="8,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+              Margin="8,0">
         <Grid RowDefinitions="Auto,*,Auto">
 
           <!-- Cabecera: nombre, contador y acciones al pasar el ratón. El candado de las columnas del
@@ -236,7 +237,7 @@
                    en mayúsculas con el tracking abierto. Solo cambia cómo se dibuja — el título se guarda
                    tal cual se tecleó, y es eso lo que aparece en el campo de renombrar de al lado. -->
               <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}"
-                         FontWeight="Bold" FontSize="{StaticResource FontSizeRow}" LetterSpacing="1.2" VerticalAlignment="Center"
+                         Classes="kanban-column-title" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
 
               <!-- "5" cuando no hay filtros, "2/5" cuando sí: una columna que se ve vacía por el filtro
@@ -295,7 +296,7 @@
                derecha. Con Margin, la medida ya llega recortada y el texto se recorta con elipsis donde
                toca. -->
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="14,14,14,4">
+            <StackPanel Classes="kanban-column-cards">
               <!-- El hueco entre tarjetas es Margin de la propia tarjeta, no Spacing del panel: una
                    tarjeta escondida por el filtro sale del layout, pero el Spacing que la rodeaba no —
                    y el hueco fantasma resultante desalineaba unas columnas respecto a otras según
@@ -326,7 +327,7 @@
               <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
                 <mi:MaterialIcon Kind="Plus" Width="13" Height="13" VerticalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Kanban_Column_AddCard, Converter={StaticResource UpperCaseConverter}}"
-                           FontSize="{StaticResource FontSizeMeta}" FontWeight="Bold" LetterSpacing="1" VerticalAlignment="Center" />
+                           Classes="add-card-label" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </Border>
@@ -412,7 +413,7 @@
          La prioridad ocupa siempre su columna (vacía si no hay): sin eso, el título de una tarea sin
          prioridad empezaba 14 px más a la izquierda que el de sus vecinas. -->
     <DataTemplate DataType="vm:PolarTaskRowViewModel">
-      <Button Classes="note-card polar-task-row" Padding="14,12" Margin="0,0,0,8"
+      <Button Classes="note-card polar-task-row"
               IsVisible="{Binding IsVisible}"
               Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).TaskManagement.OpenTaskDetailCommand}"
               CommandParameter="{Binding}"
@@ -532,8 +533,8 @@
          fija). Las tareas usan la plantilla de fila común de arriba. -->
     <DataTemplate DataType="vm:PolarHomeGroupViewModel">
       <Border BorderBrush="{Binding Color, Converter={StaticResource HexColorToBrushConverter}}"
-              BorderThickness="3,0,0,0" Padding="16,0,0,0" Margin="0,0,0,28">
-        <StackPanel Spacing="14">
+              Classes="polar-home-group">
+        <StackPanel Classes="polar-home-body">
           <!-- Título y contador juntos y alineados a la izquierda; el título recorta con elipsis solo
                cuando no cabe (mismo patrón que la cabecera de columna del tablero). -->
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
@@ -627,7 +628,7 @@
               <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"
                           VerticalAlignment="Center" IsVisible="{Binding HasSubtasks}">
                 <mi:MaterialIcon Kind="FormatListCheckbox" Width="11" Height="11" Margin="0,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink40}" />
-                <TextBlock Text="{Binding SubtaskProgressLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SubtaskProgressLabel}" Classes="faint card-meta" VerticalAlignment="Center" />
               </StackPanel>
 
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"
@@ -668,6 +669,7 @@
          dinámicos: mismo criterio de "explícito antes que genérico" que ya usa el resto del archivo. -->
     <DataTemplate x:Key="KanbanCardTemplateHorizontal" DataType="vm:KanbanCardViewModel">
       <Button Classes="kanban-card" Classes.drag-over="{Binding IsDropTarget}"
+              Loaded="KanbanCard_Loaded"
               Width="216" MinHeight="216" VerticalAlignment="Top" Margin="0,0,10,0"
               IsVisible="{Binding IsVisible}"
               Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).OpenCardDetailCommand}"
@@ -759,11 +761,11 @@
               <!-- Las etiquetas ocupan una fila independiente y pueden desplegarse completas. -->
               <controls:KanbanTags Grid.Row="3" Tags="{Binding Tags}" IsVisible="{Binding HasTags}" />
 
-              <Grid Classes="icon-text-row" Grid.Row="4" ColumnDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding HasStatusMetadata}">
+              <Grid Classes="icon-text-row card-data" Grid.Row="4" ColumnDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding HasStatusMetadata}">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"
                             VerticalAlignment="Center" IsVisible="{Binding HasSubtasks}">
                   <mi:MaterialIcon Kind="FormatListCheckbox" Width="11" Height="11" Margin="0,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink40}" />
-                  <TextBlock Text="{Binding SubtaskProgressLabel}" Classes="faint" LetterSpacing="1" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SubtaskProgressLabel}" Classes="faint card-meta" VerticalAlignment="Center" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"
@@ -812,7 +814,7 @@
           <Border Grid.Row="0" Classes="kanban-column-header">
             <Grid ColumnDefinitions="Auto,Auto,Auto,*">
               <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" MaxWidth="420"
-                         FontWeight="Bold" FontSize="{StaticResource FontSizeRow}" LetterSpacing="1.2" VerticalAlignment="Center"
+                         Classes="kanban-column-title" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
               <TextBox Grid.Column="0" Text="{Binding EditingTitle}" Classes="title-edit" FontSize="{StaticResource FontSizeRow}" FontWeight="Bold"
                         IsVisible="{Binding IsRenaming}" VerticalAlignment="Center" MaxWidth="320" HorizontalAlignment="Left"
@@ -873,7 +875,7 @@
                          IsVisible="{Binding HasNoMatches}"
                          Text="{loc:Tr Kanban_Column_NoMatchesLabel, Converter={StaticResource UpperCaseConverter}}" />
 
-              <Button Classes="ghost-card" Width="56" Height="216" Padding="0"
+              <Button Classes="ghost-card" Width="56" Height="216" Padding="0" Loaded="HorizontalAddCard_Loaded"
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).OpenCreateCardCommand}"
                       CommandParameter="{Binding}"
                       ToolTip.Tip="{loc:Tr Kanban_Column_AddCardTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Column_AddCardTooltip}">
@@ -905,9 +907,9 @@
          una columna más en vez de dejar márgenes vacíos. El aire a los lados y abajo es de 16 px, el
          mismo hueco que separa dos columnas (Margin="8,0" de cada una), para que el borde exterior del
          tablero se lea igual que la separación entre columnas. -->
-    <Border Padding="16,30,16,16" HorizontalAlignment="Stretch"
+    <Border x:Name="BoardPage" Padding="16,30,16,16" HorizontalAlignment="Stretch"
             IsVisible="{Binding DisplayMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Board}">
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" HorizontalAlignment="Stretch">
+    <Grid x:Name="BoardGrid" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" HorizontalAlignment="Stretch">
 
       <!-- ===================== Encabezado =====================
            El subtítulo dejó de ser una frase de manual permanente: ahora es la línea de estado del
@@ -921,10 +923,10 @@
            usuario tenía que traducir a mano a un repaso columna por columna. -->
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): las acciones del tablero (modo, exportar, nueva
            columna) van a la derecha del titular, centradas en su misma fila. -->
-      <Grid Grid.Row="0" Classes="board-header board-heading" RowDefinitions="Auto,Auto,Auto"
+      <Grid x:Name="BoardHeading" Grid.Row="0" Classes="board-header board-heading" RowDefinitions="Auto,Auto,Auto"
             ColumnDefinitions="*,Auto" ColumnSpacing="24" RowSpacing="8" Margin="0,0,0,24">
         <TextBlock Text="{loc:Tr Nav_Group_Planning, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Grid.Row="1" Text="{Binding BoardName, Converter={StaticResource UpperCaseSpacedBulletConverter}}"
+        <TextBlock x:Name="BoardTitleText" Grid.Row="1" Text="{Binding BoardName, Converter={StaticResource UpperCaseSpacedBulletConverter}}"
                    Classes="page-title" TextTrimming="CharacterEllipsis" IsVisible="{Binding !MultipleBoardsEnabled}" />
         <Button Grid.Row="1" x:Name="BoardSelectorButton" Classes="board-title-selector" Classes.open="{Binding IsBoardSelectorOpen}" MaxWidth="460"
                 HorizontalAlignment="Left" IsVisible="{Binding MultipleBoardsEnabled}"
@@ -935,9 +937,9 @@
             <mi:MaterialIcon Grid.Column="1" Kind="ChevronDown" Width="20" Height="20" VerticalAlignment="Center" />
           </Grid>
         </Button>
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding BoardSummaryLabel}" Classes="page-subtitle" TextWrapping="Wrap" />
+        <TextBlock x:Name="BoardSummary" Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding BoardSummaryLabel}" Classes="page-subtitle" TextWrapping="Wrap" />
         <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-        <StackPanel Grid.Column="1" Classes="board-modes" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0">
+        <StackPanel x:Name="BoardModes" Grid.Column="1" Classes="board-modes" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0">
           <RadioButton Classes="segment" GroupName="KanbanDisplayModeBoardHeader" Content="{Binding BoardModeLabel, Converter={StaticResource UpperCaseConverter}}" Height="36"
                        IsChecked="{Binding DisplayMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Board, Mode=OneWay}"
                        Command="{Binding SetDisplayModeCommand}" CommandParameter="Board" />
@@ -950,7 +952,7 @@
 
         <!-- Exportar el tablero a PNG/PDF (T8). Mismo patrón de botón de icono con MenuFlyout que el de
              "más acciones" del visor de archivos, en vez de dos botones sueltos en la cabecera. -->
-        <Button Grid.Column="2" Classes="icon-btn board-tool" Width="36" Height="36" VerticalAlignment="Center" Margin="0,0,8,0"
+        <Button x:Name="BoardExportButton" Grid.Column="2" Classes="icon-btn board-tool" Width="36" Height="36" VerticalAlignment="Center" Margin="0,0,8,0"
                 IsVisible="{Binding DisplayMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Board}"
                 ToolTip.Tip="{loc:Tr Export_MenuTooltip}" AutomationProperties.Name="{loc:Tr Export_MenuTooltip}">
           <mi:MaterialIcon Kind="TrayArrowDown" Width="16" Height="16" />
@@ -970,7 +972,7 @@
           </Button.Flyout>
         </Button>
 
-        <Button Grid.Column="3" Classes="pill board-tool" Height="36" Padding="16,0" Command="{Binding AddColumnCommand}" VerticalAlignment="Center"
+        <Button x:Name="AddColumnButton" Grid.Column="3" Classes="pill board-tool" Height="36" Padding="16,0" Command="{Binding AddColumnCommand}" VerticalAlignment="Center"
                 ToolTip.Tip="{loc:Tr Kanban_Board_AddColumnTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Board_AddColumnTooltip}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <mi:MaterialIcon Kind="Plus" Width="15" Height="15" />
@@ -987,7 +989,7 @@
             <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="{loc:Tr Kanban_Multi_Boards, Converter={StaticResource UpperCaseConverter}}"
-                           Classes="eyebrow" LetterSpacing="2" Foreground="{DynamicResource TextSecondaryBrush}" />
+                           Classes="eyebrow boards-heading" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <TextBlock Grid.Column="1" Text="{Binding BoardOptions.Count}" Classes="faint" />
               </Grid>
               <Grid Grid.Row="1">
@@ -1067,7 +1069,7 @@
            rápidos y limpiar) y a la derecha archivadas y ordenación. La columna flexible reserva
            el espacio de filtros; estos pueden pasar a otra línea en ventanas estrechas, mientras
            las acciones conservan su alineación con el borde derecho del tablero. -->
-      <Grid Grid.Row="2" Classes="board-toolbar" Margin="0,0,0,6" ColumnDefinitions="*,Auto" ColumnSpacing="20">
+      <Grid x:Name="BoardToolbar" Grid.Row="2" Classes="board-toolbar" Margin="0,0,0,6" ColumnDefinitions="*,Auto" ColumnSpacing="20">
         <WrapPanel x:Name="BoardFilters">
 
         <!-- Buscador con la lupa y el aspa de limpiar dentro del propio campo: sin aspa había que
@@ -1137,7 +1139,7 @@
           <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
             <mi:MaterialIcon Kind="FilterRemoveOutline" Width="13" Height="13" VerticalAlignment="Center" />
             <TextBlock Text="{loc:Tr Kanban_Filter_ClearButton, Converter={StaticResource UpperCaseConverter}}"
-                       FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
+                       Classes="clear-label" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
 
@@ -1207,7 +1209,7 @@
                         ToolTip.Tip="{loc:Tr Kanban_Sort_ManualTooltip}">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Sort_Manual, Converter={StaticResource UpperCaseConverter}}"
-                               FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                               Classes="menu-option-label" VerticalAlignment="Center" />
                     <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                       IsVisible="{Binding SortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Manual}" />
                   </Grid>
@@ -1217,7 +1219,7 @@
                         CommandParameter="{x:Static vm:KanbanCardSortMode.Priority}">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Sort_Priority, Converter={StaticResource UpperCaseConverter}}"
-                               FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                               Classes="menu-option-label" VerticalAlignment="Center" />
                     <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                       IsVisible="{Binding SortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Priority}" />
                   </Grid>
@@ -1227,7 +1229,7 @@
                         CommandParameter="{x:Static vm:KanbanCardSortMode.DueDate}">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Sort_DueDate, Converter={StaticResource UpperCaseConverter}}"
-                               FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                               Classes="menu-option-label" VerticalAlignment="Center" />
                     <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                       IsVisible="{Binding SortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=DueDate}" />
                   </Grid>
@@ -1237,7 +1239,7 @@
                         CommandParameter="{x:Static vm:KanbanCardSortMode.Created}">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Sort_Created, Converter={StaticResource UpperCaseConverter}}"
-                               FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                               Classes="menu-option-label" VerticalAlignment="Center" />
                     <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                       IsVisible="{Binding SortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Created}" />
                   </Grid>
@@ -1255,7 +1257,7 @@
            DataContext se reapunta en este mismo elemento (mismo cuidado que en el panel de más abajo),
            y se cruza con el ajuste de Apariencia que permite esconder la fila entera: ocultarla no
            limpia el filtro, solo deja de pintarlo. -->
-      <views:TagFilterView Grid.Row="3" DataContext="{Binding TagFilter}" Margin="0,0,0,6">
+      <views:TagFilterView x:Name="BoardTagFilter" Grid.Row="3" DataContext="{Binding TagFilter}" Margin="0,0,0,6">
         <views:TagFilterView.IsVisible>
           <MultiBinding Converter="{x:Static baseconv:BoolConverters.And}">
             <Binding Path="!IsEmpty" />
@@ -1265,7 +1267,7 @@
       </views:TagFilterView>
 
       <!-- ===================== Avisos del tablero ===================== -->
-      <StackPanel Grid.Row="4">
+      <StackPanel x:Name="BoardHints" Grid.Row="4">
 
         <!-- Primer uso: la frase de ayuda que antes vivía fija bajo el título aparece aquí, solo mientras
              sirve de algo, y con los atajos de teclado al lado — existían desde siempre (N, C, Ctrl+F,
@@ -1288,7 +1290,7 @@
                     Command="{Binding ClearFiltersCommand}"
                     ToolTip.Tip="{loc:Tr Kanban_Filter_ClearTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Filter_ClearTooltip}">
               <TextBlock Text="{loc:Tr Kanban_Filter_ClearButton, Converter={StaticResource UpperCaseConverter}}"
-                         FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.5" />
+                         Classes="clear-label" />
             </Button>
           </Grid>
         </Border>
@@ -1456,8 +1458,8 @@
     <Grid IsVisible="{Binding DisplayMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=TaskManagement}">
     <!-- Border.Padding (en vez de Grid.Margin): mismo ancho y mismo aire que el tablero: todo el
          disponible con 16 px a los lados y abajo. -->
-    <Border Padding="16,30,16,16" HorizontalAlignment="Stretch">
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" HorizontalAlignment="Stretch"
+    <Border x:Name="TasksPage" Padding="16,30,16,16" HorizontalAlignment="Stretch">
+    <Grid x:Name="TasksGrid" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" HorizontalAlignment="Stretch"
           DataContext="{Binding TaskManagement}" x:DataType="vm:PolarTaskManagementViewModel">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="280" MinWidth="200" MaxWidth="480" />
@@ -1466,10 +1468,10 @@
       </Grid.ColumnDefinitions>
 
       <!-- Encabezado: cabecera común, con las acciones a la derecha del titular en su misma fila. -->
-      <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <Grid x:Name="TasksHeading" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Planning, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Kanban_TaskMgmt_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
-        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+        <TextBlock x:Name="TasksTitle" Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Kanban_TaskMgmt_Title, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
+        <WrapPanel x:Name="TasksActions" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                    ItemsAlignment="End" ItemSpacing="14" LineSpacing="10" Margin="24,0,0,0">
           <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
             <RadioButton Classes="segment" GroupName="KanbanDisplayModeTaskManagementHeader" Content="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).BoardModeLabel, Converter={StaticResource UpperCaseConverter}}" Height="36"
@@ -1485,7 +1487,7 @@
               <mi:MaterialIcon Kind="Autorenew" Width="15" Height="15" Classes.spin="{Binding IsSyncing}" />
             </Button>
           </StackPanel>
-          <Button Classes="pill" Height="36" Command="{Binding OpenCreateListCommand}" VerticalAlignment="Center">
+          <Button x:Name="NewListButton" Classes="pill" Height="36" Command="{Binding OpenCreateListCommand}" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
               <TextBlock Text="{loc:Tr Kanban_TaskMgmt_NewListButton, Converter={StaticResource UpperCaseConverter}}" />
@@ -1494,13 +1496,13 @@
         </WrapPanel>
         <!-- Línea de estado («4 listas · 6 pendientes · 1 vencida»), igual que BoardSummaryLabel en el
              tablero; solo es la frase explicativa mientras no hay listas. -->
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding SummaryLabel}" Classes="page-subtitle" TextWrapping="Wrap" />
+        <TextBlock x:Name="TasksSummary" Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding SummaryLabel}" Classes="page-subtitle" TextWrapping="Wrap" />
       </Grid>
 
       <!-- Inicio / Listas: "Inicio" agrupa las tareas pendientes de todas las listas en un solo feed
            (como la pantalla de inicio de Polar); "Listas" es el flujo original de barra lateral + una
            lista a la vez. -->
-      <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="0"
+      <StackPanel x:Name="TaskViews" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="0"
                   Margin="0,18,0,0">
         <RadioButton Classes="segment" GroupName="TaskManagementViewMode" Content="{loc:Tr Kanban_TaskMgmt_TabHome, Converter={StaticResource UpperCaseConverter}}"
                      IsChecked="{Binding ViewMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Home, Mode=OneWay}"
@@ -1510,13 +1512,13 @@
                      Command="{Binding SetViewModeCommand}" CommandParameter="Lists" />
       </StackPanel>
 
-      <views:TagFilterView Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" DataContext="{Binding TagFilter}" Margin="0,12,0,0"
+      <views:TagFilterView x:Name="TaskTagFilter" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" DataContext="{Binding TagFilter}" Margin="0,12,0,0"
                            IsVisible="{Binding $parent[Grid].DataContext.ShowTagFilter}" />
-      <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Classes="faint" Margin="0,12,0,0" TextWrapping="Wrap"
+      <TextBlock x:Name="TaskTagHint" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Classes="faint" Margin="0,12,0,0" TextWrapping="Wrap"
                  Text="{loc:Tr Kanban_TagFilter_HiddenHint}"
                  IsVisible="{Binding !ShowTagFilter}" />
 
-      <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,10,0,0" Spacing="2">
+      <StackPanel x:Name="TaskSyncStatus" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,10,0,0" Spacing="2">
         <TextBlock Text="{Binding SyncErrorDisplayLabel}" Foreground="{DynamicResource DangerBrush}" FontSize="{StaticResource FontSizeRow}"
                    IsVisible="{Binding SyncError, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}" />
         <TextBlock Text="{Binding NextRetryLabel}" Classes="faint" FontSize="{StaticResource FontSizeRow}"
@@ -1537,7 +1539,7 @@
                   Command="{Binding ClearTagFilterCommand}"
                   ToolTip.Tip="{loc:Tr Kanban_Filter_ClearTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Filter_ClearTooltip}">
             <TextBlock Text="{loc:Tr Kanban_Filter_ClearButton, Converter={StaticResource UpperCaseConverter}}"
-                       FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.5" />
+                       Classes="clear-label" />
           </Button>
         </Grid>
       </Border>
@@ -1559,7 +1561,7 @@
       </StackPanel>
 
       <!-- Listas -->
-      <Border Grid.Row="5" Grid.Column="0" Margin="0,22,0,0" Padding="0,0,14,0">
+      <Border x:Name="TaskSidebar" Grid.Row="5" Grid.Column="0" Margin="0,22,0,0" Padding="0,0,14,0">
         <Border.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="ViewMode" Converter="{StaticResource EnumEqualsConverter}" ConverterParameter="Lists" />
@@ -1574,7 +1576,7 @@
       <!-- Separador arrastrable: cambia el ancho de la ColumnDefinition[0] (con Min/MaxWidth arriba),
            mismo patrón que el panel de carpetas en NotesView. La costura visible es una Border de 1px
            propia; el GridSplitter en sí queda transparente y sólo aporta el área de agarre de 7px. -->
-      <Border Grid.Row="5" Grid.Column="1" Width="1" Margin="0,22,0,0" HorizontalAlignment="Center"
+      <Border x:Name="TaskSplitterLine" Grid.Row="5" Grid.Column="1" Width="1" Margin="0,22,0,0" HorizontalAlignment="Center"
               Background="{DynamicResource Ink10}" IsHitTestVisible="False">
         <Border.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -1583,7 +1585,7 @@
           </MultiBinding>
         </Border.IsVisible>
       </Border>
-      <GridSplitter Grid.Row="5" Grid.Column="1" Classes="folder-panel-splitter" Width="7" Margin="0,22,0,0"
+      <GridSplitter x:Name="TaskSplitter" Grid.Row="5" Grid.Column="1" Classes="folder-panel-splitter" Width="7" Margin="0,22,0,0"
                     Background="Transparent" ResizeDirection="Columns"
                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                     AutomationProperties.Name="{loc:Tr A11y_Kanban_ListPanelSplitter}">
@@ -1596,7 +1598,7 @@
       </GridSplitter>
 
       <!-- Tareas de la lista seleccionada -->
-      <Grid Grid.Row="5" Grid.Column="2" RowDefinitions="Auto,*" Margin="5,22,0,0">
+      <Grid x:Name="TaskPane" Grid.Row="5" Grid.Column="2" RowDefinitions="Auto,*" Margin="5,22,0,0">
         <Grid.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="ViewMode" Converter="{StaticResource EnumEqualsConverter}" ConverterParameter="Lists" />
@@ -1606,7 +1608,7 @@
         <!-- Cabecera de la lista: todas sus acciones juntas. Editar vivía como lápiz permanente en cada
              fila de la barra lateral y eliminar aquí, pegado a «Nueva tarea»; ahora editar y eliminar van
              en pareja, separados de la acción principal por un hueco mayor. -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,16">
+        <Grid x:Name="TaskPaneHeader" Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,16">
           <Grid Grid.Column="0" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
             <TextBlock Grid.Column="0" Text="{Binding SelectedList.Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" LetterSpacing="0.2"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedList.Title}" />
@@ -1630,7 +1632,7 @@
               <mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" />
             </Button>
           </StackPanel>
-          <Button Grid.Column="2" Classes="pill" Height="36" Command="{Binding OpenCreateTaskCommand}" VerticalAlignment="Center">
+          <Button x:Name="NewTaskButton" Grid.Column="2" Classes="pill" Height="36" Command="{Binding OpenCreateTaskCommand}" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
               <TextBlock Text="{loc:Tr Kanban_TaskMgmt_NewTaskButton, Converter={StaticResource UpperCaseConverter}}" />
@@ -1688,7 +1690,7 @@
            Cada sección lleva la barra de acento del color de su lista (misma idea que Button.dropdown-item.
            reminder-item en el buzón de notificaciones) y muestra las subtareas ya desplegadas en línea, sin
            necesidad de abrir el detalle — así se ve todo de un vistazo, como la pantalla de inicio de Polar. -->
-      <Grid Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,22,0,0">
+      <Grid x:Name="TaskHome" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,22,0,0">
         <Grid.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="ViewMode" Converter="{StaticResource EnumEqualsConverter}" ConverterParameter="Home" />
@@ -1801,12 +1803,12 @@
       <!-- ===================== Formulario emergente: crear / editar tarea ===================== -->
       <controls:ModalOverlayHost IsOpen="{Binding TaskEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}"
                                  CancelCommand="{Binding CancelTaskEditorCommand}">
-        <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-                MaxWidth="760" MaxHeight="720" DataContext="{Binding TaskEditor}" x:DataType="vm:PolarTaskEditorViewModel">
-          <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
+        <Border Classes="modal-card kanban-sheet task-editor" HorizontalAlignment="Center" VerticalAlignment="Center"
+                DataContext="{Binding TaskEditor}" x:DataType="vm:PolarTaskEditorViewModel">
+          <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">
 
             <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
-              <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow sheet-eyebrow" />
               <TextBlock Text="{Binding HeadingTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
             </StackPanel>
 
@@ -2051,9 +2053,9 @@
            con accesos directos para completar, editar o eliminar sin tener que volver a la lista. -->
       <controls:ModalOverlayHost IsOpen="{Binding TaskDetail, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}"
                                  CancelCommand="{Binding CloseTaskDetailCommand}">
-        <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-                MaxWidth="760" MaxHeight="680" DataContext="{Binding TaskDetail}" x:DataType="vm:PolarTaskDetailViewModel">
-          <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
+        <Border Classes="modal-card kanban-sheet task-detail" HorizontalAlignment="Center" VerticalAlignment="Center"
+                DataContext="{Binding TaskDetail}" x:DataType="vm:PolarTaskDetailViewModel">
+          <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">
 
             <!-- Encabezado: lista de origen + bloqueo, botón de completar + título -->
             <StackPanel Grid.Row="0" Spacing="14" Margin="0,0,0,18">
@@ -2182,12 +2184,12 @@
 
     <!-- ===================== Formulario emergente: crear / editar tarjeta (§7.10) ===================== -->
     <controls:ModalOverlayHost IsOpen="{Binding CardEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
-      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-              MaxWidth="760" MaxHeight="680" DataContext="{Binding CardEditor}" x:DataType="vm:KanbanCardEditorViewModel">
-        <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
+      <Border Classes="modal-card kanban-sheet card-editor" HorizontalAlignment="Center" VerticalAlignment="Center"
+              DataContext="{Binding CardEditor}" x:DataType="vm:KanbanCardEditorViewModel">
+        <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">
 
           <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
-            <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+            <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow sheet-eyebrow" />
             <TextBlock Text="{Binding HeadingTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
@@ -2211,7 +2213,7 @@
                           HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Tr Kanban_Field_ColumnLabel}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate DataType="vm:KanbanColumnViewModel">
-                      <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" LetterSpacing="1.2" />
+                      <TextBlock Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" Classes="column-option" />
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -2698,9 +2700,9 @@
 
     <!-- ===================== Diálogo: detalle de tarjeta (solo lectura, salvo subtareas) ===================== -->
     <controls:ModalOverlayHost IsOpen="{Binding CardDetail, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
-      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
-              MaxWidth="760" MaxHeight="640" DataContext="{Binding CardDetail}" x:DataType="vm:KanbanCardDetailViewModel">
-        <Grid RowDefinitions="Auto,*,Auto" MinWidth="640">
+      <Border Classes="modal-card kanban-sheet card-detail" HorizontalAlignment="Center" VerticalAlignment="Center"
+              DataContext="{Binding CardDetail}" x:DataType="vm:KanbanCardDetailViewModel">
+        <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">
 
           <!-- Encabezado: prioridad + fecha límite, título, descripción -->
           <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,18">
@@ -2713,7 +2715,7 @@
                          Classes.low="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Low}"
                          Classes.medium="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Medium}"
                          Classes.high="{Binding Priority, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=High}" />
-                <TextBlock Text="{Binding PriorityLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" LetterSpacing="1" />
+                <TextBlock Text="{Binding PriorityLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint detail-priority" />
               </StackPanel>
 
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"
@@ -2800,7 +2802,7 @@
                 <TextBlock Text="{loc:Tr Kanban_Field_DependenciesLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <mi:MaterialIcon Kind="LockOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-                  <TextBlock Text="{Binding BlockedByLabel}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding BlockedByLabel}" Classes="dependency-text muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
                 </StackPanel>
               </StackPanel>
               <StackPanel Spacing="6" IsVisible="{Binding BlocksOthers}">
@@ -2808,7 +2810,7 @@
                            IsVisible="{Binding !IsBlocked}" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <mi:MaterialIcon Kind="LockOpenVariantOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-                  <TextBlock Text="{Binding BlocksLabel}" Classes="muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding BlocksLabel}" Classes="dependency-text muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
                 </StackPanel>
               </StackPanel>
 
@@ -2972,7 +2974,7 @@
                             CommandParameter="{x:Static vm:KanbanArchiveSortMode.ArchivedDate}">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Archive_Sort_Archived, Converter={StaticResource UpperCaseConverter}}"
-                                   FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                                   Classes="menu-option-label" VerticalAlignment="Center" />
                         <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                           IsVisible="{Binding ArchiveSortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=ArchivedDate}" />
                       </Grid>
@@ -2982,7 +2984,7 @@
                             CommandParameter="{x:Static vm:KanbanArchiveSortMode.DueDate}">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Sort_DueDate, Converter={StaticResource UpperCaseConverter}}"
-                                   FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                                   Classes="menu-option-label" VerticalAlignment="Center" />
                         <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                           IsVisible="{Binding ArchiveSortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=DueDate}" />
                       </Grid>
@@ -2992,7 +2994,7 @@
                             CommandParameter="{x:Static vm:KanbanArchiveSortMode.Priority}">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Sort_Priority, Converter={StaticResource UpperCaseConverter}}"
-                                   FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                                   Classes="menu-option-label" VerticalAlignment="Center" />
                         <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                           IsVisible="{Binding ArchiveSortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Priority}" />
                       </Grid>
@@ -3002,7 +3004,7 @@
                             CommandParameter="{x:Static vm:KanbanArchiveSortMode.Title}">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Archive_Sort_Title, Converter={StaticResource UpperCaseConverter}}"
-                                   FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.2" VerticalAlignment="Center" />
+                                   Classes="menu-option-label" VerticalAlignment="Center" />
                         <mi:MaterialIcon Grid.Column="1" Kind="Check" Width="14" Height="14" VerticalAlignment="Center"
                                           IsVisible="{Binding ArchiveSortMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Title}" />
                       </Grid>
@@ -3051,7 +3053,7 @@
               <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                 <mi:MaterialIcon Kind="FilterRemoveOutline" Width="13" Height="13" VerticalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Kanban_Filter_ClearButton, Converter={StaticResource UpperCaseConverter}}"
-                           FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
+                           Classes="clear-label" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </Grid>
@@ -3095,7 +3097,7 @@
                           Command="{Binding ClearArchiveFiltersCommand}"
                           ToolTip.Tip="{loc:Tr Kanban_Filter_ClearTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Filter_ClearTooltip}">
                     <TextBlock Text="{loc:Tr Kanban_Filter_ClearButton, Converter={StaticResource UpperCaseConverter}}"
-                               FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" LetterSpacing="1.5" />
+                               Classes="clear-label" />
                   </Button>
                 </Grid>
               </Border>

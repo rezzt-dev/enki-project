@@ -24,6 +24,7 @@ public static class DesignViews
         [typeof(SkillDetailView)] = () => new EnhancedSkillDetailView(),
         [typeof(SkillEditorView)] = () => new EnhancedSkillEditorView(),
         [typeof(enki.ViewModels.CalendarViewModel)] = () => new EnhancedCalendarView(),
+        [typeof(enki.ViewModels.KanbanViewModel)] = () => new EnhancedKanbanView(),
         [typeof(enki.ViewModels.SessionsViewModel)] = () => new EnhancedSessionsView(),
         [typeof(enki.ViewModels.TagManagerViewModel)] = () => new EnhancedTagManagerView(),
         [typeof(enki.ViewModels.DashboardViewModel)] = () => new EnhancedDashboardView(),

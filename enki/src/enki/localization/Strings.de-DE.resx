@@ -10732,4 +10732,19 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Palette_KeyOpen" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Palette_KeyRun" xml:space="preserve"><value>Ausführen</value></data>
   <data name="Shell_ResizePanel" xml:space="preserve"><value>Breite des Bereichs ändern</value></data>
+  <data name="Kanban_Filter_Tags" xml:space="preserve">
+    <value>Nach Tags filtern</value>
+  </data>
+  <data name="Kanban_Move_Earlier" xml:space="preserve">
+    <value>Nach vorn verschieben</value>
+  </data>
+  <data name="Kanban_Move_Later" xml:space="preserve">
+    <value>Nach hinten verschieben</value>
+  </data>
+  <data name="Kanban_Move_PreviousColumn" xml:space="preserve">
+    <value>In vorherige Spalte verschieben</value>
+  </data>
+  <data name="Kanban_Move_NextColumn" xml:space="preserve">
+    <value>In nächste Spalte verschieben</value>
+  </data>
 </root>

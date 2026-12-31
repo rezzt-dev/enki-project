@@ -1,0 +1,191 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
+
+  <!-- Estilos de Kanban y tareas de Polar en la mejorada. -->
+
+  <!-- ===================== Cabecera y herramientas ===================== -->
+  <Style Selector="Button.board-title-selector">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+  </Style>
+  <Style Selector="Button.board-title-selector.open, Button.board-title-selector:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+  </Style>
+  <Style Selector="Border.section-header TextBlock.page-subtitle">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+  </Style>
+  <Style Selector="Button.icon-btn.board-tool">
+    <Setter Property="Width" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+  </Style>
+  <!-- Los controles de la fila, a 32 y sin las mayúsculas espaciadas de la vista. -->
+  <Style Selector="Grid.kanban-toolbar Button.pill, Grid.kanban-toolbar Button.ghost, Grid.kanban-toolbar TextBox.search">
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+  </Style>
+  <!-- Mismo alto y misma línea que el resto de la barra. El margen inferior separa las filas al desplegar y el
+       panel lo descuenta, para que una sola fila no crezca. -->
+  <Style Selector="Panel.kanban-inline-tags">
+    <Setter Property="Margin" Value="0,0,0,-4" />
+  </Style>
+  <Style Selector="Panel.kanban-inline-tags ToggleButton.tag-chip">
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="Margin" Value="0,0,6,4" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.kanban-show-tags">
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+  </Style>
+  <Style Selector="TextBlock.clear-label">
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.boards-heading">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="Grid.tasks-toolbar">
+    <Setter Property="Margin" Value="16,8" />
+  </Style>
+  <Style Selector="TextBlock.tasks-tag-hint">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+  </Style>
+
+  <!-- ===================== Carriles y tarjetas ===================== -->
+  <!-- Carril: un escalón de tono y un borde tenue. «Añadir tarjeta» cierra el panel: al pie en vertical y en el
+       extremo derecho en horizontal. -->
+  <Style Selector="Border.kanban-column">
+    <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurfaceL}" />
+  </Style>
+  <Style Selector="Border.kanban-column.drag-over">
+    <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="Border.kanban-column-header">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="16,8,8,8" />
+  </Style>
+  <Style Selector="Border.kanban-column-footer">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,4,8,8" />
+  </Style>
+  <Style Selector="TextBlock.kanban-column-title">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="Border.kanban-column-header Border.kanban-count">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
+  <Style Selector="StackPanel.kanban-column-cards">
+    <Setter Property="Margin" Value="8,0" />
+  </Style>
+  <!-- Las acciones de la columna solo ocupan sitio con el puntero o el foco en su cabecera: el resto del
+       tiempo el nombre tiene el ancho entero. Siguen en el recorrido del tabulador. -->
+  <Style Selector="StackPanel.column-actions">
+    <Setter Property="Spacing" Value="0" />
+    <Setter Property="Width" Value="0" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.kanban-column-header:pointerover StackPanel.column-actions, Border.kanban-column-header:focus-within StackPanel.column-actions">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.kanban-add-card">
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector="Button.lane-add">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Margin" Value="0,8,8,8" />
+  </Style>
+  <Style Selector="TextBlock.add-card-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.column-hint">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="Button.kanban-card">
+    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="Button.kanban-card.stacked">
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="StackPanel.card-body">
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="TextBlock.kanban-priority, TextBlock.card-meta, TextBlock.detail-priority, TextBlock.column-option">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.menu-option-label">
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+
+  <!-- ===================== Lista ===================== -->
+  <Style Selector="Button.table-sort TextBlock">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="Button.table-row">
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+  </Style>
+
+  <!-- ===================== Tareas de Polar ===================== -->
+  <!-- Fila de lista: línea entre tareas, sin caja. -->
+  <Style Selector="Button.note-card.polar-task-row">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Button.note-card.polar-task-row:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+  </Style>
+  <!-- En Inicio, cada lista es una tarjeta con un escalón de tono y su color en la línea lateral. -->
+  <Style Selector="Border.polar-home-group">
+    <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="StackPanel.polar-home-body">
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="StackPanel.polar-home-body > Grid">
+    <Setter Property="Margin" Value="8,4" />
+  </Style>
+
+  <!-- ===================== Detalle y editor ===================== -->
+  <!-- La misma hoja para ver y para editar: 640 de ancho y el mismo alto mínimo. -->
+  <Style Selector="Border.modal-card.kanban-sheet">
+    <Setter Property="Width" Value="640" />
+    <Setter Property="MaxWidth" Value="640" />
+    <Setter Property="MinHeight" Value="480" />
+    <Setter Property="MaxHeight" Value="680" />
+  </Style>
+  <Style Selector="Grid.kanban-sheet-body">
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.sheet-eyebrow">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="TextBlock.dependency-text">
+    <Setter Property="MaxWidth" Value="540" />
+  </Style>
+</Styles>
