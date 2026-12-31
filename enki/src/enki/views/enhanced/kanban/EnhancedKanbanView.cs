@@ -318,20 +318,6 @@ public sealed class EnhancedKanbanView : KanbanView
         return button;
     }
 
-    /// <summary>En horizontal, «Añadir tarjeta» sale de la tira que se desplaza y queda en el extremo derecho
-    /// del panel, a la vista con cualquier número de tarjetas.</summary>
-    protected override void ArrangeHorizontalAdd(Button add)
-    {
-        if (add.Parent is not StackPanel { Parent: ScrollViewer { Parent: Grid lane } scroller }) return;
-        lane.ColumnDefinitions = new ColumnDefinitions("*,Auto");
-        Grid.SetColumnSpan(lane.Children[0], 2);
-        add.Classes.Add("lane-add");
-        add.ClearValue(HeightProperty);
-        Move(add, lane);
-        Grid.SetRow(add, Grid.GetRow(scroller));
-        Grid.SetColumn(add, 1);
-    }
-
     // ===================== Cabecera y piezas comunes =====================
 
     private static Border Header(Control title, TextBlock summary, params Control[] actions)

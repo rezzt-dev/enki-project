@@ -3275,4 +3275,11 @@
   <Style Selector="StackPanel.polar-home-body">
     <Setter Property="Spacing" Value="14" />
   </Style>
+  <!-- «Añadir tarjeta» de una franja horizontal del tablero, fijo en su extremo derecho. -->
+  <Style Selector="Button.ghost-card.lane-add">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="216" />
+    <Setter Property="Margin" Value="0,14,14,14" />
+  </Style>
+
 </Styles>
