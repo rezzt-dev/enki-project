@@ -43,6 +43,8 @@ public sealed class EnhancedTitleBarView : TitleBarView
         Replace(GlobalSearchPopup, new EnhancedGlobalSearch());
         NotificationsPopup.Child = new EnhancedNotificationsPanel();
         RemindersPopup.Child = new EnhancedRemindersPanel();
+        InboxPopup.Child = new EnhancedCapturePopup();
+        Replace(WebClipPopup, new EnhancedWebClipPanel());
     }
 
     /// <summary>Los cuatro desplegables que se abren desde «Buscar o ejecutar» o con atajo salen bajo ese

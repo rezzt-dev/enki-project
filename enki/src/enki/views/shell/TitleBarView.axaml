@@ -693,7 +693,7 @@
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Button>
 
-      <Popup PlacementTarget="{Binding #InboxTrigger}" Placement="BottomEdgeAlignedRight"
+      <Popup Name="InboxPopup" PlacementTarget="{Binding #InboxTrigger}" Placement="BottomEdgeAlignedRight"
              VerticalOffset="6" IsLightDismissEnabled="True"
              OverlayInputPassThroughElement="{Binding #InboxTrigger}"
              IsOpen="{Binding IsOpen, Mode=TwoWay}" Opened="InboxPopup_Opened">

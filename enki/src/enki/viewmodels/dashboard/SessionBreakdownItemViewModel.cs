@@ -8,6 +8,9 @@ namespace enki.ViewModels;
 /// que pinta el grafo), número de notas y su peso relativo sobre el total del grafo global.</summary>
 public sealed class SessionBreakdownItemViewModel
 {
+    /// <summary>Sesión de la fila, o null para las notas sueltas del almacén.</summary>
+    public string? SessionId { get; init; }
+
     public required string Name { get; init; }
     public required int NoteCount { get; init; }
 

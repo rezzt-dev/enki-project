@@ -76,6 +76,15 @@
     <Setter Property="views:IconTextAlignment.IsEnabled" Value="True" />
   </Style>
 
+  <!-- Marca de la pantalla de arranque (StartupScreen); el margen compensa el espaciado de la última letra. -->
+  <Style Selector="TextBlock.brand-mark">
+    <Setter Property="LetterSpacing" Value="9" />
+    <Setter Property="Margin" Value="9,0,0,0" />
+  </Style>
+  <Style Selector="TextBlock.brand-tagline">
+    <Setter Property="LetterSpacing" Value="3" />
+  </Style>
+
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>

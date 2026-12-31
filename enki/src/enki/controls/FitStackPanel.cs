@@ -23,9 +23,21 @@ public sealed class FitStackPanel : Panel
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<FitStackPanel, double>(nameof(Spacing));
 
+    /// <summary>Filas que pide a su alto natural; con más alto enseña las demás. 0, todas.</summary>
+    public static readonly StyledProperty<int> PreferredCountProperty =
+        AvaloniaProperty.Register<FitStackPanel, int>(nameof(PreferredCount));
+
+    /// <summary>Filas que la rejilla no puede quitarle antes de recurrir al desplazamiento.</summary>
+    public static readonly StyledProperty<int> MinimumCountProperty =
+        AvaloniaProperty.Register<FitStackPanel, int>(nameof(MinimumCount), 1);
+
+    /// <summary>Alto de más que puede tomar cada fila cuando caben todas y sobra sitio. 0, ninguno.</summary>
+    public static readonly StyledProperty<double> MaxRowStretchProperty =
+        AvaloniaProperty.Register<FitStackPanel, double>(nameof(MaxRowStretch));
+
     static FitStackPanel()
     {
-        AffectsMeasure<FitStackPanel>(SpacingProperty);
+        AffectsMeasure<FitStackPanel>(SpacingProperty, PreferredCountProperty, MinimumCountProperty, MaxRowStretchProperty);
         ClipToBoundsProperty.OverrideDefaultValue<FitStackPanel>(true);
     }
 
@@ -33,6 +45,24 @@ public sealed class FitStackPanel : Panel
     {
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
+    }
+
+    public int PreferredCount
+    {
+        get => GetValue(PreferredCountProperty);
+        set => SetValue(PreferredCountProperty, value);
+    }
+
+    public int MinimumCount
+    {
+        get => GetValue(MinimumCountProperty);
+        set => SetValue(MinimumCountProperty, value);
+    }
+
+    public double MaxRowStretch
+    {
+        get => GetValue(MaxRowStretchProperty);
+        set => SetValue(MaxRowStretchProperty, value);
     }
 
     /// <summary>Sonda de alto mínimo de <see cref="DashboardGridPanel"/>: mientras está activa, cada lista
@@ -52,19 +82,28 @@ public sealed class FitStackPanel : Panel
         var width = 0.0;
         var height = 0.0;
         var placed = 0;
+        var full = false;
+        var limit = MinimumProbe ? Math.Max(1, MinimumCount)
+            : double.IsInfinity(maxHeight) && PreferredCount > 0 ? PreferredCount
+            : int.MaxValue;
 
         foreach (var child in Children)
         {
+            // Todas se miden: si luego toca más alto que el natural, el arrange enseña también las demás.
             child.Measure(childConstraint);
-            if (!child.IsVisible) continue;
+            if (full || !child.IsVisible) continue;
 
             var next = height + (placed > 0 ? Spacing : 0) + child.DesiredSize.Height;
-            if (next > maxHeight + 0.5) break;
+            if (next > maxHeight + 0.5)
+            {
+                full = true;
+                continue;
+            }
 
             height = next;
             width = Math.Max(width, child.DesiredSize.Width);
             placed++;
-            if (MinimumProbe) break;
+            full = placed >= limit;
         }
 
         return new Size(width, height);
@@ -91,6 +130,7 @@ public sealed class FitStackPanel : Panel
         var y = 0.0;
         var placed = 0;
         var overflowing = false;
+        var stretch = RowStretch(finalSize.Height);
 
         foreach (var child in Children)
         {
@@ -101,8 +141,8 @@ public sealed class FitStackPanel : Panel
 
             if (!overflowing && top + childHeight <= finalSize.Height + 0.5)
             {
-                child.Arrange(new Rect(0, top, finalSize.Width, childHeight));
-                y = top + childHeight;
+                child.Arrange(new Rect(0, top, finalSize.Width, childHeight + stretch));
+                y = top + childHeight + stretch;
                 placed++;
             }
             else
@@ -115,5 +155,19 @@ public sealed class FitStackPanel : Panel
 
         FittingCount = placed;
         return finalSize;
+    }
+
+    private double RowStretch(double height)
+    {
+        if (MaxRowStretch <= 0) return 0;
+        var count = 0;
+        var total = 0.0;
+        foreach (var child in Children)
+        {
+            if (!child.IsVisible) continue;
+            total += (count > 0 ? Spacing : 0) + child.DesiredSize.Height;
+            count++;
+        }
+        return count == 0 ? 0 : Math.Clamp(Math.Floor((height - total) / count), 0, MaxRowStretch);
     }
 }

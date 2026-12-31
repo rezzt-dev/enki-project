@@ -10,6 +10,14 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada su Inicio, con las diez secciones y los veinte widgets en tarjetas, accesos rápidos y cifras en fichas (`TilePanel`), el tablero en tres carriles con sus tareas, el avance a todo el ancho (`SegmentBar`), estados vacíos con su acción y lo atrasado marcado con icono y texto
+- añadir su disposición de fábrica en dos columnas, lo pendiente a la izquierda y el contexto a la derecha, solo para quien no tenga la suya y sin escribir en los ajustes del vault (`DashboardLayoutEngine.HasOwnLayout`)
+- añadir un relleno tenue a los botones secundarios, las etiquetas y la opción elegida de la interfaz mejorada, con las barras de progreso redondeadas según la forma elegida
+- añadir a su Inicio el llenado de todo el alto de la ventana (`DashboardGridPanel.KeepsHeight`): las listas enseñan más filas, las gráficas crecen (`BarSlot`), las fichas y los carriles se estiran y los estados vacíos se centran; el ajuste de secciones a su contenido queda solo en la predeterminada
+- añadir a su Inicio pulsaciones por elemento: cada sesión abre sus notas, cada tarea del tablero su detalle y cada día de la semana el calendario en esa fecha, sin que el cuerpo entero de una sección sea un botón; las filas se redondean según la forma elegida y la ayuda que repite un nombre solo sale si está recortado (`TrimmedTip`)
+- añadir a la interfaz mejorada la elección de idioma y de almacén sobre un solo eje, con la marca del arranque más contenida
+- añadir su captura rápida, en ventana y en desplegable, y «Guardar página web», que se completan sin ratón y cambian de diseño también con la ventana abierta
+- añadir las pruebas de Inicio, primer uso, captura y arranque mejorados en `EnhancedDesignUiTests` y las de la disposición de fábrica en `DashboardLayoutEngineTests` y `DashboardViewModelTests`
 - añadir a la interfaz mejorada la cabecera de Notas en una sola fila de 48 px, con búsqueda, filtros, nota diaria, «Nueva nota» y «⋯» para plantillas, importar y guardar una página web, con el contenido por debajo de 144 px también a 980 × 620
 - añadir en su rejilla los estados sin notas, sin coincidencias y sesión bloqueada, tarjetas que reparten el ancho y filas de 32 px también en la vista simplificada
 - añadir en el panel lateral de su editor las secciones plegables de esquema, enlaces, adjuntos, estadísticas e historial, que se manejan con el teclado y cargan al abrirse
@@ -478,6 +486,14 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the enhanced interface Home, with its ten sections and twenty widgets as cards, quick access and figures as tiles (`TilePanel`), the board in three lanes with their tasks, full-width progress (`SegmentBar`), empty states with their action and overdue items marked with icon and text
+- add its two-column factory layout, pending work on the left and context on the right, only for people without a layout of their own and without writing to the vault settings (`DashboardLayoutEngine.HasOwnLayout`)
+- add a faint fill to secondary buttons, tags and the selected option of the enhanced interface, with progress bars rounded to the chosen shape
+- add full window height to its Home (`DashboardGridPanel.KeepsHeight`): lists show more rows, charts grow (`BarSlot`), tiles and lanes stretch and empty states are centred; the fit sections to their content setting stays in the default interface only
+- add per-item clicks to its Home: each session opens its notes, each board task its details and each day of the week the calendar on that date, with no section body acting as one button; rows follow the chosen corner shape and a tooltip that repeats a name only shows when it is trimmed (`TrimmedTip`)
+- add the enhanced interface language and vault setup on a single axis, with a quieter brand on the startup screen
+- add its quick capture, as a window and as a popup, and "Save web page", which work without a mouse and switch design even with the window open
+- add the tests for the enhanced Home, first run, capture and startup in `EnhancedDesignUiTests` and those for the factory layout in `DashboardLayoutEngineTests` and `DashboardViewModelTests`
 - add the Notes header to the enhanced interface as a single 48 px row, with search, filters, daily note, “New note” and “⋯” for templates, import and saving a web page, keeping content under 144 px at 980 × 620 too
 - add the no notes, no matches and locked session states to its grid, cards that share the width and 32 px rows in the simplified view too
 - add collapsible outline, links, attachments, stats and history sections to its editor side panel, usable from the keyboard and loaded when opened

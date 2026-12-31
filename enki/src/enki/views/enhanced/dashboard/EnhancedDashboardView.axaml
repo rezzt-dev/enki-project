@@ -1,0 +1,197 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedDashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+  <!-- Inicio de la mejorada: cabecera fija de 48 y, debajo, las secciones sin tarjeta. Sin disposición propia,
+       dos columnas (lo pendiente y el contexto) que se apilan si no hay ancho; con la suya, la rejilla que el
+       usuario tenga guardada. Las tarjetas llenan siempre el alto visible; si no caben, la página se desplaza. -->
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://enki/views/enhanced/dashboard/EnhancedDashboardSections.axaml" />
+        <ResourceInclude Source="avares://enki/views/enhanced/dashboard/EnhancedDashboardWidgets.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:QuickAccessSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_QuickAccess}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:TodaySectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Today}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VaultSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Vault}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ActivitySectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Activity}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SessionsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Sessions}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BoardTasksSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_BoardTasks}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RecentNotesSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_RecentNotes}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HabitsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Habits}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PinnedSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Pinned}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RediscoverSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Home_Rediscover}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:QuickCreateSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_QuickCreate}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ModulesSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Modules}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:WeekSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Week}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:UpcomingSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Upcoming}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VaultTagsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_VaultTags}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VaultCompositionSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_VaultComposition}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AlertsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Alerts}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PolarSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Polar}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:GraphHubsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_GraphHubs}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:GraphOrphansSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_GraphOrphans}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BoardsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Boards}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ThroughputSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Throughput}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DailyNoteSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_DailyNote}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:WritingSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Writing}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HabitStreaksSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_HabitStreaks}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HabitWeekSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_HabitWeek}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SavedSearchesSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_SavedSearches}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SavedViewsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_SavedViews}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ForgottenSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Forgotten}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DraftsSectionViewModel">
+      <ContentControl Content="{Binding $parent[UserControl].DataContext}" ContentTemplate="{StaticResource Widget_Drafts}" />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <UserControl.Styles>
+    <StyleInclude Source="avares://enki/views/enhanced/dashboard/EnhancedDashboardStyles.axaml" />
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="section-header">
+      <Grid x:Name="HeaderContent" ColumnDefinitions="*,Auto" MaxWidth="{Binding ContentMaxWidth}">
+        <TextBlock Classes="page-title" Text="{loc:Tr Dashboard_Title}" />
+        <Button Grid.Column="1" Classes="pill-primary header-action" Command="{Binding NewNoteCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="NotePlusOutline" Width="16" Height="16" />
+            <TextBlock Text="{loc:Tr Dashboard_NewNote}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="{Binding ScrollBarVisibility}">
+      <Panel x:Name="Body" Margin="16,4,16,16" MaxWidth="{Binding ContentMaxWidth}" VerticalAlignment="Top">
+        <!-- Disposición de fábrica: columna ancha y columna estrecha (ver EnhancedDashboardView.axaml.cs). -->
+        <Grid x:Name="Factory" ColumnDefinitions="2*,12,*" RowDefinitions="Auto,Auto" IsVisible="{Binding IsFactoryLayout}">
+          <ItemsControl x:Name="Lead" ItemsSource="{Binding LeadSections}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <controls:DashboardGridPanel Columns="1" ColumnSpacing="12" RowSpacing="12" FillHeight="True"
+                                           ViewportHeight="{Binding $parent[ScrollViewer].Viewport.Height}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerTheme>
+            <ControlTheme TargetType="ContentPresenter" x:DataType="vm:DashboardSectionViewModel">
+              <Setter Property="Grid.Row" Value="{Binding GridRow}" />
+              <Setter Property="Grid.Column" Value="{Binding GridColumn}" />
+              <Setter Property="Grid.RowSpan" Value="{Binding GridRowSpan}" />
+              <Setter Property="Grid.ColumnSpan" Value="{Binding GridColumnSpan}" />
+              <Setter Property="ClipToBounds" Value="True" />
+              <Setter Property="controls:DashboardGridPanel.KeepsHeight" Value="{Binding KeepsHeight}" />
+            </ControlTheme>
+          </ItemsControl.ItemContainerTheme>
+          </ItemsControl>
+          <ItemsControl x:Name="Aside" Grid.Column="2" ItemsSource="{Binding AsideSections}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <controls:DashboardGridPanel Columns="1" ColumnSpacing="12" RowSpacing="12" FillHeight="True"
+                                           ViewportHeight="{Binding $parent[ScrollViewer].Viewport.Height}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerTheme>
+            <ControlTheme TargetType="ContentPresenter" x:DataType="vm:DashboardSectionViewModel">
+              <Setter Property="Grid.Row" Value="{Binding GridRow}" />
+              <Setter Property="Grid.Column" Value="{Binding GridColumn}" />
+              <Setter Property="Grid.RowSpan" Value="{Binding GridRowSpan}" />
+              <Setter Property="Grid.ColumnSpan" Value="{Binding GridColumnSpan}" />
+              <Setter Property="ClipToBounds" Value="True" />
+              <Setter Property="controls:DashboardGridPanel.KeepsHeight" Value="{Binding KeepsHeight}" />
+            </ControlTheme>
+          </ItemsControl.ItemContainerTheme>
+          </ItemsControl>
+        </Grid>
+
+        <!-- Disposición propia: la misma geometría que en la predeterminada. -->
+        <ItemsControl x:Name="Custom" ItemsSource="{Binding Sections}" IsVisible="{Binding !IsFactoryLayout}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <controls:DashboardGridPanel Columns="{Binding GridColumns}" ColumnSpacing="12" RowSpacing="12" FillHeight="True"
+                                           ViewportHeight="{Binding $parent[ScrollViewer].Viewport.Height}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerTheme>
+            <ControlTheme TargetType="ContentPresenter" x:DataType="vm:DashboardSectionViewModel">
+              <Setter Property="Grid.Row" Value="{Binding GridRow}" />
+              <Setter Property="Grid.Column" Value="{Binding GridColumn}" />
+              <Setter Property="Grid.RowSpan" Value="{Binding GridRowSpan}" />
+              <Setter Property="Grid.ColumnSpan" Value="{Binding GridColumnSpan}" />
+              <Setter Property="ClipToBounds" Value="True" />
+              <Setter Property="controls:DashboardGridPanel.KeepsHeight" Value="{Binding KeepsHeight}" />
+            </ControlTheme>
+          </ItemsControl.ItemContainerTheme>
+        </ItemsControl>
+      </Panel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

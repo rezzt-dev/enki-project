@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedVaultSetupView"
+             x:DataType="vm:VaultSetupViewModel">
+
+  <!-- Elección de almacén: la acción principal es crear; abrir uno que ya existe va a su lado. -->
+  <ScrollViewer Background="{DynamicResource AppBackgroundBrush}">
+    <Grid Background="Transparent" PointerPressed="Background_PointerPressed">
+      <StackPanel Width="{DynamicResource DialogWidth}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,48,16,32">
+        <TextBlock Classes="setup-brand" Text="Enki" />
+        <TextBlock Classes="setup-title" Text="{loc:Tr VaultSetup_Title}" />
+        <TextBlock Classes="setup-text" Text="{loc:Tr VaultSetup_Subtitle}" />
+
+        <c:InlineNotice Kind="Warning" Margin="0,16,0,0" Message="{Binding InfoMessage}"
+                        IsVisible="{Binding InfoMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <!-- Perfil de partida: solo cuenta al crear un almacén nuevo. -->
+        <c:Field Header="{loc:Tr ModuleProfile_Title}" Margin="0,24,0,0" IsVisible="{Binding HasProfileOptions}">
+          <ComboBox Classes="setup-profile" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
+                    AutomationProperties.Name="{loc:Tr ModuleProfile_Title}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:ModuleProfileOption">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Title}" />
+                  <TextBlock Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" Text="{Binding Description}" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </c:Field>
+
+        <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,24,0,0">
+          <Button Classes="pill-primary header-action" Command="{Binding CreateNewVaultCommand}" Content="{loc:Tr VaultSetup_CreateNewButton, Converter={StaticResource UpperCaseConverter}}" />
+          <Button Classes="pill header-action" Command="{Binding OpenExistingVaultCommand}" Content="{loc:Tr VaultSetup_OpenExistingButton, Converter={StaticResource UpperCaseConverter}}" />
+        </WrapPanel>
+
+        <c:InlineNotice Kind="Error" Margin="0,16,0,0" Message="{Binding ErrorMessage}"
+                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

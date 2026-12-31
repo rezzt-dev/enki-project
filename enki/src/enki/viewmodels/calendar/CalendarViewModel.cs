@@ -669,6 +669,13 @@ public sealed partial class CalendarViewModel : ViewModelBase
         Rebuild();
     }
 
+    /// <summary>Lleva la vista actual a una fecha, desde fuera del calendario (semana de Inicio).</summary>
+    public void ShowDate(DateOnly date)
+    {
+        ReferenceDate = date.ToDateTime(TimeOnly.MinValue);
+        Rebuild();
+    }
+
     private void Rebuild()
     {
         // Layers/tag filters/"sin programadas" are shared across every view (doc §1: "es un estado del

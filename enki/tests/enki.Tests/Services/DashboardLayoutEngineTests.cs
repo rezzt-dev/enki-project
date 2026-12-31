@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using enki.Models;
 using enki.Services;
 using Xunit;
 
@@ -182,5 +183,47 @@ public class DashboardLayoutEngineTests
         Assert.False(DashboardLayoutEngine.IsShown("Week", ["Today"], null));
         Assert.True(DashboardLayoutEngine.IsShown("Week", ["Today", "Week"], null));
         Assert.False(DashboardLayoutEngine.IsShown("Week", ["Today", "Week"], ["Week"]));
+    }
+
+    [Fact]
+    public void HasOwnLayout_IsFalse_ForNoSettings_DefaultSettings_AndTheFactoryOrderSaved()
+    {
+        Assert.False(DashboardLayoutEngine.HasOwnLayout(null));
+        Assert.False(DashboardLayoutEngine.HasOwnLayout(new VaultSettings()));
+
+        // Restablecer, o activar un widget y volver a ocultarlo, deja guardado justo lo de fábrica.
+        Assert.False(DashboardLayoutEngine.HasOwnLayout(new VaultSettings
+        {
+            DashboardSectionOrder = [.. DashboardLayoutEngine.DefaultSectionOrder, "Week"],
+            DashboardHiddenSections = ["Week"],
+        }));
+    }
+
+    [Fact]
+    public void HasOwnLayout_IsTrue_ForATemplate_AGrid_Positions_AHiddenSection_AWidget_OrAnotherOrder()
+    {
+        var other = DashboardLayoutEngine.AllStyles.First(s => s != DashboardLayoutEngine.Classic);
+        var reordered = DashboardLayoutEngine.DefaultSectionOrder.Reverse().ToList();
+
+        VaultSettings[] own =
+        [
+            new() { DashboardLayoutStyle = other },
+            new() { DashboardGridRows = DashboardLayoutEngine.DefaultRows + 1 },
+            new() { DashboardGridColumns = DashboardLayoutEngine.DefaultColumns - 1 },
+            new() { DashboardCustomLayout = new() { ["Today"] = [0, 0, 1, 1] } },
+            new() { DashboardHiddenSections = ["Vault"] },
+            new() { DashboardSectionOrder = [.. DashboardLayoutEngine.DefaultSectionOrder, "Week"] },
+            new() { DashboardSectionOrder = reordered },
+        ];
+
+        Assert.All(own, settings => Assert.True(DashboardLayoutEngine.HasOwnLayout(settings)));
+    }
+
+    [Fact]
+    public void FactoryColumns_HoldEveryDefaultSection_Once()
+    {
+        var columns = DashboardLayoutEngine.FactoryLeadOrder.Concat(DashboardLayoutEngine.FactoryAsideOrder).ToList();
+
+        Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder.Order(), columns.Order());
     }
 }

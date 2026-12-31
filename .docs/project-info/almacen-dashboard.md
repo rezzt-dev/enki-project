@@ -13,3 +13,6 @@ El inventario de notas, archivos y sesiones se recalcula al recargar el panel. E
 el cálculo asíncrono de `VaultService`. Los textos de ayuda explican el alcance de los recuentos.
 
 La vista mantiene el diseño de la tarjeta y su altura se adapta al contenido de la rejilla.
+
+En la interfaz mejorada los cuatro datos son fichas, la ruta del almacén va a la derecha de la línea del
+rótulo (se acorta por delante si no cabe) y la tarjeta se estira para llenar el alto de la ventana.

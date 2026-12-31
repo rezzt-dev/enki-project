@@ -22,10 +22,10 @@
       <StackPanel Spacing="7" HorizontalAlignment="Center">
         <!-- "ENKI" es una de las cadenas exentas de recurso del proyecto (VisibleTextCoverageTests):
              es la marca, no interfaz. -->
-        <TextBlock Text="ENKI" FontSize="20" FontWeight="Bold" LetterSpacing="9" Margin="9,0,0,0"
+        <TextBlock Classes="brand-mark" Text="ENKI" FontSize="20" FontWeight="Bold"
                    HorizontalAlignment="Center" />
-        <TextBlock Text="{loc:Tr Shell_BrandTagline}" Classes="faint" FontSize="{StaticResource FontSizeMeta}"
-                   LetterSpacing="3" HorizontalAlignment="Center" />
+        <TextBlock Text="{loc:Tr Shell_BrandTagline}" Classes="faint brand-tagline" FontSize="{StaticResource FontSizeMeta}"
+                   HorizontalAlignment="Center" />
       </StackPanel>
     </StackPanel>
 

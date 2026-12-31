@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedCaptureWindowView"
+             x:DataType="vm:QuickCaptureViewModel">
+
+  <!-- Contenido de la mini-ventana de captura en la mejorada (ver QuickCaptureWindow.ApplyDesign). -->
+  <LayoutTransformControl>
+    <LayoutTransformControl.LayoutTransform>
+      <ScaleTransform ScaleX="{Binding UiZoomScale}" ScaleY="{Binding UiZoomScale}" />
+    </LayoutTransformControl.LayoutTransform>
+    <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource Ink20}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusSurfaceL}" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*" Margin="16">
+        <!-- La cabecera arrastra la ventana, que no tiene marco del sistema. -->
+        <Grid ColumnDefinitions="*,Auto" Background="Transparent" Margin="0,0,0,12" PointerPressed="Header_PointerPressed">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="popover-title" Text="{loc:Tr QuickCapture_Title}" />
+            <TextBlock Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" Text="{loc:Tr QuickCapture_Subtitle}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Top" Command="{Binding CancelCommand}"
+                  ToolTip.Tip="{loc:Tr Common_Close}" AutomationProperties.Name="{loc:Tr Common_Close}">
+            <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
+          </Button>
+        </Grid>
+        <views:EnhancedCaptureForm x:Name="Form" Grid.Row="1" />
+      </Grid>
+    </Border>
+  </LayoutTransformControl>
+</UserControl>

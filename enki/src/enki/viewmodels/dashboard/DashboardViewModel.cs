@@ -63,6 +63,10 @@ public sealed partial class DashboardViewModel : ViewModelBase
     /// <summary>Max entries shown in the "HOY" card.</summary>
     private const int MaxTodayItems = 5;
 
+    /// <summary>Filas que se cargan de una lista. La mejorada llena el alto de la ventana, así que tiene más a
+    /// mano; su vista enseña solo las que caben.</summary>
+    private static int RowLimit(int rows) => InterfaceDesignService.Current == InterfaceDesign.Enhanced ? rows * 3 : rows;
+
     /// <summary>Most recently modified note — the large featured tile in "NOTAS RECIENTES". Its own
     /// property rather than an <c>ObservableCollection</c> indexer binding (e.g. "RecentNotes[0]"), since
     /// Avalonia doesn't refresh an indexer binding when the backing collection is cleared and repopulated
@@ -79,6 +83,16 @@ public sealed partial class DashboardViewModel : ViewModelBase
     /// <see cref="Models.VaultSettings.DashboardSectionOrder"/> and
     /// <see cref="Models.VaultSettings.DashboardHiddenSections"/>.</summary>
     public ObservableCollection<DashboardSectionViewModel> Sections { get; } = [];
+
+    /// <summary>Si el panel no tiene disposición propia (ver <see cref="DashboardLayoutEngine.HasOwnLayout"/>):
+    /// la interfaz mejorada pinta entonces <see cref="LeadSections"/> y <see cref="AsideSections"/> en dos
+    /// columnas. La predeterminada usa siempre <see cref="Sections"/>.</summary>
+    [ObservableProperty]
+    private bool _isFactoryLayout = true;
+
+    public ObservableCollection<DashboardSectionViewModel> LeadSections { get; } = [];
+
+    public ObservableCollection<DashboardSectionViewModel> AsideSections { get; } = [];
 
     /// <summary>Up to 5 cards from the board's "Por hacer" column, soonest due date first — see
     /// <see cref="LoadTaskColumn"/>. Read-only previews: editing/dragging still happens on the
@@ -365,6 +379,10 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     /// <summary>"TAREAS DEL TABLERO" mini progress indicator — replaces the "{percent}% COMPLETADO" Run
     /// composition.</summary>
+    /// <summary>Lo que falta para el total de la barra: lo pendiente más las tarjetas de columnas propias del
+    /// usuario, que no salen en las tres listas pero sí cuentan en el porcentaje.</summary>
+    public int NotStartedOrOtherCount => Math.Max(0, BoardTotalCount - DoneTaskCount - InProgressTaskCount);
+
     public string BoardProgressLabel =>
         string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Dashboard_BoardTasks_ProgressLabel"], BoardProgressPercent);
 
@@ -621,6 +639,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         InProgressTaskCount = VisibleCards(inProgressColumn).Count();
         DoneTaskCount = VisibleCards(doneColumn).Count();
         BoardTotalCount = _kanbanService.AllColumns.SelectMany(c => c.Cards).Count(c => c.ArchivedAtUtc is null);
+        OnPropertyChanged(nameof(NotStartedOrOtherCount));
         BoardProgressPercent = BoardTotalCount > 0 ? (int)Math.Round(DoneTaskCount * 100.0 / BoardTotalCount) : 0;
         PendingBarWidth = BoardTotalCount > 0 ? BoardBarTotalWidth * PendingTaskCount / BoardTotalCount : 0;
         InProgressBarWidth = BoardTotalCount > 0 ? BoardBarTotalWidth * InProgressTaskCount / BoardTotalCount : 0;
@@ -664,7 +683,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     private VaultOverview ReadVaultOverview(WidgetNeeds needs, NoteTemplate? dailyTemplate)
     {
         var root = _vaultService.VaultPath;
-        var notes = _vaultService.GetNotes().Take(6).ToList();
+        var notes = _vaultService.GetNotes().Take(RowLimit(6)).ToList();
         var sessions = _sessionService.List();
         var allNotes = needs.AllNotes ? ReadNotes(() => _vaultService.GetAllNotesAcrossVault()) : null;
         var rootNotes = needs.DailyNotes ? ReadNotes(() => _vaultService.GetAllNotesRecursive(root)) : null;
@@ -793,6 +812,27 @@ public sealed partial class DashboardViewModel : ViewModelBase
             }
             Sections.Add(section);
         }
+
+        IsFactoryLayout = !DashboardLayoutEngine.HasOwnLayout(settings);
+        FillColumn(LeadSections, DashboardLayoutEngine.FactoryLeadOrder, result);
+        FillColumn(AsideSections, DashboardLayoutEngine.FactoryAsideOrder, result);
+    }
+
+    /// <summary>Una columna de la disposición de fábrica de la mejorada: sus secciones visibles, una por
+    /// fila. Son instancias propias, con su posición en la columna.</summary>
+    private void FillColumn(ObservableCollection<DashboardSectionViewModel> column, IReadOnlyList<string> keys,
+        IReadOnlyCollection<string> visible)
+    {
+        column.Clear();
+        if (!IsFactoryLayout) return;
+
+        foreach (var key in keys.Where(visible.Contains))
+        {
+            var section = SectionFactories[key]();
+            section.GridRow = column.Count;
+            section.GridColumnSpan = 1;
+            column.Add(section);
+        }
     }
 
     /// <summary>Refreshes the notification counter in "ACCESOS RÁPIDOS" and the "ACTIVIDAD" feed every time
@@ -833,7 +873,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         var dueToday = items.Where(i => i.MomentLocal.Date == today);
         var overdueBacklog = items.Where(i => i.MomentLocal.Date != today).OrderByDescending(i => i.MomentLocal);
 
-        foreach (var item in dueToday.Concat(overdueBacklog).Take(MaxTodayItems))
+        foreach (var item in dueToday.Concat(overdueBacklog).Take(RowLimit(MaxTodayItems)))
             TodayItems.Add(item);
 
         OnPropertyChanged(nameof(HasTodayItems));
@@ -884,6 +924,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         {
             SessionBreakdown.Add(new SessionBreakdownItemViewModel
             {
+                SessionId = group.First.SessionId == SessionGraph.RootGroupId ? null : group.First.SessionId,
                 Name = group.First.SessionName,
                 NoteCount = group.Count,
                 SharePercent = 100.0 * group.Count / total,
@@ -901,7 +942,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
         foreach (var card in VisibleCards(column)
                      .OrderBy(c => c.DueDateUtc ?? DateTime.MaxValue)
                      .ThenByDescending(c => c.Priority)
-                     .Take(5))
+                     .Take(RowLimit(5)))
             target.Add(new KanbanCardViewModel(card) { IsInDoneColumn = isDoneColumn });
     }
 
@@ -923,6 +964,27 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     [RelayCommand]
     private void NavigateToSessions() => _navigateToSessions();
+
+    [RelayCommand]
+    private void OpenSession(SessionBreakdownItemViewModel? session)
+    {
+        if (session is not null && OpenSessionAction is { } open) open(session.SessionId);
+        else _navigateToSessions();
+    }
+
+    [RelayCommand]
+    private void OpenTask(KanbanCardViewModel? card)
+    {
+        if (card is not null && OpenKanbanCardAction is { } open) open(card.Id);
+        else _navigateToKanban();
+    }
+
+    [RelayCommand]
+    private void OpenWeekDay(DashboardDayBarViewModel? day)
+    {
+        if (day is not null && OpenCalendarDayAction is { } open) open(day.Date);
+        else _navigateToCalendar();
+    }
 
     [RelayCommand]
     private void NavigateToNotes() => _navigateToNotes();
