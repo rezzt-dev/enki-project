@@ -220,13 +220,18 @@ public partial class CalendarView : UserControl
     {
         if (sender is not Control { DataContext: CalendarItemViewModel } control) return;
         AttachDragHandlers(control);
+        ArrangeChip(control);
     }
 
     private void TimedChip_Initialized(object? sender, EventArgs e)
     {
         if (sender is not Control { DataContext: CalendarTimedItemViewModel } control) return;
         AttachDragHandlers(control);
+        ArrangeChip(control);
     }
+
+    /// <summary>Gancho para que una variante de la vista recoloque un chip recién creado.</summary>
+    protected virtual void ArrangeChip(Control chip) { }
 
     /// <summary>Fase 4 (doc §"Panel de no programadas"): a "sin programadas" row is draggable onto the
     /// grid exactly like a positioned chip — same handlers, different source shape.</summary>

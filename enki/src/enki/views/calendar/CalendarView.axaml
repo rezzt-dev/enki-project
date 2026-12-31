@@ -373,7 +373,7 @@
                    vez de las dos apretadas en una sola línea. Para un item sin duración esto sigue
                    mostrando exactamente lo mismo que antes (una hora sola). -->
               <TextBlock Grid.Column="0" Text="{Binding Item.MomentLocal, StringFormat={}{0:HH:mm}}"
-                         Classes="faint" FontSize="{StaticResource FontSizeMicro}" IsVisible="{Binding !Item.IsAllDay}"
+                         Classes="faint calendar-chip-start-time" FontSize="{StaticResource FontSizeMicro}" IsVisible="{Binding !Item.IsAllDay}"
                          Margin="0,0,5,0" VerticalAlignment="Center" />
               <TextBlock Grid.Column="1" Text="{Binding Item.Title}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Medium"
                          TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
@@ -442,7 +442,7 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid Margin="36,30,36,26">
+  <Grid x:Name="PageRoot" Margin="36,30,36,26">
 
     <!-- Misma presentación flotante que Kanban, por encima del contenido y sin interceptar destinos. -->
     <Canvas x:Name="CalendarDragLayer" ZIndex="100" IsHitTestVisible="False" IsVisible="False" ClipToBounds="True">
@@ -461,7 +461,7 @@
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): titular a la izquierda y, a su derecha en la
            misma fila, «Hoy», el selector de vista, exportar y crear; explicación debajo. La cabecera ocupa
            todo el ancho y no desaparece al plegar el panel lateral. -->
-      <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,18"
+      <Grid x:Name="HeaderBlock" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,18"
             ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.ColumnSpan="2" Text="{loc:Tr Nav_Group_Planning, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:Tr Calendar_PageTitle, Converter={StaticResource UpperCaseConverter}}" Classes="page-title" />
@@ -472,13 +472,13 @@
                    ItemsAlignment="End" ItemSpacing="14" LineSpacing="10" Margin="24,0,0,0">
           <!-- Tres grupos independientes: si no caben en una línea, el de exportar y crear baja a la siguiente en
                vez de salirse de la ventana. -->
-          <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+          <StackPanel x:Name="TodayGroup" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
             <!-- "Hoy": abre el resumen del día como diálogo modal (ver "Diálogo: resumen de hoy" al final). -->
             <Button Classes="pill calendar-toolbar-btn" Command="{Binding OpenTodayPopoverCommand}">
               <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+          <StackPanel x:Name="ViewModes" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
             <RadioButton Classes="segment calendar-toolbar-btn" GroupName="CalendarViewMode" Content="{loc:Tr Calendar_ViewMode_Month, Converter={StaticResource UpperCaseConverter}}"
                          IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
                          Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Month}" />
@@ -492,7 +492,7 @@
                          IsChecked="{Binding ActiveView, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Agenda, Mode=OneWay}"
                          Command="{Binding SetViewCommand}" CommandParameter="{x:Static vm:CalendarViewMode.Agenda}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <StackPanel x:Name="HeaderActions" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
             <!-- Exportar la vista actual a PNG/PDF (T8): lo que se exporta es exactamente el rango, las
                  capas y los filtros que hay ahora en pantalla. -->
             <Button Classes="icon-btn calendar-toolbar-btn"
@@ -534,7 +534,7 @@
 
 
       <!-- ===================== Sidebar: mini-calendario (§7) ===================== -->
-      <Border Grid.Row="2" Grid.Column="0" Classes="calendar-sidebar" Width="320" VerticalAlignment="Stretch"
+      <Border x:Name="SidebarPanel" Grid.Row="2" Grid.Column="0" Classes="calendar-sidebar" Width="320" VerticalAlignment="Stretch"
               IsVisible="{Binding IsSidebarVisible}">
         <ScrollViewer VerticalScrollBarVisibility="{Binding SidebarScrollBarVisibility}" Margin="0,0,-14,0" Padding="0,0,14,0">
         <StackPanel Spacing="22">
@@ -922,11 +922,11 @@
   </Border>
 
       <!-- ===================== Contenido: barra superior + vista activa ===================== -->
-      <Grid Grid.Row="2" Grid.Column="1" RowDefinitions="Auto,*" Margin="20,0,0,0">
+      <Grid x:Name="ContentColumn" Grid.Row="2" Grid.Column="1" RowDefinitions="Auto,*" Margin="20,0,0,0">
 
         <!-- Navegación temporal (plegar panel, periodo anterior/siguiente y periodo visible) encima de la
              retícula a la que afecta; las acciones de la sección van en la cabecera. -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
+        <StackPanel x:Name="PeriodBar" Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
           <Button Classes="icon-btn calendar-toolbar-btn" Command="{Binding ToggleSidebarCommand}" Margin="0,0,10,0"
                   ToolTip.Tip="{loc:Tr Calendar_Toolbar_ToggleSidebarTooltip}"
                   AutomationProperties.Name="{loc:Tr Calendar_Toolbar_ToggleSidebarTooltip}">
@@ -977,7 +977,7 @@
           <Grid Grid.Row="1" IsVisible="{Binding IsMonthView}"
                         motion:MotionReveal.AllowTranslation="False"
                 motion:MotionReveal.Revision="{Binding RevealRevision}">
-            <Border Classes="calendar-month-grid" Margin="5,0,5,5">
+            <Border x:Name="MonthGrid" Classes="calendar-month-grid" Margin="5,0,5,5">
               <ItemsControl ItemsSource="{Binding Days}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -1017,7 +1017,7 @@
                           </Button.ContextMenu>
                         </Button>
 
-                        <Grid RowDefinitions="Auto,*" Margin="6">
+                        <Grid RowDefinitions="Auto,*" Classes="calendar-cell-content">
                           <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
                             <Border Grid.Column="0" Classes="calendar-day-badge" Classes.today="{Binding IsToday}"
                                     Classes.selected="{Binding IsSelected}" HorizontalAlignment="Left">
@@ -1072,7 +1072,7 @@
                 motion:MotionReveal.Revision="{Binding RevealRevision}">
 
             <!-- Cabeceras de columna -->
-            <Grid Grid.Row="0" ColumnDefinitions="56,*">
+            <Grid x:Name="HourHeader" Grid.Row="0" ColumnDefinitions="56,*">
               <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekColumns}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -1111,7 +1111,7 @@
 
             <!-- Franja "todo el día" — docs/calendar-feature/04-vistas-y-navegacion.md §3: los items sin
                  hora no ocupan franja horaria, se quedan arriba. -->
-            <Grid Grid.Row="1" ColumnDefinitions="56,*" Margin="0,6,0,6">
+            <Grid x:Name="AllDayRow" Grid.Row="1" ColumnDefinitions="56,*" Margin="0,6,0,6">
               <TextBlock Grid.Column="0" Text="{loc:Tr Calendar_WeekView_AllDayRowLabel, Converter={StaticResource UpperCaseConverter}}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                          VerticalAlignment="Top" Margin="0,4,0,0" />
               <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekColumns}">
@@ -1150,7 +1150,7 @@
                  §3: separadores White05, franja de horario laboral resaltada, línea de "ahora" en rojo
                  solo en la columna de hoy. -->
             <ScrollViewer x:Name="HourScroll" Grid.Row="2">
-              <Grid ColumnDefinitions="56,*">
+              <Grid x:Name="HourGrid" ColumnDefinitions="56,*">
                 <ItemsControl Grid.Column="0" ItemsSource="{Binding HourRows}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -1217,7 +1217,7 @@
                 motion:MotionReveal.AllowTranslation="False"
                 motion:MotionReveal.Revision="{Binding RevealRevision}">
             <ScrollViewer IsVisible="{Binding !IsAgendaEmpty}">
-              <ItemsControl ItemsSource="{Binding AgendaGroups}">
+              <ItemsControl x:Name="AgendaList" ItemsSource="{Binding AgendaGroups}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CalendarAgendaGroupViewModel">
                     <Border Classes="calendar-agenda-day" Background="Transparent" Margin="0,0,0,26">
@@ -1235,7 +1235,7 @@
             </ScrollViewer>
             <!-- Empty state accionable — reutiliza el mismo comando que el atajo "N" (CalendarView_KeyDown)
                  en vez de duplicar el flujo de creación rápida. -->
-            <StackPanel IsVisible="{Binding IsAgendaEmpty}" Spacing="14"
+            <StackPanel x:Name="AgendaEmptyNotice" IsVisible="{Binding IsAgendaEmpty}" Spacing="14"
                         HorizontalAlignment="Center" VerticalAlignment="Center">
               <mi:MaterialIcon Kind="CalendarBlankOutline" Width="24" Height="24"
                                 Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />

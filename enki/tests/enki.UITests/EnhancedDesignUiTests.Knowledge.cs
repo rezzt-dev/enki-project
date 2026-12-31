@@ -13,7 +13,7 @@ using static enki.UITests.UiAuditCaptureTests;
 
 namespace enki.UITests;
 
-/// <summary>Archivos, Habilidades, Etiquetas (fase 6a) y Sesiones (6b) en la interfaz mejorada: la cabecera de una fila cabe a
+/// <summary>Archivos, Habilidades, Etiquetas (fase 6a), Sesiones (6b) y la cabecera de Calendario en la mejorada: la cabecera de una fila cabe a
 /// 980 × 620, ninguna acción de la predeterminada se pierde al moverse a un menú y las rejillas no recortan
 /// filas.</summary>
 public sealed partial class EnhancedDesignUiTests
@@ -44,7 +44,7 @@ public sealed partial class EnhancedDesignUiTests
     public void Knowledge_AtTheMinimumWindow_EveryHeaderIsOneRow(string language)
     {
         Open(980, 620, language, seed: SeedKnowledge);
-        foreach (var page in new[] { AppPage.Files, AppPage.Skills, AppPage.TagManager, AppPage.Sessions })
+        foreach (var page in new[] { AppPage.Files, AppPage.Skills, AppPage.TagManager, AppPage.Sessions, AppPage.Calendar })
         {
             Show(page);
             var bar = Assert.Single(Shown<Border>(), border => border.Classes.Contains("section-header"));

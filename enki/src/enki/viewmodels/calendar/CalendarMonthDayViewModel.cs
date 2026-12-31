@@ -18,6 +18,13 @@ public sealed partial class CalendarMonthDayViewModel : ObservableObject
     /// 04-vistas-y-navegacion.md §2 recommends that range; the rest collapse behind "+N más".</summary>
     private const int MaxVisibleItems = 3;
 
+    /// <summary>Cuántos se enseñan en una casilla: todos hasta tres o, si la vista dice cuántas líneas le caben
+    /// (<paramref name="lines"/>) y no entran, una menos para dejar sitio a «+N».</summary>
+    internal static int VisibleCount(int items, int? lines) =>
+        lines is not { } fit ? Math.Min(items, MaxVisibleItems)
+        : items <= Math.Min(fit, MaxVisibleItems) ? items
+        : Math.Clamp(fit - 1, 1, MaxVisibleItems);
+
     public DateTime Date { get; }
     public string DayLabel => Date.Day.ToString(CultureInfo.CurrentCulture);
     public bool IsCurrentMonth { get; }
@@ -55,7 +62,7 @@ public sealed partial class CalendarMonthDayViewModel : ObservableObject
     public string OverflowPopoverHeaderLabel => string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Calendar_Month_DayPopoverHeader"], DayLabel);
 
     public CalendarMonthDayViewModel(DateTime date, bool isCurrentMonth, bool isToday, bool isSelected, IReadOnlyList<CalendarItemViewModel> items, int index, int columns = 7,
-        CalendarDayHolidayInfo? holiday = null)
+        CalendarDayHolidayInfo? holiday = null, int? lines = null)
     {
         Holiday = holiday ?? CalendarDayHolidayInfo.None;
         Date = date;
@@ -65,7 +72,8 @@ public sealed partial class CalendarMonthDayViewModel : ObservableObject
         IsLastColumn = index % columns == columns - 1;
         IsLastRow = index >= 5 * columns;
         Items = items;
-        VisibleItems = items.Take(MaxVisibleItems).ToList();
-        OverflowCount = Math.Max(0, items.Count - MaxVisibleItems);
+        var visible = VisibleCount(items.Count, lines);
+        VisibleItems = items.Take(visible).ToList();
+        OverflowCount = items.Count - visible;
     }
 }

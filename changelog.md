@@ -10,6 +10,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada Calendario con una cabecera de una fila, la navegación por fechas y «Hoy» en una línea sobre la rejilla, el mes con los chips que caben enteros y «+N» para el resto, y la agenda con la hora en un margen de 64 px (`EnhancedCalendarView`)
+- añadir las pruebas del Calendario mejorado en `EnhancedDesignUiTests` y `CalendarMonthDayCapacityTests`
 - añadir a la interfaz mejorada Sesiones y grafo con una cabecera de una fila, el grafo a sangre con su fondo también bajo la barra de controles y la ayuda completa a 980 × 620
 - añadir bajo la lista de sesiones cuántas notas no están en ninguna y por qué el grafo las cuenta
 - añadir a la interfaz mejorada Archivos y Habilidades con la cabecera en una fila de 48 px, las carpetas a la izquierda, tarjetas que reparten el ancho, estados vacíos con su acción y las mismas filas y franjas en su vista de árbol
@@ -405,6 +407,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
 - quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
 - impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
 - corregir en linux la deteccion de otra instancia abierta desde una sesion distinta, como el lanzador y una terminal (`SystemMutexName`), tambien en el bloqueo de los json compartidos (`JsonFileStore`)
@@ -492,6 +495,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add to the enhanced interface Calendar with a one-row header, date navigation and «Today» on one line above the grid, a month showing only the chips that fit whole with «+N» for the rest, and an agenda with the time in a 64 px gutter (`EnhancedCalendarView`)
+- add tests for the enhanced Calendar in `EnhancedDesignUiTests` and `CalendarMonthDayCapacityTests`
 - add to the enhanced interface Sessions and graph with a one-row header, a full-bleed graph whose backdrop also runs under its control bar, and its whole help line at 980 × 620
 - add below the session list how many notes belong to none and why the graph counts them
 - add to the enhanced interface Files and Skills with a single 48 px header row, folders on the left, cards that share the width, empty states with their action and the same rows and bars in their tree view
@@ -886,6 +891,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
 - remove the spanish word «DE» from the date heading of the agenda and day views in french
 - prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly
 - fix detection on linux of another instance started from a different session, such as the launcher and a terminal (`SystemMutexName`), also for the lock on shared json files (`JsonFileStore`)

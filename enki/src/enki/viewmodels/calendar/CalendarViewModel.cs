@@ -745,6 +745,20 @@ public sealed partial class CalendarViewModel : ViewModelBase
         OnPropertyChanged(nameof(TodayCompletedCount));
     }
 
+    private int? _monthCellLines;
+
+    /// <summary>Líneas de chip que caben en una casilla del mes; <c>null</c> si la vista no las limita.</summary>
+    public int? MonthCellLines
+    {
+        get => _monthCellLines;
+        set
+        {
+            if (_monthCellLines == value) return;
+            _monthCellLines = value;
+            if (ActiveView == CalendarViewMode.Month) RebuildMonth();
+        }
+    }
+
     private void RebuildMonth()
     {
         var visibleMonth = new DateTime(ReferenceDate.Year, ReferenceDate.Month, 1);
@@ -785,7 +799,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
             var holiday = isCurrentMonth
                 ? CalendarDayHolidayInfo.For(date, holidays, shade)
                 : new CalendarDayHolidayInfo([], !IsWeekday(date), shade);
-            Days.Add(new CalendarMonthDayViewModel(date, isCurrentMonth, date == today, date == ReferenceDate.Date, dayItems, Days.Count, columns, holiday));
+            Days.Add(new CalendarMonthDayViewModel(date, isCurrentMonth, date == today, date == ReferenceDate.Date, dayItems, Days.Count, columns, holiday, MonthCellLines));
         }
     }
 
