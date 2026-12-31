@@ -199,7 +199,7 @@ public sealed class PersonalizationProfileServiceTests : IDisposable
         var settingsPath = Path.Combine(target.Vault, ".enki", "settings.json");
         File.Delete(settingsPath);
         Directory.CreateDirectory(settingsPath);
-        Assert.ThrowsAny<IOException>(() => target.Profile.Apply(source.Profile.Export()));
+        AiPersonaServiceTests.AssertWriteFails(() => target.Profile.Apply(source.Profile.Export()));
         Assert.Empty(target.Settings.Settings.CustomThemes);
         Assert.Null(target.Settings.Settings.ActiveCustomThemeId);
         Assert.Empty(Directory.GetFiles(Path.Combine(target.Vault, ".enki", "themes")));

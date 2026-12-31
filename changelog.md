@@ -407,6 +407,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- corregir las pruebas unitarias que fallaban en la ci por depender del llavero de linux, de la zona horaria de españa o de las rutas y los archivos tal como se comportan fuera de windows
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
 - quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
 - impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
@@ -891,6 +892,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- fix the unit tests that failed in ci because they relied on the linux keyring, the spanish time zone, or paths and files behaving as they do outside windows
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
 - remove the spanish word «DE» from the date heading of the agenda and day views in french
 - prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly

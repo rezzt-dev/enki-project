@@ -62,7 +62,10 @@ public class EditorViewModelBacklinksDebounceTests : IDisposable
         var editor = new EditorViewModel(vault, target, onBack: () => { }, onChanged: () => { });
         Assert.True(editor.Backlinks.IsEmpty);
 
-        File.WriteAllText(Path.Combine(_vaultDir, "Enlazadora.md"), "Ahora sí: [[Objetivo]].");
+        var linking = Path.Combine(_vaultDir, "Enlazadora.md");
+        File.WriteAllText(linking, "Ahora sí: [[Objetivo]].");
+        // La caché de notas compara la fecha, y en Windows dos escrituras seguidas pueden compartirla.
+        File.SetLastWriteTimeUtc(linking, DateTime.UtcNow.AddSeconds(2));
         editor.OnTextChanged("# Objetivo\n\nEditando...");
         Assert.True(editor.Backlinks.IsEmpty);
 

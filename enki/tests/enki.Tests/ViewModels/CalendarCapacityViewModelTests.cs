@@ -19,7 +19,7 @@ public sealed class CalendarCapacityViewModelTests : IDisposable
 
     public CalendarCapacityViewModelTests()
     {
-        _settings = new SettingsService(_directory);
+        _settings = new SettingsService(_directory, new Services.TestPolarCredentialStore());
         _settings.Settings.PolarLinked = true;
         _settings.Settings.PolarAccessToken = "test-token";
         _kanban = new KanbanService(_directory);

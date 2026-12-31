@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using enki.Services;
 using enki.ViewModels;
 using Xunit;
@@ -29,7 +30,12 @@ public class FilesViewModelTreeTests : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(_storageDirectory)) Directory.Delete(_storageDirectory, recursive: true);
+        // La previsualización lee el PDF en segundo plano y Windows no deja borrarlo mientras tanto.
+        for (var attempt = 1; Directory.Exists(_storageDirectory); attempt++)
+        {
+            try { Directory.Delete(_storageDirectory, recursive: true); }
+            catch (IOException) when (attempt < 50) { Thread.Sleep(100); }
+        }
     }
 
     private (FilesViewModel Vm, SettingsService Settings, VaultService Vault, SessionService Sessions) CreateViewModel(

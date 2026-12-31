@@ -62,8 +62,8 @@ public sealed class ExternalImportServiceTests
             }
             var plan = ExternalImportService.ReadNotion(file);
             Assert.Equal(2, plan.Notes.Count);
-            Assert.Contains(plan.Notes, n => n.RelativePath == "Workspace/Page.md" && n.Content == "# Página");
-            Assert.Contains(plan.Notes, n => n.RelativePath == "Workspace/Database.md" && n.Content.Contains("| Alpha | Done |", StringComparison.Ordinal));
+            Assert.Contains(plan.Notes, n => n.RelativePath == Path.Combine("Workspace", "Page.md") && n.Content == "# Página");
+            Assert.Contains(plan.Notes, n => n.RelativePath == Path.Combine("Workspace", "Database.md") && n.Content.Contains("| Alpha | Done |", StringComparison.Ordinal));
             Assert.Single(plan.Assets);
         }
         finally { File.Delete(file); }

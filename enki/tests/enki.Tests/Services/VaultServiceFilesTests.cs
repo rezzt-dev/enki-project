@@ -114,7 +114,7 @@ public class VaultServiceFilesTests : IDisposable
 
         var note = Assert.Single(_vault.GetAllNotesRecursive(_vaultPath));
 
-        Assert.Equal(Path.Combine(_vaultPath, "visible/nota.md"), note.FullPath);
+        Assert.Equal(Path.Combine(_vaultPath, "visible", "nota.md"), note.FullPath);
         Assert.Equal(note.FullPath, Assert.Single(_vault.GetAllNotesRecursiveWithContent(_vaultPath)).Note.FullPath);
         Assert.Equal(1, VaultService.CountNotesRecursive(_vaultPath));
     }
