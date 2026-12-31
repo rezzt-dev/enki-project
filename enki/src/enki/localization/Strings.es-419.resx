@@ -10719,4 +10719,7 @@ Feliz escritura.</value>
   <data name="Shell_CommandField" xml:space="preserve"><value>Buscar o ejecutar</value></data>
   <data name="Editor_Toolbar_More" xml:space="preserve"><value>Más formato</value></data>
   <data name="Editor_NoteActions" xml:space="preserve"><value>Acciones de la nota</value></data>
+  <data name="Common_Details" xml:space="preserve"><value>Detalles</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="Common_ClearSearch" xml:space="preserve"><value>Limpiar búsqueda</value></data>
 </root>

@@ -10720,4 +10720,7 @@ Happy writing.</value>
   <data name="Shell_CommandField" xml:space="preserve"><value>Search or run</value></data>
   <data name="Editor_Toolbar_More" xml:space="preserve"><value>More formatting</value></data>
   <data name="Editor_NoteActions" xml:space="preserve"><value>Note actions</value></data>
+  <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Common_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
 </root>
