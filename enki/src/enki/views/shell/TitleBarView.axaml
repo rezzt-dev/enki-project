@@ -1,0 +1,815 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:conv="clr-namespace:enki.Converters"
+             xmlns:baseconv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.TitleBarView"
+             x:DataType="vm:MainWindowViewModel">
+
+  <!-- Los botones que flotan arriba a la derecha y sus emergentes. Van en su propio control, y no en
+       MainWindow.axaml, para que la ventana pueda volver a construirlos al cambiar de diseño: los tamaños de
+       texto se leen al crear cada vista. La mejorada hereda de él (views/enhanced/shell/EnhancedTitleBarView). -->
+  <!-- ===================== Botones de contenido de la barra de título =====================
+       Orden fijo, de izquierda a derecha: buscar · notificaciones · recordatorios · bandeja de entrada ·
+       asistente (este último solo con la IA encendida).
+       Deliberately NOT gated by UseCustomTitleBar like the window controls below, since they carry app
+       content (not window chrome) and stay meaningful whether Enki or the OS is drawing the title bar.
+       Each is independently hideable from Ajustes › Notificaciones (MainWindowViewModel
+       .NotificationsPanelEnabled/RemindersPanelEnabled/InboxPanelEnabled) instead. They are NOT the
+       same feature: the bell is a push-driven system event log (NotificationCenterViewModel — vault
+       switched, sync errors…); recordatorios is a pull-driven view over kanban due dates AND the user's
+       own standalone reminders from the Recordatorios page (ReminderInboxViewModel — "what's due
+       soon"); la bandeja de entrada no lee nada, escribe: es la captura rápida (QuickCaptureViewModel)
+       para apuntar una idea en Inbox/ o como tarjeta. A fired reminder still also lands in the bell as
+       a one-off toast/log entry ("this just happened"), but the reminders panel is what stays labeled
+       "Recordatorios" and lists it until it's completed/dismissed.
+       See docs/agent-docs/notificaciones-y-recordatorios.md for the fuller design. -->
+  <StackPanel x:Name="TitleActions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0">
+
+    <!-- Global search: abre un popup con consulta en paralelo a notas, tarjetas, tareas y recordatorios. -->
+    <Grid>
+      <Button Name="GlobalSearchTrigger" Classes="titlebar-btn titlebar-btn-plain"
+              Command="{Binding OpenGlobalSearchCommand}" ToolTip.Tip="{loc:Tr Shell_SearchTooltip}"
+              AutomationProperties.Name="{loc:Tr Shell_SearchTooltip}">
+        <mi:MaterialIcon Kind="Magnify" Width="19" Height="19"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
+
+      <Popup Name="GlobalSearchPopup" PlacementTarget="{Binding #GlobalSearchTrigger}"
+             Placement="BottomEdgeAlignedRight" VerticalOffset="6"
+             IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #GlobalSearchTrigger}"
+             IsOpen="{Binding GlobalSearch.IsOpen, Mode=TwoWay}" Width="600" MaxHeight="640"
+             Opened="GlobalSearchPopup_Opened">
+        <Border Classes="dropdown-popover" Width="600" MaxHeight="640">
+          <StackPanel Spacing="12">
+            <TextBox Name="GlobalSearchTextBox" Classes="search"
+                     Text="{Binding GlobalSearch.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Tr Shell_SearchPlaceholder}"
+                     AutomationProperties.Name="{loc:Tr Shell_SearchPlaceholder}" />
+
+            <!-- Filtros (FC-08): tipos de entidad, estado y vencimiento. Los mismos criterios que se guardan
+                 como búsqueda; un tipo cuyo módulo está apagado no se ofrece. -->
+            <StackPanel Spacing="8">
+              <WrapPanel>
+                <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterNotes}"
+                              IsChecked="{Binding GlobalSearch.IncludeNotes, Mode=TwoWay}"
+                              Content="{loc:Tr Search_Filter_Notes, Converter={StaticResource UpperCaseConverter}}"
+                              AutomationProperties.Name="{loc:Tr Search_Filter_Notes}" />
+                <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterCards}"
+                              IsChecked="{Binding GlobalSearch.IncludeCards, Mode=TwoWay}"
+                              Content="{loc:Tr Search_Filter_Cards, Converter={StaticResource UpperCaseConverter}}"
+                              AutomationProperties.Name="{loc:Tr Search_Filter_Cards}" />
+                <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterTasks}"
+                              IsChecked="{Binding GlobalSearch.IncludeTasks, Mode=TwoWay}"
+                              Content="{loc:Tr Search_Filter_Tasks, Converter={StaticResource UpperCaseConverter}}"
+                              AutomationProperties.Name="{loc:Tr Search_Filter_Tasks}" />
+                <ToggleButton Classes="tag-chip" Margin="0,0,6,6" IsVisible="{Binding GlobalSearch.CanFilterReminders}"
+                              IsChecked="{Binding GlobalSearch.IncludeReminders, Mode=TwoWay}"
+                              Content="{loc:Tr Search_Filter_Reminders, Converter={StaticResource UpperCaseConverter}}"
+                              AutomationProperties.Name="{loc:Tr Search_Filter_Reminders}" />
+              </WrapPanel>
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_StatusLabel, Converter={StaticResource UpperCaseConverter}}"
+                           Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" Margin="0,0,10,6" />
+                <WrapPanel Grid.Column="1">
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Status_Any, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Any, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Any" />
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Status_Open, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Open, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Open" />
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchStatus" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Status_Completed, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.StatusFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Completed, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectStatusCommand}" CommandParameter="Completed" />
+                </WrapPanel>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" Text="{loc:Tr Search_Filter_DueLabel, Converter={StaticResource UpperCaseConverter}}"
+                           Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" VerticalAlignment="Center" Margin="0,0,10,6" />
+                <WrapPanel Grid.Column="1">
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Due_Any, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Any, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Any" />
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Due_Overdue, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Overdue" />
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Due_Today, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Today" />
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Due_Next7Days, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Next7Days, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="Next7Days" />
+                  <RadioButton Classes="segment-detached segment" GroupName="GlobalSearchDue" Margin="0,0,6,6"
+                               Content="{loc:Tr Search_Due_NoDate, Converter={StaticResource UpperCaseConverter}}"
+                               IsChecked="{Binding GlobalSearch.DueFilter, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=NoDate, Mode=OneWay}"
+                               Command="{Binding GlobalSearch.SelectDueCommand}" CommandParameter="NoDate" />
+                </WrapPanel>
+              </Grid>
+              <TextBlock Text="{loc:Tr Search_Filter_NotesExcluded}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
+                         IsVisible="{Binding GlobalSearch.ShowNotesExcludedHint}" />
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <Button Grid.Column="1" Classes="ghost" Margin="0,0,14,0" Command="{Binding GlobalSearch.ClearFiltersCommand}"
+                        IsVisible="{Binding GlobalSearch.HasActiveFilters}">
+                  <TextBlock Text="{loc:Tr Search_Filter_Clear, Converter={StaticResource UpperCaseConverter}}" />
+                </Button>
+                <Button Grid.Column="2" Classes="ghost" Command="{Binding GlobalSearch.OpenSaveFormCommand}"
+                        IsVisible="{Binding GlobalSearch.CanSaveSearch}" AutomationProperties.Name="{loc:Tr SavedSearch_SaveButton}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="ContentSaveOutline" Width="13" Height="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr SavedSearch_SaveButton, Converter={StaticResource UpperCaseConverter}}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <!-- Formulario en línea para nombrar la búsqueda. Un nombre existente la actualiza. -->
+              <StackPanel Spacing="6" IsVisible="{Binding GlobalSearch.IsSaveFormOpen}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBox Grid.Column="0" Classes="search" Text="{Binding GlobalSearch.SaveName, Mode=TwoWay}"
+                           MaxLength="60" PlaceholderText="{loc:Tr SavedSearch_NamePlaceholder}"
+                           AutomationProperties.Name="{loc:Tr SavedSearch_NamePlaceholder}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding GlobalSearch.ConfirmSaveCommand}" />
+                      <KeyBinding Gesture="Escape" Command="{Binding GlobalSearch.CancelSaveFormCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <Button Grid.Column="1" Classes="ghost" Margin="12,0,0,0" Command="{Binding GlobalSearch.CancelSaveFormCommand}">
+                    <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+                  </Button>
+                  <Button Grid.Column="2" Classes="pill-primary" Margin="12,0,0,0" Command="{Binding GlobalSearch.ConfirmSaveCommand}">
+                    <TextBlock Text="{loc:Tr Common_Save, Converter={StaticResource UpperCaseConverter}}" />
+                  </Button>
+                </Grid>
+                <TextBlock Text="{Binding GlobalSearch.SaveError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                           IsVisible="{Binding GlobalSearch.HasSaveError}" />
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="{loc:Tr Search_Prompt}"
+                       Classes="faint" TextWrapping="Wrap"
+                       IsVisible="{Binding GlobalSearch.ShowSearchPrompt}" />
+
+            <!-- Búsquedas guardadas (FC-08): en lugar del mensaje inicial cuando no se busca nada. -->
+            <StackPanel Spacing="6" IsVisible="{Binding GlobalSearch.ShowSavedSearches}">
+              <TextBlock Text="{loc:Tr SavedSearch_ListTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
+              <ScrollViewer MaxHeight="300">
+                <ItemsControl ItemsSource="{Binding SavedSearches.Items}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="2" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SavedSearchItemViewModel">
+                      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                        <Button Grid.Column="0" Classes="dropdown-item"
+                                Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SavedSearches.ApplyCommand}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
+                                AutomationProperties.HelpText="{Binding Summary}">
+                          <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+                            <mi:MaterialIcon Grid.Column="0" Kind="Magnify" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                              <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Summary}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                              <mi:MaterialIcon Classes="spin" Kind="Loading" Width="12" Height="12" IsVisible="{Binding IsCounting}" />
+                              <TextBlock Text="{Binding CountLabel}" Classes="faint" FontFamily="{DynamicResource MonoFontFamily}"
+                                         IsVisible="{Binding HasCount}" ToolTip.Tip="{Binding CountAccessibleName}" />
+                            </StackPanel>
+                          </Grid>
+                        </Button>
+                        <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center" Margin="4,0,0,0"
+                                Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SavedSearches.TogglePinCommand}"
+                                CommandParameter="{Binding}" IsVisible="{Binding !IsDeletePending}"
+                                ToolTip.Tip="{Binding PinAccessibleName}" AutomationProperties.Name="{Binding PinAccessibleName}">
+                          <Panel>
+                            <mi:MaterialIcon Kind="PinOutline" Width="14" Height="14" IsVisible="{Binding !IsPinned}" />
+                            <mi:MaterialIcon Kind="Pin" Width="14" Height="14" IsVisible="{Binding IsPinned}" />
+                          </Panel>
+                        </Button>
+                        <Button Grid.Column="2" Classes="icon-btn" VerticalAlignment="Center" Margin="4,0,0,0"
+                                Command="{Binding CancelDeleteCommand}" IsVisible="{Binding IsDeletePending}"
+                                ToolTip.Tip="{loc:Tr Common_Cancel}" AutomationProperties.Name="{loc:Tr Common_Cancel}">
+                          <mi:MaterialIcon Kind="Close" Width="14" Height="14" />
+                        </Button>
+                        <Button Grid.Column="3" Classes="icon-btn" Classes.icon-btn-danger="{Binding IsDeletePending}" VerticalAlignment="Center" Margin="4,0,0,0"
+                                Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SavedSearches.DeleteCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{Binding DeleteAccessibleName}" AutomationProperties.Name="{Binding DeleteAccessibleName}">
+                          <Panel>
+                            <mi:MaterialIcon Kind="TrashCanOutline" Width="14" Height="14" IsVisible="{Binding !IsDeletePending}" />
+                            <mi:MaterialIcon Kind="Check" Width="14" Height="14" IsVisible="{Binding IsDeletePending}" />
+                          </Panel>
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding GlobalSearch.IsSearching}">
+              <mi:MaterialIcon Classes="spin" Kind="Loading" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr Search_InProgress}" Classes="faint" />
+            </StackPanel>
+
+            <TextBlock Text="{loc:Tr Search_NoResults}"
+                       Classes="faint" TextWrapping="Wrap"
+                       IsVisible="{Binding GlobalSearch.ShowNoResults}" />
+
+            <ScrollViewer IsVisible="{Binding GlobalSearch.HasResults}" MaxHeight="300">
+              <ItemsControl ItemsSource="{Binding GlobalSearch.Results}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GlobalSearchResultViewModel">
+                    <Button Classes="dropdown-item"
+                            Command="{Binding $parent[ItemsControl].DataContext.GlobalSearchResultSelectedCommand}"
+                            CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+                        <mi:MaterialIcon Grid.Column="0" Kind="{Binding IconKind}" Width="16" Height="16"
+                                          Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Subtitle}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- Quick Switcher: Ctrl+P para saltar a una nota. -->
+    <Grid>
+      <Popup Name="QuickSwitcherPopup" PlacementTarget="{Binding #GlobalSearchTrigger}"
+             Placement="BottomEdgeAlignedRight" VerticalOffset="6"
+             IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #GlobalSearchTrigger}"
+             IsOpen="{Binding QuickSwitcher.IsOpen, Mode=TwoWay}" Width="500" MaxHeight="420"
+             Opened="QuickSwitcherPopup_Opened">
+        <Border Classes="dropdown-popover" Width="500" MaxHeight="420">
+          <StackPanel Spacing="10">
+            <TextBox Name="QuickSwitcherTextBox" Classes="search"
+                     Text="{Binding QuickSwitcher.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Tr QuickSwitcher_SearchPlaceholder}"
+                     AutomationProperties.Name="{loc:Tr QuickSwitcher_SearchPlaceholder}"
+                     KeyDown="QuickSwitcherTextBox_KeyDown" />
+
+            <TextBlock Text="{loc:Tr QuickSwitcher_Prompt}"
+                       Classes="faint" TextWrapping="Wrap"
+                       IsVisible="{Binding QuickSwitcher.ShowPrompt}" />
+
+            <ScrollViewer IsVisible="{Binding QuickSwitcher.HasResults}" MaxHeight="320">
+              <ItemsControl ItemsSource="{Binding QuickSwitcher.Results}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:QuickSwitcherItemViewModel">
+                    <Button Classes="dropdown-item"
+                            Classes.active="{Binding IsSelected}"
+                            Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).QuickSwitcher.OpenNoteCommand}"
+                            CommandParameter="{Binding .}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto">
+                        <mi:MaterialIcon Grid.Column="0" Kind="NoteTextOutline" Width="16" Height="16"
+                                          Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Preview}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
+                                     TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                        <mi:MaterialIcon Grid.Column="2" Kind="Pin" Width="13" Height="13" Margin="10,0,0,0"
+                                          VerticalAlignment="Center" Foreground="{DynamicResource Ink40}"
+                                          IsVisible="{Binding IsPinned}" ToolTip.Tip="{loc:Tr Pinned_Badge}" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- Paleta de comandos unificada: Ctrl+Shift+K ejecuta cualquier acción registrada por el shell
+         (propuesta 25, docs/propuesta-nuevas-funcionalidades.md). Mismo patrón de popup que el Quick
+         Switcher justo encima, con MoveSelectionUp/Down + ExecuteItem en vez de OpenNote. -->
+    <Grid>
+      <Popup Name="CommandPalettePopup" PlacementTarget="{Binding #GlobalSearchTrigger}"
+             Placement="BottomEdgeAlignedRight" VerticalOffset="6"
+             IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #GlobalSearchTrigger}"
+             IsOpen="{Binding CommandPalette.IsOpen, Mode=TwoWay}" Width="500" MaxHeight="420"
+             Opened="CommandPalettePopup_Opened">
+        <Border Classes="dropdown-popover" Width="500" MaxHeight="420">
+          <StackPanel Spacing="10">
+            <TextBox Name="CommandPaletteTextBox" Classes="search"
+                     Text="{Binding CommandPalette.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Tr CommandPalette_SearchPlaceholder}"
+                     AutomationProperties.Name="{loc:Tr CommandPalette_SearchPlaceholder}"
+                     KeyDown="CommandPaletteTextBox_KeyDown" />
+
+            <TextBlock Text="{loc:Tr CommandPalette_NoResults}"
+                       Classes="faint" TextWrapping="Wrap"
+                       IsVisible="{Binding CommandPalette.ShowNoResults}" />
+
+            <ScrollViewer IsVisible="{Binding CommandPalette.HasResults}" MaxHeight="340">
+              <ItemsControl ItemsSource="{Binding CommandPalette.Results}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CommandPaletteItemViewModel">
+                    <Button Classes="dropdown-item"
+                            Classes.active="{Binding IsSelected}"
+                            Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).CommandPalette.ExecuteItemCommand}"
+                            CommandParameter="{Binding .}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
+                        <mi:MaterialIcon Grid.Column="0" Kind="{Binding Icon}" Width="16" Height="16"
+                                          Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" FontWeight="Bold" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- Web clipper (T3, .docs/project-info/web-clipper.md): pegar una URL y que salga una nota en
+         Inbox/. Mismo patrón de popup anclado a la barra de título que la paleta de comandos de arriba,
+         porque guardar una página no pertenece a ninguna pantalla: se pide desde la paleta, desde la
+         cabecera de Documentos y desde la captura rápida. -->
+    <Grid>
+      <Popup Name="WebClipPopup" PlacementTarget="{Binding #GlobalSearchTrigger}"
+             Placement="BottomEdgeAlignedRight" VerticalOffset="6"
+             IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #GlobalSearchTrigger}"
+             IsOpen="{Binding WebClip.IsOpen, Mode=TwoWay}" Width="420"
+             Opened="WebClipPopup_Opened">
+        <Border Classes="dropdown-popover" Width="420">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:Tr WebClip_Title, Converter={StaticResource UpperCaseConverter}}"
+                       Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
+
+            <TextBox Name="WebClipTextBox" Classes="search"
+                     Text="{Binding WebClip.Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Tr WebClip_UrlPlaceholder}"
+                     AutomationProperties.Name="{loc:Tr WebClip_UrlPlaceholder}"
+                     IsEnabled="{Binding WebClip.IsIdle}"
+                     KeyDown="WebClipTextBox_KeyDown" />
+
+            <!-- El motivo del rechazo se lee junto al campo que hay que corregir, no solo en el panel de
+                 avisos: una URL mal escrita se arregla aquí mismo. -->
+            <TextBlock Text="{Binding WebClip.ErrorMessage}" Classes="faint" TextWrapping="Wrap"
+                       IsVisible="{Binding WebClip.ErrorMessage, Converter={x:Static baseconv:StringConverters.IsNotNullOrEmpty}}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding WebClip.IsBusy}">
+              <mi:MaterialIcon Kind="Loading" Classes="spin" Width="16" Height="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Tr WebClip_Working}" Classes="faint" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock Text="{loc:Tr WebClip_Hint}" Classes="faint" TextWrapping="Wrap" />
+
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <Button Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0"
+                      Command="{Binding WebClip.CancelCommand}">
+                <TextBlock Text="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+              </Button>
+              <Button Grid.Column="2" Classes="pill-primary" Command="{Binding WebClip.SaveCommand}">
+                <TextBlock Text="{loc:Tr WebClip_SaveButton, Converter={StaticResource UpperCaseConverter}}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- Bell: system notifications -->
+    <Grid DataContext="{Binding NotificationCenter}"
+          IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NotificationsPanelEnabled}">
+      <Button Name="NotificationsTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleCommand}"
+              ToolTip.Tip="{loc:Tr Notification_BellTooltip}"
+              AutomationProperties.Name="{loc:Tr Notification_BellTooltip}">
+        <Panel Width="20" Height="20">
+          <mi:MaterialIcon Kind="BellRingOutline" Width="19" Height="19"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Border Classes="titlebar-badge" IsVisible="{Binding UnreadCount, Converter={StaticResource CountToBoolConverter}}">
+            <TextBlock Classes="titlebar-badge-text" Text="{Binding UnreadCount}" />
+          </Border>
+        </Panel>
+      </Button>
+
+      <Popup Name="NotificationsPopup" PlacementTarget="{Binding #NotificationsTrigger}" Placement="BottomEdgeAlignedRight"
+             VerticalOffset="6" IsLightDismissEnabled="True"
+             OverlayInputPassThroughElement="{Binding #NotificationsTrigger}"
+             IsOpen="{Binding IsOpen, Mode=TwoWay}">
+        <Border Classes="dropdown-popover" Width="320">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{loc:Tr Notification_PanelTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}"
+                         VerticalAlignment="Center" MinWidth="0" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding MarkAllReadCommand}"
+                      Margin="8,0,0,0"
+                      IsVisible="{Binding UnreadCount, Converter={StaticResource CountToBoolConverter}}">
+                <TextBlock Text="{loc:Tr Notification_MarkAllRead, Converter={StaticResource UpperCaseConverter}}" />
+              </Button>
+            </Grid>
+
+            <TextBlock Text="{loc:Tr Notification_Empty}" Classes="faint" IsVisible="{Binding !HasItems}" />
+
+            <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NotificationItemViewModel">
+                  <!-- Fila + menú "Aplazar" (T5), solo en los avisos nacidos de un vencimiento. Misma
+                       estructura que la fila de la bandeja de recordatorios: el menú va fuera del Button
+                       para no meter botones dentro de un botón. -->
+                  <StackPanel>
+                    <Button Classes="dropdown-item"
+                            Command="{Binding $parent[ItemsControl].DataContext.SelectItemCommand}"
+                            CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*,Auto,Auto">
+                        <mi:MaterialIcon Grid.Column="0" Kind="{Binding SeverityIcon}" Width="15" Height="15"
+                                          Margin="0,0,10,0" VerticalAlignment="Center" Classes="severity-icon"
+                                          Classes.success="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Success}"
+                                          Classes.warning="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Warning}"
+                                          Classes.error="{Binding Severity, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Error}" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap"
+                                     Classes.faint="{Binding IsRead}" />
+                          <TextBlock Text="{Binding Message}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap"
+                                     IsVisible="{Binding HasMessage}" />
+                          <!-- Acción del aviso (T9: "Descargar"). El enlace pasa otra vez por
+                               ExternalLinkPolicy al abrirse, ver NotificationCenterViewModel.OpenLink. -->
+                          <Button Classes="ghost" Padding="8,2" HorizontalAlignment="Left"
+                                  IsVisible="{Binding HasLink}"
+                                  Command="{Binding $parent[ItemsControl].DataContext.OpenLinkCommand}"
+                                  CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <mi:MaterialIcon Kind="OpenInNew" Width="11" Height="11" />
+                              <TextBlock Text="{loc:Tr Notification_OpenLink, Converter={StaticResource UpperCaseConverter}}"
+                                         FontSize="{StaticResource FontSizeMeta}" FontWeight="Bold" />
+                            </StackPanel>
+                          </Button>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="icon-btn" Width="20" Height="20" Margin="8,0,0,0"
+                                VerticalAlignment="Top" IsVisible="{Binding CanSnooze}"
+                                Command="{Binding $parent[ItemsControl].DataContext.ToggleSnoozeMenuCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Reminder_Snooze_Tooltip}"
+                                AutomationProperties.Name="{loc:Tr Reminder_Snooze_Tooltip}">
+                          <mi:MaterialIcon Kind="AlarmSnooze" Width="12" Height="12" />
+                        </Button>
+                        <TextBlock Grid.Column="3" Text="{Binding TimeLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+
+                    <Border Classes="snooze-menu" IsVisible="{Binding IsSnoozeMenuOpen}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{loc:Tr Reminder_Snooze_MenuTitle, Converter={StaticResource UpperCaseConverter}}"
+                                   Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,4" />
+                        <Button Classes="snooze-option" Content="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryLabel, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="snooze-option" Content="{Binding $parent[ItemsControl].DataContext.SnoozeSecondaryLabel, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozeSecondaryCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Evening, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozeEveningCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Tomorrow, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozeTomorrowCommand}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- Recordatorios: vencimientos de tarjetas Kanban con fecha límite más los recordatorios propios
+         de la página "Recordatorios". El icono es CalendarClockOutline, el mismo que la entrada
+         "Recordatorios" del sidebar (SidebarSectionCatalog), para que el botón y la página a la que
+         lleva se reconozcan como la misma cosa. InboxOutline, que llevaba antes, pasó al botón de
+         bandeja de entrada de aquí al lado. Ver docs/notificaciones-y-recordatorios.md. -->
+    <Grid DataContext="{Binding ReminderInbox}"
+          IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemindersPanelEnabled}">
+      <Button Name="RemindersTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleCommand}"
+              ToolTip.Tip="{loc:Tr Reminder_InboxTooltip}"
+              AutomationProperties.Name="{loc:Tr Reminder_InboxTooltip}">
+        <Panel Width="20" Height="20">
+          <mi:MaterialIcon Kind="CalendarClockOutline" Width="19" Height="19"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Border Classes="titlebar-badge" IsVisible="{Binding OverdueCount, Converter={StaticResource CountToBoolConverter}}">
+            <TextBlock Classes="titlebar-badge-text" Text="{Binding OverdueCount}" />
+          </Border>
+        </Panel>
+      </Button>
+
+      <Popup Name="RemindersPopup" PlacementTarget="{Binding #RemindersTrigger}" Placement="BottomEdgeAlignedRight"
+             VerticalOffset="6" IsLightDismissEnabled="True"
+             OverlayInputPassThroughElement="{Binding #RemindersTrigger}"
+             IsOpen="{Binding IsOpen, Mode=TwoWay}">
+        <Border Classes="dropdown-popover" Width="320">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:Tr Reminder_InboxTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
+
+            <!-- Aviso "Deshacer" tras un Dismiss (Fase 10, docs/analisis-proyecto/roadmap.md) — mismo
+                 patrón visual de texto+botón fantasma inline que Polar_Sync_AlreadyRunningNotice
+                 (views/reminders/RemindersView.axaml), sin componente de toast nuevo. -->
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasLastDismissed}">
+              <TextBlock Grid.Column="0" Text="{loc:Tr Reminder_DismissedUndoMessage}" Classes="faint" FontSize="{StaticResource FontSizeLabel}"
+                         VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Grid.Column="1" Classes="ghost" Padding="6,2" Command="{Binding UndoDismissCommand}">
+                <TextBlock Text="{loc:Tr Reminder_UndoDismiss, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" />
+              </Button>
+            </Grid>
+
+            <TextBlock Text="{loc:Tr Reminder_InboxEmpty}" Classes="faint" IsVisible="{Binding !HasItems}" />
+
+            <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReminderItemViewModel">
+                  <!-- Fila + su menú "Aplazar" desplegable (T5). El menú va FUERA del Button de la fila
+                       y no dentro: anidado, cada opción quedaría dentro del área clicable que abre la
+                       tarjeta, y un lector de pantalla anunciaría botones dentro de un botón. -->
+                  <StackPanel>
+                    <!-- Three-row hierarchy — metadata (bucket/due date), title, column tag — instead of
+                         a flat text stack, plus a left accent bar (see Button.dropdown-item.reminder-item)
+                         so urgency reads at a glance across the whole list. -->
+                    <Button Classes="dropdown-item reminder-item"
+                            Classes.overdue="{Binding Bucket, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue}"
+                            Classes.today="{Binding Bucket, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today}"
+                            Classes.snoozed="{Binding IsSnoozed}"
+                            Command="{Binding $parent[ItemsControl].DataContext.OpenCardCommand}"
+                            CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title}">
+                      <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Grid.Column="0" Text="{Binding BucketLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}"
+                                     FontWeight="Bold" LetterSpacing="1"
+                                     Classes.overdue="{Binding Bucket, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Overdue}"
+                                     Classes.today="{Binding Bucket, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today}" />
+                          <TextBlock Grid.Column="1" Text="{Binding DueDateLabel}" Classes="faint" FontSize="{StaticResource FontSizeMicro}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                          <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
+                                     TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Classes="icon-btn" Width="20" Height="20" Margin="8,0,0,0"
+                                  VerticalAlignment="Top"
+                                  Command="{Binding $parent[ItemsControl].DataContext.ToggleSnoozeMenuCommand}"
+                                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Reminder_Snooze_Tooltip}"
+                                  AutomationProperties.Name="{loc:Tr Reminder_Snooze_Tooltip}">
+                            <mi:MaterialIcon Kind="AlarmSnooze" Width="12" Height="12" />
+                          </Button>
+                          <Button Grid.Column="2" Classes="icon-btn" Width="20" Height="20" Margin="4,0,0,0"
+                                  VerticalAlignment="Top"
+                                  Command="{Binding $parent[ItemsControl].DataContext.DismissCommand}"
+                                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Reminder_DismissTooltip}"
+                                  AutomationProperties.Name="{loc:Tr Reminder_DismissTooltip}">
+                            <mi:MaterialIcon Kind="Close" Width="11" Height="11" />
+                          </Button>
+                        </Grid>
+                        <!-- "Aplazado hasta 15:40" + contador de aplazamientos: solo con un aplazamiento
+                             vigente, y por encima del origen para que se lea junto a la fecha. -->
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSnoozed}">
+                          <TextBlock Grid.Column="0" Text="{Binding SnoozedUntilLabel}" Classes="faint"
+                                     FontSize="{StaticResource FontSizeMeta}" TextWrapping="Wrap" />
+                          <TextBlock Grid.Column="1" Text="{Binding SnoozeCountLabel}" Classes="faint"
+                                     FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,0" IsVisible="{Binding HasSnoozeCount}" />
+                        </Grid>
+                        <!-- Mismo criterio que en el propio tablero: el nombre de una columna se dibuja
+                             siempre en mayúsculas, escriba el usuario lo que escriba. -->
+                        <TextBlock Text="{Binding ColumnTitle, Converter={StaticResource UpperCaseConverter}}"
+                                   Classes="faint" FontSize="{StaticResource FontSizeMeta}" LetterSpacing="1" />
+                      </StackPanel>
+                    </Button>
+
+                    <Border Classes="snooze-menu" IsVisible="{Binding IsSnoozeMenuOpen}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{loc:Tr Reminder_Snooze_MenuTitle, Converter={StaticResource UpperCaseConverter}}"
+                                   Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" Margin="8,0,0,4" />
+                        <Button Classes="snooze-option" Content="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryLabel, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozePrimaryCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="snooze-option" Content="{Binding $parent[ItemsControl].DataContext.SnoozeSecondaryLabel, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozeSecondaryCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Evening, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozeEveningCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Tomorrow, Converter={StaticResource UpperCaseConverter}}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SnoozeTomorrowCommand}"
+                                CommandParameter="{Binding}" />
+
+                        <!-- Personalizado: minutos (el rango es el de Services.SnoozeSchedule,
+                             1 minuto – 7 días) y confirmación explícita. -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="8,6,0,0" ColumnSpacing="6">
+                          <NumericUpDown Grid.Column="0" Minimum="1" Maximum="10080" Increment="5"
+                                         FormatString="0" FontSize="{StaticResource FontSizeRow}"
+                                         Value="{Binding $parent[ItemsControl].DataContext.CustomSnoozeMinutes, Mode=TwoWay}"
+                                         AutomationProperties.Name="{loc:Tr Reminder_Snooze_CustomMinutes_AccessibleName}" />
+                          <Button Grid.Column="1" Classes="ghost" Padding="6,2" VerticalAlignment="Center"
+                                  Command="{Binding $parent[ItemsControl].DataContext.SnoozeCustomCommand}"
+                                  CommandParameter="{Binding}">
+                            <TextBlock Text="{loc:Tr Reminder_Snooze_CustomApply, Converter={StaticResource UpperCaseConverter}}"
+                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" />
+                          </Button>
+                        </Grid>
+
+                        <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Cancel, Converter={StaticResource UpperCaseConverter}}"
+                                IsVisible="{Binding IsSnoozed}"
+                                Command="{Binding $parent[ItemsControl].DataContext.CancelSnoozeCommand}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- ===================== Bandeja de entrada (captura rápida) =====================
+         Cuarto botón de contenido de la barra de título: apuntar una idea suelta sin salir de donde
+         estés. No estrena ningún almacén — comparte QuickCaptureViewModel con la mini-ventana global
+         (Ctrl+Alt+Space) y con la paleta de comandos, así que el borrador y el destino elegido son los
+         mismos se abra por donde se abra, y la idea acaba en Inbox/ del vault o como tarjeta Kanban
+         igual que allí. Aquí es un popup y no una ventana porque el gesto nace de la propia ventana
+         de Enki, ya visible. -->
+    <Grid DataContext="{Binding QuickCapture}"
+          IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).InboxPanelEnabled}">
+      <Button Name="InboxTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleCommand}"
+              ToolTip.Tip="{loc:Tr Shell_InboxTooltip}"
+              AutomationProperties.Name="{loc:Tr Shell_InboxTooltip}">
+        <mi:MaterialIcon Kind="InboxOutline" Width="19" Height="19"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
+
+      <Popup PlacementTarget="{Binding #InboxTrigger}" Placement="BottomEdgeAlignedRight"
+             VerticalOffset="6" IsLightDismissEnabled="True"
+             OverlayInputPassThroughElement="{Binding #InboxTrigger}"
+             IsOpen="{Binding IsOpen, Mode=TwoWay}" Opened="InboxPopup_Opened">
+        <Border Classes="dropdown-popover" Width="320">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{loc:Tr QuickCapture_Title, Converter={StaticResource UpperCaseConverter}}"
+                         Classes="eyebrow" FontSize="{StaticResource FontSizeMeta}" />
+              <TextBlock Text="{loc:Tr QuickCapture_Subtitle}" Classes="faint" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBox Name="InboxTextBox" Text="{Binding Draft}" Height="110"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                     PlaceholderText="{loc:Tr QuickCapture_Placeholder}"
+                     AutomationProperties.Name="{loc:Tr QuickCapture_Input_AccessibleName}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Ctrl+Enter" Command="{Binding SubmitCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+
+            <views:QuickCapturePreviewView />
+
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Destinations}"
+                      SelectedItem="{Binding SelectedDestination}"
+                      AutomationProperties.Name="{loc:Tr QuickCapture_Destination_Label}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:QuickCaptureDestinationOption">
+                  <TextBlock Text="{Binding Label, Converter={StaticResource UpperCaseConverter}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <ComboBox HorizontalAlignment="Stretch" MinWidth="140" MaxWidth="300" ItemsSource="{Binding KanbanBoards}" SelectedItem="{Binding SelectedKanbanBoard}"
+                      IsVisible="{Binding ShowKanbanBoards}" AutomationProperties.Name="{loc:Tr Kanban_Multi_Boards}">
+              <ComboBox.ItemTemplate><DataTemplate x:DataType="models:KanbanBoard"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding KanbanColumns}"
+                      SelectedItem="{Binding SelectedKanbanColumn}"
+                      IsVisible="{Binding IsKanbanDestination}"
+                      AutomationProperties.Name="{loc:Tr QuickCapture_KanbanColumn_Label}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:QuickCaptureColumnOption">
+                  <TextBlock Text="{Binding Title}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}"
+                       TextWrapping="Wrap" FontSize="{StaticResource FontSizeLabel}"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <Button Classes="pill-primary" HorizontalAlignment="Stretch" Command="{Binding SubmitCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                <TextBlock Text="{loc:Tr QuickCapture_Submit, Converter={StaticResource UpperCaseConverter}}" />
+                <TextBlock Text="{loc:Tr QuickCapture_SubmitHint}" Opacity="0.7" FontSize="{StaticResource FontSizeMeta}"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+
+    <!-- ===================== Asistente =====================
+         Quinto botón de contenido, solo con la IA encendida: abre y cierra el panel lateral del asistente
+         (desde la sección Asistente, pasa la conversación al panel). Es también el indicador global de la
+         respuesta mientras se navega por Enki: girando mientras trabaja, con "!" cuando espera una decisión
+         del usuario y con una marca cuando hay una respuesta lista sin ver. Pulsarlo lleva a la conversación. -->
+    <Grid IsVisible="{Binding AssistantPanelEnabled}">
+      <Button Name="AssistantTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleAssistantPanelCommand}"
+              ToolTip.Tip="{Binding Assistant.ActivityTooltip, FallbackValue={x:Null}}"
+              AutomationProperties.Name="{Binding Assistant.ActivityTooltip, FallbackValue={x:Null}}">
+        <Panel Width="20" Height="20">
+          <mi:MaterialIcon Kind="Creation" Width="19" Height="19"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <controls:LoadingSpinner Width="10" Height="10" Margin="0,-4,-4,0"
+                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                           IsVisible="{Binding Assistant.IsActivityWorking, FallbackValue=False}" />
+          <Border Classes="titlebar-badge" IsVisible="{Binding Assistant.IsActivityNeedsDecision, FallbackValue=False}">
+            <TextBlock Classes="titlebar-badge-text" Text="!" />
+          </Border>
+          <Border Width="7" Height="7" Margin="0,-2,-2,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Background="{DynamicResource SuccessBrush}"
+                  IsVisible="{Binding Assistant.IsActivityResponseReady, FallbackValue=False}" />
+        </Panel>
+      </Button>
+    </Grid>
+
+    <!-- Controles de ventana: al ocultarlos también desaparece el margen del botón de minimizar.
+         El StackPanel conserva su alineación derecha y su margen exterior para los iconos restantes.
+         Con la barra nativa, el sistema operativo gestiona sus propios controles. -->
+    <Button x:Name="MinimizeButton" Classes="titlebar-btn" Click="Minimize_Click" ToolTip.Tip="{loc:Tr Shell_MinimizeTooltip}"
+            Margin="85,5,5,5"
+            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).AreWindowControlsVisible}">
+      <mi:MaterialIcon Kind="WindowMinimize" Width="13" Height="13" />
+    </Button>
+    <Button Classes="titlebar-btn" Click="MaximizeRestore_Click" ToolTip.Tip="{loc:Tr Shell_MaximizeRestoreTooltip}"
+            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).AreWindowControlsVisible}">
+      <!-- Plain drawn square instead of a MaterialIcon glyph. MaximizeGlyph is the resting
+           "maximize" square; RestoreGlyph (two overlapping squares, classic restore mark) swaps
+           in once the window is maximized — toggled in TitleBarView.axaml.cs. -->
+      <Grid Width="12" Height="12">
+        <Border x:Name="MaximizeGlyph" Classes="titlebar-glyph" Width="10" Height="10"
+                BorderThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Panel x:Name="RestoreGlyph" IsVisible="False">
+          <Border Classes="titlebar-glyph" Width="8" Height="8" BorderThickness="1.2"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" />
+          <Border Classes="titlebar-glyph" Width="8" Height="8" BorderThickness="1.2"
+                  HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+        </Panel>
+      </Grid>
+    </Button>
+    <Button Classes="titlebar-btn titlebar-btn-close" Click="Close_Click" ToolTip.Tip="{loc:Tr Common_Close}"
+            IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).AreWindowControlsVisible}">
+      <mi:MaterialIcon Kind="WindowClose" Width="14" Height="14" />
+    </Button>
+  </StackPanel>
+
+</UserControl>

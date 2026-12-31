@@ -10,6 +10,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada su paleta, su selector de notas y su búsqueda global, de hasta 560 × 420, con la primera fila señalada, flechas, intro y esc, y un pie con las teclas
+- añadir sus paneles de avisos y recordatorios, con la fecha y la marca de tipo o urgencia en el margen y sin botones dentro de otros
+- añadir el plegado automático de la barra lateral por debajo de 1100 px con un panel lateral abierto, sin cambiar la preferencia guardada
+- añadir en la interfaz mejorada el cambio de ancho del panel del asistente con las flechas y la entrada y vuelta del foco en todos los diálogos (`ModalOverlayHost.ManagesFocus`)
+- añadir los textos `Palette_KeyMove`, `Palette_KeyOpen`, `Palette_KeyRun` y `Shell_ResizePanel` en los siete recursos y sus pruebas en `EnhancedDesignUiTests`
 - añadir los componentes de la interfaz mejorada en `styles/enhanced/Components.axaml`: botones, selector segmentado, campos, desplegables, menús, interruptores, casillas, etiquetas, diálogos y avisos flotantes, con sus estados de puntero, pulsado, foco, elegido, desactivado y ocupado
 - añadir en `controls/enhanced/` los controles `Section`, `Field`, `ListRow`, `InlineNotice`, `EmptyState`, `ErrorState`, `SkeletonRows`, `StatusMark` y `SearchBox`, que las pantallas adoptarán en las próximas fases
 - añadir `ComponentGalleryUiTests`, una galería de componentes con pruebas de contraste, estados, medidas y teclado en los cuatro temas base, y los textos `Common_Details`, `Common_Loading` y `Common_ClearSearch` en los siete recursos
@@ -218,6 +223,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- mover los botones de la barra de título y sus emergentes de `MainWindow.axaml` a `TitleBarView`, que la ventana vuelve a construir al cambiar de diseño; la interfaz predeterminada no cambia
 - dar a la zona de escritura del editor de la interfaz mejorada el color de los campos del tema, distinto del lienzo
 - dejar en el editor de la interfaz mejorada más aire sobre el nombre de la nota, para que no quede pegado a la barra de formato
 - mover en la interfaz mejorada el botón que despliega la barra lateral plegada a la franja superior, fuera de la barra
@@ -467,6 +473,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the enhanced interface command palette, note switcher and global search, up to 560 × 420, with the first row marked, arrows, enter and esc, and a footer listing the keys
+- add its notification and reminder panels, with the date and the type or urgency mark in the margin and no buttons nested inside others
+- add automatic sidebar folding below 1100 px while a side panel is open, without changing the saved preference
+- add arrow key resizing of the assistant panel and focus entry and return in every dialog of the enhanced interface (`ModalOverlayHost.ManagesFocus`)
+- add the `Palette_KeyMove`, `Palette_KeyOpen`, `Palette_KeyRun` and `Shell_ResizePanel` strings to the seven resources and their tests in `EnhancedDesignUiTests`
 - add the enhanced interface components in `styles/enhanced/Components.axaml`: buttons, segmented selector, fields, dropdowns, menus, switches, checkboxes, tags, dialogs and toasts, with their hover, pressed, focus, selected, disabled and busy states
 - add the `Section`, `Field`, `ListRow`, `InlineNotice`, `EmptyState`, `ErrorState`, `SkeletonRows`, `StatusMark` and `SearchBox` controls in `controls/enhanced/`, to be adopted by the screens in the coming phases
 - add `ComponentGalleryUiTests`, a component gallery with contrast, state, size and keyboard tests in the four base themes, and the `Common_Details`, `Common_Loading` and `Common_ClearSearch` texts in all seven resources
@@ -675,6 +686,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- move the title bar buttons and their popups from `MainWindow.axaml` to `TitleBarView`, rebuilt by the window when the design changes; the default interface is unchanged
 - give the writing area of the enhanced interface editor the field colour of the theme, apart from the canvas
 - leave more room above the note name in the enhanced interface editor, so it no longer sits against the format bar
 - move the button that unfolds the collapsed sidebar in the enhanced interface to the top strip, outside the sidebar

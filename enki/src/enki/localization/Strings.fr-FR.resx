@@ -10722,4 +10722,8 @@ Bonne rédaction.</value>
   <data name="Common_Details" xml:space="preserve"><value>Détails</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Chargement…</value></data>
   <data name="Common_ClearSearch" xml:space="preserve"><value>Effacer la recherche</value></data>
+  <data name="Palette_KeyMove" xml:space="preserve"><value>Naviguer</value></data>
+  <data name="Palette_KeyOpen" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Palette_KeyRun" xml:space="preserve"><value>Exécuter</value></data>
+  <data name="Shell_ResizePanel" xml:space="preserve"><value>Redimensionner le panneau</value></data>
 </root>

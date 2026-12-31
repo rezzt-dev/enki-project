@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedNotificationsPanel"
+             x:DataType="vm:NotificationCenterViewModel">
+
+  <!-- Avisos de la mejorada: margen con la fecha y la marca de tipo, filas separadas por líneas y ningún
+       botón dentro de otro. -->
+  <Border Classes="dropdown-popover notice-panel">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <TextBlock Classes="popover-title" Margin="0,0,0,8" Text="{loc:Tr Notification_PanelTitle}" />
+
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <!-- El hueco de la derecha es para la barra de desplazamiento, que si no tapa los botones. -->
+        <StackPanel Margin="0,0,8,0">
+          <controls:EmptyState Title="{loc:Tr Notification_Empty}" IsVisible="{Binding !HasItems}" />
+          <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NotificationItemViewModel">
+                <Border Classes="panel-row">
+                  <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Classes="list-row" Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SelectItemCommand}"
+                              CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <StackPanel Classes="panel-gutter">
+                            <TextBlock Classes="list-row-gutter" Text="{Binding MarginLabel}" ToolTip.Tip="{Binding TimeLabel}" />
+                            <controls:StatusMark Kind="{Binding Status}" Text="{Binding SeverityLabel}" ShowText="False"
+                                                 HorizontalAlignment="Left" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="row-title" Classes.unread="{Binding !IsRead}" Text="{Binding Title}" />
+                            <TextBlock Classes="row-detail" Text="{Binding Message}" IsVisible="{Binding HasMessage}" />
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                      <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Top" IsVisible="{Binding CanSnooze}"
+                              Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).ToggleSnoozeMenuCommand}" CommandParameter="{Binding}"
+                              Click="Snooze_Click" ToolTip.Tip="{loc:Tr Reminder_Snooze_Tooltip}"
+                              AutomationProperties.Name="{loc:Tr Reminder_Snooze_Tooltip}">
+                        <mi:MaterialIcon Kind="AlarmSnooze" Width="14" Height="14" />
+                      </Button>
+                    </Grid>
+
+                    <Button Classes="ghost panel-link" HorizontalAlignment="Left" IsVisible="{Binding HasLink}"
+                            Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <mi:MaterialIcon Kind="OpenInNew" Width="14" Height="14" />
+                        <TextBlock Text="{loc:Tr Notification_OpenLink}" />
+                      </StackPanel>
+                    </Button>
+
+                <Border Classes="snooze-menu" IsVisible="{Binding IsSnoozeMenuOpen}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="eyebrow" Text="{loc:Tr Reminder_Snooze_MenuTitle}" />
+                    <Button Classes="snooze-option" Content="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SnoozePrimaryLabel}"
+                            Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SnoozePrimaryCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="snooze-option" Content="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SnoozeSecondaryLabel}"
+                            Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SnoozeSecondaryCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Evening, Converter={StaticResource UpperCaseConverter}}"
+                            Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SnoozeEveningCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="snooze-option" Content="{loc:Tr Reminder_Snooze_Tomorrow, Converter={StaticResource UpperCaseConverter}}"
+                            Command="{Binding $parent[views:EnhancedNotificationsPanel].((vm:NotificationCenterViewModel)DataContext).SnoozeTomorrowCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Al pie, y no junto al título: en alemán los dos no caben en una línea. -->
+      <Border Grid.Row="2" Classes="palette-foot"
+              IsVisible="{Binding UnreadCount, Converter={StaticResource CountToBoolConverter}}">
+        <Button Classes="ghost" HorizontalAlignment="Right" Command="{Binding MarkAllReadCommand}">
+          <TextBlock Text="{loc:Tr Notification_MarkAllRead}" />
+        </Button>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

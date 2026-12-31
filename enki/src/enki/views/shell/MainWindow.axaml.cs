@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -47,6 +46,10 @@ public partial class MainWindow : Window
     /// que nacer con el logo puesto en vez de con un hueco hasta el próximo cambio de tema.</summary>
     private IImage? _brandLogo;
 
+    /// <summary>Los botones flotantes y sus emergentes, y el diseño con el que se construyeron.</summary>
+    private TitleBarView _titleBar = null!;
+    private InterfaceDesign _titleBarDesign;
+
     private bool _shellBuilt;
     private bool _closed;
 
@@ -56,8 +59,7 @@ public partial class MainWindow : Window
     {
         _settingsService = settingsService;
         InitializeComponent();
-        // Cambia con los avisos activados y con la barra de título del sistema.
-        TitleActions.SizeChanged += (_, _) => ReserveTitleActions();
+        MountTitleBar();
         StartupTrace.Mark("XAML de la ventana inflado");
 
         // Tamaño inicial vía ClientSize en vez de Width/Height en el XAML: Avalonia deja Width/Height
@@ -213,14 +215,29 @@ public partial class MainWindow : Window
         _shell.SetBrandIcon(_brandLogo);
         ShellHost.Content = shell;
 
-        // La paleta se abre bajo el campo de la franja superior cuando la shell lo tiene.
-        CommandPalettePopup.PlacementTarget = _shell.SearchAnchor ?? GlobalSearchTrigger;
-        CommandPalettePopup.Placement = _shell.SearchAnchor is null
-            ? PlacementMode.BottomEdgeAlignedRight : PlacementMode.Bottom;
+        if (_titleBarDesign != _shellDesign) MountTitleBar();
+        // Los emergentes de búsqueda se abren bajo el campo de la franja superior cuando la shell lo tiene.
+        _titleBar.AnchorSearch(_shell.SearchAnchor);
         ReserveTitleActions();
     }
 
-    private void ReserveTitleActions() => _shell?.ReserveTitleActions(TitleActions.Bounds.Width + TitleActions.Margin.Right);
+    /// <summary>Crea los botones flotantes del diseño activo, en lugar de los anteriores si los había.</summary>
+    private void MountTitleBar()
+    {
+        var previous = TitleBarHost.Content as TitleBarView;
+        // Como la shell saliente: con su DataContext propio no ve cómo se le retira el heredado.
+        if (previous is not null) previous.DataContext = DataContext;
+        _titleBarDesign = InterfaceDesignService.Current;
+        _titleBar = DesignViews.CreateEnhanced(typeof(TitleBarView)) as TitleBarView ?? new TitleBarView();
+        _titleBar.OccupiedWidthChanged += ReserveTitleActions;
+        _titleBar.ShowMaximized(WindowState == WindowState.Maximized);
+        TitleBarHost.Content = _titleBar;
+        if (previous is null) return;
+        previous.OccupiedWidthChanged -= ReserveTitleActions;
+        previous.DataContext = null;
+    }
+
+    private void ReserveTitleActions() => _shell?.ReserveTitleActions(_titleBar.OccupiedWidth);
 
     // El cambio llega desde un control de la propia shell (Ajustes › Apariencia), que sigue atendiendo su
     // evento: la reconstrucción se deja para cuando termine.
@@ -271,7 +288,7 @@ public partial class MainWindow : Window
 
     private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == WindowStateProperty) UpdateMaximizeRestoreGlyph();
+        if (e.Property == WindowStateProperty) _titleBar.ShowMaximized(WindowState == WindowState.Maximized);
     }
 
     /// <summary>Cierre de la ventana. El editor de notas guarda con retardo (EditorViewModel.SaveDebounceDelay)
@@ -510,19 +527,6 @@ public partial class MainWindow : Window
         _shell?.SetBrandIcon(logo);
     }
 
-    private void UpdateMaximizeRestoreGlyph()
-    {
-        var isMaximized = WindowState == WindowState.Maximized;
-        MaximizeGlyph.IsVisible = !isMaximized;
-        RestoreGlyph.IsVisible = isMaximized;
-    }
-
-    private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
-    private void MaximizeRestore_Click(object? sender, RoutedEventArgs e) => ToggleMaximizeRestore();
-
-    private void Close_Click(object? sender, RoutedEventArgs e) => Close();
-
     /// <summary>Muestra la captura sin tocar visibilidad ni estado de esta ventana principal. Reutiliza el
     /// mismo viewmodel para conservar el borrador cuando Esc cerró la ventana anterior.</summary>
     public void ShowQuickCapture()
@@ -560,9 +564,6 @@ public partial class MainWindow : Window
 
     public void PrepareForExplicitExit() => _isExplicitExit = true;
 
-    private void ToggleMaximizeRestore() =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-
     /// <summary>Edge/corner grips (see MainWindow.axaml) stand in for the OS resize border that
     /// <see cref="WindowDecorations.None"/> removes. Each grip carries its <see cref="WindowEdge"/> as
     /// a string Tag so all eight share this one handler.</summary>
@@ -572,129 +573,5 @@ public partial class MainWindow : Window
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
 
         BeginResizeDrag(edge, e);
-    }
-
-    /// <summary>Focuses the search box as soon as the global search popup opens, so the user can start
-    /// typing immediately without an extra click. The popup is already in the visual tree at this point,
-    /// so we search by type rather than relying on a window-level name registration.</summary>
-    private void GlobalSearchPopup_Opened(object? sender, EventArgs e)
-    {
-        if (sender is not Popup popup) return;
-        var textBox = popup.FindDescendantOfType<TextBox>();
-        textBox?.Focus();
-        textBox?.SelectAll();
-    }
-
-    private void QuickSwitcherPopup_Opened(object? sender, EventArgs e)
-    {
-        if (sender is not Popup popup) return;
-        var textBox = popup.FindDescendantOfType<TextBox>();
-        textBox?.Focus();
-        textBox?.SelectAll();
-    }
-
-    private void CommandPalettePopup_Opened(object? sender, EventArgs e)
-    {
-        if (sender is not Popup popup) return;
-        var textBox = popup.FindDescendantOfType<TextBox>();
-        textBox?.Focus();
-        textBox?.SelectAll();
-    }
-
-    /// <summary>Foco directo en el borrador al abrir la bandeja de entrada: el gesto es "apunto esto
-    /// antes de que se me olvide", así que teclear tiene que funcionar sin un click extra. No hace
-    /// SelectAll como el resto de popups de búsqueda — aquí el texto previo es un borrador que se sigue
-    /// escribiendo, no una consulta que se reemplaza.</summary>
-    private void InboxPopup_Opened(object? sender, EventArgs e)
-    {
-        if (sender is not Popup popup) return;
-        var textBox = popup.FindDescendantOfType<TextBox>();
-        textBox?.Focus();
-        if (textBox is not null) textBox.CaretIndex = textBox.Text?.Length ?? 0;
-    }
-
-    private void WebClipPopup_Opened(object? sender, EventArgs e)
-    {
-        if (sender is not Popup popup) return;
-        var textBox = popup.FindDescendantOfType<TextBox>();
-        textBox?.Focus();
-        textBox?.SelectAll();
-    }
-
-    /// <summary>Enter guarda la página y Escape cierra el popup (o cancela la captura en curso, ver
-    /// <c>WebClipViewModel.Cancel</c>) — el web clipper es un solo campo, así que no necesita las flechas
-    /// de los otros tres popups del shell.</summary>
-    private void WebClipTextBox_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm) return;
-
-        switch (e.Key)
-        {
-            case Key.Enter:
-                e.Handled = true;
-                if (vm.WebClip.SaveCommand.CanExecute(null)) vm.WebClip.SaveCommand.Execute(null);
-                break;
-            case Key.Escape:
-                e.Handled = true;
-                vm.WebClip.CancelCommand.Execute(null);
-                break;
-        }
-    }
-
-    /// <summary>Atajos de teclado dentro del buscador rápido: flechas para mover la selección,
-    /// Enter para abrir la nota seleccionada, Escape la cierra.</summary>
-    private void QuickSwitcherTextBox_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (sender is not TextBox textBox) return;
-        if (DataContext is not MainWindowViewModel vm) return;
-
-        switch (e.Key)
-        {
-            case Key.Down:
-                e.Handled = true;
-                vm.QuickSwitcher.MoveSelectionDownCommand.Execute(null);
-                break;
-            case Key.Up:
-                e.Handled = true;
-                vm.QuickSwitcher.MoveSelectionUpCommand.Execute(null);
-                break;
-            case Key.Enter:
-                e.Handled = true;
-                vm.QuickSwitcher.OpenSelectedCommand.Execute(null);
-                break;
-            case Key.Escape:
-                e.Handled = true;
-                vm.QuickSwitcher.IsOpen = false;
-                break;
-        }
-    }
-
-    /// <summary>Mismos atajos que <see cref="QuickSwitcherTextBox_KeyDown"/> para la paleta de comandos
-    /// (propuesta 25, docs/propuesta-nuevas-funcionalidades.md): flechas mueven la selección, Enter ejecuta
-    /// el comando seleccionado, Escape cierra el popup sin ejecutar nada.</summary>
-    private void CommandPaletteTextBox_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (sender is not TextBox textBox) return;
-        if (DataContext is not MainWindowViewModel vm) return;
-
-        switch (e.Key)
-        {
-            case Key.Down:
-                e.Handled = true;
-                vm.CommandPalette.MoveSelectionDownCommand.Execute(null);
-                break;
-            case Key.Up:
-                e.Handled = true;
-                vm.CommandPalette.MoveSelectionUpCommand.Execute(null);
-                break;
-            case Key.Enter:
-                e.Handled = true;
-                vm.CommandPalette.OpenSelectedCommand.Execute(null);
-                break;
-            case Key.Escape:
-                e.Handled = true;
-                vm.CommandPalette.IsOpen = false;
-                break;
-        }
     }
 }

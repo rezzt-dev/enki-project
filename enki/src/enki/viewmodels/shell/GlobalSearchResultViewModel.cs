@@ -48,6 +48,10 @@ public sealed partial class GlobalSearchResultViewModel : ObservableObject
     /// una etiqueta, o cuando el resultado no es una nota.</summary>
     public int? CaretOffset { get; }
 
+    /// <summary>La fila señalada con las flechas en la búsqueda de la interfaz mejorada.</summary>
+    [ObservableProperty]
+    private bool _isSelected;
+
     private readonly Action<GlobalSearchResultViewModel> _onOpen;
 
     public GlobalSearchResultViewModel(

@@ -15,6 +15,7 @@ public static class DesignViews
     private static readonly Dictionary<Type, Func<Control>> Variants = new()
     {
         [typeof(ShellView)] = () => new EnhancedShellView(),
+        [typeof(TitleBarView)] = () => new EnhancedTitleBarView(),
         [typeof(EditorView)] = () => new EnhancedEditorView(),
         [typeof(EditorTabStripView)] = () => new EnhancedEditorTabStripView()
     };

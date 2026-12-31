@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:enki.Localization"
+             xmlns:views="clr-namespace:enki.Views"
+             x:Class="enki.Views.EnhancedPaletteKeys"
+             x:DataType="views:EnhancedPaletteKeys"
+             x:Name="Root">
+
+  <!-- Pie de las paletas: las teclas que sirven en ellas. -->
+  <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="4">
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <Border Classes="keycap"><TextBlock Text="↑ ↓" /></Border>
+      <TextBlock Text="{loc:Tr Palette_KeyMove}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <Border Classes="keycap"><TextBlock Text="↵" /></Border>
+      <TextBlock Text="{Binding #Root.ActionName}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <Border Classes="keycap"><TextBlock Text="Esc" /></Border>
+      <TextBlock Text="{loc:Tr Common_Close}" />
+    </StackPanel>
+  </WrapPanel>
+</UserControl>

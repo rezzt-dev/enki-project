@@ -296,4 +296,25 @@ public class GlobalSearchViewModelTests : IDisposable
         var result = Assert.Single(vm.Results);
         Assert.Equal("Nota interna", result.Title);
     }
+
+    [Fact]
+    public async Task MoveSelection_StartsOnTheFirstResult_AndWrapsAround()
+    {
+        File.WriteAllText(Path.Combine(_vaultDirectory, "uno.md"), "# Uno\n\nmarca compartida");
+        File.WriteAllText(Path.Combine(_vaultDirectory, "dos.md"), "# Dos\n\nmarca compartida");
+        var vm = CreateViewModel();
+        vm.MoveSelection(1);
+        Assert.Null(vm.SelectedResult);
+
+        vm.SearchText = "marca compartida";
+        await RunSearchAsync(vm);
+        Assert.Equal(2, vm.Results.Count);
+        Assert.Same(vm.Results[0], vm.SelectedResult);
+
+        vm.MoveSelection(-1);
+        Assert.Same(vm.Results[1], vm.SelectedResult);
+        vm.MoveSelection(1);
+        Assert.Same(vm.Results[0], vm.SelectedResult);
+        Assert.Single(vm.Results, result => result.IsSelected);
+    }
 }

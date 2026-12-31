@@ -9,7 +9,7 @@
 
   <!-- Barra lateral de la mejorada: las mismas secciones que la predeterminada, con el orden, la visibilidad
        y los nombres que elija el usuario, agrupadas. Desplegada o plegada a carril de iconos. -->
-  <Border Classes="sidebar" Classes.collapsed="{Binding !IsSidebarExpanded}"
+  <Border Classes="sidebar" Classes.collapsed="{Binding !IsSidebarShownExpanded}"
           Background="{DynamicResource SidebarBackgroundBrush}">
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
@@ -23,7 +23,7 @@
         </Border>
         <TextBlock Grid.Column="1" Classes="sidebar-name" Text="Enki" />
         <Button x:Name="FoldButton" Classes="icon-btn sidebar-fold" Command="{Binding ToggleSidebarCommand}"
-                IsVisible="{Binding IsSidebarExpanded}"
+                IsVisible="{Binding IsSidebarShownExpanded}"
                 ToolTip.Tip="{loc:Tr Shell_ToggleSidebarTooltip}"
                 AutomationProperties.Name="{loc:Tr Shell_ToggleSidebarTooltip}">
           <mi:MaterialIcon Kind="DockLeft" Width="16" Height="16" />
@@ -56,7 +56,7 @@
           <ItemsControl ItemsSource="{Binding BottomNavItems}" ItemTemplate="{DynamicResource EnhancedNavItem}" />
           <Button Classes="nav-item" Classes.active="{Binding IsSettingsActive}"
                   Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{loc:Tr Nav_SettingsTooltip}"
-                  ToolTip.ServiceEnabled="{Binding !IsSidebarExpanded}"
+                  ToolTip.ServiceEnabled="{Binding !IsSidebarShownExpanded}"
                   AutomationProperties.Name="{loc:Tr Nav_SettingsLabel}">
             <Grid ColumnDefinitions="20,*,Auto">
               <mi:MaterialIcon Kind="CogOutline" Width="16" Height="16" />
@@ -74,7 +74,7 @@
               Command="{Binding $parent[views:EnhancedSidebar].((vm:MainWindowViewModel)DataContext).NavigateCommand}"
               CommandParameter="{Binding Page}"
               ToolTip.Tip="{Binding Label}"
-              ToolTip.ServiceEnabled="{Binding !$parent[views:EnhancedSidebar].((vm:MainWindowViewModel)DataContext).IsSidebarExpanded}"
+              ToolTip.ServiceEnabled="{Binding !$parent[views:EnhancedSidebar].((vm:MainWindowViewModel)DataContext).IsSidebarShownExpanded}"
               AutomationProperties.Name="{Binding Label}">
         <Grid ColumnDefinitions="20,*,Auto">
           <mi:MaterialIcon Kind="{Binding Icon}" Width="16" Height="16" Classes.danger="{Binding IsDanger}" />

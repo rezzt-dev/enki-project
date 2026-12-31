@@ -10722,4 +10722,8 @@ Feliz escritura.</value>
   <data name="Common_Details" xml:space="preserve"><value>Detalles</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Cargando…</value></data>
   <data name="Common_ClearSearch" xml:space="preserve"><value>Limpiar búsqueda</value></data>
+  <data name="Palette_KeyMove" xml:space="preserve"><value>Moverse</value></data>
+  <data name="Palette_KeyOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Palette_KeyRun" xml:space="preserve"><value>Ejecutar</value></data>
+  <data name="Shell_ResizePanel" xml:space="preserve"><value>Cambiar el ancho del panel</value></data>
 </root>

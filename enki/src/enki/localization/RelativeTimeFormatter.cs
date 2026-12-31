@@ -54,6 +54,19 @@ public static class RelativeTimeFormatter
         return local.ToString(pattern, culture) + ", " + local.ToString("t", culture);
     }
 
+    /// <summary>Lo que cabe en el margen de una lista cronológica: la hora si es de hoy y, si no, el día y el
+    /// mes, con la hora debajo cuando la tiene.</summary>
+    public static string FormatMargin(DateTime utc)
+    {
+        var culture = LocalizationService.Instance.CurrentCulture;
+        var local = utc.ToLocalTime();
+        var time = local.ToString("t", culture);
+        if (local.Date == DateTime.Now.Date) return time;
+        var pattern = culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
+        var day = local.ToString(pattern, culture);
+        return local.TimeOfDay == TimeSpan.Zero ? day : day + "\n" + time;
+    }
+
     /// <summary>Hora local a secas cuando el instante cae hoy, y fecha corta + hora cuando no — el
     /// formato de "Aplazado hasta 15:40" / "Aplazado hasta 3 mar, 09:00" (T5). Decidir entre las dos
     /// formas aquí y no en cada vista evita que dos pantallas muestren el mismo dato de forma distinta,

@@ -58,6 +58,18 @@ public sealed class ModalOverlayHost : ContentControl
         set => SetValue(CancelCommandProperty, value);
     }
 
+    /// <summary>La interfaz mejorada lo activa por estilo en todos los diálogos: al abrir, el foco entra (al
+    /// primer campo, a la opción segura o, si no hay ninguna de las dos, a la tarjeta) y al cerrar vuelve a donde
+    /// estaba. Escape sigue dependiendo de <see cref="CancelCommand"/>.</summary>
+    public static readonly StyledProperty<bool> ManagesFocusProperty =
+        AvaloniaProperty.Register<ModalOverlayHost, bool>(nameof(ManagesFocus));
+
+    public bool ManagesFocus
+    {
+        get => GetValue(ManagesFocusProperty);
+        set => SetValue(ManagesFocusProperty, value);
+    }
+
     private IInputElement? _focusBeforeOpen;
 
     private double? _contentMaxWidth;
@@ -85,7 +97,7 @@ public sealed class ModalOverlayHost : ContentControl
 
     private void OnPopupOpened(object? sender, EventArgs e)
     {
-        if (CancelCommand is null || _popup?.Child is not { } child) return;
+        if (CancelCommand is null && !ManagesFocus || _popup?.Child is not { } child) return;
 
         _focusBeforeOpen = _topLevel?.FocusManager?.GetFocusedElement();
         // El contenido del Popup vive en su propia raíz de entrada: el manejador va en él.
@@ -101,6 +113,17 @@ public sealed class ModalOverlayHost : ContentControl
             .Where(c => c.Focusable && c.IsEffectivelyVisible && c.IsEffectivelyEnabled).ToList();
         var target = descendants.OfType<TextBox>().FirstOrDefault<InputElement>()
                      ?? descendants.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("modal-cancel"));
+        if (ManagesFocus)
+        {
+            // Un diálogo que ya se ha colocado el foco él mismo lo conserva.
+            if (TopLevel.GetTopLevel(card)?.FocusManager?.GetFocusedElement() is Visual focused
+                && (ReferenceEquals(focused, card) || card.IsVisualAncestorOf(focused))) return;
+            if (target is null)
+            {
+                card.Focusable = true;
+                target = card;
+            }
+        }
         target?.Focus(NavigationMethod.Tab);
     }
 

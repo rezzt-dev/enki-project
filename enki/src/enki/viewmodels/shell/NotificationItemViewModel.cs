@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using enki.Controls;
 using enki.Localization;
 using enki.Models;
 using Material.Icons;
@@ -33,6 +34,9 @@ public sealed partial class NotificationItemViewModel(AppNotification notificati
     /// shared <see cref="RelativeTimeFormatter"/> used across the app.</summary>
     public string TimeLabel => RelativeTimeFormatter.Format(Notification.CreatedUtc);
 
+    /// <summary>Fecha u hora para el margen del panel de la interfaz mejorada.</summary>
+    public string MarginLabel => RelativeTimeFormatter.FormatMargin(Notification.CreatedUtc);
+
     /// <summary>Absolute date/time for the full-page detail dialog — <see cref="TimeLabel"/> stays relative
     /// for the compact list row.</summary>
     public string CreatedAtLabel => RelativeTimeFormatter.FormatAbsolute(Notification.CreatedUtc);
@@ -48,6 +52,15 @@ public sealed partial class NotificationItemViewModel(AppNotification notificati
         NotificationSeverity.Warning => MaterialIconKind.AlertCircleOutline,
         NotificationSeverity.Error => MaterialIconKind.CloseCircleOutline,
         _ => MaterialIconKind.InformationCircleOutline
+    };
+
+    /// <summary>Forma y color de la marca de tipo; el nombre es <see cref="SeverityLabel"/>.</summary>
+    public StatusKind Status => Notification.Severity switch
+    {
+        NotificationSeverity.Success => StatusKind.Done,
+        NotificationSeverity.Warning => StatusKind.Warning,
+        NotificationSeverity.Error => StatusKind.Error,
+        _ => StatusKind.Neutral
     };
 
     public string SeverityLabel => Notification.Severity switch
