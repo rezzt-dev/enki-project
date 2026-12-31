@@ -10719,4 +10719,7 @@ Bonne rédaction.</value>
   <data name="Shell_CommandField" xml:space="preserve"><value>Rechercher ou exécuter</value></data>
   <data name="Editor_Toolbar_More" xml:space="preserve"><value>Plus de mise en forme</value></data>
   <data name="Editor_NoteActions" xml:space="preserve"><value>Actions sur la note</value></data>
+  <data name="Common_Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="Common_ClearSearch" xml:space="preserve"><value>Effacer la recherche</value></data>
 </root>

@@ -10719,4 +10719,7 @@ Viel Erfolg beim Schreiben.</value>
   <data name="Shell_CommandField" xml:space="preserve"><value>Suchen oder ausführen</value></data>
   <data name="Editor_Toolbar_More" xml:space="preserve"><value>Weitere Formatierung</value></data>
   <data name="Editor_NoteActions" xml:space="preserve"><value>Notizaktionen</value></data>
+  <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="Common_ClearSearch" xml:space="preserve"><value>Suche löschen</value></data>
 </root>

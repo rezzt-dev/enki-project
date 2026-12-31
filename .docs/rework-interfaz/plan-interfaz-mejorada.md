@@ -250,8 +250,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | --- | --- |
 | 0 | Terminada el 30-12-2026: `inventario.md` y `capturas/antes/` |
 | 1A | Terminada el 30-12-2026: tokens, `DesignViews`, reconstrucción de la shell y conversores |
-| 1B | Terminada el 31-12-2026: marco (barra lateral y franja superior), editor y pestañas. **Pendiente de tu aprobación** |
-| 2 | Pendiente |
+| 1B | Terminada el 31-12-2026: marco (barra lateral y franja superior), editor y pestañas. Aprobada por el propietario el 31-12-2026 |
+| 2 | Terminada el 31-12-2026: componentes, controles nuevos y galería de prueba (`ComponentGalleryUiTests`) |
 | 3 | Pendiente |
 | 4 | Pendiente |
 | 5 | Pendiente |
@@ -268,6 +268,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
   automático por debajo de 1100 px (se hace en la fase 3).
 - **3** (30-12-2026): retirar las mayúsculas de navegación y títulos, solo en la mejorada. Se aprobó antes de la
   1A porque esa fase ya cambia `UpperCaseConverter`.
+
+- **Dirección «Cuaderno» de la 1B** (31-12-2026): aprobada antes de empezar la 2.
 
 **Pedido durante la 1B** (30-12-2026): las pestañas de la mejorada siguen la imagen de referencia del
 propietario (contiguas, franja con línea solo abajo, elegida marcada arriba, icono de estado y «×» siempre
@@ -286,6 +288,38 @@ indicación del propietario no se pasaron pruebas después de este cambio: solo 
 - La columna de 720 se aplica mientras Ajustes › Editor conserve el ancho de fábrica; si el usuario elige otro,
   manda el suyo.
 - Grupos de la barra lateral, en el orden en que aparece su primera sección; Administración, al final.
+
+**Cómo quedó la 2:**
+
+- Los componentes ajustan las clases de siempre (`pill`, `ghost`, `segment`, `search`, `dropdown-item`,
+  `modal-card`…), así que las pantallas mejoradas ya los reciben sin tocar las vistas. Van en
+  `styles/enhanced/Components.axaml`, antes que lo propio de cada pantalla.
+- Lo que no existía es un control en `controls/enhanced/`: `Section`, `Field`, `ListRow`, `InlineNotice`,
+  `EmptyState`, `ErrorState`, `SkeletonRows`, `StatusMark` y `SearchBox`. **Ninguna pantalla los usa todavía**:
+  cada fase de pantallas adopta los suyos. Sus plantillas solo se cargan con la mejorada.
+- El botón fantasma va sin contorno salvo en el pie de los diálogos y en la insignia de prioridad de las
+  tarjetas de Kanban, que se pulsa y necesita seguir pareciendo una.
+- Un estilo que sustituya algo fijado por una plantilla necesita una pseudoclase o una clase en el selector;
+  sin ella pierde, por la prioridad de Avalonia.
+- El texto de «Insertar tabla» (pendiente de la 1B) queda centrado por el estilo común de los botones;
+  comprobado en la galería, no dentro de su desplegable.
+- La galería guarda sus capturas con `ENKI_UI_AUDIT` y `ENKI_GRAPH_PREVIEW`.
+- Sobre el código final compila y pasan las 3560 pruebas unitarias y las 21 de la galería. Por indicación del
+  propietario, **no se pasó la batería completa de interfaz**: queda pendiente antes de dar por buena la puerta.
+
+**Pendiente que deja la 2** (casi todo ya pasaba antes; se ve ahora en las capturas):
+
+| Qué | Fase |
+| --- | --- |
+| La paleta y la búsqueda global no usan todavía `Border.palette` (560 × 420 y pie de teclas) ni los campos de búsqueda `SearchBox` | 3 |
+| Cada pantalla tiene que adoptar `SearchBox`, la etiqueta, la marca de estado y los contenedores nuevos | 3 a 7 |
+| Las vistas separan con márgenes las opciones de muchos selectores segmentados, en vez de mostrarlos unidos | 4 a 7 |
+| A 980 px las acciones de cabecera de Notas, Archivos, Habilidades y Recordatorios ocupan dos filas | 4, 6a y 6e |
+| «Filtrar» del grafo conserva su estilo propio, con contorno grueso | 6b |
+| El desplegable de columna y la prioridad de Kanban conservan el espaciado entre letras, fijado en la vista | 6d |
+| En alemán, el título de la columna «Zu erledigen» se corta a 980 px | 6d |
+| A 980 px la descripción de la Papelera se corta por la derecha | 6e |
+| Los diálogos con ancho propio no toman los 420 o 640 comunes | 7c |
 
 **Pendiente que deja la 1B:**
 

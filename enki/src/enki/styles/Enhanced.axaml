@@ -7,7 +7,10 @@
          propio y prevalecen sobre los de Styles.axaml. Usa los tokens de Colors, Shape y Typography con
          DynamicResource para respetar el tema, la forma y la fuente elegidos.
 
-         Ya rediseñados (fase 1B): el marco de la ventana y el editor de notas. -->
+         Ya rediseñados (fase 1B): el marco de la ventana y el editor de notas. Los componentes (fase 2) van
+         en styles/enhanced/Components.axaml, antes que lo propio de cada pantalla para que esto mande. -->
+
+    <StyleInclude Source="avares://enki/styles/enhanced/Components.axaml" />
 
     <!-- ===================== Controles comunes a las dos pantallas ===================== -->
 

@@ -10,6 +10,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir los componentes de la interfaz mejorada en `styles/enhanced/Components.axaml`: botones, selector segmentado, campos, desplegables, menús, interruptores, casillas, etiquetas, diálogos y avisos flotantes, con sus estados de puntero, pulsado, foco, elegido, desactivado y ocupado
+- añadir en `controls/enhanced/` los controles `Section`, `Field`, `ListRow`, `InlineNotice`, `EmptyState`, `ErrorState`, `SkeletonRows`, `StatusMark` y `SearchBox`, que las pantallas adoptarán en las próximas fases
+- añadir `ComponentGalleryUiTests`, una galería de componentes con pruebas de contraste, estados, medidas y teclado en los cuatro temas base, y los textos `Common_Details`, `Common_Loading` y `Common_ClearSearch` en los siete recursos
 - añadir a la interfaz mejorada su barra lateral, agrupada y plegable a 56 px, y una franja superior de 44 px con «Buscar o ejecutar», avisos y botones de ventana
 - añadir su editor de notas: una sola fila de controles con «⋯» para el formato que no cabe y «⋮» para guardar, renombrar, exportar y eliminar, fila de datos sin repetir el título y columna de lectura de 720 px
 - añadir sus pestañas, contiguas y separadas por líneas, con el estado de guardado de cada nota y el cierre siempre a la vista, también en el panel lateral
@@ -461,6 +464,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the enhanced interface components in `styles/enhanced/Components.axaml`: buttons, segmented selector, fields, dropdowns, menus, switches, checkboxes, tags, dialogs and toasts, with their hover, pressed, focus, selected, disabled and busy states
+- add the `Section`, `Field`, `ListRow`, `InlineNotice`, `EmptyState`, `ErrorState`, `SkeletonRows`, `StatusMark` and `SearchBox` controls in `controls/enhanced/`, to be adopted by the screens in the coming phases
+- add `ComponentGalleryUiTests`, a component gallery with contrast, state, size and keyboard tests in the four base themes, and the `Common_Details`, `Common_Loading` and `Common_ClearSearch` texts in all seven resources
 - add the enhanced interface sidebar, grouped and foldable to 56 px, and a 44 px top strip with "Search or run", notices and window buttons
 - add its note editor: a single row of controls with "⋯" for the formatting that does not fit and "⋮" to save, rename, export and delete, a metadata row that does not repeat the title and a 720 px reading column
 - add its tabs, contiguous and separated by lines, with each note's save state and an always visible close button, in the side panel too

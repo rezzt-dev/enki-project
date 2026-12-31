@@ -70,6 +70,16 @@
     <x:Double x:Key="TopStripHeight">44</x:Double>
     <x:Double x:Key="ControlHeight">32</x:Double>
     <x:Double x:Key="IconButtonSize">28</x:Double>
+    <!-- Acción principal de una cabecera y filas de dos líneas. -->
+    <x:Double x:Key="HeaderActionHeight">36</x:Double>
+    <x:Double x:Key="TwoLineRowHeight">48</x:Double>
+    <x:Double x:Key="GutterWidth">64</x:Double>
+    <x:Double x:Key="DialogWidth">420</x:Double>
+    <x:Double x:Key="WideDialogWidth">640</x:Double>
+    <x:Double x:Key="PaletteWidth">560</x:Double>
+    <x:Double x:Key="PaletteHeight">420</x:Double>
+    <x:Double x:Key="EmptyStateWidth">420</x:Double>
+    <x:Double x:Key="ProgressHeight">4</x:Double>
     <x:Double x:Key="RowHeight">32</x:Double>
     <x:Double x:Key="TabHeight">32</x:Double>
     <x:Double x:Key="SidebarExpandedWidth">248</x:Double>
