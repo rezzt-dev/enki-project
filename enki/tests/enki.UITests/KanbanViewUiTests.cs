@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using enki.Models;
 using enki.Services;
 using enki.ViewModels;
 using enki.Views;
@@ -48,6 +49,31 @@ public class KanbanViewUiTests : IDisposable
         window.Show();
 
         return (view, viewModel, window);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(40)]
+    public void HorizontalBoard_KeepsAddCardAtTheRightOfEachRow(int cards)
+    {
+        var (view, viewModel, window) = CreateView();
+        viewModel.BoardOrientation = KanbanBoardOrientation.Horizontal;
+        for (var i = 0; i < cards; i++)
+            viewModel.Columns[0].Cards.Add(new KanbanCardViewModel(new KanbanCard { Id = $"h{i}", Title = $"Tarjeta {i}" }));
+        window.UpdateLayout();
+
+        var lanes = view.GetVisualDescendants().OfType<Border>()
+            .Where(b => b.Classes.Contains("kanban-column") && b.IsEffectivelyVisible).ToList();
+        Assert.NotEmpty(lanes);
+        Assert.All(lanes, lane =>
+        {
+            var add = lane.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("lane-add"));
+            Assert.True(add.IsEffectivelyVisible);
+            var right = add.TranslatePoint(new Point(add.Bounds.Width, 0), lane)!.Value.X;
+            Assert.InRange(lane.Bounds.Width - right, 0, 18);
+        });
+
+        window.Close();
     }
 
     /// <summary>El nombre de una columna se dibuja siempre en mayúsculas, escriba el usuario lo que

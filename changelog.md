@@ -249,6 +249,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
 
 #### CAMBIOS
+- mover al extremo derecho de cada franja el botón de añadir tarjeta del tablero Kanban horizontal, fuera de la zona que se desplaza, también en la interfaz predeterminada
 - mover los botones de la barra de título y sus emergentes de `MainWindow.axaml` a `TitleBarView`, que la ventana vuelve a construir al cambiar de diseño; la interfaz predeterminada no cambia
 - dar a la zona de escritura del editor de la interfaz mejorada el color de los campos del tema, distinto del lienzo
 - dejar en el editor de la interfaz mejorada más aire sobre el nombre de la nota, para que no quede pegado a la barra de formato
@@ -740,6 +741,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
 
 #### CHANGED
+- move the add card button of the horizontal Kanban board to the right end of each row, outside the scrolling area, in the default interface too
 - move the title bar buttons and their popups from `MainWindow.axaml` to `TitleBarView`, rebuilt by the window when the design changes; the default interface is unchanged
 - give the writing area of the enhanced interface editor the field colour of the theme, apart from the canvas
 - leave more room above the note name in the enhanced interface editor, so it no longer sits against the format bar

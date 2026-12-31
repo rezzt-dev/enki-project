@@ -800,18 +800,17 @@
 
     <!-- ===================== Columna horizontal (franja de ancho completo) =====================
          Apila el encabezado sobre una única franja de tarjetas cuadradas que se desplazan de lado a
-         lado. "Añadir tarjeta" cierra la franja como una tira estrecha con el icono "+", no como una
-         loseta cuadrada más: aquí no hay pie fijo donde ponerla (la franja es la fila entera) pero
-         tampoco tiene por qué ocupar el sitio de una tarjeta real. -->
+         lado. "Añadir tarjeta" es una tira estrecha con el icono "+", fija en el extremo derecho de la
+         franja: fuera de la tira que se desplaza, así que se ve con cualquier número de tarjetas. -->
     <DataTemplate x:Key="KanbanColumnTemplateHorizontal" DataType="vm:KanbanColumnViewModel">
       <Border Classes="kanban-column" Classes.drag-over="{Binding IsDropTarget}">
-        <Grid RowDefinitions="Auto,Auto">
+        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
 
           <!-- Encabezado de columna: mismo contenido y mismas reglas de revelado que en la vertical, pero
                con el nombre en una columna Auto y el hueco elástico al final. En la vertical el ancho fijo
                de 300px hace que dé igual, pero aquí la franja ocupa toda la pantalla y un `*` delante
                mandaba el contador y las acciones a mil píxeles del título al que acompañan. -->
-          <Border Grid.Row="0" Classes="kanban-column-header">
+          <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="kanban-column-header">
             <Grid ColumnDefinitions="Auto,Auto,Auto,*">
               <TextBlock Grid.Column="0" Text="{Binding Title, Converter={StaticResource UpperCaseConverter}}" MaxWidth="420"
                          Classes="kanban-column-title" FontSize="{StaticResource FontSizeRow}" VerticalAlignment="Center"
@@ -857,7 +856,7 @@
           <!-- Tarjetas: franja horizontal con su propia scrollbar -->
           <!-- Mismo motivo que en la columna vertical: el aire va en el Margin del contenido. -->
           <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <StackPanel Orientation="Horizontal" Margin="14">
+            <StackPanel Orientation="Horizontal" Margin="14,14,4,14">
               <!-- Mismo motivo que en la vertical: el hueco viaja con la tarjeta para que una tarjeta
                    filtrada no deje un vacío detrás. -->
               <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource KanbanCardTemplateHorizontal}">
@@ -874,15 +873,15 @@
               <TextBlock Classes="column-hint" VerticalAlignment="Center" Margin="6,0,12,0"
                          IsVisible="{Binding HasNoMatches}"
                          Text="{loc:Tr Kanban_Column_NoMatchesLabel, Converter={StaticResource UpperCaseConverter}}" />
-
-              <Button Classes="ghost-card" Width="56" Height="216" Padding="0" Loaded="HorizontalAddCard_Loaded"
-                      Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).OpenCreateCardCommand}"
-                      CommandParameter="{Binding}"
-                      ToolTip.Tip="{loc:Tr Kanban_Column_AddCardTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Column_AddCardTooltip}">
-                <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
-              </Button>
             </StackPanel>
           </ScrollViewer>
+
+          <Button Grid.Row="1" Grid.Column="1" Classes="ghost-card lane-add" Padding="0"
+                  Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).OpenCreateCardCommand}"
+                  CommandParameter="{Binding}"
+                  ToolTip.Tip="{loc:Tr Kanban_Column_AddCardTooltip}" AutomationProperties.Name="{loc:Tr Kanban_Column_AddCardTooltip}">
+            <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+          </Button>
         </Grid>
       </Border>
     </DataTemplate>

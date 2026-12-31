@@ -100,9 +100,8 @@
     <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
     <Setter Property="Padding" Value="8,0" />
   </Style>
-  <Style Selector="Button.lane-add">
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
+  <Style Selector="Button.ghost-card.lane-add">
+    <Setter Property="Height" Value="NaN" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="Margin" Value="0,8,8,8" />
   </Style>

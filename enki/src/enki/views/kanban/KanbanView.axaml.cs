@@ -216,14 +216,6 @@ public partial class KanbanView : UserControl
     /// <summary>Gancho para que una variante de la vista recoloque una tarjeta recién creada.</summary>
     protected virtual void ArrangeCard(Button card) { }
 
-    private void HorizontalAddCard_Loaded(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button add) ArrangeHorizontalAdd(add);
-    }
-
-    /// <summary>Gancho para que una variante recoloque el «Añadir tarjeta» de una franja horizontal.</summary>
-    protected virtual void ArrangeHorizontalAdd(Button add) { }
-
     // ===================== Inline editing: column title =====================
 
     private void ColumnTitleEdit_KeyDown(object? sender, KeyEventArgs e)
