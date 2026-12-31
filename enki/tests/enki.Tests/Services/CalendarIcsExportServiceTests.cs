@@ -141,7 +141,9 @@ public sealed class CalendarIcsExportServiceTests : IDisposable
         Assert.Equal(3, plan.Events.Count);
         Assert.Equal(timed, plan.Events.Single(e => e.Title == "Con hora").StartUtc);
         Assert.Equal(45, plan.Events.Single(e => e.Title == "Con hora").DurationMinutes);
-        Assert.Equal(allDay, plan.Events.Single(e => e.Title == "Todo el día").StartUtc);
+        // Un día completo no lleva zona: se importa como la medianoche local de quien lo lee.
+        Assert.Equal(TimeZoneInfo.ConvertTimeToUtc(new DateTime(2026, 12, 24), TimeZoneInfo.Local),
+            plan.Events.Single(e => e.Title == "Todo el día").StartUtc);
         Assert.Equal(recurring, plan.Events.Single(e => e.Title == "Semanal").StartUtc);
         Assert.Equal(1, plan.RecurringSeries);
     }

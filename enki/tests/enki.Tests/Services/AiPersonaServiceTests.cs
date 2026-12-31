@@ -95,8 +95,8 @@ public sealed class AiPersonaServiceTests : IDisposable
         service.SetIdentity("Ada", "Contexto");
         BlockPersonaFile(_storageDirectory);
 
-        Assert.ThrowsAny<IOException>(() => service.SetIdentity("Otra", "Nuevo"));
-        Assert.ThrowsAny<IOException>(() => service.SetSessionContext("v", "s", "Algo"));
+        AssertWriteFails(() => service.SetIdentity("Otra", "Nuevo"));
+        AssertWriteFails(() => service.SetSessionContext("v", "s", "Algo"));
 
         Assert.Equal("Ada", service.Name);
         Assert.Equal("Contexto", service.Persona.Context);
@@ -105,6 +105,14 @@ public sealed class AiPersonaServiceTests : IDisposable
 
     /// <summary>Sustituye <c>persona.json</c> por una carpeta con el mismo nombre: el reemplazo atómico falla
     /// igual en todos los sistemas, a diferencia de quitar permisos (Enki los restaura en su carpeta privada).</summary>
+    /// <summary>Escribir sobre una carpeta falla con <see cref="IOException"/> en Linux y macOS y con
+    /// <see cref="UnauthorizedAccessException"/> en Windows.</summary>
+    internal static void AssertWriteFails(Action write)
+    {
+        var error = Assert.ThrowsAny<Exception>(write);
+        Assert.True(error is IOException or UnauthorizedAccessException, error.ToString());
+    }
+
     internal static void BlockPersonaFile(string storageDirectory)
     {
         var path = Path.Combine(storageDirectory, "ai", "persona.json");

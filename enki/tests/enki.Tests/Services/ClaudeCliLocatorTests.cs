@@ -42,11 +42,13 @@ public sealed class ClaudeCliLocatorTests : IDisposable
     [Fact]
     public void FindsBinaryInPath_InOrder()
     {
-        var first = Touch("a", "claude");
-        Touch("b", "claude");
-        var path = string.Join(':', Path.Combine(_root, "vacio"), Path.Combine(_root, "a"), Path.Combine(_root, "b"));
+        var windows = OperatingSystem.IsWindows();
+        var name = windows ? "claude.exe" : "claude";
+        var first = Touch("a", name);
+        Touch("b", name);
+        var path = string.Join(Path.PathSeparator, Path.Combine(_root, "vacio"), Path.Combine(_root, "a"), Path.Combine(_root, "b"));
 
-        Assert.Equal(first, ClaudeCliLocator.Resolve(null, path, false, "", "", ""));
+        Assert.Equal(first, ClaudeCliLocator.Resolve(null, path, windows, "", "", ""));
     }
 
     [Fact]
