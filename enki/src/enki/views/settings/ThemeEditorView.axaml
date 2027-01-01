@@ -10,6 +10,13 @@
              x:Class="enki.Views.ThemeEditorView"
              x:DataType="vm:ThemeEditorViewModel">
 
+  <!-- El ancho de cada color va en una clase para que la interfaz mejorada pueda sustituirlo. -->
+  <UserControl.Styles>
+    <Style Selector="WrapPanel.theme-slots">
+      <Setter Property="ItemWidth" Value="180" />
+    </Style>
+  </UserControl.Styles>
+
   <Grid RowDefinitions="Auto,Auto,*">
 
     <!-- Header -->
@@ -65,7 +72,7 @@
               <ItemsControl ItemsSource="{Binding Slots}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
-                    <WrapPanel ItemWidth="180" ItemHeight="86" />
+                    <WrapPanel Classes="theme-slots" ItemHeight="86" />
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -74,7 +81,7 @@
                       <Grid RowDefinitions="Auto,*">
                         <TextBlock Grid.Row="0" Text="{Binding DisplayName}" Classes="muted" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
                         <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Bottom">
-                          <Border CornerRadius="{DynamicResource RadiusControlS}" Grid.Column="0" Width="34" Height="34"
+                          <Border Classes="theme-swatch" CornerRadius="{DynamicResource RadiusControlS}" Grid.Column="0" Width="34" Height="34"
                                   Background="{Binding Hex, Converter={StaticResource HexColorToBrushConverter}}"
                                   BorderBrush="{DynamicResource Ink20}" BorderThickness="1" Margin="0,0,8,0" />
                           <controls:LocalizedColorPicker CornerRadius="{DynamicResource RadiusControlS}" Grid.Column="1" Color="{Binding Color, Mode=TwoWay}"

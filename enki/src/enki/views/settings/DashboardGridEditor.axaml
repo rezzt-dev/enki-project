@@ -94,7 +94,7 @@
                      Minimum="1" Maximum="12" Increment="1" Width="110" ShowButtonSpinner="True"
                      AutomationProperties.Name="{loc:Tr Settings_Dashboard_GridConfig_RowsLabel}" />
 
-      <Button Grid.Column="6" Classes="ghost" Command="{Binding AutoArrangeDashboardGridCommand}"
+      <Button x:Name="AutoArrangeButton" Grid.Column="6" Classes="ghost" Command="{Binding AutoArrangeDashboardGridCommand}"
               AutomationProperties.Name="{loc:Tr Settings_Dashboard_Grid_AutoArrange}">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <mi:MaterialIcon Kind="AutoFix" Width="14" Height="14" />

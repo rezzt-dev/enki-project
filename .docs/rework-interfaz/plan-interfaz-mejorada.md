@@ -261,7 +261,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 6d | Terminada el 31-12-2026: Kanban y tareas de Polar |
 | 6e | Terminada el 01-01-2027: Recordatorios, Hábitos, Estadísticas, Notificaciones y Papelera |
 | 7a | Terminada el 01-01-2027: Asistente |
-| 7b, 7c | Pendiente |
+| 7b | Terminada el 01-01-2027: Ajustes, con el editor de temas y el de la rejilla de Inicio |
+| 7c | Pendiente |
 | 8 | Pendiente |
 
 **Decisiones aprobadas:**
@@ -530,6 +531,34 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | --- | --- |
 | Los diálogos del Asistente (`AssistantDialogs`) conservan la composición anterior | 7c |
 | En la predeterminada, los desplegables del compositor abiertos con teclado no reciben el foco y Esc no los cierra | Ninguna |
+
+**Cómo quedó la 7b:**
+
+- Ajustes tiene vista mejorada (`views/enhanced/settings/`) que hereda la predeterminada y recoloca los mismos
+  controles. En la predeterminada solo se han dado nombres y clases de estilo con los valores que ya tenía.
+- Navegación de 240 px y contenido centrado en 640, con las 16 secciones sin tarjetas y separadas por una línea.
+  La cabecera es una fila: la explicación de la sección se desplaza con el contenido y el aviso de guardado va
+  al pie de la navegación.
+- Cada interruptor ocupa su fila entera y se pulsa también por el nombre; se queda a la derecha en la ventana
+  mínima. El resto de controles baja bajo su nombre cuando la columna mide menos de 560 px. «Restablecer» va al
+  final de Atajos y de Inicio.
+- Siguen en caja las filas que se arrastran, las fichas del catálogo, las miniaturas de plantilla, los colores
+  del editor de temas y el lienzo de la rejilla.
+- La miniatura de Inicio dibuja las dos columnas y las tarjetas de fábrica (`EnhancedDashboardMiniature`). Con
+  esto queda resuelto lo que dejó anotado la 5.
+- En el editor de temas las acciones van bajo el nombre y se oculta la muestra que repetía la del selector de
+  color, para que el código se lea entero; en el de la rejilla, «Organizar automáticamente» va bajo columnas y
+  filas.
+- Sin textos nuevos en los recursos.
+- Pruebas: compila sin avisos; pasan las 3572 unitarias y las 16 de Ajustes (`EnhancedDesignUiTests.Settings.cs`).
+  El propietario pasó la batería y confirmó que todo funciona.
+
+**Pendiente que deja la 7b:**
+
+| Qué | Fase |
+| --- | --- |
+| «Personalizar esta organización», desde la disposición de fábrica, sigue partiendo de una columna: copia «Clásico» al vault, como fija la decisión 5 | Sin asignar |
+| Los diálogos de Ajustes (vista previa de widgets, perfil de personalización y el resto) conservan la composición anterior | 7c |
 
 **Cómo quedó la 5:**
 

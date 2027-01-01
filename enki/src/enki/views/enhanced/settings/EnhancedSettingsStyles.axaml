@@ -1,0 +1,84 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
+
+  <!-- Ajustes en la mejorada: navegación estrecha, contenido centrado en 640 y secciones sin tarjeta,
+       separadas por aire y una línea. -->
+
+  <!-- ===================== Navegación ===================== -->
+  <Style Selector="Border.settings-nav-header">
+    <Setter Property="Height" Value="48" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.settings-nav-header TextBlock.page-title">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="Button.nav-item">
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+  </Style>
+  <Style Selector="Button.nav-item TextBlock">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.section-title">
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+
+  <!-- ===================== Secciones ===================== -->
+  <Style Selector="Border.card.settings-section">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    <Setter Property="Padding" Value="0,16" />
+  </Style>
+  <Style Selector="Border.card.settings-section TextBlock.section-title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- Con la búsqueda, cada apartado lleva su nombre delante. -->
+  <Style Selector="TextBlock.section-title.settings-heading">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+    <Setter Property="Margin" Value="0,24,0,8" />
+  </Style>
+  <!-- La zona de peligro se reconoce por el color de su título, sin caja. -->
+  <Style Selector="Border.card.settings-section.danger TextBlock.section-title">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+  </Style>
+
+  <!-- El enlace a la comunidad es una fila más, no una tarjeta. -->
+  <Style Selector="Button.card.settings-link">
+    <Setter Property="Padding" Value="0,16" />
+  </Style>
+  <Style Selector="Button.card.settings-link /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.card.settings-link:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+  </Style>
+  <Style Selector="Button.card.settings-link:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- Barra lateral: «Oculta» va bajo el nombre para que la fila quepa en la ventana mínima. -->
+  <Style Selector="StackPanel.settings-sidebar-name">
+    <Setter Property="Orientation" Value="Vertical" />
+  </Style>
+  <Style Selector="StackPanel.settings-sidebar-name > Border">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- ===================== Acerca de ===================== -->
+  <Style Selector="TextBlock.about-initial">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+  </Style>
+  <Style Selector="TextBlock.about-name">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+  </Style>
+</Styles>

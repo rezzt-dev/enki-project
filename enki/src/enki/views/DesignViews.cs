@@ -34,6 +34,7 @@ public static class DesignViews
         [typeof(enki.ViewModels.NotificationsViewModel)] = () => new EnhancedNotificationsView(),
         [typeof(enki.ViewModels.TrashViewModel)] = () => new EnhancedTrashView(),
         [typeof(enki.ViewModels.AssistantViewModel)] = () => new EnhancedAssistantView(),
+        [typeof(enki.ViewModels.SettingsViewModel)] = () => new EnhancedSettingsView(),
         [typeof(AssistantPanelView)] = () => new EnhancedAssistantPanelView(),
         [typeof(LanguageSetupView)] = () => new EnhancedLanguageSetupView(),
         [typeof(VaultSetupView)] = () => new EnhancedVaultSetupView(),
