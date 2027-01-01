@@ -62,14 +62,14 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
 
     private void Open(int width, int height, string language = "es-ES", string theme = "Dark",
         string corners = "Square", string? customTheme = null, string notesView = "Full", Action<string>? seed = null,
-        Action<SettingsService>? configure = null)
+        Action<SettingsService>? configure = null, InterfaceDesign design = InterfaceDesign.Enhanced)
     {
         enki.Localization.LocalizationService.Instance.SetLanguage(language);
         var settings = new SettingsService(_directory);
         settings.Settings.Language = language;
         settings.Settings.Theme = theme;
         settings.Settings.UseSubtleAnimations = true;
-        settings.Settings.InterfaceDesign = nameof(InterfaceDesign.Enhanced);
+        settings.Settings.InterfaceDesign = design.ToString();
         settings.Settings.InterfaceCornerStyle = corners;
         settings.Settings.ActiveCustomThemeId = customTheme;
         settings.Settings.NotesViewMode = notesView;
@@ -87,7 +87,7 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
         Application.Current!.RequestedThemeVariant = theme == "Light"
             ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         ShapeService.Apply(ShapeService.Parse(corners));
-        InterfaceDesignService.Apply(InterfaceDesign.Enhanced);
+        InterfaceDesignService.Apply(design);
         _window = new MainWindow(settings) { Width = width, Height = height };
         _window.Show();
         Spin(300);

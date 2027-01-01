@@ -262,7 +262,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 6e | Terminada el 01-01-2027: Recordatorios, Hábitos, Estadísticas, Notificaciones y Papelera |
 | 7a | Terminada el 01-01-2027: Asistente |
 | 7b | Terminada el 01-01-2027: Ajustes, con el editor de temas y el de la rejilla de Inicio |
-| 7c | Pendiente |
+| 7c | Terminada el 01-01-2027: los diálogos, uno por uno |
 | 8 | Pendiente |
 
 **Decisiones aprobadas:**
@@ -506,6 +506,81 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 - Sin textos nuevos en los recursos.
 - Pruebas: compila sin avisos ni errores. Las baterías no se repitieron al integrar la entrega: por indicación del
   propietario, las había ejecutado otro agente.
+
+**Cómo quedó la 7c:**
+
+- Los 73 diálogos se recomponen en la mejorada desde un solo sitio (`views/enhanced/EnhancedDialog.cs`), activado
+  por un estilo de `Enhanced.axaml`: título sin antetítulo, 420 o 640 de ancho, título y acciones a la vista con
+  el cuerpo desplazable, acciones abajo a la derecha y una sola rellena. En las vistas solo hay marcas sin efecto
+  en la predeterminada (`dialog-title`, `dialog-eyebrow`, `dialog-safe`, `dialog-dismiss`, `dialog-wide`,
+  `lead-icon`, `no-dismiss` y `EnhancedDialog.TitleKey`); además, el aviso de instalación de habilidades pasa de
+  fila a rejilla, que la predeterminada pinta igual.
+- «Mover a otro tablero», en el detalle de tarjeta, pasa del cuerpo a la fila de acciones.
+- El visor de adjuntos no toma los 420 o 640: se mide con la ventana, porque es un visor de imágenes y PDF.
+- Esc cancela en todos salvo «la nota se borró fuera de Enki», que obliga a elegir. En los códigos de
+  recuperación cierra, como ya hacía. El foco empieza en la opción que no cambia nada y vuelve a ella si el
+  diálogo cambia de paso (`ModalOverlayHost.ManagesFocus`).
+- Los iconos de un aviso de varias líneas se centran en el párrafo; antes caían junto a su última línea.
+- Quedan resueltos los pendientes que las fases 1A a 7b asignaron a la 7c.
+- Vistos en capturas a 980 × 620: español oscuro, alemán claro, francés oscuro, alto contraste claro y oscuro y
+  redondeado. La predeterminada, comparada píxel a píxel con la anterior, solo difiere en horas, rutas temporales
+  y colores al azar.
+- «Quitar calendario externo» no llegaba a abrirse: la vista enlaza un objeto a un booleano. Solo se ha corregido
+  en la mejorada.
+
+**Textos de borrado, privacidad y permisos que cambian de redacción** (solo en la mejorada, para revisión humana;
+`es-ES`):
+
+| Clave | Antes | Ahora |
+| --- | --- | --- |
+| `Files_DeleteFile_Title` | Eliminar archivo | ¿Eliminar este archivo? |
+| `Files_DeleteFolder_Title` | Eliminar carpeta | ¿Eliminar esta carpeta? |
+| `TagManager_DeleteModal_Title` | Eliminar | ¿Eliminar esta etiqueta? |
+| `TagManager_DeleteModal_Message` | ¿Eliminar «{0}» de todas las notas, tarjetas y tareas que la usan? | «{0}» se quitará de todas las notas, tarjetas y tareas que la usan. |
+| `Habits_ArchiveModal_Title` | Archivar hábito | ¿Archivar este hábito? |
+| `Skills_DeleteModal_Title` | Eliminar habilidad | ¿Eliminar esta habilidad? |
+| `Skills_DeleteFolderModal_Title` | Eliminar carpeta | ¿Eliminar esta carpeta? |
+| `Reminders_ClearAllModal_Title` | Borrar todos los recordatorios | ¿Borrar todos los recordatorios? |
+| `Reminders_ClearAllModal_Message` | ¿Seguro que quieres borrar todos los recordatorios? Pasarán a la Papelera, donde podrás restaurarlos. | Pasarán a la Papelera, donde podrás restaurarlos. |
+| `Notes_DeleteNote_Title` | Eliminar nota | ¿Eliminar esta nota? |
+| `Notes_DeleteNote_Message` | ¿Eliminar esta nota? Pasará a la Papelera, donde podrás restaurarla. | Pasará a la Papelera, donde podrás restaurarla. |
+| `Notes_Templates_DeleteConfirm_Title` | Eliminar plantilla | ¿Eliminar esta plantilla? |
+| `Notes_Templates_DeleteConfirm_Message` | ¿Eliminar esta plantilla? Las notas ya creadas a partir de ella no se ven afectadas. | Las notas ya creadas a partir de ella no se ven afectadas. |
+| `Calendar_DeleteDialog_Title` | Eliminar elemento | ¿Eliminar este elemento? |
+| `Calendar_External_RemoveTitle` | Quitar calendario externo | ¿Quitar este calendario externo? |
+| `Kanban_DeleteList_Title` | Eliminar lista | ¿Eliminar esta lista? |
+| `Kanban_DeleteList_Message` | ¿Eliminar esta lista? Se moverá a la papelera junto con sus tareas y subtareas. | Se moverá a la papelera junto con sus tareas y subtareas. |
+| `Kanban_DeleteTask_Title` | Eliminar tarea | ¿Eliminar esta tarea? |
+| `Kanban_DeleteTask_Message` | ¿Eliminar esta tarea? Se moverá a la papelera junto con sus subtareas. | Se moverá a la papelera junto con sus subtareas. |
+| `Kanban_DeleteCard_Title` | Eliminar tarjeta | ¿Eliminar esta tarjeta? |
+| `Kanban_DeleteCard_Message` | ¿Eliminar esta tarjeta? Pasará a la Papelera, donde podrás restaurarla. | Pasará a la Papelera, donde podrás restaurarla. |
+| `Kanban_DeleteColumn_Title` | Eliminar columna | ¿Eliminar esta columna? |
+| `Kanban_DeleteColumn_Message` | ¿Eliminar esta columna? Se moverá a la papelera junto con {0}. | Se moverá a la papelera junto con {0}. |
+| `Kanban_ArchiveAll_Title` | Archivar completadas | ¿Archivar las completadas? |
+| `Kanban_Multi_DeleteTitle` | Sin título | ¿Eliminar este tablero? |
+| `Kanban_Multi_DeleteConfirm` | ¿Eliminar este tablero? Solo se pueden eliminar tableros vacíos. | El tablero y sus columnas se eliminarán sin pasar por la Papelera. |
+| `Kanban_Multi_SwitchTitle` | Sin título | ¿Guardar antes de cambiar de tablero? |
+| `Kanban_BlockedMove_Title` | Tarjeta bloqueada | ¿Completar una tarjeta bloqueada? |
+| `Kanban_BlockedMove_Message` | «{0}» sigue bloqueada por: {1}. ¿Completarla de todas formas? | «{0}» sigue bloqueada por: {1}. |
+| `Settings_RestoreDialog_Title` | Restaurar copia de seguridad | ¿Restaurar la copia de seguridad? |
+| `Settings_RestoreDialog_Message` | Se cambiará el almacén activo por una copia restaurada en una carpeta nueva. El almacén actual no se modificará. ¿Quieres continuar? | Se cambiará el almacén activo por una copia restaurada en una carpeta nueva. El almacén actual no se modificará. |
+| `Settings_Ai_History_ClearDialog_Title` | Borrar el historial del asistente | ¿Borrar el historial del asistente? |
+| `Assistant_DeleteModal_Title` | Eliminar conversación | ¿Eliminar esta conversación? |
+| `Assistant_Agents_DeleteTitle` | Eliminar agente | ¿Eliminar este agente? |
+| `Assistant_Undo_Title` | Revertir esta respuesta | ¿Revertir esta respuesta? |
+| `Assistant_Confirm_Title` | Revisa lo que se va a enviar | ¿Enviar el mensaje y estas notas? |
+| `Assistant_Append_Title` | Añadir a la nota abierta | ¿Añadir a la nota abierta? |
+| `Editor_External_Conflict_Title` | Cambio externo | ¿Qué versión quieres conservar? |
+| `Editor_External_Deleted_Title` | Nota borrada fuera de Enki | ¿Guardar la nota borrada fuera de Enki? |
+| `Skills_ImportConflict_Title` | Conflicto de nombre | ¿Sustituir los archivos que ya existen? |
+| `Skills_ReloadTitle` | Sin título | ¿Descartar los cambios sin guardar? |
+
+**Pendiente que deja la 7c:**
+
+| Qué | Fase |
+| --- | --- |
+| En la predeterminada, «Quitar calendario externo» no se abre y la suscripción no se puede quitar | Sin asignar |
+| La vista previa del widget dibuja el icono bajo su recuadro (ya pasaba antes) | 8 |
 
 **Cómo quedó la 7a:**
 

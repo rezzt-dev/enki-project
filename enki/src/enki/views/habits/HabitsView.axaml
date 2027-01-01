@@ -148,7 +148,7 @@
         <StackPanel Spacing="18" MinWidth="380">
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Habits_Editor_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr Habits_Editor_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
             <TextBlock Text="{loc:Tr Habits_Editor_Title}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 

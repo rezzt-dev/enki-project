@@ -2,7 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         xmlns:c="clr-namespace:enki.Controls"
-        xmlns:loc="clr-namespace:enki.Localization">
+        xmlns:loc="clr-namespace:enki.Localization"
+        xmlns:views="clr-namespace:enki.Views">
 
     <!-- Interfaz mejorada (Ajustes › Apariencia › Diseño de la interfaz). Solo se carga cuando está activa
          (ver InterfaceDesignService), así que los estilos de este fichero no necesitan ningún selector
@@ -121,6 +122,8 @@
     <!-- El foco entra en cualquier diálogo y vuelve al cerrarlo. -->
     <Style Selector="c|ModalOverlayHost">
         <Setter Property="ManagesFocus" Value="True" />
+        <!-- Título, ancho, cuerpo y acciones comunes (EnhancedDialog). -->
+        <Setter Property="views:EnhancedDialog.Compose" Value="True" />
     </Style>
 
     <!-- ===================== Desplegables de la franja ===================== -->

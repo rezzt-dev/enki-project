@@ -308,7 +308,11 @@ public sealed class EnhancedEditorView : EditorView
         var buttons = ExternalConflictActions.Children.ToArray();
         ExternalConflictActions.Children.Clear();
         ExternalConflictActions.ColumnDefinitions.Clear();
-        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, ItemSpacing = 8, LineSpacing = 8 };
+        var row = new WrapPanel
+        {
+            HorizontalAlignment = HorizontalAlignment.Right, ItemsAlignment = WrapPanelItemsAlignment.End,
+            ItemSpacing = 8, LineSpacing = 8
+        };
         var (diff, load, keep, copy) = (buttons[0], buttons[1], buttons[2], buttons[3]);
         load.Margin = default;
         row.Children.AddRange([diff, copy, load, keep]);

@@ -102,8 +102,26 @@ public sealed class ModalOverlayHost : ContentControl
         _focusBeforeOpen = _topLevel?.FocusManager?.GetFocusedElement();
         // El contenido del Popup vive en su propia raíz de entrada: el manejador va en él.
         child.RemoveHandler(KeyDownEvent, OnContentKeyDown);
+        child.RemoveHandler(KeyDownEvent, OnDismissKeyDown);
         child.AddHandler(KeyDownEvent, OnContentKeyDown, RoutingStrategies.Tunnel);
+        // Al subir y no al bajar: un desplegable del diálogo abierto se cierra antes que el diálogo.
+        if (ManagesFocus && CancelCommand is null) child.AddHandler(KeyDownEvent, OnDismissKeyDown, RoutingStrategies.Bubble);
+        if (ManagesFocus)
+        {
+            child.RemoveHandler(LostFocusEvent, OnContentLostFocus);
+            child.AddHandler(LostFocusEvent, OnContentLostFocus);
+        }
         Dispatcher.UIThread.Post(FocusInitialElement, DispatcherPriority.Loaded);
+    }
+
+    // Si el botón con el foco desaparece —el diálogo cambia de paso—, el foco vuelve a la opción segura.
+    private void OnContentLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is not Control source) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!source.IsEffectivelyVisible) FocusInitialElement();
+        }, DispatcherPriority.Loaded);
     }
 
     private void FocusInitialElement()
@@ -111,8 +129,14 @@ public sealed class ModalOverlayHost : ContentControl
         if (!IsOpen || Content is not Control card) return;
         var descendants = card.GetVisualDescendants().OfType<InputElement>()
             .Where(c => c.Focusable && c.IsEffectivelyVisible && c.IsEffectivelyEnabled).ToList();
-        var target = descendants.OfType<TextBox>().FirstOrDefault<InputElement>()
-                     ?? descendants.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("modal-cancel"));
+        var buttons = descendants.OfType<Button>().ToList();
+        // En la mejorada, «dialog-safe» y «dialog-dismiss» señalan la opción que no cambia nada cuando no es la
+        // de «modal-cancel».
+        InputElement? marked(string name) => ManagesFocus ? buttons.FirstOrDefault(b => b.Classes.Contains(name)) : null;
+        var target = marked("dialog-safe")
+                     ?? descendants.OfType<TextBox>().FirstOrDefault<InputElement>()
+                     ?? marked("dialog-dismiss")
+                     ?? buttons.FirstOrDefault(b => b.Classes.Contains("modal-cancel"));
         if (ManagesFocus)
         {
             // Un diálogo que ya se ha colocado el foco él mismo lo conserva.
@@ -134,9 +158,25 @@ public sealed class ModalOverlayHost : ContentControl
         command.Execute(null);
     }
 
+    /// <summary>Escape en los diálogos sin <see cref="CancelCommand"/> de la mejorada: pulsa su botón de cerrar o
+    /// cancelar. Una tarjeta «no-dismiss» obliga a elegir.</summary>
+    private void OnDismissKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || Content is not Control card || card.Classes.Contains("no-dismiss")) return;
+        var buttons = card.GetVisualDescendants().OfType<Button>()
+            .Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled).ToList();
+        var dismiss = buttons.FirstOrDefault(b => b.Classes.Contains("dialog-dismiss"))
+                      ?? buttons.FirstOrDefault(b => b.Classes.Contains("modal-cancel"));
+        if (dismiss?.Command is not { } command || !command.CanExecute(dismiss.CommandParameter)) return;
+        e.Handled = true;
+        command.Execute(dismiss.CommandParameter);
+    }
+
     private void OnPopupClosed(object? sender, EventArgs e)
     {
+        _popup?.Child?.RemoveHandler(KeyDownEvent, OnDismissKeyDown);
         _popup?.Child?.RemoveHandler(KeyDownEvent, OnContentKeyDown);
+        _popup?.Child?.RemoveHandler(LostFocusEvent, OnContentLostFocus);
         var previous = _focusBeforeOpen;
         _focusBeforeOpen = null;
         if (previous is Visual { } visual && TopLevel.GetTopLevel(visual) is not null)
@@ -181,11 +221,12 @@ public sealed class ModalOverlayHost : ContentControl
 
         _popup.Width = _topLevel.Bounds.Width;
         _popup.Height = _topLevel.Bounds.Height;
-        if (ConstrainContent && Content is Control card)
+        // La mejorada limita además el alto de todos sus diálogos; su ancho ya es uno de los dos comunes.
+        if ((ConstrainContent || ManagesFocus) && Content is Control card)
         {
             _contentMaxWidth ??= card.MaxWidth;
             _contentMaxHeight ??= card.MaxHeight;
-            card.MaxWidth = Math.Min(_contentMaxWidth.Value, Math.Max(1, _topLevel.Bounds.Width - 32));
+            if (ConstrainContent) card.MaxWidth = Math.Min(_contentMaxWidth.Value, Math.Max(1, _topLevel.Bounds.Width - 32));
             card.MaxHeight = Math.Min(_contentMaxHeight.Value, Math.Max(1, _topLevel.Bounds.Height - 32));
         }
     }

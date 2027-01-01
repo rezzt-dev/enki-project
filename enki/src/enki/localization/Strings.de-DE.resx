@@ -10309,7 +10309,7 @@ Viel Erfolg beim Schreiben.</value>
     <value>Lesen</value>
   </data>
   <data name="Files_DeleteFile_Title_Sentence" xml:space="preserve">
-    <value>Datei löschen</value>
+    <value>Diese Datei löschen?</value>
   </data>
   <data name="Files_Eyebrow_Sentence" xml:space="preserve">
     <value>Dateien</value>
@@ -10357,16 +10357,16 @@ Viel Erfolg beim Schreiben.</value>
     <value>Karte hinzufügen</value>
   </data>
   <data name="Kanban_DeleteCard_Title_Sentence" xml:space="preserve">
-    <value>Karte löschen</value>
+    <value>Diese Karte löschen?</value>
   </data>
   <data name="Kanban_DeleteColumn_Title_Sentence" xml:space="preserve">
-    <value>Spalte löschen</value>
+    <value>Diese Spalte löschen?</value>
   </data>
   <data name="Kanban_DeleteList_Title_Sentence" xml:space="preserve">
-    <value>Liste löschen</value>
+    <value>Diese Liste löschen?</value>
   </data>
   <data name="Kanban_DeleteTask_Title_Sentence" xml:space="preserve">
-    <value>Aufgabe löschen</value>
+    <value>Diese Aufgabe löschen?</value>
   </data>
   <data name="Kanban_Field_ColumnLabel_Sentence" xml:space="preserve">
     <value>Spalte</value>
@@ -10468,7 +10468,7 @@ Viel Erfolg beim Schreiben.</value>
     <value>Blockiert</value>
   </data>
   <data name="Notes_DeleteNote_Title_Sentence" xml:space="preserve">
-    <value>Notiz löschen</value>
+    <value>Diese Notiz löschen?</value>
   </data>
   <data name="Notes_Eyebrow_Sentence" xml:space="preserve">
     <value>Notizen</value>
@@ -10483,7 +10483,7 @@ Viel Erfolg beim Schreiben.</value>
     <value>Täglich</value>
   </data>
   <data name="Notes_Templates_DeleteConfirm_Title_Sentence" xml:space="preserve">
-    <value>Vorlage löschen</value>
+    <value>Diese Vorlage löschen?</value>
   </data>
   <data name="Notes_Templates_PickerTitle_Sentence" xml:space="preserve">
     <value>Neue Notiz aus Vorlage</value>
@@ -10746,5 +10746,107 @@ Viel Erfolg beim Schreiben.</value>
   </data>
   <data name="Kanban_Move_NextColumn" xml:space="preserve">
     <value>In nächste Spalte verschieben</value>
+  </data>
+  <data name="Files_DeleteFolder_Title_Sentence" xml:space="preserve">
+    <value>Diesen Ordner löschen?</value>
+  </data>
+  <data name="Habits_ArchiveModal_Title_Sentence" xml:space="preserve">
+    <value>Diese Gewohnheit archivieren?</value>
+  </data>
+  <data name="Skills_DeleteModal_Title_Sentence" xml:space="preserve">
+    <value>Diesen Skill löschen?</value>
+  </data>
+  <data name="Skills_DeleteFolderModal_Title_Sentence" xml:space="preserve">
+    <value>Diesen Ordner löschen?</value>
+  </data>
+  <data name="Reminders_ClearAllModal_Title_Sentence" xml:space="preserve">
+    <value>Alle Erinnerungen löschen?</value>
+  </data>
+  <data name="Reminders_ClearAllModal_Message_Sentence" xml:space="preserve">
+    <value>Sie werden in den Papierkorb verschoben und können dort wiederhergestellt werden.</value>
+  </data>
+  <data name="Notes_DeleteNote_Message_Sentence" xml:space="preserve">
+    <value>Sie wird in den Papierkorb verschoben und kann dort wiederhergestellt werden.</value>
+  </data>
+  <data name="Notes_Templates_DeleteConfirm_Message_Sentence" xml:space="preserve">
+    <value>Die daraus bereits erstellten Notizen bleiben unberührt.</value>
+  </data>
+  <data name="Calendar_DeleteDialog_Title_Sentence" xml:space="preserve">
+    <value>Diesen Eintrag löschen?</value>
+  </data>
+  <data name="Kanban_DeleteList_Message_Sentence" xml:space="preserve">
+    <value>Sie wird zusammen mit ihren Aufgaben und Teilaufgaben in den Papierkorb verschoben.</value>
+  </data>
+  <data name="Kanban_DeleteTask_Message_Sentence" xml:space="preserve">
+    <value>Sie wird zusammen mit ihren Teilaufgaben in den Papierkorb verschoben.</value>
+  </data>
+  <data name="Kanban_DeleteCard_Message_Sentence" xml:space="preserve">
+    <value>Sie wird in den Papierkorb verschoben und kann dort wiederhergestellt werden.</value>
+  </data>
+  <data name="Kanban_DeleteColumn_Message_Sentence" xml:space="preserve">
+    <value>Sie wird zusammen mit {0} in den Papierkorb verschoben.</value>
+  </data>
+  <data name="Kanban_ArchiveAll_Title_Sentence" xml:space="preserve">
+    <value>Erledigte archivieren?</value>
+  </data>
+  <data name="Settings_RestoreDialog_Title_Sentence" xml:space="preserve">
+    <value>Sicherung wiederherstellen?</value>
+  </data>
+  <data name="Settings_RestoreDialog_Message_Sentence" xml:space="preserve">
+    <value>Der aktive Vault wird auf eine wiederhergestellte Kopie in einem neuen Ordner umgestellt. Der aktuelle Vault wird nicht verändert.</value>
+  </data>
+  <data name="Settings_Ai_History_ClearDialog_Title_Sentence" xml:space="preserve">
+    <value>Verlauf des Assistenten löschen?</value>
+  </data>
+  <data name="Assistant_DeleteModal_Title_Sentence" xml:space="preserve">
+    <value>Diese Unterhaltung löschen?</value>
+  </data>
+  <data name="Assistant_Agents_DeleteTitle_Sentence" xml:space="preserve">
+    <value>Diesen Agenten löschen?</value>
+  </data>
+  <data name="Assistant_Confirm_Title_Sentence" xml:space="preserve">
+    <value>Nachricht und diese Notizen senden?</value>
+  </data>
+  <data name="Assistant_Append_Title_Sentence" xml:space="preserve">
+    <value>Zur geöffneten Notiz hinzufügen?</value>
+  </data>
+  <data name="Kanban_BlockedMove_Title_Sentence" xml:space="preserve">
+    <value>Blockierte Karte abschließen?</value>
+  </data>
+  <data name="Kanban_BlockedMove_Message_Sentence" xml:space="preserve">
+    <value>„{0}“ wird noch blockiert durch: {1}.</value>
+  </data>
+  <data name="Editor_External_Conflict_Title_Sentence" xml:space="preserve">
+    <value>Welche Version möchtest du behalten?</value>
+  </data>
+  <data name="Editor_External_Deleted_Title_Sentence" xml:space="preserve">
+    <value>Außerhalb von Enki gelöschte Notiz speichern?</value>
+  </data>
+  <data name="Calendar_External_RemoveTitle_Sentence" xml:space="preserve">
+    <value>Diesen externen Kalender entfernen?</value>
+  </data>
+  <data name="Skills_ImportConflict_Title_Sentence" xml:space="preserve">
+    <value>Vorhandene Dateien ersetzen?</value>
+  </data>
+  <data name="TagManager_DeleteModal_Message_Sentence" xml:space="preserve">
+    <value>„{0}“ wird aus allen Notizen, Karten und Aufgaben entfernt.</value>
+  </data>
+  <data name="Kanban_Multi_DeleteConfirm_Sentence" xml:space="preserve">
+    <value>Das Board und seine Spalten werden gelöscht, ohne in den Papierkorb zu wandern.</value>
+  </data>
+  <data name="TagManager_DeleteModal_Title" xml:space="preserve">
+    <value>Diesen Tag löschen?</value>
+  </data>
+  <data name="Assistant_Undo_Title" xml:space="preserve">
+    <value>Diese Antwort rückgängig machen?</value>
+  </data>
+  <data name="Kanban_Multi_DeleteTitle" xml:space="preserve">
+    <value>Dieses Board löschen?</value>
+  </data>
+  <data name="Kanban_Multi_SwitchTitle" xml:space="preserve">
+    <value>Vor dem Boardwechsel speichern?</value>
+  </data>
+  <data name="Skills_ReloadTitle" xml:space="preserve">
+    <value>Ungespeicherte Änderungen verwerfen?</value>
   </data>
 </root>
