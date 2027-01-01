@@ -43,11 +43,7 @@ public sealed class SectionHost : Panel
         // —el editor de Notas, ya suscrito—, así que no recibiría el aviso. Se monta antes de retirarla.
         foreach (var view in _views.Values) view.IsVisible = true;
         UpdateLayout();
-        var retired = _views.Values.ToList();
         ClearViews();
-        // Una vista retirada sigue en memoria hasta que se recoge: sin su DataContext, sus opciones no reescriben
-        // en el ViewModel cuando este cambia.
-        foreach (var view in retired) view.DataContext = null;
         // Copia: al desconectarse después, este panel vacía la suya.
         return new Dictionary<Type, ScrollMemory>(_pendingScroll);
     }
@@ -94,9 +90,13 @@ public sealed class SectionHost : Panel
 
     private void ClearViews()
     {
+        var retired = _views.Values.ToList();
         Children.Clear();
         _views.Clear();
         _activeView = null;
+        // Una vista descartada sigue en memoria hasta que se recoge: sin su DataContext, sus opciones no reescriben
+        // en el ViewModel cuando este cambia, ni cuando otra vista sin montar marca la suya.
+        foreach (var view in retired) view.DataContext = null;
     }
 
     private void ShowPage()

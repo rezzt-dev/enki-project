@@ -60,6 +60,10 @@ public sealed class InterfaceDesignSwitchUiTests : IDisposable
         settings.Settings.SkillsPanelEnabled = true;
         SeedVault(settings.Settings.VaultPath);
         File.WriteAllText(Path.Combine(settings.Settings.VaultPath, "Segunda nota.md"), "# Segunda nota\n");
+        // Con fechas recientes las tarjetas dicen «ahora mismo» y el texto cambia solo si la prueba tarda. Se envejecen
+        // todas por igual, sin alterar su orden.
+        foreach (var file in Directory.EnumerateFiles(settings.Settings.VaultPath, "*", SearchOption.AllDirectories))
+            File.SetLastWriteTimeUtc(file, File.GetLastWriteTimeUtc(file).AddDays(-30));
         settings.Save();
 
         // Lo que otras pruebas hayan dejado suscrito a eventos globales no cuenta como de esta ventana.
@@ -237,10 +241,11 @@ public sealed class InterfaceDesignSwitchUiTests : IDisposable
 
     private List<string> Offsets() => Scrollables().Select(viewer => $"{viewer.Name}/{Owner(viewer)}: {viewer.Offset.Y}").ToList();
 
-    // La barra lateral de la mejorada es un control propio: es la misma lista, así que se nombra igual.
+    // La barra lateral y Ajustes de la mejorada son controles propios: son las mismas listas, así que se nombran igual.
     private static string Owner(ScrollViewer viewer)
     {
         var owner = viewer.GetVisualAncestors().OfType<UserControl>().First().GetType().Name;
+        if (owner == nameof(enki.Views.EnhancedSettingsView)) return nameof(enki.Views.SettingsView);
         return viewer.Name == "NavScroll" && owner == nameof(enki.Views.EnhancedSidebar) ? nameof(enki.Views.ShellView) : owner;
     }
 

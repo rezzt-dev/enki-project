@@ -525,6 +525,11 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 - Vistos en capturas a 980 × 620: español oscuro, alemán claro, francés oscuro, alto contraste claro y oscuro y
   redondeado. La predeterminada, comparada píxel a píxel con la anterior, solo difiere en horas, rutas temporales
   y colores al azar.
+- Compilan sin avisos y pasan las 3572 pruebas unitarias. Por indicación del propietario **no se completó la batería
+  de interfaz**: se detuvo tras unos 35 minutos con tres fallos en `InterfaceDesignSwitchUiTests`, que se
+  corrigieron y se volvieron a ejecutar solos.
+- Uno de ellos era un fallo de la aplicación anterior a esta fase: al cambiar de diseño, una vista de Ajustes
+  descartada seguía enlazada y la interfaz se reconstruía varias veces (`SectionHost.ClearViews`).
 - «Quitar calendario externo» no llegaba a abrirse: la vista enlaza un objeto a un booleano. Solo se ha corregido
   en la mejorada.
 

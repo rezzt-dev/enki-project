@@ -430,6 +430,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 
 #### CORREGIDO
 - corregir en la interfaz mejorada «Quitar calendario externo», que no llegaba a abrirse (`EnhancedSettingsView`)
+- corregir que, al cambiar de diseño, una vista de Ajustes descartada siguiera enlazada, reescribiera el ajuste y la interfaz se reconstruyera varias veces (`SectionHost`)
+- corregir dos pruebas del cambio de diseño que fallaban por el nombre de la vista mejorada de Ajustes y por las horas relativas
 - corregir en la interfaz mejorada el panel lateral del asistente: el recuadro, la bienvenida y el hilo empiezan en el mismo borde, con la hora encima de cada mensaje, y los ajustes del chat quedan en dos filas con los iconos sin estirar y los nombres largos recortados
 - corregir las pruebas unitarias que fallaban en la ci por depender del llavero de linux, de la zona horaria de españa o de las rutas y los archivos tal como se comportan fuera de windows
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
@@ -939,6 +941,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 
 #### FIXED
 - fix "Remove external calendar" in the enhanced interface, which never opened (`EnhancedSettingsView`)
+- fix a discarded Settings view staying bound when switching designs, which rewrote the setting and rebuilt the interface several times (`SectionHost`)
+- fix two design switching tests that failed because of the enhanced Settings view name and relative times
 - fix the assistant side panel in the enhanced interface: the composer, the welcome and the thread start at the same edge, with the time above each message, and the chat settings sit in two rows with unstretched icons and long names trimmed
 - fix the unit tests that failed in ci because they relied on the linux keyring, the spanish time zone, or paths and files behaving as they do outside windows
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
