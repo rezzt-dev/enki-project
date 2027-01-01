@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             xmlns:views="clr-namespace:enki.Views"
+             x:Class="enki.Views.EnhancedDashboardMiniature"
+             x:DataType="vm:SettingsViewModel">
+
+  <!-- Miniatura de Inicio en la mejorada: las mismas dos columnas de fábrica (2/3 y 1/3), las mismas
+       tarjetas y la misma silueta de cada una. Con una disposición propia, la rejilla de siempre. Es un
+       dibujo: no se pulsa ni recibe el foco. -->
+  <UserControl.Styles>
+    <Style Selector="Border.mini-card">
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
+      <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="Border.mini-well">
+      <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="Border.mini-tile">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+      <Setter Property="Padding" Value="4,8" />
+    </Style>
+    <Style Selector="Border.mini-line">
+      <Setter Property="Background" Value="{DynamicResource Ink15}" />
+      <Setter Property="Height" Value="4" />
+    </Style>
+    <Style Selector="TextBlock.mini-title">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeMicro}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:DashboardSectionConfigViewModel">
+      <Border Classes="mini-card" Tag="{Binding Key}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="mini-title" Text="{Binding Title}" />
+
+          <StackPanel Spacing="8" IsVisible="{Binding Key, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Today}">
+            <Grid ColumnDefinitions="16,*" ColumnSpacing="8">
+              <Border Classes="mini-line" />
+              <Border Grid.Column="1" Classes="mini-line" />
+            </Grid>
+            <Grid ColumnDefinitions="16,2*,*" ColumnSpacing="8">
+              <Border Classes="mini-line" />
+              <Border Grid.Column="1" Classes="mini-line" />
+            </Grid>
+          </StackPanel>
+
+          <UniformGrid Columns="3" ColumnSpacing="4" IsVisible="{Binding Key, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=BoardTasks}">
+            <Border Classes="mini-well">
+              <StackPanel Spacing="4">
+                <Border Classes="mini-tile" />
+                <Border Classes="mini-tile" />
+              </StackPanel>
+            </Border>
+            <Border Classes="mini-well">
+              <Border Classes="mini-tile" VerticalAlignment="Top" />
+            </Border>
+            <Border Classes="mini-well">
+              <Border Classes="mini-tile" VerticalAlignment="Top" />
+            </Border>
+          </UniformGrid>
+
+          <UniformGrid Columns="2" ColumnSpacing="4" RowSpacing="4" IsVisible="{Binding Key, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=QuickAccess}">
+            <Border Classes="mini-tile"><Border Classes="mini-line" /></Border>
+            <Border Classes="mini-tile"><Border Classes="mini-line" /></Border>
+            <Border Classes="mini-tile"><Border Classes="mini-line" /></Border>
+            <Border Classes="mini-tile"><Border Classes="mini-line" /></Border>
+          </UniformGrid>
+
+          <UniformGrid Columns="2" ColumnSpacing="4" RowSpacing="4" IsVisible="{Binding Key, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Vault}">
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+          </UniformGrid>
+
+          <UniformGrid Columns="3" ColumnSpacing="4" IsVisible="{Binding Key, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Sessions}">
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+            <Border Classes="mini-well"><Border Classes="mini-line" Margin="0,4" /></Border>
+          </UniformGrid>
+
+          <!-- El resto de tarjetas y widgets: líneas de texto. -->
+          <StackPanel Spacing="4" IsVisible="{Binding Key, Converter={x:Static views:EnhancedDashboardMiniature.HasNoShape}}">
+            <Border Classes="mini-line" />
+            <Border Classes="mini-line" Margin="0,0,32,0" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Border x:Name="Canvas" Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource Ink10}"
+          BorderThickness="1" CornerRadius="{DynamicResource RadiusSurface}" Padding="8" IsHitTestVisible="False">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="mini-title" Text="{loc:Tr Dashboard_Title}" />
+
+      <Grid x:Name="Factory" ColumnDefinitions="2*,8,*" IsVisible="{Binding IsFactoryDashboard}">
+        <ItemsControl x:Name="Lead">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <ItemsControl x:Name="Aside" Grid.Column="2">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </Grid>
+
+      <ItemsControl x:Name="Own" ItemsSource="{Binding DashboardSections}" IsVisible="{Binding !IsFactoryDashboard}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <controls:DashboardGridPanel Columns="6" ColumnSpacing="8" RowSpacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemContainerTheme>
+          <ControlTheme TargetType="ContentPresenter" x:DataType="vm:DashboardSectionConfigViewModel">
+            <Setter Property="Grid.Row" Value="{Binding GridRow}" />
+            <Setter Property="Grid.Column" Value="{Binding GridColumn}" />
+            <Setter Property="Grid.RowSpan" Value="{Binding GridRowSpan}" />
+            <Setter Property="Grid.ColumnSpan" Value="{Binding GridColumnSpan}" />
+            <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+          </ControlTheme>
+        </ItemsControl.ItemContainerTheme>
+      </ItemsControl>
+    </StackPanel>
+  </Border>
+</UserControl>

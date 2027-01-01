@@ -83,6 +83,10 @@ public sealed partial class SettingsViewModel
     /// esconde la vista previa de plantilla (el editor ya es la vista previa, y además editable).</summary>
     public bool IsCustomLayout => DashboardLayoutStyle == Services.DashboardLayoutEngine.Custom;
 
+    /// <summary>Si el vault no guarda una disposición propia de Inicio: la interfaz mejorada pinta entonces la
+    /// de fábrica en dos columnas, y la miniatura de esta página tiene que enseñar la misma.</summary>
+    public bool IsFactoryDashboard => !Services.DashboardLayoutEngine.HasOwnLayout(_vaultSettingsService.Settings);
+
     /// <summary>Columnas que ocupa la tarjeta de la lista de secciones dentro de la rejilla de esta
     /// página. Con una plantilla comparte fila con la vista previa (1 columna); en Personalizado esa
     /// vista previa no se muestra y, sin esto, la lista se quedaría en su columna estrecha con media
@@ -239,6 +243,8 @@ public sealed partial class SettingsViewModel
             section.GridRowSpan = slot.RowSpan;
             section.GridColumnSpan = slot.ColumnSpan;
         }
+
+        OnPropertyChanged(nameof(IsFactoryDashboard));
 
         var visible = visibleKeys.Count;
         DashboardVisibilitySummary = string.Format(

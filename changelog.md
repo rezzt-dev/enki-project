@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada Ajustes con la navegación en 240 px y el contenido centrado en 640, las dieciséis secciones sin tarjetas y cada opción como una fila con el control a la derecha o debajo (`views/enhanced/settings/`)
+- añadir su miniatura de Inicio, con las dos columnas y las tarjetas de la disposición de fábrica (`EnhancedDashboardMiniature`)
+- añadir en sus editores de temas y de rejilla las acciones en una segunda línea, para que quepan a 980 × 620
+- añadir las pruebas de los Ajustes mejorados en `EnhancedDesignUiTests`
 - añadir a la interfaz mejorada el Asistente, con la respuesta sobre el lienzo, la hora en un margen de 64 px, los pasos desplegables uno a uno y la revisión por lotes y las confirmaciones como hojas (`views/enhanced/ai/`)
 - añadir en su compositor los iconos dentro del recuadro y, debajo y con su mismo ancho, agente, personalidad, ámbito, modelo, esfuerzo, internet y nota abierta (`JustifiedWrapPanel`)
 - añadir que sus desplegables reciban el foco al abrirse y se cierren con Esc
@@ -510,6 +514,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add Settings to the enhanced interface, with a 240 px navigation and a centred 640 px column, sixteen sections without cards and each option as a row with its control on the right or below (`views/enhanced/settings/`)
+- add its Home thumbnail, with the two columns and the cards of the factory layout (`EnhancedDashboardMiniature`)
+- add in its theme and grid editors the actions on a second line, so they fit at 980 × 620
+- add the tests of the enhanced Settings in `EnhancedDesignUiTests`
 - add the Assistant to the enhanced interface, with replies on the canvas, times in a 64 px margin, steps that expand one by one, and batch review and confirmations as sheets (`views/enhanced/ai/`)
 - add a composer with the icon actions inside the box and, below it at the same width, agent, persona, scope, model, effort, web access and open note (`JustifiedWrapPanel`)
 - add focus on open and closing with Esc to its drop-down panels
