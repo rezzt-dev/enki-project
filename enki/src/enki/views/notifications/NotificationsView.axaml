@@ -13,7 +13,7 @@
 
   <Grid>
 
-   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="36,30,36,26" MaxWidth="1180" HorizontalAlignment="Stretch">
+   <Grid x:Name="Page" RowDefinitions="Auto,Auto,Auto,*" Margin="36,30,36,26" MaxWidth="1180" HorizontalAlignment="Stretch">
 
     <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): microetiqueta de grupo; titular a la izquierda y
          acciones a la derecha en la misma fila; explicación a todo el ancho debajo. Si las acciones no caben,

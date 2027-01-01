@@ -707,6 +707,172 @@
         <Setter Property="BorderThickness" Value="0,0,0,2" />
     </Style>
 
+    <!-- ===================== Registros: listas con margen de 64 px ===================== -->
+
+    <!-- Los filtros, en su franja bajo el titular. -->
+    <Style Selector="Border.record-bar">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="16,5" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <!-- La lista llega hasta donde la cabecera y empieza donde el titular: 6 de margen, 2 de la marca de
+         selección y 8 de relleno. -->
+    <Style Selector="ItemsControl.record-list">
+        <Setter Property="Margin" Value="6,0,16,16" />
+    </Style>
+    <!-- Sin caja: una línea entre registros. -->
+    <Style Selector="Border.record-row">
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Button.list-row.record">
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusNone}" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <!-- Un registro que no se abre ocupa lo mismo que el que sí. -->
+    <Style Selector="Grid.record-still">
+        <Setter Property="Margin" Value="10,8,8,8" />
+    </Style>
+    <Style Selector="StackPanel.record-text">
+        <!-- La fecha más larga («30 de dic») llena el margen: sin este aire se pegaba al título. -->
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style Selector="StackPanel.record-text TextBlock.row-title">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style Selector="StackPanel.record-text TextBlock.row-title.unread">
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="StackPanel.record-text TextBlock.row-detail">
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.record-meta">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.record-meta.overdue">
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="StackPanel.panel-gutter > c|StatusMark, StackPanel.panel-gutter > mi|MaterialIcon">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="StackPanel.panel-gutter > mi|MaterialIcon">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="StackPanel.record-actions">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="4" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Grupo dentro de una lista: su nombre, cuántos y lo que se puede hacer con todos. -->
+    <Style Selector="Grid.record-group">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Margin" Value="16,16,0,4" />
+    </Style>
+    <Style Selector="TextBlock.record-group-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.record-subgroup-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="Margin" Value="16,8,16,0" />
+    </Style>
+    <Style Selector="TextBlock.record-note">
+        <Setter Property="Margin" Value="16,8,16,0" />
+    </Style>
+
+    <!-- Constancia de un hábito: una columna por cada siete días. Hecho, relleno; sin hacer, contorno; no
+         tocaba, apagado. -->
+    <Style Selector="Border.habit-cell">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.habit-cell.done">
+        <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Border.habit-cell.not-applicable">
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <!-- ===================== Estadísticas ===================== -->
+
+    <Style Selector="Border.stats-section">
+        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurfaceL}" />
+    </Style>
+    <Style Selector="Button.list-row.stats-toggle">
+        <Setter Property="MinHeight" Value="{DynamicResource HeaderActionHeight}" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+    </Style>
+    <Style Selector="c|TilePanel.stats-tiles">
+        <Setter Property="Margin" Value="16,4,16,16" />
+    </Style>
+    <!-- Una cifra: relleno tenue, sin contorno ni icono. -->
+    <Style Selector="Border.stats-tile">
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="Border.stats-block">
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Margin" Value="16,0" />
+        <Setter Property="Padding" Value="0,16" />
+    </Style>
+    <Style Selector="TextBlock.stats-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.stats-label">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.stats-caption">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.stats-figure">
+        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.stats-figure.small">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+    </Style>
+    <Style Selector="Border.stats-key">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- ===================== Calendario ===================== -->
 
     <Style Selector="Button.pill.calendar-toolbar-btn, RadioButton.segment.calendar-toolbar-btn">

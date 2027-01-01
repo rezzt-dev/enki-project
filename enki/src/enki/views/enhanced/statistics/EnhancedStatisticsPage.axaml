@@ -1,0 +1,544 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:charts="clr-namespace:enki.Controls.Charts"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedStatisticsPage"
+             x:DataType="vm:StatisticsViewModel">
+
+  <!-- Cada sección es una tarjeta plegable; las cifras, fichas de relleno tenue, y los gráficos, bloques
+       separados por una línea, sin tarjetas dentro de tarjetas. -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="StatsSectionHeader" DataType="vm:StatisticsSectionViewModel">
+      <Button Classes="list-row stats-toggle" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding ToggleTooltip}"
+              AutomationProperties.Name="{Binding ToggleTooltip}">
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+          <mi:MaterialIcon Width="16" Height="16" VerticalAlignment="Center"
+                           Kind="{Binding IsExpanded, Converter={StaticResource ExpandChevronConverter}}" />
+          <TextBlock Grid.Column="1" Classes="record-group-title" Text="{Binding Title}" />
+          <TextBlock Grid.Column="2" Classes="row-count" HorizontalAlignment="Right" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" Text="{Binding Summary}" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+
+    <!-- El cuadrito lleva la misma opacidad sobre la tinta que su segmento. -->
+    <DataTemplate x:Key="CategoryLegendTemplate" DataType="models:ChartDatum">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+        <Border Classes="stats-key" Background="{DynamicResource InkBrush}" Opacity="{Binding Shade}" />
+        <TextBlock Grid.Column="1" Classes="stats-label" Text="{Binding Label}" TextWrapping="NoWrap"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="2" Classes="row-count" Text="{Binding Value, StringFormat={}{0:0}}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="section-header">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="page-title" Text="{loc:Tr Statistics_Title}" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <RadioButton Classes="segment" GroupName="StatisticsRange" Content="{loc:Tr Statistics_Range_Week}"
+                       IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Week, Mode=OneWay}"
+                       Command="{Binding SelectRangeCommand}" CommandParameter="Week" />
+          <RadioButton Classes="segment" GroupName="StatisticsRange" Content="{loc:Tr Statistics_Range_Month}"
+                       IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Month, Mode=OneWay}"
+                       Command="{Binding SelectRangeCommand}" CommandParameter="Month" />
+          <RadioButton Classes="segment" GroupName="StatisticsRange" Content="{loc:Tr Statistics_Range_AllTime}"
+                       IsChecked="{Binding Range, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=AllTime, Mode=OneWay}"
+                       Command="{Binding SelectRangeCommand}" CommandParameter="AllTime" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="16,16,16,24" Spacing="16">
+          <ProgressBar IsIndeterminate="True" Height="2" AutomationProperties.Name="{loc:Tr Statistics_Title}">
+            <ProgressBar.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsLoading" />
+                <Binding Path="HasEnoughData" />
+              </MultiBinding>
+            </ProgressBar.IsVisible>
+          </ProgressBar>
+          <c:SkeletonRows Rows="6">
+            <c:SkeletonRows.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsLoading" />
+                <Binding Path="!HasEnoughData" />
+              </MultiBinding>
+            </c:SkeletonRows.IsVisible>
+          </c:SkeletonRows>
+          <c:EmptyState Classes="notes-state" Margin="0,32" Title="{loc:Tr Statistics_EmptyState}"
+                        Description="{loc:Tr Statistics_Subtitle}" IsVisible="{Binding ShowEmptyState}" />
+
+          <StackPanel Spacing="16" IsVisible="{Binding HasEnoughData}">
+
+          <Border Classes="stats-section">
+            <StackPanel>
+              <ContentControl Content="{Binding PulseSection}" ContentTemplate="{StaticResource StatsSectionHeader}" />
+              <StackPanel IsVisible="{Binding PulseSection.IsExpanded}">
+              <c:TilePanel Classes="stats-tiles" MinTileWidth="150" KeepsAllRows="True">
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_NotesCreated}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding NotesCreatedInRange}" />
+                    <charts:Sparkline Height="24" Values="{Binding NotesSparkline}" UseBars="True" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_NotesEdited}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding NotesEditedInRange}" />
+                    <TextBlock Classes="stats-caption" Text="{Binding PerActiveDayLabel}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_TasksCompleted}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding TasksCompletedInRange}" />
+                    <charts:Sparkline Height="24" Values="{Binding TasksSparkline}" UseBars="True" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_WordsWritten}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding WordsWrittenInRange, StringFormat={}{0:N0}}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Unit_Words}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_ActiveDays}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding ActiveDaysLabel}" />
+                    <TextBlock Classes="stats-caption" Text="{Binding ActiveDaysPercent, StringFormat={}{0:0}%}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Streak}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding CurrentStreak}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Unit_Days}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_BestStreak}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding BestStreak}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Unit_Days}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_HabitConsistency}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Tile_NoHabits}" IsVisible="{Binding !HasHabitData}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding HabitCompletionPercent, StringFormat={}{0:0}%}" IsVisible="{Binding HasHabitData}" />
+                    <charts:Sparkline Height="24" Values="{Binding HabitsSparkline}" IsVisible="{Binding HasHabitData}" />
+                  </StackPanel>
+                </Border>
+              </c:TilePanel>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_DailyActivity}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Caption_DailyActivity}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                      <Border Classes="stats-key" Background="{DynamicResource InkBrush}" />
+                      <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Chart_NotesLegend}" />
+                      <Border Classes="stats-key" Background="{DynamicResource Ink30}" />
+                      <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Chart_TasksLegend}" />
+                    </StackPanel>
+                  </Grid>
+                  <charts:LineAreaChart Height="180" Series="{Binding DailyNotesSeries}" ComparisonSeries="{Binding DailyTasksSeries}"
+                                        SeriesName="{loc:Tr Statistics_Chart_NotesLegend}"
+                                        ComparisonSeriesName="{loc:Tr Statistics_Chart_TasksLegend}" />
+                </StackPanel>
+              </Border>
+              <c:AdaptiveWrapPanel MinItemWidth="320" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_ActivityTitle}" />
+                  </StackPanel>
+                  <charts:BarSeriesChart Height="160" Series="{Binding WeeklyNotesSeries}" ComparisonSeries="{Binding WeeklyTasksSeries}"
+                                         SeriesName="{loc:Tr Statistics_Chart_NotesLegend}"
+                                         ComparisonSeriesName="{loc:Tr Statistics_Chart_TasksLegend}" ShowAverageLine="True" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_WeekdayActivity}" />
+                  </StackPanel>
+                  <charts:BarSeriesChart Height="160" Series="{Binding WeekdaySeries}"
+                                         SeriesName="{loc:Tr Statistics_Chart_WeekdayActivity}"
+                                         ShowValueLabels="True" ShowAverageLine="True" MaxBarWidth="34" />
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="stats-section">
+            <StackPanel>
+              <ContentControl Content="{Binding RhythmSection}" ContentTemplate="{StaticResource StatsSectionHeader}" />
+              <StackPanel IsVisible="{Binding RhythmSection.IsExpanded}">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_YearHeatmap}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Caption_YearHeatmap}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                      <Border Classes="stats-key" Background="{DynamicResource InkBrush}" Opacity="0.05" />
+                      <Border Classes="stats-key" Background="{DynamicResource InkBrush}" Opacity="0.22" />
+                      <Border Classes="stats-key" Background="{DynamicResource InkBrush}" Opacity="0.42" />
+                      <Border Classes="stats-key" Background="{DynamicResource InkBrush}" Opacity="0.65" />
+                      <Border Classes="stats-key" Background="{DynamicResource InkBrush}" Opacity="0.92" />
+                    </StackPanel>
+                  </Grid>
+                  <charts:CalendarHeatmap Cells="{Binding ActivityHeatmapCells}" DayLabels="{Binding DayOfWeekHeaders}"
+                                          IsVisible="{Binding HasActivityHeatmap}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Generic}" IsVisible="{Binding !HasActivityHeatmap}" />
+                </StackPanel>
+              </Border>
+              <c:AdaptiveWrapPanel MinItemWidth="320" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Tile_ActiveDays}" />
+                    <TextBlock Classes="stats-caption" Text="{Binding RangeLabel}" />
+                  </StackPanel>
+                  <charts:RadialGauge Height="140" Value="{Binding ActiveDaysPercent}" Caption="{Binding ActiveDaysLabel}" Thickness="12" />
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                      <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Streak}" />
+                      <TextBlock Classes="stats-figure small" Text="{Binding CurrentStreak}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_BestStreak}" />
+                      <TextBlock Classes="stats-figure small" Text="{Binding BestStreak}" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_PunchCard}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Caption_PunchCard}" />
+                  </StackPanel>
+                  <charts:PunchCard Values="{Binding PunchCardValues}" DayLabels="{Binding DayOfWeekHeaders}"
+                                    IsVisible="{Binding HasPunchCard}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_PunchCard}" IsVisible="{Binding !HasPunchCard}" />
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="stats-section">
+            <StackPanel>
+              <ContentControl Content="{Binding TasksSection}" ContentTemplate="{StaticResource StatsSectionHeader}" />
+              <StackPanel IsVisible="{Binding TasksSection.IsExpanded}">
+              <c:TilePanel Classes="stats-tiles" MinTileWidth="150" KeepsAllRows="True">
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Overdue}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding TasksOverdue}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_DueToday}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding TasksDueToday}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_DueWeek}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding TasksDueNext7Days}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_NoDueDate}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding TasksWithoutDueDate}" />
+                  </StackPanel>
+                </Border>
+              </c:TilePanel>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Flow_Title}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                      <TextBlock Classes="stats-caption" Text="{Binding BoardCompletionPercent, StringFormat={}{0:0}%}" IsVisible="{Binding HasKanbanCards}" />
+                    </StackPanel>
+                  </Grid>
+                  <charts:SegmentedBar Items="{Binding FlowSegments}" BarHeight="28" IsVisible="{Binding HasKanbanCards}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Flow_Empty}" IsVisible="{Binding !HasKanbanCards}" />
+                </StackPanel>
+              </Border>
+              <c:AdaptiveWrapPanel MinItemWidth="320" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_Priorities}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="140,*" ColumnSpacing="16" IsVisible="{Binding HasPriorityData}">
+                    <charts:DonutChart Height="140" Items="{Binding PriorityDistribution}" CenterCaption="{loc:Tr Statistics_Unit_Cards}" Thickness="22" />
+                    <ItemsControl Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding PriorityDistribution}"
+                                  ItemTemplate="{StaticResource CategoryLegendTemplate}" />
+                  </Grid>
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Tasks}" IsVisible="{Binding !HasPriorityData}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_Columns}" />
+                  </StackPanel>
+                  <charts:RankingBars Items="{Binding ColumnDistribution}" ShowRank="False" RowHeight="28" IsVisible="{Binding HasColumnCards}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Tasks}" IsVisible="{Binding !HasColumnCards}" />
+                  <StackPanel Spacing="8" IsVisible="{Binding HasSubtasks}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Subtasks}" />
+                      <TextBlock Grid.Column="1" Classes="stats-caption" Text="{Binding SubtasksSummary}" />
+                    </Grid>
+                    <charts:SegmentedBar Items="{Binding SubtaskSegments}" BarHeight="12" ShowPercentInside="False" ShowLegend="False" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              <Border Classes="stats-block" IsVisible="{Binding HasReminders}">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_Reminders}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                      <TextBlock Classes="stats-caption" Text="{Binding RemindersRecurringLabel}" IsVisible="{Binding HasRecurringReminders}" />
+                    </StackPanel>
+                  </Grid>
+                  <charts:SegmentedBar Items="{Binding ReminderSegments}" BarHeight="22" />
+                </StackPanel>
+              </Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="stats-section">
+            <StackPanel>
+              <ContentControl Content="{Binding KnowledgeSection}" ContentTemplate="{StaticResource StatsSectionHeader}" />
+              <StackPanel IsVisible="{Binding KnowledgeSection.IsExpanded}">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_Growth}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Caption_Growth}" />
+                  </StackPanel>
+                  <charts:LineAreaChart Height="160" Series="{Binding GrowthSeries}" SeriesName="{loc:Tr Statistics_Unit_Notes}" GridLines="3" />
+                </StackPanel>
+              </Border>
+              <c:AdaptiveWrapPanel MinItemWidth="320" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_TopTags}" />
+                  </StackPanel>
+                  <charts:RankingBars Items="{Binding TopTags}" IsVisible="{Binding HasTags}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Tags}" IsVisible="{Binding !HasTags}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_TopFolders}" />
+                  </StackPanel>
+                  <charts:RankingBars Items="{Binding TopFolders}" IsVisible="{Binding HasFolders}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Generic}" IsVisible="{Binding !HasFolders}" />
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              <!-- Con menos ancho, los tramos de longitud salían recortados. -->
+              <c:AdaptiveWrapPanel MinItemWidth="380" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_NoteLengths}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Caption_NoteLengths}" />
+                  </StackPanel>
+                  <charts:BarSeriesChart Height="160" Series="{Binding NoteLengthBuckets}" SeriesName="{loc:Tr Statistics_Unit_Notes}"
+                                         ShowValueLabels="True" MaxBarWidth="40" IsVisible="{Binding HasNoteLengths}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Generic}" IsVisible="{Binding !HasNoteLengths}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_LongestNotes}" />
+                  </StackPanel>
+                  <charts:RankingBars Items="{Binding LongestNotes}" IsVisible="{Binding HasLongestNotes}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Generic}" IsVisible="{Binding !HasLongestNotes}" />
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="stats-section">
+            <StackPanel>
+              <ContentControl Content="{Binding HabitsSection}" ContentTemplate="{StaticResource StatsSectionHeader}" />
+              <StackPanel IsVisible="{Binding HabitsSection.IsExpanded}">
+              <Border Classes="stats-block" IsVisible="{Binding !HasHabitData}">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Heatmap_Empty}" />
+                </StackPanel>
+              </Border>
+              <StackPanel IsVisible="{Binding HasHabitData}">
+              <c:AdaptiveWrapPanel MinItemWidth="320" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Tile_HabitConsistency}" />
+                  </StackPanel>
+                  <charts:RadialGauge Height="140" Value="{Binding HabitCompletionValue}" Caption="{Binding RangeLabel}" Thickness="12" />
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                      <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_HabitStreak}" />
+                      <TextBlock Classes="stats-figure small" Text="{Binding HabitStreakCurrent}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_BestStreak}" />
+                      <TextBlock Classes="stats-figure small" Text="{Binding HabitStreakBest}" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_HabitConsistency}" />
+                  </StackPanel>
+                  <charts:RankingBars Items="{Binding HabitConsistency}" ValueSuffix="%" RowHeight="30" IsVisible="{Binding HasHabitRanking}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Generic}" IsVisible="{Binding !HasHabitRanking}" />
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              <Border Classes="stats-block" IsVisible="{Binding HasHabitHeatmap}">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_HabitHeatmap}" />
+                    <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Caption_HabitHeatmap}" />
+                  </StackPanel>
+                  <charts:CalendarHeatmap Cells="{Binding HabitHeatmapCells}" DayLabels="{Binding DayOfWeekHeaders}" />
+                </StackPanel>
+              </Border>
+              </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="stats-section">
+            <StackPanel>
+              <ContentControl Content="{Binding StorageSection}" ContentTemplate="{StaticResource StatsSectionHeader}" />
+              <StackPanel IsVisible="{Binding StorageSection.IsExpanded}">
+              <c:TilePanel Classes="stats-tiles" MinTileWidth="150" KeepsAllRows="True">
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_TotalNotes}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultTotalNotes}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Folders}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultFolders}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Files}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultFiles}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_TotalSessions}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultTotalSessions}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_Tags}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultDistinctTags}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_TotalWords}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultTotalWords, StringFormat={}{0:N0}}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_AverageWords}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultAverageWords, StringFormat={}{0:0}}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stats-tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-label" Text="{loc:Tr Statistics_Tile_VaultSize}" />
+                    <TextBlock Classes="stats-figure" Text="{Binding VaultSizeLabel}" />
+                    <TextBlock Classes="stats-caption" Text="{Binding FilesSizeSummary}" />
+                  </StackPanel>
+                </Border>
+              </c:TilePanel>
+              <c:AdaptiveWrapPanel MinItemWidth="320" MaxColumns="2">
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_FileTypes}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="140,*" ColumnSpacing="16" IsVisible="{Binding HasFiles}">
+                    <charts:DonutChart Height="140" Items="{Binding FileTypes}" CenterCaption="{loc:Tr Statistics_Tile_Files}" Thickness="22" />
+                    <ItemsControl Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding FileTypes}"
+                                  ItemTemplate="{StaticResource CategoryLegendTemplate}" />
+                  </Grid>
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Files}" IsVisible="{Binding !HasFiles}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stats-block">
+                <StackPanel Spacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="stats-title" Text="{loc:Tr Statistics_Chart_Sessions}" />
+                  </StackPanel>
+                  <charts:RankingBars Items="{Binding SessionNotes}" ShowRank="False" RowHeight="30" IsVisible="{Binding HasSessionNotes}" />
+                  <TextBlock Classes="stats-caption" Text="{loc:Tr Statistics_Empty_Generic}" IsVisible="{Binding !HasSessionNotes}" />
+                </StackPanel>
+              </Border>
+              </c:AdaptiveWrapPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="4">
+            <TextBlock Classes="record-meta" Text="{loc:Tr Statistics_Footnote}" />
+            <TextBlock Classes="record-meta" Text="{loc:Tr Statistics_PolarNotLinkedNotice}" IsVisible="{Binding !IsPolarLinked}" />
+          </StackPanel>
+          </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

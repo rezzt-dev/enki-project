@@ -259,7 +259,7 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 6b | Terminada el 31-12-2026: Sesiones y grafo |
 | 6c | Terminada el 31-12-2026: Calendario |
 | 6d | Terminada el 31-12-2026: Kanban y tareas de Polar |
-| 6e | Pendiente |
+| 6e | Terminada el 01-01-2027: Recordatorios, Hábitos, Estadísticas, Notificaciones y Papelera |
 | 7a, 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
@@ -481,6 +481,29 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | Los diálogos de archivo, listas, tableros y columnas conservan la composición anterior | 7c |
 | «Mover a otro tablero» sigue arriba del detalle de la tarjeta | 7c |
 | En la predeterminada, el texto largo de las dependencias se sale del detalle de la tarjeta (ya pasaba antes) | Sin asignar |
+
+**Cómo quedó la 6e:**
+
+- Las cinco pantallas tienen vista mejorada (`views/enhanced/{reminders,habits,statistics,notifications,trash}/`)
+  que hereda la predeterminada: sus diálogos y atajos son los de siempre y solo cambia la página
+  (`EnhancedLayout.Replace`). La predeterminada recibe un nombre en la página de cuatro vistas y no cambia.
+- Cabecera de una fila de 48 px, sin antetítulo ni subtítulo, y como mucho una acción rellena. Las secundarias de
+  Recordatorios y Notificaciones van en «⋯». «Marcar todo como leído» solo sale si queda algo por leer. El
+  subtítulo pasa al estado vacío; en la Papelera se queda a la vista porque explica el borrado.
+- Los registros van sin caja, separados por una línea, con la fecha u hora y la marca de estado o de tipo en un
+  margen de 64 px que empieza en el eje del titular. En la Papelera, notas y archivos muestran la fecha de su
+  última modificación (la de siempre); carpetas y sesiones no guardan ninguna y solo llevan el tipo.
+- En Hábitos, el botón de hoy ocupa el margen y la constancia se dibuja en diez columnas de siete días.
+- En Estadísticas, cada sección es una tarjeta plegable, las cifras son fichas sin icono y los gráficos van
+  separados por líneas, en dos columnas cuando caben.
+- Quedan resueltas las dos cosas anotadas en la 2: las acciones de Recordatorios ya caben en una fila a 980 px y
+  la explicación de la Papelera ya no se corta.
+- **Pedido durante la 6e** (01-01-2027): las listas y las secciones de las cinco pantallas ocupan todo el ancho,
+  hasta el borde de la cabecera. Con un tope de unos 960 px, en ventanas anchas la Papelera dejaba media pantalla
+  vacía y los botones de las filas lejos de «Vaciar papelera».
+- Sin textos nuevos en los recursos.
+- Pruebas: compila sin avisos ni errores. Las baterías no se repitieron al integrar la entrega: por indicación del
+  propietario, las había ejecutado otro agente.
 
 **Cómo quedó la 5:**
 

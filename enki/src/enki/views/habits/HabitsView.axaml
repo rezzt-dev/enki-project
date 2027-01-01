@@ -43,7 +43,7 @@
   </UserControl.Styles>
 
   <Grid>
-    <Grid RowDefinitions="Auto,*" Margin="36,30,36,26" MaxWidth="1000" HorizontalAlignment="Stretch">
+    <Grid x:Name="Page" RowDefinitions="Auto,*" Margin="36,30,36,26" MaxWidth="1000" HorizontalAlignment="Stretch">
 
       <!-- Cabecera común (.docs/agent-docs/ui-ux-audit.md): titular a la izquierda y acciones a la derecha en la
            misma fila; explicación debajo. -->

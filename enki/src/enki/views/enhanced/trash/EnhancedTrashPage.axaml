@@ -1,0 +1,347 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:models="clr-namespace:enki.Models"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedTrashPage"
+             x:DataType="vm:TrashViewModel">
+
+  <!-- Una fila por elemento, agrupadas por tipo. Estas plantillas ganan a las de tarjeta de la vista heredada
+       por estar más cerca. -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:NoteCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <TextBlock Classes="list-row-gutter" Text="{Binding Note.ModifiedUtc, Converter={x:Static views:EnhancedTrashPage.MarginDate}}" ToolTip.Tip="{Binding ModifiedLabel}" />
+          <mi:MaterialIcon Kind="FileDocumentOutline" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Title}" />
+          <TextBlock Classes="row-detail" Text="{Binding Preview}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeleteForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:FileCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <TextBlock Classes="list-row-gutter" Text="{Binding File.ModifiedUtc, Converter={x:Static views:EnhancedTrashPage.MarginDate}}" ToolTip.Tip="{Binding ModifiedLabel}" />
+          <mi:MaterialIcon Kind="{Binding IconKind}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding FileName}" />
+          <TextBlock Classes="row-detail" Text="{Binding SizeLabel}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreFileCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeleteFileForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TrashedTaskCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <TextBlock Classes="list-row-gutter" Text="{Binding TrashedCard.DeletedUtc, Converter={x:Static views:EnhancedTrashPage.MarginDate}}" ToolTip.Tip="{Binding DeletedLabel}" />
+          <mi:MaterialIcon Kind="ViewColumnOutline" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Title}" />
+          <TextBlock Classes="row-detail" Text="{Binding WasInColumnLabel}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreTaskCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeleteTaskForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TrashedPolarListCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <TextBlock Classes="list-row-gutter" Text="{Binding List.DeletedAtUtc, Converter={x:Static views:EnhancedTrashPage.MarginDate}}" ToolTip.Tip="{Binding DeletedLabel}" />
+          <mi:MaterialIcon Kind="FormatListBulletedSquare" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Title}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestorePolarListCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeletePolarListForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TrashedPolarTaskCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <TextBlock Classes="list-row-gutter" Text="{Binding Task.DeletedAtUtc, Converter={x:Static views:EnhancedTrashPage.MarginDate}}" ToolTip.Tip="{Binding DeletedLabel}" />
+          <mi:MaterialIcon Kind="CheckboxMarkedOutline" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Title}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestorePolarTaskCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeletePolarTaskForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TrashedReminderCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <TextBlock Classes="list-row-gutter" Text="{Binding Reminder.DeletedAtUtc, Converter={x:Static views:EnhancedTrashPage.MarginDate}}" ToolTip.Tip="{Binding DeletedLabel}" />
+          <mi:MaterialIcon Kind="BellRingOutline" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Title}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreReminderCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="models:NoteFolder">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <mi:MaterialIcon Kind="FolderOutline" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Name}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreFolderCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeleteFolderForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TrashedSessionCardViewModel">
+      <Border Classes="record-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid Classes="record-still" ColumnDefinitions="Auto,*">
+        <StackPanel Classes="panel-gutter">
+          <mi:MaterialIcon Kind="SitemapOutline" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="record-text">
+          <TextBlock Classes="row-title" Text="{Binding Name}" />
+          <TextBlock Classes="row-detail" Text="{Binding NoteCountLabel}" />
+        </StackPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Classes="record-actions">
+          <Button Classes="icon-btn" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreSessionCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_RestoreTooltip}" AutomationProperties.Name="{loc:Tr Trash_RestoreTooltip}">
+            <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon-btn icon-btn-danger" Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RequestDeleteSessionForeverCommand}"
+                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Trash_DeleteForeverTooltip}" AutomationProperties.Name="{loc:Tr Trash_DeleteForeverTooltip}">
+            <mi:MaterialIcon Kind="DeleteForeverOutline" Width="16" Height="16" />
+          </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border x:Name="Bar" Classes="section-header">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Classes="page-title" Text="{loc:Tr Trash_PageTitle}" />
+        <TextBlock Grid.Column="1" Classes="result-count narrow-hides" Text="{Binding TotalCountLabel}"
+                   IsVisible="{Binding !IsFullyEmpty}" />
+        <Button Grid.Column="3" Classes="pill header-action" Command="{Binding RequestEmptyTrashCommand}"
+                IsVisible="{Binding !IsFullyEmpty}" ToolTip.Tip="{loc:Tr Trash_EmptyAllButton}"
+                AutomationProperties.Name="{loc:Tr Trash_EmptyAllButton}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="DeleteSweepOutline" Width="16" Height="16" />
+            <TextBlock Classes="tight-hides" Text="{loc:Tr Trash_EmptyAllButton}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <c:EmptyState Grid.Row="1" Classes="notes-state" Margin="16,48" VerticalAlignment="Top"
+                  Title="{loc:Tr Trash_OverviewEmptyTitle}" Description="{loc:Tr Trash_OverviewEmptyDescription}"
+                  IsVisible="{Binding IsFullyEmpty}" />
+
+    <ScrollViewer Grid.Row="1" IsVisible="{Binding !IsFullyEmpty}" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,0,16">
+        <!-- Qué pasa con lo borrado: se queda a la vista. -->
+        <TextBlock Classes="row-detail record-note" Text="{loc:Tr Trash_PageSubtitle}" />
+
+        <StackPanel Margin="0,0,16,0">
+
+        <StackPanel IsVisible="{Binding !IsEmpty}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Trash_Documents_Eyebrow}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Notes.Count}" />
+            <Button Grid.Column="3" Classes="pill pill-compact" Command="{Binding RequestEmptyDocumentsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Trash_EmptyButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Notes}" Margin="6,0,0,0" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding !IsFilesEmpty}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Trash_Files_Eyebrow}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Files.Count}" />
+            <Button Grid.Column="3" Classes="pill pill-compact" Command="{Binding RequestEmptyFilesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Trash_EmptyButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Files}" Margin="6,0,0,0" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding !IsTasksEmpty}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Trash_Tasks_Eyebrow}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Tasks.Count}" />
+            <Button Grid.Column="3" Classes="pill pill-compact" Command="{Binding RequestEmptyTasksCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Trash_EmptyButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Tasks}" Margin="6,0,0,0" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding !IsPolarTasksEmpty}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Trash_PolarTasks_Eyebrow}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding PolarTotalCount}" />
+            <Button Grid.Column="3" Classes="pill pill-compact" Command="{Binding RequestEmptyPolarTasksCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Trash_EmptyButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <StackPanel IsVisible="{Binding PolarLists.Count, Converter={StaticResource CountToBoolConverter}}">
+            <TextBlock Classes="record-subgroup-title" Text="{loc:Tr Trash_PolarTasks_ListsGroup}" />
+            <ItemsControl ItemsSource="{Binding PolarLists}" Margin="6,0,0,0" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding PolarTasks.Count, Converter={StaticResource CountToBoolConverter}}">
+            <TextBlock Classes="record-subgroup-title" Text="{loc:Tr Trash_PolarTasks_TasksGroup}" />
+            <ItemsControl ItemsSource="{Binding PolarTasks}" Margin="6,0,0,0" />
+          </StackPanel>
+          <TextBlock Classes="row-detail record-note" Text="{loc:Tr Trash_PolarTasks_NoPurgeHint}" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding !IsRemindersEmpty}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Trash_Reminders_Eyebrow}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Reminders.Count}" />
+            <Button Grid.Column="3" Classes="pill pill-compact" Command="{Binding RequestEmptyRemindersCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Trash_EmptyButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Reminders}" Margin="6,0,0,0" />
+          <TextBlock Classes="row-detail record-note" Text="{loc:Tr Trash_Reminders_NoDeleteForeverHint}" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding Folders.Count, Converter={StaticResource CountToBoolConverter}}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Folders_Trash_Sentence}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Folders.Count}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Folders}" Margin="6,0,0,0" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding !IsSessionsEmpty}">
+          <Grid Classes="record-group" ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Classes="record-group-title" Text="{loc:Tr Trash_Sessions_Eyebrow}" />
+            <TextBlock Grid.Column="1" Classes="row-count" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Sessions.Count}" />
+            <Button Grid.Column="3" Classes="pill pill-compact" Command="{Binding RequestEmptySessionsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Trash_EmptyButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Sessions}" Margin="6,0,0,0" />
+        </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

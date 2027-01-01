@@ -1,5 +1,6 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
+using enki.Controls;
 using enki.Localization;
 using enki.Models;
 using enki.Services;
@@ -37,6 +38,7 @@ public sealed partial class ReminderListItemViewModel(Reminder reminder) : ViewM
         NeedsAttention = needsAttention;
         OnPropertyChanged(nameof(IsOverdue));
         OnPropertyChanged(nameof(StatusLabel));
+        OnPropertyChanged(nameof(Status));
     }
 
     public string Id => Reminder.Id;
@@ -63,6 +65,16 @@ public sealed partial class ReminderListItemViewModel(Reminder reminder) : ViewM
         : IsUpcoming
         ? LocalizationService.Instance["Reminders_Status_Upcoming"]
         : LocalizationService.Instance["Reminders_Status_Scheduled"];
+
+    /// <summary>Forma y color de la marca de estado de la interfaz mejorada; el nombre es
+    /// <see cref="StatusLabel"/>.</summary>
+    public StatusKind Status => IsCompleted ? StatusKind.Done
+        : IsOverdue ? StatusKind.Error
+        : IsUpcoming ? StatusKind.Warning
+        : StatusKind.Neutral;
+
+    /// <summary>Fecha u hora para el margen de la interfaz mejorada.</summary>
+    public string MarginLabel => RelativeTimeFormatter.FormatMargin(NotifyAtUtc);
 
     /// <summary>Compact absolute label for the list row, e.g. "11 AGO 10:30".</summary>
     public string NotifyAtLabel => KanbanCard.FormatDueLabel(Reminder.NotifyAtUtc);

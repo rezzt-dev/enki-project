@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:c="clr-namespace:enki.Controls"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedHabitsPage"
+             x:DataType="vm:HabitsViewModel">
+
+  <!-- Una fila por hábito: hoy en el margen, el nombre, la constancia de las últimas diez semanas y sus dos
+       acciones. -->
+  <Grid RowDefinitions="Auto,*">
+    <Border x:Name="Bar" Classes="section-header">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Classes="page-title" Text="{loc:Tr Habits_Title}" />
+        <Button Grid.Column="2" Classes="pill-primary header-action" Command="{Binding NewHabitCommand}"
+                ToolTip.Tip="{loc:Tr Habits_NewButton}" AutomationProperties.Name="{loc:Tr Habits_NewButton}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+            <TextBlock Classes="tight-hides" Text="{loc:Tr Habits_NewButton}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <c:EmptyState Classes="notes-state" Margin="16,48" Title="{loc:Tr Habits_EmptyState}"
+                      Description="{loc:Tr Habits_Subtitle}" IsVisible="{Binding IsEmpty}">
+          <Button Classes="pill" Command="{Binding NewHabitCommand}" Content="{loc:Tr Habits_NewButton, Converter={StaticResource UpperCaseConverter}}" />
+        </c:EmptyState>
+
+        <ItemsControl Classes="record-list" ItemsSource="{Binding Habits}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:HabitItemViewModel">
+              <Border Classes="record-row">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="10,12,0,12">
+                  <Panel Width="{DynamicResource GutterWidth}">
+                    <Button Classes="icon-btn" Classes.active="{Binding IsDoneToday}" HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Command="{Binding $parent[ItemsControl].((vm:HabitsViewModel)DataContext).ToggleTodayCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Habits_ToggleTodayTooltip}"
+                            AutomationProperties.Name="{Binding Name}">
+                      <mi:MaterialIcon Kind="{Binding ToggleIconKind}" Width="16" Height="16" />
+                    </Button>
+                  </Panel>
+
+                  <StackPanel Grid.Column="1" Classes="record-text" VerticalAlignment="Center">
+                    <TextBlock Classes="row-title" Text="{Binding Name}" c:TrimmedTip.OnlyWhenTrimmed="True"
+                               ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Classes="record-meta" Text="{Binding FrequencyLabel}" />
+                  </StackPanel>
+
+                  <ItemsControl Grid.Column="2" ItemsSource="{Binding ConsistencyDays}" VerticalAlignment="Center"
+                                Margin="16,0,0,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <!-- Siete celdas de 12 px por columna. -->
+                        <WrapPanel Orientation="Vertical" Height="84" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:ConsistencyDayViewModel">
+                        <Border Classes="habit-cell" Classes.done="{Binding IsDone}"
+                                Classes.not-applicable="{Binding !IsApplicable}" ToolTip.Tip="{Binding Date}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <StackPanel Grid.Column="3" Classes="record-actions" Margin="16,0,0,0">
+                    <Button Classes="icon-btn"
+                            Command="{Binding $parent[ItemsControl].((vm:HabitsViewModel)DataContext).EditHabitCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Edit}"
+                            AutomationProperties.Name="{loc:Tr Common_Edit}">
+                      <mi:MaterialIcon Kind="PencilOutline" Width="16" Height="16" />
+                    </Button>
+                    <Button Classes="icon-btn icon-btn-danger"
+                            Command="{Binding $parent[ItemsControl].((vm:HabitsViewModel)DataContext).RequestArchiveHabitCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Habits_ArchiveTooltip}"
+                            AutomationProperties.Name="{loc:Tr Habits_ArchiveTooltip}">
+                      <mi:MaterialIcon Kind="ArchiveOutline" Width="16" Height="16" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
