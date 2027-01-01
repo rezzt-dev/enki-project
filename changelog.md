@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada Recordatorios, Notificaciones y Papelera como listas sin caja con la fecha en un margen de 64 px y la cabecera en una fila de 48 px, con las acciones secundarias en «⋯» (`EnhancedRemindersView`, `EnhancedNotificationsView`, `EnhancedTrashView`)
+- añadir sus Hábitos, con hoy marcado en el margen y la constancia de diez semanas en columnas de siete días (`EnhancedHabitsView`)
+- añadir sus Estadísticas, con cada sección en una tarjeta plegable, las cifras en fichas sin icono y los gráficos sin tarjetas propias (`EnhancedStatisticsView`)
+- añadir las pruebas de esas cinco pantallas en `EnhancedDesignUiTests`
 - añadir a la interfaz mejorada Kanban con la cabecera en una fila de 48 px, las columnas en carriles con «Añadir tarjeta» al pie en vertical y a la derecha en horizontal, los nombres de columna enteros y el mismo diálogo de 640 px para el detalle y el editor (`EnhancedKanbanView`)
 - añadir a su tablero los filtros en una sola fila, con las etiquetas tras un botón en ventanas estrechas (`Kanban_Filter_Tags`)
 - añadir el movimiento de la tarjeta enfocada con Ctrl y las flechas y desde su menú contextual, con los textos `Kanban_Move_*` en los siete recursos
@@ -502,6 +506,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add Reminders, Notifications and Trash to the enhanced interface as boxless lists with the date in a 64 px margin and a one-row 48 px header, with secondary actions under "⋯" (`EnhancedRemindersView`, `EnhancedNotificationsView`, `EnhancedTrashView`)
+- add its Habits, with today's check in the margin and ten weeks of consistency in seven-day columns (`EnhancedHabitsView`)
+- add its Statistics, with each section in a collapsible card, figures as icon-free tiles and charts without cards of their own (`EnhancedStatisticsView`)
+- add tests for those five screens in `EnhancedDesignUiTests`
 - add Kanban to the enhanced interface with a one-row 48 px header, columns as lanes with "Add card" at the bottom in vertical layout and on the right in horizontal layout, full column names and the same 640 px dialog for card details and editor (`EnhancedKanbanView`)
 - add one-row filters to its board, with the tags behind a button in narrow windows (`Kanban_Filter_Tags`)
 - add moving the focused card with Ctrl and the arrow keys and from its context menu, with the `Kanban_Move_*` strings in all seven resources

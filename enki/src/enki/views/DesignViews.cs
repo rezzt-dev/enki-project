@@ -28,6 +28,11 @@ public static class DesignViews
         [typeof(enki.ViewModels.SessionsViewModel)] = () => new EnhancedSessionsView(),
         [typeof(enki.ViewModels.TagManagerViewModel)] = () => new EnhancedTagManagerView(),
         [typeof(enki.ViewModels.DashboardViewModel)] = () => new EnhancedDashboardView(),
+        [typeof(enki.ViewModels.RemindersViewModel)] = () => new EnhancedRemindersView(),
+        [typeof(enki.ViewModels.HabitsViewModel)] = () => new EnhancedHabitsView(),
+        [typeof(enki.ViewModels.StatisticsViewModel)] = () => new EnhancedStatisticsView(),
+        [typeof(enki.ViewModels.NotificationsViewModel)] = () => new EnhancedNotificationsView(),
+        [typeof(enki.ViewModels.TrashViewModel)] = () => new EnhancedTrashView(),
         [typeof(LanguageSetupView)] = () => new EnhancedLanguageSetupView(),
         [typeof(VaultSetupView)] = () => new EnhancedVaultSetupView(),
         [typeof(QuickCaptureWindow)] = () => new EnhancedCaptureWindowView()
