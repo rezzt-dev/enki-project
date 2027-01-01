@@ -156,7 +156,15 @@ public sealed partial class SettingsViewModel
         if (fromStyle == DashboardLayoutEngine.Classic)
             rows = DashboardLayoutEngine.ClampDimension(Math.Max(1, visibleKeys.Count));
 
-        var seeded = DashboardLayoutEngine.BuildCustomLayoutFrom(visibleKeys, fromStyle, rows, cols);
+        // La fábrica de la mejorada son dos columnas, no «Clásico»: se copia lo que se está viendo.
+        var factory = InterfaceDesignService.Current == InterfaceDesign.Enhanced &&
+                      !DashboardLayoutEngine.HasOwnLayout(_vaultSettingsService.Settings);
+        if (factory)
+            (rows, cols) = (DashboardLayoutEngine.FactoryGridRows(visibleKeys), DashboardLayoutEngine.DefaultColumns);
+
+        var seeded = factory
+            ? DashboardLayoutEngine.BuildFactoryLayout(visibleKeys)
+            : DashboardLayoutEngine.BuildCustomLayoutFrom(visibleKeys, fromStyle, rows, cols);
 
         var layout = new Dictionary<string, int[]>(_vaultSettingsService.Settings.DashboardCustomLayout ?? []);
         foreach (var (key, pos) in seeded)

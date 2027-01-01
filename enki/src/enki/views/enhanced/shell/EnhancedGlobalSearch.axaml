@@ -177,7 +177,7 @@
                     <mi:MaterialIcon Kind="{Binding IconKind}" Width="16" Height="16" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Classes="row-text">
                       <TextBlock Classes="row-name" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
-                      <TextBlock Classes="row-detail" Text="{Binding Subtitle}" />
+                      <TextBlock Classes="row-detail" Text="{Binding PlainSubtitle}" />
                     </StackPanel>
                   </Grid>
                 </Button>

@@ -43,6 +43,10 @@
     <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
     <Setter Property="Margin" Value="0,24,0,8" />
   </Style>
+  <!-- En alemán y francés los nombres y las explicaciones largas pasan a otra línea en vez de cortarse. -->
+  <Style Selector="ToggleSwitch.row TextBlock, Border.card.settings-section Grid > TextBlock.muted">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
   <!-- La zona de peligro se reconoce por el color de su título, sin caja. -->
   <Style Selector="Border.card.settings-section.danger TextBlock.section-title">
     <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />

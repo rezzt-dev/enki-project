@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a las carpetas, resultados, conversaciones y agentes de la interfaz mejorada el foco con Tab y la activación con Intro o Espacio (`RowActivation`)
+- añadir `.docs/resources/program-screenshots/mejorada/` con las capturas de la interfaz mejorada en español de España e inglés británico, en claro y en oscuro
+- añadir la descripción de la interfaz mejorada a `tema-diseno-estilo-enki.md` y `sistema-diseno-web.md`
+- añadir las pruebas del repaso final de la mejorada en `EnhancedDesignUiTests.Review.cs`, `DashboardLayoutEngineTests` y `NoteSearchServiceTests`
 - añadir a la interfaz mejorada sus diálogos, con el título sin antetítulo, 420 o 640 de ancho, el cuerpo con desplazamiento, las acciones abajo a la derecha y una sola rellena (`EnhancedDialog`)
 - añadir a sus confirmaciones un título en forma de pregunta y la consecuencia en una frase, en los siete recursos
 - añadir que Esc cierre sus diálogos y que el foco vuelva a la opción segura cuando el diálogo cambia de paso
@@ -266,6 +270,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir las pruebas de Esc en los editores y de la confirmación para quitar un calendario externo en `EnhancedDesignUiTests.Discard.cs`
 
 #### CAMBIOS
+- cambiar «Personalizar esta organización» de Inicio para que, en la mejorada y sin disposición propia, parta de las dos columnas que están a la vista
+- cambiar el aviso del ajuste de diseño: la interfaz mejorada está completa y aún en pruebas
+- sustituir `.docs/agent-docs/ui-ux-audit.md` por las convenciones vigentes y el resultado de las comprobaciones de las dos interfaces
 - mover al extremo derecho de cada franja el botón de añadir tarjeta del tablero Kanban horizontal, fuera de la zona que se desplaza, también en la interfaz predeterminada
 - mover los botones de la barra de título y sus emergentes de `MainWindow.axaml` a `TitleBarView`, que la ventana vuelve a construir al cambiar de diseño; la interfaz predeterminada no cambia
 - dar a la zona de escritura del editor de la interfaz mejorada el color de los campos del tema, distinto del lienzo
@@ -431,6 +438,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - hacer que Esc pregunte antes de descartar los cambios de un editor de tarjeta, tarea, lista, evento, recordatorio, hábito o agente, y que cierre primero su selector abierto; «Cancelar» sigue descartando sin preguntar (`ModalOverlayHost.Draft`)
 
 #### CORREGIDO
+- corregir en la interfaz mejorada los mensajes de sección vacía de Inicio, que salían desplazados y cortados
+- corregir en sus Ajustes los nombres de interruptor, las descripciones de atajos y el nombre de la fuente elegida que no cabían y salían cortados
+- corregir en ella el icono de la vista previa de widgets, que se dibujaba por debajo de su caja
+- corregir los resultados de su búsqueda global, que enseñaban las marcas de Markdown
+- corregir en ella el espaciado entre letras que conservaban los epígrafes de sección, el periodo del Calendario y su minicalendario
 - corregir en las dos interfaces «Quitar calendario externo», que no llegaba a abrirse e impedía quitar la suscripción (`SettingsView.axaml`)
 - corregir que, al cambiar de diseño, una vista de Ajustes descartada siguiera enlazada, reescribiera el ajuste y la interfaz se reconstruyera varias veces (`SectionHost`)
 - corregir dos pruebas del cambio de diseño que fallaban por el nombre de la vista mejorada de Ajustes y por las horas relativas
@@ -524,6 +536,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add Tab focus and Enter or Space activation to folders, results, chats and agents in the enhanced interface (`RowActivation`)
+- add `.docs/resources/program-screenshots/mejorada/` with enhanced interface captures in Spanish (Spain) and British English, light and dark
+- add the enhanced interface description to `tema-diseno-estilo-enki.md` and `sistema-diseno-web.md`
+- add the enhanced final review tests in `EnhancedDesignUiTests.Review.cs`, `DashboardLayoutEngineTests` and `NoteSearchServiceTests`
 - add the dialogs of the enhanced interface, with no eyebrow over the title, a width of 420 or 640, a scrolling body, actions at the bottom right and a single filled one (`EnhancedDialog`)
 - add a question as the title of its confirmations and the consequence in one sentence, in all seven resources
 - add Esc to close its dialogs, and return the focus to the safe option when a dialog moves to another step
@@ -780,6 +796,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add tests for Esc in the editors and for the external calendar removal confirmation in `EnhancedDesignUiTests.Discard.cs`
 
 #### CHANGED
+- change Home's "Customise this arrangement" so that, in the enhanced design and with no layout of your own, it starts from the two columns on screen
+- change the design setting notice: the enhanced interface is complete and still being tested
+- replace `.docs/agent-docs/ui-ux-audit.md` with the current conventions and the check results for both interfaces
 - move the add card button of the horizontal Kanban board to the right end of each row, outside the scrolling area, in the default interface too
 - move the title bar buttons and their popups from `MainWindow.axaml` to `TitleBarView`, rebuilt by the window when the design changes; the default interface is unchanged
 - give the writing area of the enhanced interface editor the field colour of the theme, apart from the canvas
@@ -944,6 +963,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - make Esc ask before discarding the changes of a card, task, list, event, reminder, habit or agent editor, closing its open picker first; "Cancel" still discards without asking (`ModalOverlayHost.Draft`)
 
 #### FIXED
+- fix the enhanced Home empty section messages, which were drawn off-centre and clipped
+- fix switch names, shortcut descriptions and the chosen font name being cut off in enhanced Settings
+- fix the enhanced widget preview icon being drawn below its box
+- fix enhanced global search results showing Markdown marks
+- fix leftover letter spacing on enhanced section headings, the Calendar period and its mini calendar
 - fix "Remove external calendar" in both designs, which never opened and left the subscription impossible to remove (`SettingsView.axaml`)
 - fix a discarded Settings view staying bound when switching designs, which rewrote the setting and rebuilt the interface several times (`SectionHost`)
 - fix two design switching tests that failed because of the enhanced Settings view name and relative times

@@ -506,7 +506,7 @@
                    la sangría del árbol contaba y aquí se pierde. -->
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:FileTreeItemViewModel">
-                  <Border Focusable="True" Classes="folder-row" Classes.active="{Binding IsSelected}" Classes.cut="{Binding IsCut}" Padding="6,0,10,0"
+                  <Border Focusable="True" Classes="folder-row search-hit" Classes.active="{Binding IsSelected}" Classes.cut="{Binding IsCut}" Padding="6,0,10,0"
                           PointerPressed="SearchResult_PointerPressed">
                     <Border.ContextMenu>
                       <ContextMenu>

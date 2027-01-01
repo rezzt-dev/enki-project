@@ -226,4 +226,33 @@ public class DashboardLayoutEngineTests
 
         Assert.Equal(DashboardLayoutEngine.DefaultSectionOrder.Order(), columns.Order());
     }
+
+    [Fact]
+    public void FactoryLayout_KeepsBothColumns_WithoutOverlapOrHoles()
+    {
+        var keys = DashboardLayoutEngine.DefaultSectionOrder;
+
+        var rows = DashboardLayoutEngine.FactoryGridRows(keys);
+        var layout = DashboardLayoutEngine.BuildFactoryLayout(keys);
+
+        Assert.Equal(6, rows);
+        Assert.Equal(keys.Order(), layout.Keys.Order());
+        Assert.All(DashboardLayoutEngine.FactoryLeadOrder, key => Assert.Equal((0, 4), (layout[key][1], layout[key][3])));
+        Assert.All(DashboardLayoutEngine.FactoryAsideOrder, key => Assert.Equal((4, 2), (layout[key][1], layout[key][3])));
+        var cells = layout.Values.SelectMany(slot => Enumerable.Range(slot[0], slot[2])
+            .SelectMany(row => Enumerable.Range(slot[1], slot[3]).Select(column => (row, column)))).ToList();
+        Assert.Equal(rows * DashboardLayoutEngine.DefaultColumns, cells.Count);
+        Assert.Equal(cells.Count, cells.Distinct().Count());
+    }
+
+    [Fact]
+    public void FactoryLayout_SharesTheRows_WhenAColumnHasFewerSections()
+    {
+        var layout = DashboardLayoutEngine.BuildFactoryLayout(["Today", "Vault", "Sessions", "Habits"]);
+
+        Assert.Equal([0, 0, 3, 4], layout["Today"]);
+        Assert.Equal([0, 4, 1, 2], layout["Habits"]);
+        Assert.Equal([1, 4, 1, 2], layout["Vault"]);
+        Assert.Equal([2, 4, 1, 2], layout["Sessions"]);
+    }
 }

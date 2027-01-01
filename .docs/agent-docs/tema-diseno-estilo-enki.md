@@ -8,6 +8,8 @@ La descripción toma como base los recursos y las vistas de la aplicación Avalo
 
 La aplicación incluye temas claros, oscuros y personalizados. El fichero CSS proporcionado es una paleta personalizada y difiere del tema oscuro predeterminado de `Colors.axaml`. Describirla aquí no implica que esté seleccionada en una instalación ni modifica los recursos de la aplicación. Este documento tampoco es una auditoría visual ejecutada en todos los sistemas operativos: describe los estilos y las vistas consultados.
 
+Enki tiene dos diseños de interfaz, que se eligen en Ajustes › Apariencia › Diseño de la interfaz y se cambian sin reiniciar: la **predeterminada**, que describen las secciones 2 a 12, y la **mejorada** («Cuaderno»), completa y en pruebas, cuyas diferencias recoge la sección 13. Lo que esa sección no cambia vale para las dos.
+
 Las dimensiones se expresan en unidades lógicas de Avalonia. Su tamaño físico depende del escalado de pantalla y del zoom de la interfaz. Los valores locales de una vista pueden ajustar los estilos compartidos.
 
 ## 2. Identidad y carácter de la aplicación
@@ -395,7 +397,67 @@ Una pantalla nueva debe poder reconocerse como parte de Enki por su composición
 10. Verificar la legibilidad de los grises atenuados sobre el fondo real antes de utilizarlos para información necesaria.
 11. Usar siempre los tokens de radio de la sección 5.1 con `{DynamicResource}`; nunca un `CornerRadius` literal en estilos, plantillas ni vistas. Si un elemento se dibuja desde código, enlazarlo a un token (`ShapeService.BindRadius`) o repintarlo al recibir `ShapeService.Changed`.
 
-## 13. Fuentes dentro del repositorio
+## 13. Interfaz mejorada («Cuaderno»)
+
+Conserva el carácter monocromo, oscuro primero, de esquinas rectas y líneas de una unidad, pero en silencio: la disciplina está en la retícula y la alineación, no en el volumen.
+
+### 13.1. Reglas
+
+1. **Un eje.** Lo que se lee en una vista se alinea a la misma columna.
+2. **El tono jerarquiza, la línea separa y la caja es la excepción.** Solo llevan caja lo que se aprueba o rechaza, lo que se edita, lo que se arrastra y lo que flota.
+3. **Una sola acción rellena por vista.** Las demás van con contorno o sin él.
+4. **Escritura en frase.** Las mayúsculas quedan para micro-rótulos, como mucho uno por zona.
+5. **El contenido manda.** La nota, el día o el tablero ocupan el espacio; el marco se aparta.
+
+Su rasgo propio es **el margen**: en las listas cronológicas (agenda, recordatorios, notificaciones, papelera, nota diaria e historial) y en la conversación del asistente, una columna de 64 en monoespaciada lleva la fecha o la hora y la marca de estado, y el contenido empieza siempre en el mismo eje.
+
+No usa sombras, degradados, grano, vidrio ni elevaciones de tarjeta.
+
+### 13.2. Color
+
+Los tokens están en [Tokens.axaml](../../enki/src/enki/styles/enhanced/Tokens.axaml) y solo se cargan con la mejorada activa. Un tema personalizado sigue ganando.
+
+| Papel | Recurso | Oscuro | Claro |
+| --- | --- | --- | --- |
+| Marco | `SidebarBackgroundColor` | `#0A0A0A` | `#EFEFED` |
+| Lienzo | `AppBackgroundColor` | `#111111` | `#FBFBFA` |
+| Elevado | `PanelBackgroundColor` | `#1A1A1A` | `#F3F3F1` |
+| Campos | `InputBackgroundColor` | `#151515` | `#FFFFFF` |
+| Principal | `TextPrimaryColor` | `#EDEDED` | `#141414` |
+| Secundario | `TextSecondaryColor` | `#A8A8A8` | `#4A4A4F` |
+
+El texto, incluidos el tenue y el de ejemplo, cumple 4,5:1; el borde de campo (`FieldBorderBrush`) y el foco, 3:1 (`EnhancedTokensTests`). Puntero: `Ink05`. Pulsado: `Ink10`. Elegido: `Ink10` más una marca de 2.
+
+### 13.3. Tipografía, espacio y medidas
+
+Ocho tamaños, con los nombres de siempre: `Micro` 11, `Meta` 11,5, `Label` 12, `Row` 13, `Body` 14, `Subtitle` 16, `Title` 20 y `Display` 26. Sin antetítulos y sin espaciado entre letras.
+
+Escala de espacio: 2, 4, 8, 12, 16, 24, 32 y 48.
+
+| Elemento | Medida |
+| --- | --- |
+| Franja superior / cabecera de sección | 44 / 48 |
+| Control / acción principal / botón de icono | 32 / 36 / 28 (nunca menos de 24 pulsables) |
+| Fila / fila de dos líneas / pestaña | 32 / 48 / 32 |
+| Barra lateral desplegada / plegada | 248 / 56 |
+| Columna de lectura / margen | 720 / 64 |
+| Diálogo / diálogo ancho / paleta | 420 / 640 / 560 |
+
+Las esquinas usan los tokens de la sección 5.1, sin valores nuevos.
+
+### 13.4. Marco, componentes y movimiento
+
+La franja superior lleva el campo «Buscar o ejecutar», que abre la paleta, y a la derecha los avisos, la captura y los botones de ventana, sin contorno. La barra lateral agrupa las secciones en filas de 32 con icono, nombre en frase y contador, deja Ajustes al pie y cabe sin desplazamiento a 820 de alto. Con un panel secundario abierto y menos de 1100 de ancho se pliega sola, sin cambiar la preferencia guardada.
+
+Los componentes comunes están en [Components.axaml](../../enki/src/enki/styles/enhanced/Components.axaml) y los controles propios (`ListRow`, `HeadPanel`, `TilePanel`) en [controls](../../enki/src/enki/controls/). Todo lo que se pulsa se alcanza con Tab y muestra un foco de 2; las filas que no son botones se activan además con Intro o Espacio (`RowActivation`).
+
+El movimiento sale de `MotionService`: 150 y 180 ms, o 90 y 100 sin desplazamiento con las animaciones sutiles. Sin rebotes, escalonados ni movimiento en reposo.
+
+### 13.5. Cómo se construye
+
+[InterfaceDesignService.cs](../../enki/src/enki/services/InterfaceDesignService.cs) añade o retira [Enhanced.axaml](../../enki/src/enki/styles/Enhanced.axaml) y sus tokens. Las pantallas con otra composición están en [views/enhanced](../../enki/src/enki/views/enhanced/), heredan de las predeterminadas y se registran en [DesignViews.cs](../../enki/src/enki/views/DesignViews.cs). La especificación y el plan de este rediseño están en [rework-interfaz](../rework-interfaz/).
+
+## 14. Fuentes dentro del repositorio
 
 Las siguientes referencias permiten contrastar y actualizar esta descripción:
 

@@ -10,13 +10,13 @@ public enum InterfaceDesign
 {
     /// <summary>La interfaz de siempre. Valor predeterminado.</summary>
     Default,
-    /// <summary>La interfaz nueva, en desarrollo: <c>styles/Enhanced.axaml</c>.</summary>
+    /// <summary>La interfaz nueva, completa y en pruebas: <c>styles/Enhanced.axaml</c>.</summary>
     Enhanced,
 }
 
 /// <summary>Activa o retira la interfaz mejorada sin reiniciar. En modo <see cref="InterfaceDesign.Default"/>
 /// no se carga nada de ella, así que la interfaz de siempre no cambia.
-/// <para>Para desarrollar la interfaz nueva: los tokens van en <c>styles/enhanced/Tokens.axaml</c>, los estilos en
+/// <para>Para cambiar la interfaz nueva: los tokens van en <c>styles/enhanced/Tokens.axaml</c>, los estilos en
 /// <c>styles/Enhanced.axaml</c> y las pantallas con otra composición en <c>views/enhanced/</c>, registradas en
 /// <c>views/DesignViews.cs</c>.</para></summary>
 public static class InterfaceDesignService

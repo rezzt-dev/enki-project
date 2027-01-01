@@ -137,7 +137,7 @@ empaquetadas en `assets/fonts/`.
 
 ## INTERFAZ MEJORADA
 
-`Ajustes > Apariencia > Diseño de la interfaz` alterna entre la predeterminada y la mejorada, en desarrollo
+`Ajustes > Apariencia > Diseño de la interfaz` alterna entre la predeterminada y la mejorada, completa y en pruebas
 (`InterfaceDesignService`). la mejorada tiene vistas propias en `views/enhanced/`, controles en
 `controls/enhanced/` y estilos en `styles/Enhanced.axaml` y `styles/enhanced/`; la vista de cada diseño se
 elige en `views/DesignViews.cs` y los viewmodels son comunes. un cambio de la mejorada no debe alterar la

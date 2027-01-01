@@ -1,9 +1,11 @@
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using enki.Controls;
 using enki.Localization;
@@ -74,6 +76,9 @@ public sealed class EnhancedCalendarView : CalendarView
     {
         SidebarPanel.Width = SidebarWidth;
         SidebarPanel.Classes.Add("enhanced-sidebar");
+        // La vista fija a mano el espaciado del mes del minicalendario: sin él manda el de los rótulos.
+        foreach (var label in SidebarPanel.GetLogicalDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("eyebrow")))
+            label.ClearValue(TextBlock.LetterSpacingProperty);
 
         ContentColumn.Margin = default;
         PeriodBar.Margin = default;
