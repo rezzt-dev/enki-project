@@ -537,7 +537,8 @@ public partial class MainWindow : Window
     /// mismo viewmodel para conservar el borrador cuando Esc cerró la ventana anterior.</summary>
     public void ShowQuickCapture()
     {
-        if (DataContext is not MainWindowViewModel viewModel) return;
+        // Durante la configuración no hay almacén donde guardar: ni el atajo ni la bandeja del sistema la abren.
+        if (DataContext is not MainWindowViewModel { IsSetupOpen: false } viewModel) return;
         viewModel.QuickCapture.PrepareToShow();
         if (_quickCaptureWindow is null)
         {

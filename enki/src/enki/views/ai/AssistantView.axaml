@@ -196,8 +196,8 @@
       <Grid Grid.Row="1" RowDefinitions="*,Auto">
         <views:AssistantTranscriptView Grid.Row="0" Classes="external-welcome" />
 
-        <ScrollViewer Grid.Row="0" Grid.RowSpan="2" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ShowWelcome}">
-          <views:AssistantWelcomeView x:Name="Welcome" Classes="hero" Grid.IsSharedSizeScope="True" />
+        <ScrollViewer x:Name="WelcomeScroll" Grid.Row="0" Grid.RowSpan="2" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ShowWelcome}">
+          <views:AssistantWelcomeView x:Name="Welcome" Classes="hero" />
         </ScrollViewer>
 
         <Decorator x:Name="DockedComposerHost" Grid.Row="1">

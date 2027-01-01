@@ -54,6 +54,9 @@ ENKI_UI_AUDIT=<carpeta> ENKI_GRAPH_PREVIEW=1 dotnet test tests/enki.UITests --fi
 dos interfaces los captura `EnhancedDesignUiTests` (`Dialogs_Captures` y `Dialogs_DefaultCaptures`). Una captura
 reducida puede esconder un texto cortado: `EverySectionAndSettingsPage_ShowsItsTextWhole` lo mide por código.
 
+`EnhancedDesignUiTests` se reparte en varios procesos con `--filter`: cada caso deja memoria sin liberar (unos
+70 MB) y, los 201 en uno solo, pasan de 12 GB.
+
 ## 4. Resultado de la mejorada
 
 | Comprobación | Cómo | Resultado |
@@ -79,10 +82,8 @@ No se ha comprobado en Windows ni en macOS, ni con un lector de pantalla.
 
 Son anteriores al rework y solo afectan a la predeterminada:
 
-- El estado de carpeta vacía de Archivos se monta sobre la tarjeta «..» a 980 × 620.
-- El texto largo de las dependencias se sale del detalle de la tarjeta.
-- Los botones del diálogo de conflicto con cambios externos se montan unos sobre otros.
-- En el primer arranque, los botones de la franja superior se ven sobre la elección de idioma y almacén.
 - Las filas de carpeta no se alcanzan con Tab y los desplegables del compositor del Asistente abiertos con teclado
   no reciben el foco ni se cierran con Esc.
-- `AssistantViewUiTests.Section_EmptyChat_CentersTheComposer_AndDocksItOnceTheChatHasMessages` falla por 15,5 px.
+- En el diálogo de cambios externos, «Guardar la mía como copia» no va en mayúsculas como los otros tres botones.
+- Con la conversación vacía a 980 × 620, la parte de abajo del compositor del Asistente queda bajo el borde y hay
+  que desplazarse, sobre todo en alemán y francés.

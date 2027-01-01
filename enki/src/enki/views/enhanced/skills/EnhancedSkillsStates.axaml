@@ -17,7 +17,7 @@
                 Content="{loc:Tr Skills_Empty_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
       </StackPanel>
     </c:EmptyState>
-    <c:EmptyState Classes="notes-state" Title="{loc:Tr Skills_FolderEmpty_Title}" Description="{loc:Tr Skills_FolderEmpty_Description}"
+    <c:EmptyState x:Name="FolderEmpty" Classes="notes-state" Title="{loc:Tr Skills_FolderEmpty_Title}" Description="{loc:Tr Skills_FolderEmpty_Description}"
                   IsVisible="{Binding IsCurrentFolderEmpty}" />
     <c:EmptyState Classes="notes-state" Title="{loc:Tr Skills_NoResults_Title}" Description="{Binding NoSearchResultsMessage}"
                   IsVisible="{Binding HasNoSearchResults}" />

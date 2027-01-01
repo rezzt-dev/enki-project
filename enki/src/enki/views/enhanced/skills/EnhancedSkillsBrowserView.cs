@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using Avalonia.LogicalTree;
 using enki.Controls;
 using static enki.Views.EnhancedLayout;
 
@@ -63,7 +64,7 @@ public sealed class EnhancedSkillsBrowserView : SkillsBrowserView
 
         // El aire va en la lista y no en el desplazador: con relleno, mide más ancho del que luego coloca y
         // la última fila se quedaba fuera.
-        ((ScrollViewer)SkillsItemsControl.Parent!).Padding = default;
+        SkillsItemsControl.FindLogicalAncestorOfType<ScrollViewer>()!.Padding = default;
         SkillsItemsControl.Margin = new Thickness(16, 12, 16, 16);
         SkillsItemsControl.ItemsPanel = new FuncTemplate<Panel?>(() => new AdaptiveWrapPanel
         {
@@ -74,9 +75,14 @@ public sealed class EnhancedSkillsBrowserView : SkillsBrowserView
         });
 
         var area = (Panel)EmptyNotice.Parent!;
-        foreach (var notice in new Control[] { EmptyNotice, FolderEmptyNotice, SearchEmptyNotice })
+        foreach (var notice in new Control[] { EmptyNotice, SearchEmptyNotice })
             area.Children.Remove(notice);
-        area.Children.Add(new EnhancedSkillsStates());
+        var states = new EnhancedSkillsStates();
+        area.Children.Add(states);
+        // La carpeta vacía no va con los demás estados: ocupa el hueco bajo la tarjeta «..».
+        var folderEmpty = states.FindControl<EmptyState>("FolderEmpty")!;
+        Detach(folderEmpty);
+        FolderEmptySlot.Child = folderEmpty;
     }
 
     private void ComposeEditor()

@@ -17,10 +17,17 @@ public partial class AssistantView : UserControl
     public AssistantView()
     {
         InitializeComponent();
+        WelcomeScroll.SizeChanged += (_, e) =>
+        {
+            if (CentresWelcomeComposer) Welcome.ViewportHeight = e.NewSize.Height;
+        };
         DataContextChanged += (_, _) => Subscribe();
         AttachedToVisualTree += (_, _) => Subscribe();
         DetachedFromVisualTree += (_, _) => Unsubscribe();
     }
+
+    /// <summary>La mejorada apila la bienvenida desde arriba, sin centrar el compositor.</summary>
+    protected virtual bool CentresWelcomeComposer => true;
 
     // Una vista retirada no puede seguir moviendo su compositor: competiría con la que la sustituye.
     private void Unsubscribe()

@@ -448,6 +448,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - corregir dos pruebas del cambio de diseño que fallaban por el nombre de la vista mejorada de Ajustes y por las horas relativas
 - corregir en la interfaz mejorada el panel lateral del asistente: el recuadro, la bienvenida y el hilo empiezan en el mismo borde, con la hora encima de cada mensaje, y los ajustes del chat quedan en dos filas con los iconos sin estirar y los nombres largos recortados
 - corregir las pruebas unitarias que fallaban en la ci por depender del llavero de linux, de la zona horaria de españa o de las rutas y los archivos tal como se comportan fuera de windows
+- corregir en archivos y habilidades el aviso de carpeta vacia, que se dibujaba sobre la tarjeta «..»: ahora ocupa el espacio de debajo y se desplaza si no cabe
+- corregir el texto largo de las dependencias, que se salia del detalle de la tarjeta, y alinear su icono con la primera linea en las dos interfaces
+- corregir los botones montados unos sobre otros en el dialogo de cambios externos del editor: pasan a otra linea cuando no caben (`EditorView.axaml`)
+- corregir que en el primer arranque la franja superior enseñara busqueda, avisos, recordatorios, bandeja y asistente sobre la eleccion de idioma y almacen, y que sus atajos y la captura rapida se abrieran entonces
+- corregir en la predeterminada el compositor del asistente, que con la conversacion vacia quedaba mas abajo de lo necesario en ventanas bajas, hasta fuera de la vista a 980 × 620: ahora se centra siempre que la cabecera cabe encima
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
 - quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
 - impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
@@ -973,6 +978,11 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - fix two design switching tests that failed because of the enhanced Settings view name and relative times
 - fix the assistant side panel in the enhanced interface: the composer, the welcome and the thread start at the same edge, with the time above each message, and the chat settings sit in two rows with unstretched icons and long names trimmed
 - fix the unit tests that failed in ci because they relied on the linux keyring, the spanish time zone, or paths and files behaving as they do outside windows
+- fix the empty folder notice in Files and Skills being drawn over the ".." card: it now takes the space below and scrolls when it does not fit
+- fix long dependency text spilling out of the card detail, and align its icon with the first line in both designs
+- fix overlapping buttons in the editor's external changes dialog: they wrap to another line when they do not fit (`EditorView.axaml`)
+- fix the top strip showing search, notifications, reminders, inbox and assistant over the first run language and vault screens, and their shortcuts and quick capture opening there
+- fix the assistant composer in the default interface sitting lower than needed in an empty chat in short windows, even out of view at 980 × 620: it now centres whenever the header fits above it
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
 - remove the spanish word «DE» from the date heading of the agenda and day views in french
 - prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly

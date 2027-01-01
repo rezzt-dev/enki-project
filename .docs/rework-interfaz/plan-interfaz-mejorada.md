@@ -685,9 +685,15 @@ de qué recibe el proveedor usa la letra de la interfaz, con el escudo en la pri
 
 | Qué | Fase |
 | --- | --- |
-| Los cuatro fallos de la predeterminada que estaban sin asignar (Archivos vacío sobre «..», dependencias largas en el detalle, diálogo de conflicto externo y botones en el primer arranque) | Tarea aparte |
+| Los cuatro fallos de la predeterminada que estaban sin asignar (Archivos vacío sobre «..», dependencias largas en el detalle, diálogo de conflicto externo y botones en el primer arranque) | Corregidos después |
 | Con 500 notas o archivos, Notas y Archivos tardan varios segundos en abrirse, en las dos interfaces | Ninguna |
 | No se ha comprobado en Windows ni en macOS, ni con un lector de pantalla | Ninguna |
+
+Los cuatro fallos se corrigieron después en `fix/interfaz-predeterminada-fallos`, con sus pruebas en
+`EnhancedDesignUiTests.Fixes.cs`. De paso quedan resueltos los que compartía la mejorada (carpeta vacía de
+Habilidades, icono de las dependencias y botones del primer arranque) y la prueba en rojo de
+`AssistantViewUiTests`: el fallo era del código, que igualaba la fila de la cabecera de la bienvenida con la del
+pie y empujaba el compositor por debajo del centro cuando el conjunto no cabía.
 
 **Cómo quedó la 5:**
 

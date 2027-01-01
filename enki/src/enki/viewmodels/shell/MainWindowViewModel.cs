@@ -154,13 +154,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public AssistantViewModel? Assistant { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSetupOpen))]
     private VaultSetupViewModel? _vaultSetup;
 
     /// <summary>Pantalla de selección de idioma en el primer arranque. Se muestra antes que
     /// <see cref="VaultSetup"/> o la shell cuando <see cref="Models.AppSettings.Language"/> aún no ha sido
     /// elegido — docs/agent-docs/internacionalizacion-i18n.md §3.1.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSetupOpen))]
     private LanguageSetupViewModel? _languageSetup;
+
+    /// <summary>Hay una pantalla de configuración delante: las acciones de contenido de la franja superior se
+    /// esconden y sus atajos no abren nada. Los botones de ventana siguen.</summary>
+    public bool IsSetupOpen => LanguageSetup is not null || VaultSetup is not null;
 
     /// <summary>Modo enfoque/zen (propuesta 7, docs/propuesta-nuevas-funcionalidades.md) — mirrors
     /// <see cref="NotesViewModel.IsZenMode"/> (itself mirroring whichever note tab is active) so the
@@ -596,7 +602,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    public void OpenGlobalSearch() => GlobalSearch.Open();
+    public void OpenGlobalSearch()
+    {
+        if (!IsSetupOpen) GlobalSearch.Open();
+    }
 
     [RelayCommand]
     public void CloseGlobalSearch() => GlobalSearch.Close();
@@ -611,11 +620,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     public void OpenQuickSwitcher()
     {
-        if (NotesPanelEnabled) QuickSwitcher.IsOpen = true;
+        if (NotesPanelEnabled && !IsSetupOpen) QuickSwitcher.IsOpen = true;
     }
 
     [RelayCommand]
-    public void OpenCommandPalette() => CommandPalette.IsOpen = true;
+    public void OpenCommandPalette()
+    {
+        if (!IsSetupOpen) CommandPalette.IsOpen = true;
+    }
 
     [RelayCommand]
     public void OpenQuickCapture() => QuickCaptureRequested?.Invoke();

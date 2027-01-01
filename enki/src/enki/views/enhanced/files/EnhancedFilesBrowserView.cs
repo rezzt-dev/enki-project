@@ -81,9 +81,14 @@ public sealed class EnhancedFilesBrowserView : FilesBrowserView
         });
 
         var area = (Panel)EmptyNotice.Parent!;
-        foreach (var notice in new Control[] { EmptyNotice, FolderEmptyNotice, SearchEmptyNotice, LockedNotice })
+        foreach (var notice in new Control[] { EmptyNotice, SearchEmptyNotice, LockedNotice })
             area.Children.Remove(notice);
-        area.Children.Add(new EnhancedFilesStates());
+        var states = new EnhancedFilesStates();
+        area.Children.Add(states);
+        // La carpeta vacía no va con los demás estados: ocupa el hueco bajo la tarjeta «..».
+        var folderEmpty = states.FindControl<EmptyState>("FolderEmpty")!;
+        Detach(folderEmpty);
+        FolderEmptySlot.Child = folderEmpty;
     }
 
     // Los desplegables toman el alto común de la mejorada en vez del suyo.

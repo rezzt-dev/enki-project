@@ -15,7 +15,7 @@
         <Button Classes="pill" Command="{Binding CreateFolderDialogCommand}" Content="{loc:Tr Files_NewFolderButton, Converter={StaticResource UpperCaseConverter}}" />
       </WrapPanel>
     </c:EmptyState>
-    <c:EmptyState Classes="notes-state" Title="{loc:Tr Files_FolderEmpty_Title}" Description="{loc:Tr Files_FolderEmpty_Hint}"
+    <c:EmptyState x:Name="FolderEmpty" Classes="notes-state" Title="{loc:Tr Files_FolderEmpty_Title}" Description="{loc:Tr Files_FolderEmpty_Hint}"
                   IsVisible="{Binding ShowFolderEmptyState}">
       <Button Classes="pill" Command="{Binding ImportCommand}" Content="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
     </c:EmptyState>
