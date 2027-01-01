@@ -1,0 +1,319 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:c="clr-namespace:enki.Controls"
+        xmlns:views="clr-namespace:enki.Views">
+
+  <!-- Asistente de la mejorada (fase 7a). Se incluye en la sección, el panel, el compositor y la bienvenida:
+       los dos últimos tienen estilos propios y los de aquí, añadidos después, mandan. -->
+
+  <Style Selector="TextBlock.panel-title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ===================== Margen y hora ===================== -->
+
+  <Style Selector="StackPanel.chat-gutter">
+    <Setter Property="Width" Value="{DynamicResource GutterWidth}" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="Margin" Value="0,2,0,0" />
+  </Style>
+  <Style Selector="views|AssistantTranscriptView.narrow StackPanel.chat-gutter">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="TextBlock.chat-time">
+    <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.chat-inline-time">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="views|AssistantTranscriptView.narrow TextBlock.chat-inline-time">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="StackPanel.chat-gutter > :is(Control).chat-state">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- ===================== Mensajes ===================== -->
+
+  <!-- La línea queda a la izquierda del eje: el texto empieza donde el de la respuesta. -->
+  <Style Selector="Border.chat-question">
+    <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="Padding" Value="12,0,0,0" />
+    <Setter Property="Margin" Value="-14,0,0,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="SelectableTextBlock.chat-question-text">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.chat-chip">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="TextBlock.chat-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.chat-chip TextBlock.chat-label">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.chat-meta">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMeta}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.chat-author">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ===================== Pasos de herramienta ===================== -->
+
+  <Style Selector="Button.ghost.chat-group">
+    <Setter Property="MinHeight" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector="Button.ghost.chat-group#ActivitiesToggle">
+    <Setter Property="Margin" Value="-8,0,0,0" />
+  </Style>
+  <Style Selector="ToggleButton.chat-step">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControlS}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.chat-step /template/ ContentPresenter, ToggleButton.chat-step:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ToggleButton.chat-step:pointerover /template/ ContentPresenter, ToggleButton.chat-step:checked:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.chat-step-kind">
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.chat-step-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="Margin" Value="8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.chat-step-target">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.chat-step-error">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="44,0,0,4" />
+  </Style>
+  <Style Selector="StackPanel.chat-step-detail">
+    <Setter Property="Margin" Value="44,0,0,8" />
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="SelectableTextBlock.chat-step-full">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- ===================== Peticiones: hojas ===================== -->
+
+  <Style Selector="Border.chat-request">
+    <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink20}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.chat-request.danger">
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.chat-request-icon">
+    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.chat-request-title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.chat-request-text">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.chat-approval-item">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,2" />
+  </Style>
+  <Style Selector="Border.chat-change">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+  <Style Selector="Border.chat-change CheckBox">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Margin" Value="0,0,8,0" />
+  </Style>
+  <Style Selector="TextBlock.chat-change-title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.chat-stats">
+    <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="Margin" Value="8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.chat-diff">
+    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink10}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="StackPanel.chat-actions">
+    <Setter Property="Margin" Value="-7,0,0,0" />
+  </Style>
+
+  <!-- ===================== Recuadro de composición ===================== -->
+
+  <Style Selector="Border#ComposerSurface">
+    <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+  </Style>
+  <Style Selector="views|AssistantComposerView.hero Border#ComposerSurface">
+    <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+  </Style>
+  <Style Selector="Border#ComposerSurface:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink60}" />
+  </Style>
+  <Style Selector="Border#ComposerSurface:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="views|AssistantComposerView Button.ai-trigger">
+    <Setter Property="MinHeight" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="Height" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector="views|AssistantComposerView ComboBox#ModelPicker">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="Height" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector="views|AssistantComposerView Button.composer-chip">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <!-- Iconos del recuadro: mismo cuadrado, en una línea. -->
+  <Style Selector="views|AssistantComposerView Grid#ComposerToolbar Button.icon-btn, views|AssistantComposerView Button.composer-send">
+    <Setter Property="Width" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="views|AssistantComposerView Button#ComposerHelpTrigger">
+    <Setter Property="Margin" Value="0,0,8,0" />
+  </Style>
+
+  <!-- Ajustes del chat, fuera del recuadro. -->
+  <Style Selector="views|AssistantComposerView c|JustifiedWrapPanel#ComposerOptions">
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+  <!-- Estirados, los desplegables se leen como campos: nombre a la izquierda y flecha a la derecha. -->
+  <Style Selector="views|AssistantComposerView Button.ai-trigger">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <!-- Internet y la nota abierta pesan lo mismo que los desplegables de su fila. -->
+  <Style Selector="views|AssistantComposerView c|JustifiedWrapPanel Button.composer-chip">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+  </Style>
+  <Style Selector="views|AssistantComposerView c|JustifiedWrapPanel Button.composer-chip TextBlock">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <!-- En estrecho, icono con su ayuda y su nombre de accesibilidad. -->
+  <Style Selector="views|AssistantComposerView.narrow-chips Button#AgentTrigger TextBlock, views|AssistantComposerView.narrow-chips Button#PersonaTrigger TextBlock, views|AssistantComposerView.narrow-chips Button#WebAccessToggle TextBlock">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="views|AssistantComposerView.narrow-chips Button#AgentTrigger mi|MaterialIcon[(Grid.Column)=2], views|AssistantComposerView.narrow-chips Button#PersonaTrigger mi|MaterialIcon[(Grid.Column)=3]">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="views|AssistantComposerView.narrow-chips Button#AgentTrigger mi|MaterialIcon[(Grid.Column)=0], views|AssistantComposerView.narrow-chips Button#PersonaTrigger mi|MaterialIcon[(Grid.Column)=0], views|AssistantComposerView.narrow-chips Button#WebAccessToggle StackPanel > Panel">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="views|AssistantComposerView.narrow-chips Button#AgentTrigger, views|AssistantComposerView.narrow-chips Button#PersonaTrigger">
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="MinWidth" Value="{DynamicResource IconButtonSize}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <!-- Un nombre de sesión largo se recorta en lugar de llevarse una fila entera. -->
+  <Style Selector="views|AssistantComposerView Button.ai-trigger Grid > TextBlock">
+    <Setter Property="MaxWidth" Value="200" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- Flota sobre el hilo: necesita fondo propio. -->
+  <Style Selector="Button.pill#JumpToEndButton /template/ ContentPresenter, Button.pill#JumpToEndButton:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+  </Style>
+
+  <!-- ===================== Bienvenida ===================== -->
+
+  <!-- Sugerencias como filas, no como cajas; sin elevación. -->
+  <Style Selector="Button.ghost-card">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+  </Style>
+  <Style Selector="Button.ghost-card:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink10}" />
+  </Style>
+  <Style Selector="Button.ghost-card.suggestion">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+  </Style>
+  <Style Selector="Button.ghost-card.suggestion:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Ink05}" />
+  </Style>
+  <Style Selector="UniformGrid#SuggestionGrid, UniformGrid#StarterGrid">
+    <Setter Property="Margin" Value="-8,0,0,0" />
+    <Setter Property="RowSpacing" Value="2" />
+  </Style>
+  <Style Selector="Button.agent-card:pointerover">
+    <Setter Property="RenderTransform" Value="translateY(0px)" />
+  </Style>
+  <Style Selector="Border.welcome-chip">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+</Styles>

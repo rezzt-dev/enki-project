@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada el Asistente, con la respuesta sobre el lienzo, la hora en un margen de 64 px, los pasos desplegables uno a uno y la revisión por lotes y las confirmaciones como hojas (`views/enhanced/ai/`)
+- añadir en su compositor los iconos dentro del recuadro y, debajo y con su mismo ancho, agente, personalidad, ámbito, modelo, esfuerzo, internet y nota abierta (`JustifiedWrapPanel`)
+- añadir que sus desplegables reciban el foco al abrirse y se cierren con Esc
+- añadir las pruebas del Asistente mejorado en `EnhancedDesignUiTests`
 - añadir a la interfaz mejorada Recordatorios, Notificaciones y Papelera como listas sin caja con la fecha en un margen de 64 px y la cabecera en una fila de 48 px, con las acciones secundarias en «⋯» (`EnhancedRemindersView`, `EnhancedNotificationsView`, `EnhancedTrashView`)
 - añadir sus Hábitos, con hoy marcado en el margen y la constancia de diez semanas en columnas de siete días (`EnhancedHabitsView`)
 - añadir sus Estadísticas, con cada sección en una tarjeta plegable, las cifras en fichas sin icono y los gráficos sin tarjetas propias (`EnhancedStatisticsView`)
@@ -506,6 +510,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the Assistant to the enhanced interface, with replies on the canvas, times in a 64 px margin, steps that expand one by one, and batch review and confirmations as sheets (`views/enhanced/ai/`)
+- add a composer with the icon actions inside the box and, below it at the same width, agent, persona, scope, model, effort, web access and open note (`JustifiedWrapPanel`)
+- add focus on open and closing with Esc to its drop-down panels
+- add tests for the enhanced Assistant in `EnhancedDesignUiTests`
 - add Reminders, Notifications and Trash to the enhanced interface as boxless lists with the date in a 64 px margin and a one-row 48 px header, with secondary actions under "⋯" (`EnhancedRemindersView`, `EnhancedNotificationsView`, `EnhancedTrashView`)
 - add its Habits, with today's check in the margin and ten weeks of consistency in seven-day columns (`EnhancedHabitsView`)
 - add its Statistics, with each section in a collapsible card, figures as icon-free tiles and charts without cards of their own (`EnhancedStatisticsView`)
