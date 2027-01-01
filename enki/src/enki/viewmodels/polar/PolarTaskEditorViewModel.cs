@@ -21,7 +21,7 @@ public enum PolarTaskEditorMode
 /// <see cref="KanbanCardEditorViewModel"/> — but subtasks are the one exception: see
 /// <see cref="PolarSubtaskRowViewModel"/> for why those write through immediately instead of being staged
 /// (only available once editing an existing task, i.e. after it has an id to attach to).</summary>
-public sealed partial class PolarTaskEditorViewModel : ObservableObject
+public sealed partial class PolarTaskEditorViewModel : ObservableObject, IEditorDraft
 {
     public const int DescriptionMaxLength = 240;
 
@@ -126,6 +126,7 @@ public sealed partial class PolarTaskEditorViewModel : ObservableObject
         _taskService = taskService;
 
         RebuildCalendarDays();
+        _pristine = Snapshot();
     }
 
     public static PolarTaskEditorViewModel ForCreate(PolarTaskList list) =>
@@ -153,6 +154,7 @@ public sealed partial class PolarTaskEditorViewModel : ObservableObject
 
         if (dueDate is { } due) editor.CalendarMonth = new DateTime(due.Year, due.Month, 1);
         editor.ReloadSubtasks();
+        editor._pristine = editor.Snapshot();
 
         return editor;
     }
@@ -307,4 +309,19 @@ public sealed partial class PolarTaskEditorViewModel : ObservableObject
     public DateTime? BuildDueDateUtc() => CombinedDueDate is { } local
         ? DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime()
         : null;
+
+    private string _pristine = string.Empty;
+
+    public bool HasUnsavedChanges => Snapshot() != _pristine;
+
+    public bool CloseInnerLayer()
+    {
+        if (!IsCalendarOpen) return false;
+        IsCalendarOpen = false;
+        return true;
+    }
+
+    // Las subtareas no cuentan: se escriben al momento. La que aún está sin añadir, sí.
+    private string Snapshot() => EditorSnapshot.Of(Title, Description, Priority, Recurrence, TimeEstimate,
+        TagsInput, DueDate, HasDueTime, DueHour, DueMinute, NewSubtaskTitle);
 }

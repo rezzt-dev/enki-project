@@ -16,7 +16,7 @@ public enum PolarListEditorMode
 /// pattern as <see cref="KanbanCardEditorViewModel"/>. Color is intentionally not editable here (cosmetic,
 /// explicitly low-priority per docs/supabase-sync/00 — new lists just get the same default Polar itself
 /// uses, and editing an existing list preserves whatever color it already had).</summary>
-public sealed partial class PolarListEditorViewModel : ObservableObject
+public sealed partial class PolarListEditorViewModel : ObservableObject, IEditorDraft
 {
     public PolarListEditorMode Mode { get; }
     public bool IsCreateMode => Mode == PolarListEditorMode.Create;
@@ -60,6 +60,7 @@ public sealed partial class PolarListEditorViewModel : ObservableObject
 
         foreach (var key in PolarIconMap.Keys)
             IconOptions.Add(new PolarIconOptionViewModel(key, key == SelectedIcon));
+        _pristine = Snapshot();
     }
 
     public static PolarListEditorViewModel ForCreate() => new(PolarListEditorMode.Create, null);
@@ -73,6 +74,7 @@ public sealed partial class PolarListEditorViewModel : ObservableObject
             IsDependencyChain = list.IsDependencyChain
         };
         foreach (var option in editor.IconOptions) option.IsSelected = option.Key == list.Icon;
+        editor._pristine = editor.Snapshot();
         return editor;
     }
 
@@ -84,4 +86,10 @@ public sealed partial class PolarListEditorViewModel : ObservableObject
         SelectedIcon = icon;
         foreach (var option in IconOptions) option.IsSelected = option.Key == icon;
     }
+
+    private string _pristine = string.Empty;
+
+    public bool HasUnsavedChanges => Snapshot() != _pristine;
+
+    private string Snapshot() => EditorSnapshot.Of(Title, SelectedIcon, IsDependencyChain);
 }

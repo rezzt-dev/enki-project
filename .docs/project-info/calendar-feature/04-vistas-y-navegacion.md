@@ -156,7 +156,7 @@ Consistente con que Enki es una app de escritorio donde los atajos de teclado s�
 | `T` | Ir a "Hoy" |
 | `M` / `S` / `D` / `A` | Cambiar a vista Mes/Semana/Día/Agenda |
 | `N` | Abrir creación rápida (ver `06-creacion-y-edicion-de-items.md`) |
-| `Esc` | Cerrar cualquier popover abierto (detalle, creación rápida, "+N más") |
+| `Esc` | Cerrar cualquier popover abierto (detalle, creación rápida, "+N más"); en la creación rápida cierra antes el selector de fecha y, si hay cambios, pregunta antes de descartarlos |
 
 Implementar en la fase de pulido (ver `12-plan-de-implementacion-por-fases.md`), no bloqueante para el
 resto de vistas.

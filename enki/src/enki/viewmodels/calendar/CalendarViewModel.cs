@@ -1113,6 +1113,7 @@ public sealed partial class CalendarViewModel : ViewModelBase
 
         if (preferredType is { } type && (type != CalendarQuickCreateType.PolarTask || _polarAuthService.IsLinked))
             QuickCreate.SelectedType = type;
+        QuickCreate.MarkPristine();
     }
 
     /// <summary>Mes day cell click (doc 05 §3) — bindable directly from XAML since only the cell's own

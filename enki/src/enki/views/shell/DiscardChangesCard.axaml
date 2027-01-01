@@ -1,0 +1,18 @@
+<Border xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:enki.Localization"
+        x:Class="enki.Views.DiscardChangesCard"
+        Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
+  <StackPanel Spacing="18">
+    <TextBlock Text="{loc:Tr Common_Discard_Title, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+    <TextBlock Text="{loc:Tr Common_Discard_Message}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="360" />
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <Button x:Name="KeepButton" Grid.Column="1" Classes="ghost modal-cancel" Margin="0,0,18,0">
+        <TextBlock Text="{loc:Tr Common_Discard_Keep, Converter={StaticResource UpperCaseConverter}}" />
+      </Button>
+      <Button x:Name="DiscardButton" Grid.Column="2" Classes="pill-primary-danger">
+        <TextBlock Text="{loc:Tr Common_Discard_Confirm, Converter={StaticResource UpperCaseConverter}}" />
+      </Button>
+    </Grid>
+  </StackPanel>
+</Border>

@@ -10849,4 +10849,8 @@ Bonne rédaction.</value>
   <data name="Skills_ReloadTitle" xml:space="preserve">
     <value>Abandonner les modifications non enregistrées ?</value>
   </data>
+  <data name="Common_Discard_Title" xml:space="preserve"><value>Abandonner les modifications ?</value></data>
+  <data name="Common_Discard_Message" xml:space="preserve"><value>Ce que vous avez saisi sera perdu.</value></data>
+  <data name="Common_Discard_Keep" xml:space="preserve"><value>Continuer la saisie</value></data>
+  <data name="Common_Discard_Confirm" xml:space="preserve"><value>Abandonner</value></data>
 </root>

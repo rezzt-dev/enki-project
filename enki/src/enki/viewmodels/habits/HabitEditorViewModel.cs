@@ -13,7 +13,7 @@ namespace enki.ViewModels;
 /// <summary>Draft state backing the "Nuevo hábito"/"Editar hábito" popup — same role as
 /// <see cref="ReminderEditorViewModel"/> for reminders, minimal by design: a name and a frequency, nothing
 /// gamified (docs/propuesta-nuevas-funcionalidades.md §13).</summary>
-public sealed partial class HabitEditorViewModel : ObservableObject
+public sealed partial class HabitEditorViewModel : ObservableObject, IEditorDraft
 {
     public const int NameMaxLength = 80;
 
@@ -48,6 +48,8 @@ public sealed partial class HabitEditorViewModel : ObservableObject
             _name = editing.Name;
             _frequency = editing.Frequency;
         }
+
+        _pristine = Snapshot();
     }
 
     partial void OnNameChanged(string value) => OnPropertyChanged(nameof(CanSave));
@@ -72,4 +74,11 @@ public sealed partial class HabitEditorViewModel : ObservableObject
     }
 
     public List<DayOfWeek> BuildSelectedDays() => DayOptions.Where(d => d.IsSelected).Select(d => d.Day).ToList();
+
+    private string _pristine = string.Empty;
+
+    public bool HasUnsavedChanges => Snapshot() != _pristine;
+
+    private string Snapshot() => EditorSnapshot.Of(Name, Frequency,
+        DayOptions.Select(day => day.IsSelected).ToArray());
 }

@@ -1254,7 +1254,7 @@
     </Grid>
 
     <!-- ===================== Popover: creación rápida (doc 06 §1) ===================== -->
-    <controls:ModalOverlayHost IsOpen="{Binding QuickCreate, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
+    <controls:ModalOverlayHost x:Name="QuickCreateDialog" Draft="{Binding QuickCreate}" IsOpen="{Binding QuickCreate, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
               MaxWidth="420" MaxHeight="620" DataContext="{Binding QuickCreate}" x:DataType="vm:CalendarQuickCreateViewModel">
         <Grid RowDefinitions="Auto,*,Auto" MinWidth="380">

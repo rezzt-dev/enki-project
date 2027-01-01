@@ -4654,7 +4654,7 @@
     </Grid>
 
     <!-- ===================== Diálogo: restaurar copia de seguridad ===================== -->
-    <controls:ModalOverlayHost x:Name="ExternalCalendarRemovalDialog" IsOpen="{Binding PendingExternalCalendarRemoval}">
+    <controls:ModalOverlayHost x:Name="ExternalCalendarRemovalDialog" IsOpen="{Binding PendingExternalCalendarRemoval, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="18">
           <TextBlock Text="{loc:Tr Calendar_External_RemoveTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />

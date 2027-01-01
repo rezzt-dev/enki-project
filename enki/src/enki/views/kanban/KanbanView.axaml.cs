@@ -100,7 +100,11 @@ public partial class KanbanView : UserControl
                 if (vm.CardPendingDelete is not null) { vm.CancelDeleteCardCommand.Execute(null); e.Handled = true; }
                 else if (vm.ColumnPendingDelete is not null) { vm.CancelDeleteColumnCommand.Execute(null); e.Handled = true; }
                 else if (vm.IsArchiveAllPending) { vm.CancelArchiveAllDoneCommand.Execute(null); e.Handled = true; }
-                else if (vm.CardEditor is not null) { vm.CancelCardEditorCommand.Execute(null); e.Handled = true; }
+                else if (vm.CardEditor is not null)
+                {
+                    if (!CardEditorDialog.InterceptDismiss()) vm.CancelCardEditorCommand.Execute(null);
+                    e.Handled = true;
+                }
                 else if (vm.CardDetail is not null) { vm.CloseCardDetailCommand.Execute(null); e.Handled = true; }
                 // La ventana de archivadas va después del detalle y del editor porque los tres pueden
                 // encadenarse: se abren desde ella y la dejan esperando debajo.

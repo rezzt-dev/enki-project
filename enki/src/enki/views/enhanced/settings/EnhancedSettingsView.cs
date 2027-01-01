@@ -62,9 +62,6 @@ public sealed class EnhancedSettingsView : SettingsView
 
         SettingsContent.SizeChanged += (_, e) => Stack(e.NewSize.Width < SideBySideWidth);
 
-        // La vista enlaza un objeto a un booleano y el diálogo no llegaba a abrirse.
-        this.FindControl<ModalOverlayHost>("ExternalCalendarRemovalDialog")!.Bind(ModalOverlayHost.IsOpenProperty,
-            new Binding(nameof(SettingsViewModel.PendingExternalCalendarRemoval)) { Converter = ObjectConverters.IsNotNull });
         FitWidgetPreview();
     }
 

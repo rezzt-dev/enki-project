@@ -13,7 +13,7 @@ namespace enki.ViewModels;
 /// <see cref="KanbanCardEditorViewModel"/>'s calendar popover (same <see cref="KanbanCalendarDayViewModel"/>
 /// day cells, reused as-is) but simplified for reminders: no priority/subtasks, and the time of day is
 /// always present (defaults to 10:30) instead of Kanban's opt-in "agregar hora" toggle.</summary>
-public sealed partial class ReminderEditorViewModel : ObservableObject
+public sealed partial class ReminderEditorViewModel : ObservableObject, IEditorDraft
 {
     public const int DescriptionMaxLength = 240;
 
@@ -100,6 +100,7 @@ public sealed partial class ReminderEditorViewModel : ObservableObject
         RebuildCalendarDays();
         foreach (var icon in IconChoices)
             IconOptions.Add(new ReminderIconOptionViewModel(icon, icon == SelectedIcon));
+        _pristine = Snapshot();
     }
 
     partial void OnTitleChanged(string value) => OnPropertyChanged(nameof(CanSave));
@@ -194,4 +195,18 @@ public sealed partial class ReminderEditorViewModel : ObservableObject
         var date = NotifyDate!.Value.Date.Add(new TimeSpan((int)NotifyHour, (int)NotifyMinute, 0));
         return DateTime.SpecifyKind(date, DateTimeKind.Local).ToUniversalTime();
     }
+
+    private string _pristine = string.Empty;
+
+    public bool HasUnsavedChanges => Snapshot() != _pristine;
+
+    public bool CloseInnerLayer()
+    {
+        if (!IsCalendarOpen) return false;
+        IsCalendarOpen = false;
+        return true;
+    }
+
+    private string Snapshot() => EditorSnapshot.Of(Title, Description, NotifyDate, NotifyHour, NotifyMinute,
+        SelectedIcon, Recurrence);
 }

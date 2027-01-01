@@ -3,11 +3,14 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using enki.ViewModels;
+using enki.Views;
 
 namespace enki.Controls;
 
@@ -70,7 +73,20 @@ public sealed class ModalOverlayHost : ContentControl
         set => SetValue(ManagesFocusProperty, value);
     }
 
+    /// <summary>El formulario que contiene el diálogo. Con él, Escape cierra antes su desplegable abierto y,
+    /// si hay cambios sin guardar, pregunta antes de descartarlos.</summary>
+    public static readonly StyledProperty<IEditorDraft?> DraftProperty =
+        AvaloniaProperty.Register<ModalOverlayHost, IEditorDraft?>(nameof(Draft));
+
+    public IEditorDraft? Draft
+    {
+        get => GetValue(DraftProperty);
+        set => SetValue(DraftProperty, value);
+    }
+
     private IInputElement? _focusBeforeOpen;
+    private Control? _discardPrompt;
+    private IInputElement? _focusBeforePrompt;
 
     private double? _contentMaxWidth;
     private double? _contentMaxHeight;
@@ -105,7 +121,7 @@ public sealed class ModalOverlayHost : ContentControl
         child.RemoveHandler(KeyDownEvent, OnDismissKeyDown);
         child.AddHandler(KeyDownEvent, OnContentKeyDown, RoutingStrategies.Tunnel);
         // Al subir y no al bajar: un desplegable del diálogo abierto se cierra antes que el diálogo.
-        if (ManagesFocus && CancelCommand is null) child.AddHandler(KeyDownEvent, OnDismissKeyDown, RoutingStrategies.Bubble);
+        child.AddHandler(KeyDownEvent, OnDismissKeyDown, RoutingStrategies.Bubble);
         if (ManagesFocus)
         {
             child.RemoveHandler(LostFocusEvent, OnContentLostFocus);
@@ -153,27 +169,109 @@ public sealed class ModalOverlayHost : ContentControl
 
     private void OnContentKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || CancelCommand is not { } command || !command.CanExecute(null)) return;
+        // Con borrador decide OnDismissKeyDown, al subir.
+        if (e.Key != Key.Escape || Draft is not null || CancelCommand is not { } command || !command.CanExecute(null)) return;
         e.Handled = true;
         command.Execute(null);
     }
 
-    /// <summary>Escape en los diálogos sin <see cref="CancelCommand"/> de la mejorada: pulsa su botón de cerrar o
-    /// cancelar. Una tarjeta «no-dismiss» obliga a elegir.</summary>
+    /// <summary>Escape en los diálogos con <see cref="Draft"/> y en los de la mejorada sin
+    /// <see cref="CancelCommand"/>: pulsa su botón de cerrar o cancelar. Una tarjeta «no-dismiss» obliga a
+    /// elegir.</summary>
     private void OnDismissKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || Content is not Control card || card.Classes.Contains("no-dismiss")) return;
+        if (e.Key != Key.Escape || Draft is null && CancelCommand is not null) return;
+        if (InterceptDismiss())
+        {
+            e.Handled = true;
+            return;
+        }
+        if (Content is not Control card || card.Classes.Contains("no-dismiss")) return;
+        var (command, parameter) = DismissCommand();
+        if (command is null || !command.CanExecute(parameter)) return;
+        e.Handled = true;
+        command.Execute(parameter);
+    }
+
+    private (ICommand? Command, object? Parameter) DismissCommand()
+    {
+        if (CancelCommand is { } cancel) return (cancel, null);
+        if (Content is not Control card) return default;
         var buttons = card.GetVisualDescendants().OfType<Button>()
             .Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled).ToList();
         var dismiss = buttons.FirstOrDefault(b => b.Classes.Contains("dialog-dismiss"))
                       ?? buttons.FirstOrDefault(b => b.Classes.Contains("modal-cancel"));
-        if (dismiss?.Command is not { } command || !command.CanExecute(dismiss.CommandParameter)) return;
-        e.Handled = true;
-        command.Execute(dismiss.CommandParameter);
+        return (dismiss?.Command, dismiss?.CommandParameter);
+    }
+
+    /// <summary>Lo que Escape debe hacer antes de cerrar un formulario: cerrar su desplegable, preguntar si
+    /// descartar los cambios o, con la pregunta ya a la vista, seguir editando. Lo llaman también las vistas
+    /// que cierran el diálogo con su propio atajo.</summary>
+    /// <returns><c>true</c> si la tecla ya está atendida y el diálogo debe seguir abierto.</returns>
+    public bool InterceptDismiss()
+    {
+        if (!IsOpen) return false;
+        if (_discardPrompt is not null)
+        {
+            CloseDiscardPrompt();
+            return true;
+        }
+        if (Draft is not { } draft) return false;
+        if (draft.CloseInnerLayer()) return true;
+        return draft.HasUnsavedChanges && ShowDiscardPrompt();
+    }
+
+    private bool ShowDiscardPrompt()
+    {
+        if (_popup?.Child is not Panel root || root.Children.OfType<ContentPresenter>().FirstOrDefault() is not { } content)
+            return false;
+
+        var (command, parameter) = DismissCommand();
+        if (command is null) return false;
+
+        var card = new DiscardChangesCard();
+        card.KeepButton.Click += (_, _) => CloseDiscardPrompt();
+        card.DiscardButton.Click += (_, _) =>
+        {
+            CloseDiscardPrompt();
+            if (command.CanExecute(parameter)) command.Execute(parameter);
+        };
+        if (ManagesFocus) EnhancedDialog.Compose(card);
+
+        var veil = new Border();
+        veil.Classes.Add("modal-overlay");
+        var prompt = new Grid { Children = { veil, card } };
+        prompt.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            e.Handled = true;
+            CloseDiscardPrompt();
+        };
+
+        _focusBeforePrompt = TopLevel.GetTopLevel(root)?.FocusManager?.GetFocusedElement();
+        // El formulario se queda debajo sin recibir ni el foco ni las teclas.
+        content.IsEnabled = false;
+        _discardPrompt = prompt;
+        root.Children.Add(prompt);
+        Dispatcher.UIThread.Post(() => card.KeepButton.Focus(NavigationMethod.Tab), DispatcherPriority.Loaded);
+        return true;
+    }
+
+    private void CloseDiscardPrompt()
+    {
+        if (_discardPrompt is not { } prompt || _popup?.Child is not Panel root) return;
+        _discardPrompt = null;
+        root.Children.Remove(prompt);
+        if (root.Children.OfType<ContentPresenter>().FirstOrDefault() is { } content) content.IsEnabled = true;
+        var previous = _focusBeforePrompt;
+        _focusBeforePrompt = null;
+        if (previous is Visual visual && TopLevel.GetTopLevel(visual) is not null)
+            previous.Focus(NavigationMethod.Tab);
     }
 
     private void OnPopupClosed(object? sender, EventArgs e)
     {
+        CloseDiscardPrompt();
         _popup?.Child?.RemoveHandler(KeyDownEvent, OnDismissKeyDown);
         _popup?.Child?.RemoveHandler(KeyDownEvent, OnContentKeyDown);
         _popup?.Child?.RemoveHandler(LostFocusEvent, OnContentLostFocus);

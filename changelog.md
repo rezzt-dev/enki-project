@@ -263,6 +263,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir al grafo de `sesiones` un recolocado animado del anillo al ocultar o mostrar sesiones: las esferas visibles se deslizan a su nueva posicion con frenado cubico y la camara las acompaña, en el visor web y en el nativo
 - ampliar `AiPromptBuilderTests`, `SessionsViewModelGraphRotationTests`, `SessionSphereLayoutTests` y `AssistantViewUiTests` con los agentes, los paneles plegables de sesiones y el anillo del grafo
 - añadir `TypographyScaleTests`, `InputChromeUiTests` y casos en `CalendarViewUiTests` y `StartupScreenUiTests` para la escala tipografica, el fondo de los campos, la barra lateral, el calendario y la salida del arranque, y ampliar `UiAuditCaptureTests` con dialogos, estados con datos y todas las secciones de ajustes
+- añadir las pruebas de Esc en los editores y de la confirmación para quitar un calendario externo en `EnhancedDesignUiTests.Discard.cs`
 
 #### CAMBIOS
 - mover al extremo derecho de cada franja el botón de añadir tarjeta del tablero Kanban horizontal, fuera de la zona que se desplaza, también en la interfaz predeterminada
@@ -427,9 +428,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - mostrar en cada fila del historial el icono del agente y el numero de mensajes, y en la cabecera de la barra el total de conversaciones del vault
 - rediseñar las tarjetas del dashboard para que casen con sus vecinas de fila: la cabecera de `tareas del tablero` saca «ir al tablero» fuera de la tarjeta, las tres columnas forman su propio marco sin tarjeta exterior y la rejilla de `modulos` se estira al alto de la celda
 - centrar las cifras de la tarjeta `sesiones` del dashboard
+- hacer que Esc pregunte antes de descartar los cambios de un editor de tarjeta, tarea, lista, evento, recordatorio, hábito o agente, y que cierre primero su selector abierto; «Cancelar» sigue descartando sin preguntar (`ModalOverlayHost.Draft`)
 
 #### CORREGIDO
-- corregir en la interfaz mejorada «Quitar calendario externo», que no llegaba a abrirse (`EnhancedSettingsView`)
+- corregir en las dos interfaces «Quitar calendario externo», que no llegaba a abrirse e impedía quitar la suscripción (`SettingsView.axaml`)
 - corregir que, al cambiar de diseño, una vista de Ajustes descartada siguiera enlazada, reescribiera el ajuste y la interfaz se reconstruyera varias veces (`SectionHost`)
 - corregir dos pruebas del cambio de diseño que fallaban por el nombre de la vista mejorada de Ajustes y por las horas relativas
 - corregir en la interfaz mejorada el panel lateral del asistente: el recuadro, la bienvenida y el hilo empiezan en el mismo borde, con la hora encima de cada mensaje, y los ajustes del chat quedan en dos filas con los iconos sin estirar y los nombres largos recortados
@@ -775,6 +777,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add an animated ring reflow to the sessions graph when hiding or showing sessions: visible spheres glide to their new slot with cubic ease-out and the camera follows, in both the web and native viewers
 - extend `AiPromptBuilderTests`, `SessionsViewModelGraphRotationTests`, `SessionSphereLayoutTests` and `AssistantViewUiTests` with agents, collapsible session panels and the graph ring
 - add `TypographyScaleTests`, `InputChromeUiTests` and cases in `CalendarViewUiTests` and `StartupScreenUiTests` for the type scale, field backgrounds, the sidebar, the calendar and the launch screen exit, and extend `UiAuditCaptureTests` with dialogs, populated states and every settings section
+- add tests for Esc in the editors and for the external calendar removal confirmation in `EnhancedDesignUiTests.Discard.cs`
 
 #### CHANGED
 - move the add card button of the horizontal Kanban board to the right end of each row, outside the scrolling area, in the default interface too
@@ -938,9 +941,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - show each history row's agent icon and message count, and the vault's total conversations in the bar header
 - redesign the dashboard cards so they match their row neighbours: the `board tasks` header moves "go to board" outside the card, the three columns form their own frame without an outer card and the `modules` grid stretches to the cell height
 - centre the figures of the dashboard `sessions` card
+- make Esc ask before discarding the changes of a card, task, list, event, reminder, habit or agent editor, closing its open picker first; "Cancel" still discards without asking (`ModalOverlayHost.Draft`)
 
 #### FIXED
-- fix "Remove external calendar" in the enhanced interface, which never opened (`EnhancedSettingsView`)
+- fix "Remove external calendar" in both designs, which never opened and left the subscription impossible to remove (`SettingsView.axaml`)
 - fix a discarded Settings view staying bound when switching designs, which rewrote the setting and rebuilt the interface several times (`SectionHost`)
 - fix two design switching tests that failed because of the enhanced Settings view name and relative times
 - fix the assistant side panel in the enhanced interface: the composer, the welcome and the thread start at the same edge, with the time above each message, and the chat settings sit in two rows with unstretched icons and long names trimmed

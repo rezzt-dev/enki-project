@@ -582,7 +582,7 @@ Todos tienen uso `C`.
 | Nuevo recordatorio | `Ctrl+N` | C |
 | Vaciar la papelera | `Ctrl+Shift+E` | C |
 
-**Fijos, no reasignables**: en Kanban, buscar, crear tarjeta (`N`), eliminar (`Supr`) y cerrar (`Esc`); en el visor de PDF, las flechas para cambiar de página.
+**Fijos, no reasignables**: en Kanban, buscar, crear tarjeta (`N`), eliminar (`Supr`) y cerrar (`Esc`, que pregunta antes de descartar los cambios de un editor); en el visor de PDF, las flechas para cambiar de página.
 
 ## 5. Acciones de la pantalla de ajustes
 

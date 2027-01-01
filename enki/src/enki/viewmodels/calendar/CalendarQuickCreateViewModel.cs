@@ -27,7 +27,7 @@ public enum CalendarQuickCreateType
 /// <see cref="PolarTaskEditorViewModel"/>/<see cref="ReminderEditorViewModel"/> so the popover feels like
 /// the same control everywhere in the app, but never reimplements their full field set — "más opciones"
 /// hands off to whichever of those three owns the rest (see <see cref="CalendarViewModel.SaveQuickCreateAndEditMoreCommand"/>).</summary>
-public sealed partial class CalendarQuickCreateViewModel : ObservableObject
+public sealed partial class CalendarQuickCreateViewModel : ObservableObject, IEditorDraft
 {
     /// <summary>Monday-first, matching <see cref="MonthGridCalculator.BuildDates(DateTime,bool)"/>'s
     /// default (this popover's date-picker grid always calls it with the default) — backs
@@ -308,4 +308,21 @@ public sealed partial class CalendarQuickCreateViewModel : ObservableObject
                 isSelected: date == DueDate.Date));
         }
     }
+
+    private string _pristine = string.Empty;
+
+    public bool HasUnsavedChanges => Snapshot() != _pristine;
+
+    /// <summary>Da por bueno lo que hay: quien abre el popover aún elige tablero y tipo.</summary>
+    public void MarkPristine() => _pristine = Snapshot();
+
+    public bool CloseInnerLayer()
+    {
+        if (!IsCalendarOpen) return false;
+        IsCalendarOpen = false;
+        return true;
+    }
+
+    private string Snapshot() => EditorSnapshot.Of(Title, SelectedType, DueDate, HasTime, Hour, Minute,
+        HasDuration, DurationMinutes, SelectedBoard?.Id, SelectedColumn?.Id, SelectedPolarList?.Id);
 }

@@ -530,8 +530,12 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
   corrigieron y se volvieron a ejecutar solos.
 - Uno de ellos era un fallo de la aplicación anterior a esta fase: al cambiar de diseño, una vista de Ajustes
   descartada seguía enlazada y la interfaz se reconstruía varias veces (`SectionHost.ClearViews`).
-- «Quitar calendario externo» no llegaba a abrirse: la vista enlaza un objeto a un booleano. Solo se ha corregido
-  en la mejorada.
+- «Quitar calendario externo» no llegaba a abrirse: la vista enlazaba un objeto a un booleano. En la fase solo se
+  corrigió en la mejorada; después, en la vista común.
+- **Ajuste posterior** (pedido el 01-01-2027): en las dos interfaces, Esc pregunta antes de descartar los cambios de
+  los editores de tarjeta, tarea, lista, evento, recordatorio, hábito y agente (`ModalOverlayHost.Draft`). Precisa
+  el «Esc cancela» de la especificación; «Cancelar» sigue sin preguntar. En la predeterminada, los de recordatorio,
+  hábito y agente siguen sin cerrarse con Esc.
 
 **Textos de borrado, privacidad y permisos que cambian de redacción** (solo en la mejorada, para revisión humana;
 `es-ES`):
@@ -584,7 +588,6 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 
 | Qué | Fase |
 | --- | --- |
-| En la predeterminada, «Quitar calendario externo» no se abre y la suscripción no se puede quitar | Sin asignar |
 | La vista previa del widget dibuja el icono bajo su recuadro (ya pasaba antes) | 8 |
 
 **Cómo quedó la 7a:**

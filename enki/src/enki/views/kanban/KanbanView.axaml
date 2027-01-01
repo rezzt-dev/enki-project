@@ -1709,7 +1709,7 @@
       </Grid>
 
       <!-- ===================== Formulario emergente: crear / editar lista ===================== -->
-      <controls:ModalOverlayHost IsOpen="{Binding ListEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}"
+      <controls:ModalOverlayHost Draft="{Binding ListEditor}" IsOpen="{Binding ListEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}"
                                  CancelCommand="{Binding CancelListEditorCommand}">
         <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
                 MaxWidth="420" DataContext="{Binding ListEditor}" x:DataType="vm:PolarListEditorViewModel">
@@ -1800,7 +1800,7 @@
   </controls:ModalOverlayHost>
 
       <!-- ===================== Formulario emergente: crear / editar tarea ===================== -->
-      <controls:ModalOverlayHost IsOpen="{Binding TaskEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}"
+      <controls:ModalOverlayHost Draft="{Binding TaskEditor}" IsOpen="{Binding TaskEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}"
                                  CancelCommand="{Binding CancelTaskEditorCommand}">
         <Border Classes="modal-card kanban-sheet task-editor" HorizontalAlignment="Center" VerticalAlignment="Center"
                 DataContext="{Binding TaskEditor}" x:DataType="vm:PolarTaskEditorViewModel">
@@ -2182,7 +2182,7 @@
     </Grid>
 
     <!-- ===================== Formulario emergente: crear / editar tarjeta (§7.10) ===================== -->
-    <controls:ModalOverlayHost IsOpen="{Binding CardEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
+    <controls:ModalOverlayHost x:Name="CardEditorDialog" Draft="{Binding CardEditor}" IsOpen="{Binding CardEditor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card kanban-sheet card-editor" HorizontalAlignment="Center" VerticalAlignment="Center"
               DataContext="{Binding CardEditor}" x:DataType="vm:KanbanCardEditorViewModel">
         <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">

@@ -142,7 +142,7 @@
     </Grid>
 
     <!-- ===================== Formulario emergente: nuevo/editar hábito ===================== -->
-    <controls:ModalOverlayHost IsOpen="{Binding Editor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
+    <controls:ModalOverlayHost Draft="{Binding Editor}" IsOpen="{Binding Editor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
               MaxWidth="440" DataContext="{Binding Editor}" x:DataType="vm:HabitEditorViewModel">
         <StackPanel Spacing="18" MinWidth="380">

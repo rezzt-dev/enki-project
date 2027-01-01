@@ -602,6 +602,18 @@ dos proveedores (uno por CLI y Gemini u Ollama).
 
 ---
 
+## 8.13 Escape en los editores y calendario externo
+
+Repetir en el diseño predeterminado y en el mejorado.
+
+- [ ] Abrir los editores de tarjeta, tarea, lista y evento sin tocar nada: `Esc` los cierra sin preguntar.
+- [ ] Escribir algo y pulsar `Esc`: pregunta «¿Descartar los cambios?» con el foco en «Seguir editando».
+      Un segundo `Esc` vuelve al editor sin perder nada; «Descartar» lo cierra y «Cancelar» no pregunta.
+- [ ] Con un selector de fecha abierto, `Esc` cierra primero el selector y deja el editor como estaba.
+- [ ] En el mejorado, repetir con los editores de recordatorio, hábito y agente; en el predeterminado
+      `Esc` no los cierra.
+- [ ] En «Ajustes > Calendario», quitar una suscripción externa: se abre la confirmación y la quita.
+
 ## 9. Criterio de salida antes de `0.2.0`
 
 - Todos los puntos de las secciones 4 a 7 están en `OK` o `NO PROBADO` con motivo documentado — ningún

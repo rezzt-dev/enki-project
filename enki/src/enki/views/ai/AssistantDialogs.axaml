@@ -209,7 +209,7 @@
     </controls:ModalOverlayHost>
     <!-- · Editor de agentes (.docs/project-info/asistente-ia.md, «agentes») · Plantillas e icono a la izquierda,
          especificación a la derecha. Nada se guarda hasta pulsar «guardar». -->
-    <controls:ModalOverlayHost ConstrainContent="True" x:Name="AgentEditorModal" IsOpen="{Binding IsAgentEditorOpen}">
+    <controls:ModalOverlayHost ConstrainContent="True" x:Name="AgentEditorModal" IsOpen="{Binding IsAgentEditorOpen}" Draft="{Binding}">
       <Border Classes="modal-card" MaxWidth="920" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="20">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">

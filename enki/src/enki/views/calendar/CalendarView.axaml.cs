@@ -148,14 +148,13 @@ public partial class CalendarView : UserControl
         // popover delante cambiaba la vista del calendario de detrás mientras el usuario creía estar
         // rellenando un formulario — porque el filtro de abajo solo excluye los campos de texto, y los
         // botones/ComboBox del propio popover no lo son.
-        if (vm.QuickCreate is { } quickCreate)
+        if (vm.QuickCreate is not null)
         {
             if (e.Key != Key.Escape) return;
             // Escape cierra una capa cada vez: el selector de fecha del propio popover es un Popup con
             // light-dismiss, pero su Escape no se marca como manejado y llegaba hasta aquí, así que
             // desplegar el calendario y arrepentirse tiraba el formulario entero con lo ya escrito.
-            if (quickCreate.IsCalendarOpen) quickCreate.IsCalendarOpen = false;
-            else vm.CancelQuickCreateCommand.Execute(null);
+            if (!QuickCreateDialog.InterceptDismiss()) vm.CancelQuickCreateCommand.Execute(null);
             e.Handled = true;
             return;
         }

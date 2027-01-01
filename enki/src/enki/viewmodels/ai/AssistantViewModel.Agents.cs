@@ -17,7 +17,7 @@ namespace enki.ViewModels;
 /// prompt de sistema de la conversación (se copia al chat, como una skill) y aplica sus valores por defecto de
 /// modelo, capacidad y web al chat que se va a empezar; la bienvenida enseña entonces sus frases de inicio. Ver
 /// <c>.docs/project-info/asistente-ia.md</c>, sección «agentes».</summary>
-public sealed partial class AssistantViewModel
+public sealed partial class AssistantViewModel : IEditorDraft
 {
     private AiAgentService AgentLibrary => _chats.Agents;
 
@@ -462,8 +462,18 @@ public sealed partial class AssistantViewModel
         SelectAgentIcon(agent?.Icon ?? AiAgent.DefaultIcon);
         OnPropertyChanged(nameof(IsEditingExistingAgent));
         OnPropertyChanged(nameof(AgentEditorTitle));
+        _agentEditorPristine = AgentEditorSnapshot();
         IsAgentEditorOpen = true;
     }
+
+    private string _agentEditorPristine = string.Empty;
+
+    // El editor de agentes no tiene viewmodel propio: el borrador es este.
+    bool IEditorDraft.HasUnsavedChanges => AgentEditorSnapshot() != _agentEditorPristine;
+
+    private string AgentEditorSnapshot() => EditorSnapshot.Of(AgentEditorName, AgentEditorDescription,
+        AgentEditorInstructions, AgentEditorStarter1, AgentEditorStarter2, AgentEditorStarter3, AgentEditorStarter4,
+        AgentEditorModel?.Value, AgentEditorEffort?.Value, AgentEditorWeb?.Value, AgentEditorIcon);
 
     private void BuildAgentChoices()
     {

@@ -20,7 +20,7 @@ public enum CardEditorMode
 /// <summary>Draft state backing the popup used to both create and edit a <see cref="KanbanCard"/> —
 /// nothing here touches the underlying model/board until <see cref="BuildCard"/>/<see cref="ApplyTo"/>
 /// is called from <see cref="KanbanViewModel.SaveCardEditor"/>, so cancelling just discards this object.</summary>
-public sealed partial class KanbanCardEditorViewModel : ObservableObject
+public sealed partial class KanbanCardEditorViewModel : ObservableObject, IEditorDraft
 {
     public const int DescriptionMaxLength = 240;
 
@@ -378,6 +378,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
         RebuildCalendarDays();
         InitializeBlocks(sourceCard?.Card);
+        _pristine = Snapshot();
     }
 
     public static KanbanCardEditorViewModel ForCreate(KanbanColumnViewModel column,
@@ -418,6 +419,7 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
         foreach (var link in card.Card.Links)
             editor.Links.Add(new KanbanLinkItemViewModel(link));
         editor.OnPropertyChanged(nameof(HasLinks));
+        editor._pristine = editor.Snapshot();
 
         return editor;
     }
@@ -800,6 +802,25 @@ public sealed partial class KanbanCardEditorViewModel : ObservableObject
 
     private static DateTime? ToUtc(DateTime? localDate) =>
         localDate is { } date ? DateTime.SpecifyKind(date, DateTimeKind.Local).ToUniversalTime() : null;
+
+    private string _pristine = string.Empty;
+
+    public bool HasUnsavedChanges => Snapshot() != _pristine;
+
+    public bool CloseInnerLayer()
+    {
+        if (!IsCalendarOpen && !IsStartCalendarOpen && !IsNotePickerOpen) return false;
+        IsCalendarOpen = IsStartCalendarOpen = IsNotePickerOpen = false;
+        return true;
+    }
+
+    // Se compara la tarjeta que se guardaría, más lo escrito y aún sin añadir.
+    private string Snapshot()
+    {
+        var card = BuildCard(string.Empty);
+        card.CreatedUtc = default;
+        return EditorSnapshot.Of(card, SelectedColumn.Column.Id, NewSubtaskTitle, NewLinkUrl);
+    }
 }
 
 /// <summary>Motivo por el que el campo «añadir enlace» del formulario rechazó lo escrito.</summary>

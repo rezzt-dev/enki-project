@@ -459,6 +459,8 @@ public sealed partial class EnhancedDesignUiTests
                 _window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
                 Spin(250);
             }
+            // Con lo escrito en «habito-nuevo», el primer Esc pregunta antes de descartarlo.
+            if (Shown<DiscardChangesCard>().SingleOrDefault() is { } prompt) Click(prompt.DiscardButton);
             var closed = Cards().Count == 0;
             if (closed == MustChoose.Contains(dialog.Name))
                 failures.Add($"{dialog.Name}: Esc {(closed ? "lo cierra" : "no lo cierra")}");

@@ -244,7 +244,7 @@
    </Grid>
 
     <!-- ===================== Formulario emergente: nuevo recordatorio ===================== -->
-    <controls:ModalOverlayHost IsOpen="{Binding Editor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
+    <controls:ModalOverlayHost Draft="{Binding Editor}" IsOpen="{Binding Editor, Converter={x:Static baseconv:ObjectConverters.IsNotNull}}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center"
               Width="560" MaxWidth="560" MaxHeight="720" DataContext="{Binding Editor}" x:DataType="vm:ReminderEditorViewModel">
         <Grid RowDefinitions="Auto,*,Auto">

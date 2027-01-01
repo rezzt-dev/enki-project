@@ -39,7 +39,7 @@ public sealed class EnhancedDialog : AvaloniaObject
     public static string? GetTitleKey(Border card) => card.GetValue(TitleKeyProperty);
     public static void SetTitleKey(Border card, string? value) => card.SetValue(TitleKeyProperty, value);
 
-    private static void Compose(Border card)
+    internal static void Compose(Border card)
     {
         card.Classes.Add("dialog");
         if (card.Child is not { } content) return;
