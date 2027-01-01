@@ -33,9 +33,10 @@ internal static class EnhancedLayout
         Release(panel, Border.BorderBrushProperty);
     }
 
-    private static void Release(Border panel, Avalonia.AvaloniaProperty property)
+    /// <summary>Suelta un valor local, sea fijo o de un recurso, para que mande el estilo.</summary>
+    public static void Release(Control control, Avalonia.AvaloniaProperty property)
     {
-        BindingOperations.GetBindingExpressionBase(panel, property)?.Dispose();
-        panel.ClearValue(property);
+        BindingOperations.GetBindingExpressionBase(control, property)?.Dispose();
+        control.ClearValue(property);
     }
 }

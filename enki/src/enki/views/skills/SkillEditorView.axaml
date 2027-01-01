@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:enki.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:enki.ViewModels"
@@ -42,11 +43,11 @@
       </StackPanel>
     </Border>
     <controls:ModalOverlayHost Grid.RowSpan="3" IsOpen="{Binding IsReloadConfirmationOpen}">
-      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border views:EnhancedDialog.TitleKey="Skills_ReloadTitle" Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
           <TextBlock Text="{loc:Tr Skills_DiscardWarning}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
-            <Button Classes="pill" Content="{loc:Tr Skills_Cancel_Button, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelReloadCommand}" />
+            <Button Classes="pill dialog-dismiss" Content="{loc:Tr Skills_Cancel_Button, Converter={StaticResource UpperCaseConverter}}" Command="{Binding CancelReloadCommand}" />
             <Button Classes="pill-primary" Content="{loc:Tr Skills_Reload, Converter={StaticResource UpperCaseConverter}}" Command="{Binding ConfirmReloadCommand}" />
           </StackPanel>
         </StackPanel>

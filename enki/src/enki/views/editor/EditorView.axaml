@@ -1425,7 +1425,7 @@
           </Border>
 
           <Grid x:Name="ExternalConflictActions" Grid.Row="3" Margin="0,16,0,0" ColumnDefinitions="Auto,*,Auto,Auto">
-            <Button Grid.Column="0" Classes="ghost" Command="{Binding ToggleExternalDiffCommand}">
+            <Button Grid.Column="0" Classes="ghost dialog-safe" Command="{Binding ToggleExternalDiffCommand}">
               <TextBlock Text="{Binding ExternalDiffToggleLabel, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
             <Button Grid.Column="2" Classes="ghost modal-cancel" Command="{Binding LoadFromDiskCommand}" Margin="0,0,18,0">
@@ -1446,7 +1446,7 @@
          El contenido sigue en pantalla y el autoguardado en pausa: escribirlo recrearía en silencio un
          archivo que alguien borró a propósito. -->
     <controls:ModalOverlayHost IsOpen="{Binding IsExternallyDeleted}">
-      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border Classes="modal-card no-dismiss dialog-wide" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="18">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <mi:MaterialIcon Kind="FileRemoveOutline" Width="18" Height="18" Foreground="{DynamicResource DangerBrush}" />
@@ -1463,7 +1463,7 @@
             <Button Grid.Column="1" Classes="ghost modal-cancel" Command="{Binding DiscardAfterExternalDeleteCommand}" Margin="0,0,18,0">
               <TextBlock Text="{loc:Tr Editor_External_Deleted_Discard, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
-            <Button Grid.Column="2" Classes="pill-primary" Command="{Binding SaveAfterExternalDeleteCommand}">
+            <Button Grid.Column="2" Classes="pill-primary dialog-safe" Command="{Binding SaveAfterExternalDeleteCommand}">
               <TextBlock Text="{loc:Tr Editor_External_Deleted_SaveAsNew, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
           </Grid>

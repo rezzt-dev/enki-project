@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:enki.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
@@ -139,7 +140,7 @@
     </controls:ModalOverlayHost>
 
     <controls:ModalOverlayHost IsOpen="{Binding PendingDelete, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border views:EnhancedDialog.TitleKey="TagManager_DeleteModal_Title" Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="18">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <mi:MaterialIcon Kind="AlertCircleOutline" Width="18" Height="18" Foreground="{DynamicResource DangerBrush}" />

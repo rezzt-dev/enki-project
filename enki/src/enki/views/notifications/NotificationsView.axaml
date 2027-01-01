@@ -160,7 +160,7 @@
             </StackPanel>
           </ScrollViewer>
           <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-            <Button Grid.Column="1" Classes="pill"
+            <Button Grid.Column="1" Classes="pill dialog-dismiss"
                     Command="{Binding $parent[UserControl].((vm:NotificationsViewModel)DataContext).CloseDetailCommand}">
               <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
             </Button>

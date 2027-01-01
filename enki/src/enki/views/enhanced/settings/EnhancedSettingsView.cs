@@ -4,6 +4,8 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml.Styling;
@@ -59,6 +61,25 @@ public sealed class EnhancedSettingsView : SettingsView
         DataTemplates.Add(new FuncDataTemplate<ThemeEditorViewModel>((_, _) => CreateThemeEditor()));
 
         SettingsContent.SizeChanged += (_, e) => Stack(e.NewSize.Width < SideBySideWidth);
+
+        // La vista enlaza un objeto a un booleano y el diálogo no llegaba a abrirse.
+        this.FindControl<ModalOverlayHost>("ExternalCalendarRemovalDialog")!.Bind(ModalOverlayHost.IsOpenProperty,
+            new Binding(nameof(SettingsViewModel.PendingExternalCalendarRemoval)) { Converter = ObjectConverters.IsNotNull });
+        FitWidgetPreview();
+    }
+
+    // El widget se previsualiza al ancho del contenido; en el diálogo de 640 se reduce en vez de cortarse.
+    private void FitWidgetPreview()
+    {
+        var preview = this.GetLogicalDescendants().OfType<DashboardWidgetPreviewHost>().Single();
+        var stage = (Panel)preview.Parent!;
+        var index = stage.Children.IndexOf(preview);
+        stage.Children.RemoveAt(index);
+        stage.Children.Insert(index, new Viewbox
+        {
+            StretchDirection = Avalonia.Media.StretchDirection.DownOnly,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = preview
+        });
     }
 
     // ===================== Marco: navegación y cabecera =====================

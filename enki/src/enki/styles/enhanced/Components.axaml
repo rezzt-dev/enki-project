@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:views="using:enki.Views"
         xmlns:c="clr-namespace:enki.Controls"
         xmlns:loc="clr-namespace:enki.Localization">
 
@@ -952,6 +953,69 @@
     </Style>
     <Style Selector="Border.modal-card.wide">
         <Setter Property="MaxWidth" Value="{DynamicResource WideDialogWidth}" />
+    </Style>
+    <!-- Los recompuestos (EnhancedDialog) miden siempre 420 o 640, no lo que pida su contenido. -->
+    <Style Selector="Border.modal-card.dialog">
+        <Setter Property="Width" Value="{DynamicResource DialogWidth}" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog.fill">
+      <Setter Property="Width" Value="NaN" />
+    </Style>
+    <!-- La barra de desplazamiento tiene su sitio: no tapa campos ni texto. -->
+    <Style Selector="Border.modal-card.dialog ScrollViewer">
+      <Setter Property="AllowAutoHide" Value="False" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog TextBlock.dialog-wrap">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- El icono de un aviso de varias líneas se centra en el párrafo, no en su última línea. -->
+    <Style Selector="Border.modal-card.dialog mi|MaterialIcon.lead-icon">
+      <Setter Property="views:IconTextAlignment.IsEnabled" Value="False" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog Border.dropdown-popover">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource Ink05}" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog.wide">
+        <Setter Property="Width" Value="{DynamicResource WideDialogWidth}" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog TextBlock.dialog-title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog TextBlock.field-label">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- Las explicaciones son frases: en la letra de la interfaz, no en la monoespaciada de los datos. -->
+    <Style Selector="Border.modal-card.dialog TextBlock.faint[TextWrapping=Wrap]">
+        <Setter Property="FontFamily" Value="{DynamicResource DisplayFontFamily}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <!-- Sin caja dentro de la caja: la vista previa se distingue por el fondo. -->
+    <Style Selector="Border.modal-card.dialog Border.card">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <!-- La acción de cada fila de una lista va en contorno: la rellena es la del pie. -->
+    <Style Selector="Border.modal-card.dialog ItemsControl Button.pill-primary, Border.modal-card.dialog ItemsControl Button.pill-primary:pointerover, Border.modal-card.dialog ItemsControl Button.pill-primary:pressed">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog ItemsControl Button.pill-primary /template/ ContentPresenter, Border.modal-card.dialog ItemsControl Button.pill-primary:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink30}" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog ItemsControl Button.pill-primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Ink05}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Border.modal-card.dialog ItemsControl Button.pill-primary TextBlock, Border.modal-card.dialog ItemsControl Button.pill-primary:pointerover TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Border.modal-card Button.ghost.modal-cancel, Border.modal-card Button.ghost.modal-action, Border.modal-card Button.pill-primary, Border.modal-card Button.pill-primary-danger, Border.modal-card Button.pill">
         <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />

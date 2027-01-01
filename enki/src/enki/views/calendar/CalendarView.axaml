@@ -1260,7 +1260,7 @@
         <Grid RowDefinitions="Auto,*,Auto" MinWidth="380">
 
           <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
-            <TextBlock Text="{loc:Tr Calendar_QuickCreate_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr Calendar_QuickCreate_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
             <TextBlock Text="{loc:Tr Calendar_QuickCreate_Title}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
@@ -1493,7 +1493,7 @@
 
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
             <StackPanel Grid.Column="0" Spacing="6">
-              <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr Calendar_Toolbar_TodayButton, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-title" />
               <TextBlock Text="{Binding TodayPopoverHeaderLabel}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,4,0,0">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -1506,7 +1506,7 @@
                 </StackPanel>
               </StackPanel>
             </StackPanel>
-            <Button Grid.Column="1" Classes="icon-btn" Width="30" Height="30" VerticalAlignment="Top"
+            <Button Grid.Column="1" Classes="icon-btn dialog-dismiss" Width="30" Height="30" VerticalAlignment="Top"
                     Command="{Binding CloseTodayPopoverCommand}"
                     ToolTip.Tip="{loc:Tr Common_Close}" AutomationProperties.Name="{loc:Tr Common_Close}">
               <mi:MaterialIcon Kind="Close" Width="16" Height="16" />

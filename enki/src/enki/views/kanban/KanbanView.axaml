@@ -1715,7 +1715,7 @@
                 MaxWidth="420" DataContext="{Binding ListEditor}" x:DataType="vm:PolarListEditorViewModel">
           <StackPanel Spacing="18" MinWidth="380">
             <StackPanel Spacing="6">
-              <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
               <TextBlock Text="{Binding HeadingTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
             </StackPanel>
 
@@ -1807,7 +1807,7 @@
           <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">
 
             <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
-              <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow sheet-eyebrow" />
+              <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow sheet-eyebrow dialog-eyebrow" />
               <TextBlock Text="{Binding HeadingTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
             </StackPanel>
 
@@ -2079,7 +2079,7 @@
                         AutomationProperties.Name="{Binding CompletedLabel}">
                   <mi:MaterialIcon Kind="{Binding CompletedIcon}" Width="19" Height="19" />
                 </Button>
-                <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="subtask-title" Classes.done="{Binding Completed}"
+                <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="subtask-title dialog-title" Classes.done="{Binding Completed}"
                            FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" TextWrapping="Wrap" VerticalAlignment="Center" />
               </Grid>
             </StackPanel>
@@ -2169,7 +2169,7 @@
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).TaskManagement.EditTaskFromDetailCommand}">
                 <TextBlock Text="{loc:Tr Common_Edit, Converter={StaticResource UpperCaseConverter}}" />
               </Button>
-              <Button Grid.Column="3" Classes="pill"
+              <Button Grid.Column="3" Classes="pill dialog-dismiss"
                       Command="{Binding $parent[UserControl].((vm:KanbanViewModel)DataContext).TaskManagement.CloseTaskDetailCommand}">
                 <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
               </Button>
@@ -2188,7 +2188,7 @@
         <Grid Classes="kanban-sheet-body" RowDefinitions="Auto,*,Auto">
 
           <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,18">
-            <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow sheet-eyebrow" />
+            <TextBlock Text="{Binding HeadingEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow sheet-eyebrow dialog-eyebrow" />
             <TextBlock Text="{Binding HeadingTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
@@ -2923,7 +2923,7 @@
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
             <StackPanel Grid.Column="0" Spacing="6">
               <TextBlock Text="{loc:Tr Kanban_Board_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
-              <TextBlock Text="{loc:Tr Kanban_Archive_Title, Converter={StaticResource UpperCaseSpacedBulletConverter}}" Classes="page-title" />
+              <TextBlock Text="{loc:Tr Kanban_Archive_Title, Converter={StaticResource UpperCaseSpacedBulletConverter}}" Classes="page-title dialog-title" />
               <TextBlock Text="{Binding ArchiveCountLabel}" Classes="page-subtitle" TextWrapping="Wrap" />
             </StackPanel>
             <Button Grid.Column="1" Classes="icon-btn" Width="34" Height="34" Margin="18,0,0,0"
@@ -3108,7 +3108,7 @@
           <Grid Grid.Row="5" ColumnDefinitions="*,Auto" Margin="0,18,0,0">
             <TextBlock Grid.Column="0" Text="{loc:Tr Kanban_Archive_ActionsHint}" Classes="faint"
                        TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,18,0" />
-            <Button Grid.Column="1" Classes="pill-primary" Command="{Binding CloseArchiveCommand}">
+            <Button Grid.Column="1" Classes="pill-primary dialog-dismiss" Command="{Binding CloseArchiveCommand}">
               <TextBlock Text="{loc:Tr Common_Close, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
           </Grid>
@@ -3232,7 +3232,7 @@
     <controls:ModalOverlayHost IsOpen="{Binding IsBoardNameEditorOpen}">
       <Border Classes="modal-card" Width="440" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
-          <TextBlock Text="{loc:Tr Kanban_Multi_Name}" TextWrapping="Wrap" />
+          <TextBlock Classes="dialog-title" Text="{loc:Tr Kanban_Multi_Name}" TextWrapping="Wrap" />
           <TextBox x:Name="BoardNameBox" Text="{Binding BoardNameDraft}" MaxLength="80" AutomationProperties.Name="{loc:Tr Kanban_Multi_Name}" />
           <TextBlock Text="{Binding BoardError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">
@@ -3243,7 +3243,7 @@
       </Border>
     </controls:ModalOverlayHost>
     <controls:ModalOverlayHost IsOpen="{Binding IsBoardDeletePending}">
-      <Border Classes="modal-card" Width="440" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border views:EnhancedDialog.TitleKey="Kanban_Multi_DeleteTitle" Classes="modal-card" Width="440" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
           <TextBlock Text="{loc:Tr Kanban_Multi_DeleteConfirm}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding BoardName}" FontWeight="Bold" TextWrapping="Wrap" />
@@ -3259,7 +3259,7 @@
     <controls:ModalOverlayHost IsOpen="{Binding IsMoveCardOpen}">
       <Border Classes="modal-card" Width="440" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
-          <TextBlock Text="{loc:Tr Kanban_Multi_Move}" TextWrapping="Wrap" />
+          <TextBlock Classes="dialog-title" Text="{loc:Tr Kanban_Multi_Move}" TextWrapping="Wrap" />
           <ComboBox ItemsSource="{Binding MoveBoards}" SelectedItem="{Binding MoveTargetBoard}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Tr Kanban_Multi_Boards}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="models:KanbanBoard">
@@ -3284,7 +3284,7 @@
       </Border>
     </controls:ModalOverlayHost>
     <controls:ModalOverlayHost IsOpen="{Binding IsBoardSwitchPending}">
-      <Border Classes="modal-card" Width="440" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border views:EnhancedDialog.TitleKey="Kanban_Multi_SwitchTitle" Classes="modal-card" Width="440" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="16">
           <TextBlock Text="{loc:Tr Kanban_Multi_Unsaved}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">

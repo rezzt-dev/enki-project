@@ -4654,7 +4654,7 @@
     </Grid>
 
     <!-- ===================== Diálogo: restaurar copia de seguridad ===================== -->
-    <controls:ModalOverlayHost IsOpen="{Binding PendingExternalCalendarRemoval}">
+    <controls:ModalOverlayHost x:Name="ExternalCalendarRemovalDialog" IsOpen="{Binding PendingExternalCalendarRemoval}">
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="18">
           <TextBlock Text="{loc:Tr Calendar_External_RemoveTitle, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
@@ -4709,7 +4709,7 @@
               <mi:MaterialIcon Kind="{Binding Config.Icon}" Width="16" Height="16" />
             </Border>
             <StackPanel Grid.Column="1" Spacing="5">
-              <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr Settings_Dashboard_WidgetPreview_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
               <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                 <TextBlock Text="{Binding Config.Title}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" VerticalAlignment="Center" />
                 <Border Classes="widget-chip" VerticalAlignment="Center" IsVisible="{Binding Config.IsOptional}">
@@ -4909,19 +4909,19 @@
               <TextBlock Text="{loc:Tr Settings_Ai_Consent_Intro}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
               <StackPanel Spacing="10">
                 <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
-                  <mi:MaterialIcon Kind="ConsoleLine" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
+                  <mi:MaterialIcon Classes="lead-icon" Kind="ConsoleLine" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
                   <TextBlock Grid.Column="1" Text="{loc:Tr Settings_Ai_Usage_HowItWorks}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                 </Grid>
                 <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
-                  <mi:MaterialIcon Kind="AccountKeyOutline" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
+                  <mi:MaterialIcon Classes="lead-icon" Kind="AccountKeyOutline" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
                   <TextBlock Grid.Column="1" Text="{loc:Tr Settings_Ai_Usage_SignIn}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                 </Grid>
                 <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
-                  <mi:MaterialIcon Kind="NoteTextOutline" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
+                  <mi:MaterialIcon Classes="lead-icon" Kind="NoteTextOutline" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
                   <TextBlock Grid.Column="1" Text="{loc:Tr Settings_Ai_Usage_Data}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                 </Grid>
                 <Grid Classes="icon-text-row" ColumnDefinitions="Auto,*">
-                  <mi:MaterialIcon Kind="ScaleBalance" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
+                  <mi:MaterialIcon Classes="lead-icon" Kind="ScaleBalance" Width="13" Height="13" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink50}" />
                   <TextBlock Grid.Column="1" Text="{loc:Tr Settings_Ai_Usage_Terms}" Classes="muted" FontSize="{StaticResource FontSizeRow}" TextWrapping="Wrap" />
                 </Grid>
               </StackPanel>

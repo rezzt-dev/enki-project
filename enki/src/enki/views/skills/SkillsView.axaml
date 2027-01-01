@@ -139,10 +139,10 @@
             <ItemsControl ItemsSource="{Binding Warnings}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
-                    <mi:MaterialIcon Kind="AlertOutline" Width="12" Height="12" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-                    <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxWidth="580" />
-                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,2">
+                    <mi:MaterialIcon Classes="lead-icon" Kind="AlertOutline" Width="12" Height="12" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" MaxWidth="580" HorizontalAlignment="Left" />
+                  </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -160,7 +160,7 @@
                       </StackPanel>
                       <TextBlock Text="{Binding InstallDirectory}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis"
                                  FontFamily="{DynamicResource InterfaceLabelFontFamily}" ToolTip.Tip="{Binding InstallDirectory}" />
-                      <TextBlock Text="{loc:Tr SkillInstall_NotDetected}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding !IsAssistantDetected}" />
+                      <TextBlock Text="{loc:Tr SkillInstall_NotDetected}" Classes="faint dialog-wrap" FontSize="{StaticResource FontSizeMeta}" IsVisible="{Binding !IsAssistantDetected}" />
                     </StackPanel>
                     <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,6,0"
                             Command="{Binding #Root.((vm:SkillsViewModel)DataContext).OpenInstallLocationCommand}" CommandParameter="{Binding}"

@@ -10,6 +10,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir a la interfaz mejorada sus diálogos, con el título sin antetítulo, 420 o 640 de ancho, el cuerpo con desplazamiento, las acciones abajo a la derecha y una sola rellena (`EnhancedDialog`)
+- añadir a sus confirmaciones un título en forma de pregunta y la consecuencia en una frase, en los siete recursos
+- añadir que Esc cierre sus diálogos y que el foco vuelva a la opción segura cuando el diálogo cambia de paso
+- añadir las pruebas de los diálogos mejorados en `EnhancedDesignUiTests.Dialogs.cs`
 - añadir a la interfaz mejorada Ajustes con la navegación en 240 px y el contenido centrado en 640, las dieciséis secciones sin tarjetas y cada opción como una fila con el control a la derecha o debajo (`views/enhanced/settings/`)
 - añadir su miniatura de Inicio, con las dos columnas y las tarjetas de la disposición de fábrica (`EnhancedDashboardMiniature`)
 - añadir en sus editores de temas y de rejilla las acciones en una segunda línea, para que quepan a 980 × 620
@@ -425,6 +429,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- corregir en la interfaz mejorada «Quitar calendario externo», que no llegaba a abrirse (`EnhancedSettingsView`)
+- corregir que, al cambiar de diseño, una vista de Ajustes descartada siguiera enlazada, reescribiera el ajuste y la interfaz se reconstruyera varias veces (`SectionHost`)
+- corregir dos pruebas del cambio de diseño que fallaban por el nombre de la vista mejorada de Ajustes y por las horas relativas
 - corregir en la interfaz mejorada el panel lateral del asistente: el recuadro, la bienvenida y el hilo empiezan en el mismo borde, con la hora encima de cada mensaje, y los ajustes del chat quedan en dos filas con los iconos sin estirar y los nombres largos recortados
 - corregir las pruebas unitarias que fallaban en la ci por depender del llavero de linux, de la zona horaria de españa o de las rutas y los archivos tal como se comportan fuera de windows
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
@@ -515,6 +522,10 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add the dialogs of the enhanced interface, with no eyebrow over the title, a width of 420 or 640, a scrolling body, actions at the bottom right and a single filled one (`EnhancedDialog`)
+- add a question as the title of its confirmations and the consequence in one sentence, in all seven resources
+- add Esc to close its dialogs, and return the focus to the safe option when a dialog moves to another step
+- add the tests for the enhanced dialogs in `EnhancedDesignUiTests.Dialogs.cs`
 - add Settings to the enhanced interface, with a 240 px navigation and a centred 640 px column, sixteen sections without cards and each option as a row with its control on the right or below (`views/enhanced/settings/`)
 - add its Home thumbnail, with the two columns and the cards of the factory layout (`EnhancedDashboardMiniature`)
 - add in its theme and grid editors the actions on a second line, so they fit at 980 × 620
@@ -929,6 +940,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- fix "Remove external calendar" in the enhanced interface, which never opened (`EnhancedSettingsView`)
+- fix a discarded Settings view staying bound when switching designs, which rewrote the setting and rebuilt the interface several times (`SectionHost`)
+- fix two design switching tests that failed because of the enhanced Settings view name and relative times
 - fix the assistant side panel in the enhanced interface: the composer, the welcome and the thread start at the same edge, with the time above each message, and the chat settings sit in two rows with unstretched icons and long names trimmed
 - fix the unit tests that failed in ci because they relied on the linux keyring, the spanish time zone, or paths and files behaving as they do outside windows
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape

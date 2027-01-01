@@ -356,7 +356,7 @@
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
             <TextBlock Text="{loc:Tr Sessions_Graph_GlobalTitle, Converter={StaticResource UpperCaseConverter}}"
                        FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="icon-btn" Width="32" Height="32"
+            <Button Grid.Column="1" Classes="icon-btn dialog-dismiss" Width="32" Height="32"
                     Command="{Binding CloseGraphFilterCommand}"
                     ToolTip.Tip="{loc:Tr Common_Close}" AutomationProperties.Name="{loc:Tr Common_Close}">
               <mi:MaterialIcon Kind="Close" Width="17" Height="17" />
@@ -454,7 +454,7 @@
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="18">
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Sessions_CreateDialog_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr Sessions_CreateDialog_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
             <TextBlock Text="{loc:Tr Sessions_CreateDialog_Heading, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
@@ -506,7 +506,7 @@
         <StackPanel Spacing="18">
           <StackPanel Spacing="6">
             <TextBlock Text="{loc:Tr Sessions_Color_Eyebrow, Converter={StaticResource UpperCaseConverter}}"
-                       Classes="eyebrow" />
+                       Classes="eyebrow dialog-title" />
             <TextBlock Text="{Binding SessionPendingColor.Name}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
                        LetterSpacing="-0.3" TextTrimming="CharacterEllipsis" />
           </StackPanel>
@@ -553,7 +553,7 @@
       <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="18" MaxWidth="360">
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
             <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_Heading, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
           </StackPanel>
 
@@ -575,7 +575,7 @@
      </Border>
 
           <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-            <Button Grid.Column="0" Classes="ghost" Command="{Binding CopyRecoveryCodesToClipboardCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+            <Button Grid.Column="0" Classes="ghost dialog-safe" Command="{Binding CopyRecoveryCodesToClipboardCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <mi:MaterialIcon Kind="ContentCopy" Width="14" Height="14" />
                 <TextBlock Text="{loc:Tr Sessions_RecoveryCodes_CopyButton, Converter={StaticResource UpperCaseConverter}}" />
@@ -604,7 +604,7 @@
           <!-- Modo normal: pedir la contraseña -->
           <StackPanel Spacing="18" IsVisible="{Binding !IsForgotPasswordMode}">
             <StackPanel Spacing="6">
-              <TextBlock Text="{loc:Tr Sessions_Unlock_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr Sessions_Unlock_Eyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-title" />
               <TextBlock Text="{Binding SessionPendingUnlock.Name}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" TextTrimming="CharacterEllipsis" />
             </StackPanel>
 
@@ -633,7 +633,7 @@
           <!-- Modo "olvidé mi contraseña": pedir un código de recuperación + nueva contraseña -->
           <StackPanel Spacing="18" IsVisible="{Binding IsForgotPasswordMode}">
             <StackPanel Spacing="6">
-              <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordEyebrow, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow dialog-eyebrow" />
               <TextBlock Text="{loc:Tr Sessions_Unlock_ForgotPasswordHeading, Converter={StaticResource UpperCaseConverter}}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" LetterSpacing="-0.3" />
             </StackPanel>
 

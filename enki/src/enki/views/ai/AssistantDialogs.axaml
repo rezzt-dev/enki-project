@@ -109,7 +109,7 @@
 
     <!-- · Revertir una respuesta · -->
     <controls:ModalOverlayHost IsOpen="{Binding PendingRevertMessage, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-      <Border Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+      <Border views:EnhancedDialog.TitleKey="Assistant_Undo_Title" Classes="modal-card" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
         <StackPanel Spacing="18">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <mi:MaterialIcon Kind="UndoVariant" Width="18" Height="18" Foreground="{DynamicResource Ink40}" />
