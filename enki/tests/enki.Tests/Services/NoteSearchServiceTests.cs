@@ -221,4 +221,23 @@ public class NoteSearchServiceTests : IDisposable
 
         Assert.Equal("Dentro", hit.Note.Title);
     }
+
+    [Theory]
+    [InlineData("- [ ] Revisar la **tipografía** del [[Plan de diseño|plan]]", "Revisar la tipografía del plan")]
+    [InlineData("> ## Cita con `código` y [enlace](https://example.org)", "Cita con código y enlace")]
+    [InlineData("…siguientes *pasos*, sin más…", "…siguientes pasos, sin más…")]
+    public void SnippetText_DropsMarkdownMarks(string line, string expected) =>
+        Assert.Equal(expected, enki.Services.VaultService.ToSnippetText(line));
+
+    [Fact]
+    public void PlainSubtitle_OnlyCleansBodySnippets()
+    {
+        var path = new enki.ViewModels.GlobalSearchResultViewModel(enki.ViewModels.GlobalSearchResultType.Note,
+            "a", "a", "Diario/**a**.md", null, null, _ => { });
+        var body = new enki.ViewModels.GlobalSearchResultViewModel(enki.ViewModels.GlobalSearchResultType.Note,
+            "a", "a", "texto **fuerte**", null, null, _ => { }, caretOffset: 3);
+
+        Assert.Equal("Diario/**a**.md", path.PlainSubtitle);
+        Assert.Equal("texto fuerte", body.PlainSubtitle);
+    }
 }

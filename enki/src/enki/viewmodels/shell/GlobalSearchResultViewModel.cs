@@ -1,6 +1,7 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using enki.Services;
 
 namespace enki.ViewModels;
 
@@ -30,6 +31,10 @@ public sealed partial class GlobalSearchResultViewModel : ObservableObject
     /// Contexto secundario (carpeta, columna, lista o fecha del recordatorio).
     /// </summary>
     public string Subtitle { get; }
+
+    /// <summary>El contexto sin marcas de Markdown cuando es un fragmento del cuerpo de una nota. Lo enseña la
+    /// interfaz mejorada.</summary>
+    public string PlainSubtitle => CaretOffset is null ? Subtitle : VaultService.ToSnippetText(Subtitle);
 
     /// <summary>
     /// Nombre del icono de Material.Icons.Avalonia que representa el tipo de resultado.

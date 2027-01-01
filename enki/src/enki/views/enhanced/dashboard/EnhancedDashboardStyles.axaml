@@ -180,7 +180,9 @@
     <Setter Property="Margin" Value="10,8" />
     <Setter Property="MaxWidth" Value="320" />
     <Setter Property="TextAlignment" Value="Center" />
-    <Setter Property="HorizontalAlignment" Value="Center" />
+    <!-- Estirado y con tope, no centrado: centrado, el texto se maqueta a 320 px dentro de un hueco más
+         estrecho y sale desplazado y cortado. -->
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.home-note">

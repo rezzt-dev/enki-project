@@ -1118,6 +1118,9 @@ public sealed partial class VaultService
     private static readonly Regex PreviewTableSeparator = new(@"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$",
         RegexOptions.Compiled, RegexSafety.MatchTimeout);
 
+    /// <summary>Una sola línea del cuerpo, sin la marca de bloque del principio ni las de formato.</summary>
+    internal static string ToSnippetText(string line) => ToPreviewText(PreviewLinePrefix.Replace(line, string.Empty));
+
     internal static string ToPreviewText(string body)
     {
         var options = RegexOptions.None;

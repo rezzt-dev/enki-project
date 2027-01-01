@@ -260,10 +260,11 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 6c | Terminada el 31-12-2026: Calendario |
 | 6d | Terminada el 31-12-2026: Kanban y tareas de Polar |
 | 6e | Terminada el 01-01-2027: Recordatorios, Hábitos, Estadísticas, Notificaciones y Papelera |
-| 7a | Terminada el 01-01-2027: Asistente |
-| 7b | Terminada el 01-01-2027: Ajustes, con el editor de temas y el de la rejilla de Inicio |
-| 7c | Terminada el 01-01-2027: los diálogos, uno por uno |
-| 8 | Pendiente |
+| 7 | Aprobada, finalizada y terminada el 01-01-2027, con sus subfases 7a, 7b y 7c |
+| 7a | Aprobada, finalizada y terminada el 01-01-2027: Asistente |
+| 7b | Aprobada, finalizada y terminada el 01-01-2027: Ajustes, con el editor de temas y el de la rejilla de Inicio |
+| 7c | Aprobada, finalizada y terminada el 01-01-2027: los diálogos, uno por uno |
+| 8 | Terminada el 01-01-2027: pulido y cierre |
 
 **Decisiones aprobadas:**
 
@@ -280,6 +281,17 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 - **5** (31-12-2026): disposición de fábrica de Inicio en dos columnas, solo para quien no tenga la suya: lo
   pendiente a la izquierda, con dos tercios del ancho (Hoy, Tareas del tablero, Notas recientes y Accesos
   rápidos), y el contexto a la derecha (Hábitos, Fijados, Actividad, Redescubrir, Almacén y Sesiones).
+
+**Aprobado en la 8** (01-01-2027):
+
+- **8**: `ui-ux-audit.md` se sustituye por el resultado de las comprobaciones nuevas.
+- Capturas publicables de la mejorada solo en es-ES y en-GB, en claro y oscuro, en una carpeta propia. Los readme
+  no cambian.
+- El aviso del ajuste dice que la interfaz mejorada está completa y en pruebas.
+- El panel lateral del editor se queda a la derecha.
+- Los fallos de la predeterminada que quedaban sin asignar van en una tarea aparte, no en esta fase.
+- «Personalizar esta organización» parte, en la mejorada y sin disposición propia, de las dos columnas a la vista.
+- Los textos de borrado, privacidad y permisos listados en la 7c quedan revisados y aprobados.
 
 **Pedido durante la 1B** (30-12-2026): las pestañas de la mejorada siguen la imagen de referencia del
 propietario (contiguas, franja con línea solo abajo, elegida marcada arriba, icono de estado y «×» siempre
@@ -648,6 +660,34 @@ de qué recibe el proveedor usa la letra de la interfaz, con el escudo en la pri
 | --- | --- |
 | «Personalizar esta organización», desde la disposición de fábrica, sigue partiendo de una columna: copia «Clásico» al vault, como fija la decisión 5 | Sin asignar |
 | Los diálogos de Ajustes (vista previa de widgets, perfil de personalización y el resto) conservan la composición anterior | 7c |
+
+**Cómo quedó la 8:**
+
+- Corregido en la mejorada: los vacíos de Inicio, que salían desplazados y cortados; en Ajustes, los nombres de
+  interruptor, las descripciones de atajos y el nombre de la fuente que no cabían; el icono de la vista previa de
+  widgets; el Markdown de la búsqueda global; el espaciado entre letras que quedaba en los epígrafes y en el
+  Calendario; y las filas de carpeta, resultados, conversaciones y agentes, a las que no se llegaba con Tab
+  (`RowActivation`).
+- «Personalizar esta organización» parte de las dos columnas de fábrica (`DashboardLayoutEngine.BuildFactoryLayout`).
+- El aviso del ajuste dice que la interfaz está completa y en pruebas, en los siete recursos. Ese aviso también se
+  lee en la predeterminada.
+- Documentación: sección 13 de `tema-diseno-estilo-enki.md`, sección 11 de `sistema-diseno-web.md`, `ui-ux-audit.md`
+  reescrito y capturas en `.docs/resources/program-screenshots/mejorada/` (es-ES y en-GB, claro y oscuro, con
+  datos de demostración). Los readme no cambian.
+- `VaultService` solo gana un limpiador de texto para los fragmentos de la búsqueda; no cambia nada del vault.
+- Vistos en capturas a 980 × 620: todas las secciones, Ajustes, estados, marco y diálogos en es-ES, de-DE y fr-FR,
+  claro, oscuro, alto contraste y redondeado; Inicio con los 19 temas integrados; paneles a la derecha, barra del
+  sistema y zoom al 125 %. Además se midió por código que ningún texto visible quedara fuera de su hueco.
+- La predeterminada: sin diferencias atribuibles a la fase. Código de partida y final capturados a la vez (6 combinaciones y diálogos): solo cambian la hora, las rutas temporales, los tamaños de archivo, los colores de sesión, las animaciones y el aviso del recordatorio, que depende de un temporizador de 30 s
+- Pruebas sobre el código final: 3578 unitarias superadas. Interfaz: 610 superadas en la batería general y 1 fallo anterior al rework (`AssistantViewUiTests`, compositor con la conversación vacía; falla igual con el código de partida); `EnhancedDesignUiTests`, 177 sobre el código final, con 1 fallo intermitente (cabecera del editor en fr-FR, 111 px frente a 107,5 con ocho procesos a la vez; en solitario pasa 15 de 15). La batería general y las unitarias son previas al último ajuste de espaciado, que solo afecta a la interfaz mejorada
+
+**Pendiente que deja la 8:**
+
+| Qué | Fase |
+| --- | --- |
+| Los cuatro fallos de la predeterminada que estaban sin asignar (Archivos vacío sobre «..», dependencias largas en el detalle, diálogo de conflicto externo y botones en el primer arranque) | Tarea aparte |
+| Con 500 notas o archivos, Notas y Archivos tardan varios segundos en abrirse, en las dos interfaces | Ninguna |
+| No se ha comprobado en Windows ni en macOS, ni con un lector de pantalla | Ninguna |
 
 **Cómo quedó la 5:**
 

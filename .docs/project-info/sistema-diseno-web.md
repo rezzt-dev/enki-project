@@ -485,3 +485,20 @@ métricas con Skia en lugar del dibujo simulado de headless:
 cd enki
 ENKI_GRAPH_PREVIEW=1 dotnet test tests/enki.UITests/enki.UITests.csproj --filter FullyQualifiedName~IconTextAlignmentUiTests
 ```
+
+---
+
+## 11. Dónde se aparta la interfaz mejorada de Enki
+
+Esta guía describe la web y es el origen de la interfaz predeterminada de Enki. La interfaz mejorada («Cuaderno») comparte el monocromo, las dos familias tipográficas, las esquinas rectas y las líneas de 1 px, y se aparta en lo siguiente:
+
+| En la web | En la interfaz mejorada |
+| --- | --- |
+| Mayúsculas en navegación, botones y títulos, con mucho espaciado | Escritura en frase, sin espaciado entre letras |
+| Antetítulo sobre cada sección | Sin antetítulos |
+| Titulares gigantes frente a micro-rótulos | Ocho tamaños, de 11 a 26 |
+| Inversión de color al pasar el puntero | Cambio de tono (`Ink05`); la inversión queda para la única acción principal |
+| Grano, brillo radial, vidrio y sombras | Ninguno |
+| Elevaciones y transiciones de 300 ms | Sin elevaciones; 150 y 180 ms, o menos con las animaciones sutiles |
+
+El detalle está en la sección 13 de [Enki: tema, diseño y estilo visual](../agent-docs/tema-diseno-estilo-enki.md).

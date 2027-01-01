@@ -37,6 +37,21 @@
         </Setter>
     </Style>
 
+    <!-- Filas que solo atendían al puntero: llegan con el tabulador y responden a Intro y Espacio. -->
+    <Style Selector=":is(views|FullNotesView) Border.folder-row, :is(views|FilesBrowserView) Border.folder-row,
+                     :is(views|SkillsBrowserView) Border.folder-row, :is(views|SkillsTreeView) Border.folder-row,
+                     :is(views|FilesTreeView) Border.folder-row.search-hit,
+                     :is(views|AssistantHistoryList) Border.folder-row, :is(views|AssistantAgentShelf) Border.folder-row">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="views:RowActivation.IsEnabled" Value="True" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="{DynamicResource InkBrush}" BorderThickness="2"
+                        CornerRadius="{DynamicResource RadiusControl}" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+
     <Style Selector=":is(Button):disabled, TextBox:disabled, ComboBox:disabled, NumericUpDown:disabled">
         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
     </Style>
@@ -970,6 +985,10 @@
     </Style>
     <!-- El icono de un aviso de varias líneas se centra en el párrafo, no en su última línea. -->
     <Style Selector="Border.modal-card.dialog mi|MaterialIcon.lead-icon">
+      <Setter Property="views:IconTextAlignment.IsEnabled" Value="False" />
+    </Style>
+    <!-- Y el del recuadro de un widget se queda en su recuadro, aunque al lado haya dos líneas de texto. -->
+    <Style Selector="Border.modal-card.dialog Border.widget-icon-tile > mi|MaterialIcon">
       <Setter Property="views:IconTextAlignment.IsEnabled" Value="False" />
     </Style>
     <Style Selector="Border.modal-card.dialog Border.dropdown-popover">

@@ -31,6 +31,7 @@ public sealed class EnhancedSettingsView : SettingsView
     private const double SideBySideWidth = 560;
 
     private const double SelectorWidth = 240;
+    private const double SelectorMaxWidth = 320;
 
     /// <summary>La escala de espaciado de la mejorada.</summary>
     private static readonly double[] Scale = [0, 2, 4, 8, 12, 16, 24, 32, 48];
@@ -304,7 +305,8 @@ public sealed class EnhancedSettingsView : SettingsView
 
     private void Track(Control control)
     {
-        if (control is ComboBox combo) combo.Width = SelectorWidth;
+        // Crece hasta el tope si la opción elegida no cabe, como un nombre de fuente largo.
+        if (control is ComboBox combo) (combo.MinWidth, combo.MaxWidth) = (SelectorWidth, SelectorMaxWidth);
         var alignment = control is ComboBox or NumericUpDown ? HorizontalAlignment.Right : control.HorizontalAlignment;
         control.VerticalAlignment = VerticalAlignment.Center;
         _rows.Add(new Row(control, control.Margin, alignment));

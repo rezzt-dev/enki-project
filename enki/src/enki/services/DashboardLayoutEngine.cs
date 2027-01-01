@@ -142,6 +142,36 @@ public static class DashboardLayoutEngine
     public static readonly IReadOnlyList<string> FactoryAsideOrder =
         Array.AsReadOnly(new[] { "Habits", "Pinned", "Activity", "Rediscover", "Vault", "Sessions" });
 
+    /// <summary>Filas de la rejilla que reproduce la disposición de fábrica de dos columnas.</summary>
+    public static int FactoryGridRows(IReadOnlyCollection<string> visibleKeys) => ClampDimension(Math.Max(1,
+        Math.Max(FactoryLeadOrder.Count(visibleKeys.Contains), FactoryAsideOrder.Count(visibleKeys.Contains))));
+
+    /// <summary>La disposición de fábrica de la mejorada como rejilla personalizada de
+    /// <see cref="DefaultColumns"/> columnas: lo pendiente en los dos tercios de la izquierda y el contexto en el
+    /// resto, cada columna repartida en las <see cref="FactoryGridRows"/> filas.</summary>
+    public static Dictionary<string, int[]> BuildFactoryLayout(IReadOnlyCollection<string> visibleKeys)
+    {
+        var rows = FactoryGridRows(visibleKeys);
+        var leadColumns = DefaultColumns * 2 / 3;
+        var layout = new Dictionary<string, int[]>();
+
+        void Fill(IEnumerable<string> order, int column, int columnSpan)
+        {
+            var keys = order.Where(visibleKeys.Contains).ToList();
+            for (int index = 0, row = 0; index < keys.Count; index++)
+            {
+                // Las filas que sobran del reparto van a las primeras secciones.
+                var span = rows / keys.Count + (index < rows % keys.Count ? 1 : 0);
+                layout[keys[index]] = [row, column, span, columnSpan];
+                row += span;
+            }
+        }
+
+        Fill(FactoryLeadOrder, 0, leadColumns);
+        Fill(FactoryAsideOrder, leadColumns, DefaultColumns - leadColumns);
+        return layout;
+    }
+
     /// <summary>Si el vault guarda una disposición distinta de la de fábrica: plantilla, rejilla, posiciones,
     /// secciones visibles u orden. Haber guardado justo lo de fábrica (p. ej. tras restablecer, o al activar
     /// un widget y volver a ocultarlo) no cuenta.</summary>
