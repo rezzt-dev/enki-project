@@ -525,6 +525,12 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 - Pruebas: compila sin avisos; pasan las 3572 unitarias, las del Asistente y las del cambio de diseño, salvo la del
   compositor centrado de la predeterminada, anotada más abajo. No se repitió la batería completa de interfaz.
 
+**Ajuste posterior del panel lateral** (pedido el 01-01-2027, durante la 7c): el recuadro quedaba metido 64 px
+respecto a la bienvenida. En el panel ya no hay margen: la hora va siempre encima del mensaje (como por debajo de
+440 px) y todo empieza a 16 px del borde; es una excepción del panel al margen de 3.2. Los chips van en dos filas
+a cualquier ancho (ámbito y modelo; esfuerzo, iconos y nota abierta), los de solo icono no se estiran y el aviso
+de qué recibe el proveedor usa la letra de la interfaz, con el escudo en la primera línea.
+
 **Pendiente que deja la 7a:**
 
 | Qué | Fase |

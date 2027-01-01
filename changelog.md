@@ -425,6 +425,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centrar las cifras de la tarjeta `sesiones` del dashboard
 
 #### CORREGIDO
+- corregir en la interfaz mejorada el panel lateral del asistente: el recuadro, la bienvenida y el hilo empiezan en el mismo borde, con la hora encima de cada mensaje, y los ajustes del chat quedan en dos filas con los iconos sin estirar y los nombres largos recortados
 - corregir las pruebas unitarias que fallaban en la ci por depender del llavero de linux, de la zona horaria de españa o de las rutas y los archivos tal como se comportan fuera de windows
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
 - quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
@@ -928,6 +929,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - centre the figures of the dashboard `sessions` card
 
 #### FIXED
+- fix the assistant side panel in the enhanced interface: the composer, the welcome and the thread start at the same edge, with the time above each message, and the chat settings sit in two rows with unstretched icons and long names trimmed
 - fix the unit tests that failed in ci because they relied on the linux keyring, the spanish time zone, or paths and files behaving as they do outside windows
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
 - remove the spanish word «DE» from the date heading of the agenda and day views in french

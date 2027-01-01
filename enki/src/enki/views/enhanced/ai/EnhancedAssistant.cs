@@ -20,7 +20,8 @@ namespace enki.Views;
 
 /// <summary>Lo que comparten la sección y el panel del Asistente de la mejorada: un solo recuadro de composición
 /// con los ajustes del chat en chips debajo, el hilo en su columna de 720 con el margen de 64 y la bienvenida en el
-/// mismo eje. Recoloca los controles de siempre; no copia comportamiento.</summary>
+/// mismo eje. En el panel lateral no hay margen: la hora va encima del mensaje y todo empieza en el mismo borde.
+/// Recoloca los controles de siempre; no copia comportamiento.</summary>
 internal static class EnhancedAssistant
 {
     /// <summary>Margen con la hora y el estado, y columna de lectura que empieza a su derecha.</summary>
@@ -88,6 +89,36 @@ internal static class EnhancedAssistant
         }
         foreach (var chip in options.Children.OfType<Button>()) Loosen(chip);
 
+        // Los que se quedan en icono en estrecho no se estiran: una caja ancha con un icono parece vacía.
+        var icons = options.Children
+            .Where(control => control is AssistantAgentButton or AssistantPersonaButton
+                || control.Name == "WebAccessToggle")
+            .ToList();
+        // La nota abierta, en rejilla: en fila horizontal el nombre no se podía recortar y se cortaba a medias.
+        var note = options.Children.OfType<Button>()
+            .Single(chip => chip.Classes.Contains("composer-chip") && !icons.Contains(chip));
+        var label = (StackPanel)note.Content!;
+        var pieces = label.Children.ToList();
+        label.Children.Clear();
+        var trimmable = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8 };
+        Grid.SetColumn(pieces[1], 1);
+        pieces[1].ClearValue(Layoutable.MaxWidthProperty);
+        trimmable.Children.AddRange(pieces);
+        note.Content = trimmable;
+
+        // En el panel, en la primera fila dónde trabaja y con qué modelo; en la segunda, el esfuerzo, los iconos y
+        // la nota abierta. Dos filas a cualquier ancho: lo largo se recorta.
+        if (composer.Classes.Contains("compact"))
+        {
+            var scope = options.Children.OfType<AssistantScopeButton>().Single();
+            options.Children.Move(options.Children.IndexOf(scope), 0);
+            options.Children.Move(options.Children.IndexOf(model), 1);
+            options.Children.Move(options.Children.IndexOf(effort), 2);
+            JustifiedWrapPanel.SetStartsRow(effort, true);
+            JustifiedWrapPanel.SetShrinks(scope, true);
+            JustifiedWrapPanel.SetShrinks(note, true);
+        }
+
         // Esfuerzo, con la flecha al final como en los demás desplegables.
         var parts = ((StackPanel)effort.Content!).Children.ToList();
         ((StackPanel)effort.Content!).Children.Clear();
@@ -117,11 +148,13 @@ internal static class EnhancedAssistant
         void Arrange()
         {
             var hero = composer.Classes.Contains("hero");
-            var narrow = composer.Bounds.Width < GutterFrom;
+            var panel = composer.Classes.Contains("compact");
+            var narrow = panel || composer.Bounds.Width < GutterFrom;
             var compactChips = composer.Bounds.Width < FullChipsFrom;
             composer.Classes.Set("narrow-chips", compactChips);
+            foreach (var icon in icons) JustifiedWrapPanel.SetFixed(icon, compactChips);
             options.ItemSpacing = compactChips ? 4 : 8;
-            var side = composer.Classes.Contains("compact") ? 12 : narrow ? 16 : 24;
+            var side = narrow ? 16 : 24;
             var gutter = hero || narrow ? 0 : Gutter;
             frame.Padding = hero ? default : new Thickness(side, 8, side, 12);
             stack.Margin = new Thickness(gutter, 0, 0, 0);
@@ -182,7 +215,7 @@ internal static class EnhancedAssistant
 
         void Arrange()
         {
-            var narrow = transcript.Bounds.Width < GutterFrom;
+            var narrow = transcript.Classes.Contains("compact") || transcript.Bounds.Width < GutterFrom;
             transcript.Classes.Set("narrow", narrow);
             var side = narrow ? 16 : 24;
             var gutter = narrow ? 0 : Gutter;
@@ -222,8 +255,15 @@ internal static class EnhancedAssistant
         Detach(privacy);
         privacy.HorizontalAlignment = HorizontalAlignment.Left;
         footer.Children.Insert(0, privacy);
-        // A dos o tres líneas, el escudo va con la primera.
+        // A dos o tres líneas, el escudo va con la primera: sin el centrado de icono y etiqueta, que lo bajaba.
         var shield = privacy.Children[0];
+        IconTextAlignment.SetIsEnabled(shield, false);
+        // Es una frase que hay que leer: en la letra de la interfaz y no en la monoespaciada de los datos.
+        foreach (var text in privacy.Children.OfType<TextBlock>())
+        {
+            text.Classes.Remove("faint");
+            text.Classes.Add("muted");
+        }
         shield.VerticalAlignment = VerticalAlignment.Top;
         shield.Margin = new Thickness(0, 2, 8, 0);
 

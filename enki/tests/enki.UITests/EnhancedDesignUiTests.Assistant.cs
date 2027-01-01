@@ -41,9 +41,13 @@ public sealed partial class EnhancedDesignUiTests
     }
 
     private AssistantViewModel OpenAssistant(int width, int height, string language = "es-ES", string theme = "Dark",
-        string corners = "Square", bool loggedIn = true)
+        string corners = "Square", bool loggedIn = true, string? font = null)
     {
-        Open(width, height, language, theme, corners, configure: settings => UseFakeCli(settings, loggedIn));
+        Open(width, height, language, theme, corners, configure: settings =>
+        {
+            UseFakeCli(settings, loggedIn);
+            settings.Settings.InterfaceFontFamily = font;
+        });
         Show(AppPage.Assistant);
         var assistant = _vm.Assistant!;
         var deadline = DateTime.UtcNow.AddSeconds(10);
@@ -136,6 +140,63 @@ public sealed partial class EnhancedDesignUiTests
         Show(AppPage.Assistant);
         Spin(500);
         Capture($"{name}-7-con-nota");
+    }
+
+    [Theory]
+    [InlineData(1640, 1040, 543, "es-ES", "Dark")]
+    [InlineData(1640, 1040, 543, "es-ES", "Dark", "Poppins")]
+    [InlineData(1320, 820, 360, "de-DE", "Light")]
+    [InlineData(980, 620, 360, "fr-FR", "Dark")]
+    public void Assistant_PanelCaptures(int width, int height, int panel, string language, string theme, string? font = null)
+    {
+        if (OperatingSystem.IsWindows() || Environment.GetEnvironmentVariable("ENKI_UI_AUDIT") is null) return;
+        var assistant = OpenAssistant(width, height, language, theme, font: font);
+        OpenNote("Informe trimestral");
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        _vm.AssistantPanelWidth = panel;
+        Spin(600);
+        var name = $"panel-{width}x{height}-{panel}-{theme.ToLowerInvariant()}-{language}{font}";
+        Capture($"{name}-1-vacio");
+        SeedConversation(assistant, requests: false);
+        Spin(400);
+        Capture($"{name}-2-hilo");
+    }
+
+    [Theory]
+    [InlineData(980, 620, 360, "es-ES")]
+    [InlineData(980, 620, 360, "de-DE")]
+    [InlineData(1640, 1040, 543, "es-ES")]
+    public void AssistantPanel_EverythingStartsAtTheSameEdge(int width, int height, int panel, string language)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var assistant = OpenAssistant(width, height, language);
+        OpenNote("Informe trimestral");
+        _vm.ToggleAssistantPanelCommand.Execute(null);
+        _vm.AssistantPanelWidth = panel;
+        Spin(600);
+        _window.UpdateLayout();
+        var view = Assert.Single(Shown<EnhancedAssistantPanelView>());
+        T Part<T>(string name) where T : Control =>
+            view.GetVisualDescendants().OfType<T>().Single(control => control.Name == name && control.IsEffectivelyVisible);
+
+        var box = InWindow(Part<Border>("ComposerSurface"));
+        Assert.Equal(16, box.Left - InWindow(view).Left, 1.5);
+        Assert.Equal(16, InWindow(view).Right - box.Right, 1.5);
+        var title = view.GetVisualDescendants().OfType<TextBlock>()
+            .First(text => text.Classes.Contains("page-title") && text.IsEffectivelyVisible);
+        Assert.Equal(box.Left, InWindow(title).Left, 1.5);
+
+        // Dos filas a cualquier ancho: dónde y con qué modelo, y debajo el esfuerzo, los iconos y la nota abierta.
+        var options = view.GetVisualDescendants().OfType<JustifiedWrapPanel>().Single(row => row.Name == "ComposerOptions");
+        var chips = AssistantOptions.Select(name => Assert.Single(Shown<Control>(), c => c.Name == name))
+            .Append(Assert.Single(Shown<Button>(), button => button.Command == assistant.AttachActiveNoteCommand)).ToList();
+        var rows = chips.Select(InWindow).GroupBy(bounds => Math.Round(bounds.Center.Y)).OrderBy(row => row.Key).ToList();
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(2, rows[0].Count());
+        AssertRowsSpan(chips, box);
+        foreach (var name in new[] { "AgentTrigger", "PersonaTrigger", "WebAccessToggle" })
+            Assert.InRange(InWindow(chips.Single(chip => chip.Name == name)).Width, 1, 48);
+        Assert.True(InWindow(options).Bottom <= height, $"{InWindow(options)}");
     }
 
     [Fact]
