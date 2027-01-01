@@ -16,6 +16,8 @@ public sealed class EnhancedFilesBrowserView : FilesBrowserView
     private const double CardMinWidth = 144;
     private const double CardSpacing = 12;
 
+    protected override bool CompactsEmptyFolder => false;
+
     public EnhancedFilesBrowserView()
     {
         ComposeHeader();

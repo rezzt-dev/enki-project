@@ -148,6 +148,10 @@
     <Style Selector="views|AssistantWelcomeView.hero Grid#PrivacyNote">
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
+    <!-- Sin alto para la cabecera entera y el compositor, se aparta la marca (ver el code-behind). -->
+    <Style Selector="views|AssistantWelcomeView.hero.cramped Border#WelcomeMark">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
   </UserControl.Styles>
 
   <Grid x:Name="WelcomeLayout" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center"

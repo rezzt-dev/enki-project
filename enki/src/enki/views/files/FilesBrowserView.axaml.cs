@@ -35,11 +35,15 @@ public partial class FilesBrowserView : UserControl
     public FilesBrowserView()
     {
         InitializeComponent();
+        CrampedEmptyFolder.Watch(BrowserScroll, () => CompactsEmptyFolder);
         _dragGhost = new ExplorerDragGhost(this, DragSurface, FileDragFormat);
         AddHandler(KeyDownEvent, OnViewKeyDown, RoutingStrategies.Bubble);
     }
 
     private FilesViewModel? Vm => DataContext as FilesViewModel;
+
+    /// <summary>La mejorada tiene la cabecera baja: su carpeta vacía cabe sin compactar nada.</summary>
+    protected virtual bool CompactsEmptyFolder => true;
 
     /// <summary>Retroceso sube un nivel mientras se navega la rejilla, como en un explorador de archivos. No se
     /// atiende mientras se escribe en un cuadro de texto (búsqueda, renombrar) ni con la previsualización

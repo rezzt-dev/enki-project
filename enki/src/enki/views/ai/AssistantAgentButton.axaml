@@ -32,7 +32,7 @@
 
     <Popup PlacementTarget="{Binding #AgentTrigger}" Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
            IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #AgentTrigger}"
-           controls:PopoverKeyboard.CloseOnEscape="True"
+           controls:PopoverKeyboard.CloseOnEscape="True" controls:PopoverKeyboard.FocusContent="True"
            controls:PopoverViewport.Constrain="True"
            controls:SharedPopover.IsOpen="{Binding IsAgentPickerOpen, Mode=TwoWay}">
       <Border Classes="dropdown-popover ai-popover" Width="360" MaxHeight="560">

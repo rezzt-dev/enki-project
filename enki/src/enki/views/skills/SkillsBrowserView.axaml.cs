@@ -35,7 +35,11 @@ public partial class SkillsBrowserView : UserControl
         // que recalcularlo cada vez que ese ancho cambia — si no, quedaría un hueco irregular a la derecha
         // de cada fila en vez de estirarse las tarjetas para llenarlo.
         SkillsGridBorder.SizeChanged += (_, _) => ApplyGridColumns();
+        CrampedEmptyFolder.Watch(BrowserScroll, () => CompactsEmptyFolder);
     }
+
+    /// <summary>La mejorada tiene la cabecera baja: su carpeta vacía cabe sin compactar nada.</summary>
+    protected virtual bool CompactsEmptyFolder => true;
 
     private SkillsViewModel? Vm => DataContext as SkillsViewModel;
 

@@ -453,6 +453,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - corregir los botones montados unos sobre otros en el dialogo de cambios externos del editor: pasan a otra linea cuando no caben (`EditorView.axaml`)
 - corregir que en el primer arranque la franja superior enseñara busqueda, avisos, recordatorios, bandeja y asistente sobre la eleccion de idioma y almacen, y que sus atajos y la captura rapida se abrieran entonces
 - corregir en la predeterminada el compositor del asistente, que con la conversacion vacia quedaba mas abajo de lo necesario en ventanas bajas, hasta fuera de la vista a 980 × 620: ahora se centra siempre que la cabecera cabe encima
+- corregir en la predeterminada el compositor del asistente, cuya parte baja aun quedaba bajo el borde a 980 × 620: con la conversacion vacia, la marca de la bienvenida se aparta cuando con ella no cabe entero
+- corregir en la predeterminada la carpeta vacia de archivos y habilidades con poco alto: «..» se queda en una fila y el aviso pierde su icono, y los dos se ven sin desplazar (`CrampedEmptyFolder`)
+- corregir que «guardar la mia como copia» no fuera en mayusculas como los otros botones del dialogo de cambios externos
+- corregir en la predeterminada las filas de carpeta, que no se abrian con el teclado (`styles/Styles.axaml`)
+- corregir que los desplegables del asistente abiertos con teclado no recibieran el foco ni se cerraran con esc (`PopoverKeyboard.FocusContent`)
+- corregir que una ventana cerrada siguiera en memoria por los temporizadores del calendario y las suscripciones a ajustes, atajos y tema; las pruebas de la interfaz mejorada en un solo proceso bajan de mas de 12 gb a unos 7
+- corregir el boton del almacen, que con la barra lateral plegada quedaba desalineado respecto a las secciones en las dos interfaces
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
 - quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
 - impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
@@ -983,6 +990,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - fix overlapping buttons in the editor's external changes dialog: they wrap to another line when they do not fit (`EditorView.axaml`)
 - fix the top strip showing search, notifications, reminders, inbox and assistant over the first run language and vault screens, and their shortcuts and quick capture opening there
 - fix the assistant composer in the default interface sitting lower than needed in an empty chat in short windows, even out of view at 980 × 620: it now centres whenever the header fits above it
+- fix the assistant composer in the default interface, whose lower part was still below the edge at 980 × 620: in an empty chat, the welcome mark now steps aside when the composer would not fit whole with it
+- fix the empty folder in Files and Skills in the default interface in short windows: ".." shrinks to one row and the notice drops its icon, so both show without scrolling (`CrampedEmptyFolder`)
+- fix "Save mine as a copy" not being in capitals like the other buttons of the external changes dialog
+- fix folder rows in the default interface, which could not be opened with the keyboard (`styles/Styles.axaml`)
+- fix assistant dropdowns opened with the keyboard not taking the focus or closing with Esc (`PopoverKeyboard.FocusContent`)
+- fix a closed window staying in memory because of the calendar timers and the subscriptions to settings, shortcuts and theme; the enhanced interface tests in a single process drop from over 12 gb to about 7
+- fix the vault button sitting off the axis of the sections in the collapsed sidebar, in both designs
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
 - remove the spanish word «DE» from the date heading of the agenda and day views in french
 - prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly

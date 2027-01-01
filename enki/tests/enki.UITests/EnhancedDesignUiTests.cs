@@ -48,8 +48,7 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
 
     public void Dispose()
     {
-        _window?.Close();
-        Spin(100);
+        CloseWindow();
         ShapeService.Apply(CornerStyle.Square);
         InterfaceDesignService.Apply(InterfaceDesign.Default);
         Application.Current!.RequestedThemeVariant = _previousVariant;
@@ -58,6 +57,18 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
         _context.Dispose();
         _profile.Dispose();
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+    }
+
+    // Avalonia no desmonta el árbol al cerrar, así que las vistas seguirían suscritas a los servicios estáticos y
+    // cada caso dejaría su ventana entera en memoria: los de la clase, en un solo proceso, pasaban de 12 GB.
+    // Las secciones precargadas se retiran antes: su editor ya está suscrito y sin montarse no recibe el aviso.
+    private void CloseWindow()
+    {
+        if (_window is null) return;
+        foreach (var host in _window.GetVisualDescendants().OfType<SectionHost>().ToList()) host.Release();
+        _window.Close();
+        _window.Content = null;
+        Spin(100);
     }
 
     private void Open(int width, int height, string language = "es-ES", string theme = "Dark",

@@ -37,7 +37,7 @@
 
     <Popup x:Name="ScopePopup" PlacementTarget="{Binding #ScopeTrigger}" Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
            IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #ScopeTrigger}"
-           controls:PopoverKeyboard.CloseOnEscape="True"
+           controls:PopoverKeyboard.CloseOnEscape="True" controls:PopoverKeyboard.FocusContent="True"
            controls:PopoverViewport.Constrain="True"
            controls:SharedPopover.IsOpen="{Binding IsScopePickerOpen, Mode=TwoWay}">
       <Border Classes="dropdown-popover ai-popover" Width="360" MaxHeight="600">

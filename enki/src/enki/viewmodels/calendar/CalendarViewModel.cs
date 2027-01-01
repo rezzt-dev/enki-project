@@ -465,6 +465,14 @@ public sealed partial class CalendarViewModel : ViewModelBase
         if (_externalCalendarService is not null) _ = _externalCalendarService.RefreshAllAsync();
     }
 
+    /// <summary>Para los relojes al cerrar la ventana. Un temporizador en marcha lo retiene el despachador, y con él
+    /// este ViewModel y la ventana que lo escucha.</summary>
+    public void StopTimers()
+    {
+        _nowTimer.Stop();
+        _searchDebounceTimer.Stop();
+    }
+
     /// <summary>Refresca las etiquetas localizadas cuando <see cref="MainWindowViewModel"/> coordina
     /// un cambio de idioma en tiempo real (i18n Fase 4).</summary>
     /// <summary>Recarga las preferencias del calendario al cambiar de vault.</summary>

@@ -293,6 +293,11 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <!-- El selector de almacén trae de la predeterminada el cuadrado del raíl: aquí es una fila como las demás. -->
+    <Style Selector="Border.sidebar Button.nav-item.collapsed">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
     <Style Selector="Border.sidebar Button.nav-item.active /template/ ContentPresenter">
         <Setter Property="BorderThickness" Value="2,0,0,0" />
     </Style>

@@ -32,7 +32,7 @@
     </Button>
     <Popup x:Name="EffortPopup" PlacementTarget="{Binding #EffortTrigger}" Placement="BottomEdgeAlignedRight" VerticalOffset="6"
            IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #EffortTrigger}"
-           controls:PopoverKeyboard.CloseOnEscape="True"
+           controls:PopoverKeyboard.CloseOnEscape="True" controls:PopoverKeyboard.FocusContent="True"
            controls:PopoverViewport.Constrain="True"
            controls:SharedPopover.IsOpen="{Binding IsEffortPickerOpen, Mode=TwoWay}">
       <Border Classes="dropdown-popover ai-popover" Width="300">

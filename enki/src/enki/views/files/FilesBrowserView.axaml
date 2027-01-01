@@ -20,6 +20,41 @@
 
        El DataContext es el mismo FilesViewModel que usa el modo árbol: cambiar de modo no reinicia nada. -->
 
+  <UserControl.Styles>
+    <!-- · Carpeta vacía · La tarjeta «..» y el aviso van apilados; sin alto para los dos (clase «cramped», ver
+         CrampedEmptyFolder), «..» se queda en una fila y el aviso pierde su icono. -->
+    <Style Selector="ItemsControl#BrowserList">
+      <Setter Property="Margin" Value="18,14,2,18" />
+    </Style>
+    <Style Selector="StackPanel#FolderEmptyNotice">
+      <Setter Property="Margin" Value="24,0,24,24" />
+      <Setter Property="Spacing" Value="14" />
+    </Style>
+    <Style Selector="Grid.tile-row">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.cramped Grid.tile-row">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Grid.cramped Grid.tile-tall">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.cramped Button.file-card.file-tile">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Grid.cramped ItemsControl#BrowserList">
+      <Setter Property="Margin" Value="18,8,2,0" />
+    </Style>
+    <Style Selector="Grid.cramped StackPanel#FolderEmptyNotice">
+      <Setter Property="Margin" Value="18,8,18,8" />
+      <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector="Grid.cramped StackPanel#FolderEmptyNotice > Border">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+
   <UserControl.DataTemplates>
     <!-- Fila del panel de carpetas: misma plantilla recursiva que NotesView.axaml. Renombrar y borrar solo
          aparecen al pasar el cursor por la fila (o en la seleccionada): con los dos iconos fijos en cada fila,
@@ -198,7 +233,17 @@
             </MenuItem>
           </ContextMenu>
         </Button.ContextMenu>
-        <Grid RowDefinitions="*,Auto,Auto">
+        <Panel>
+        <!-- En una carpeta vacía sin alto para la tarjeta entera, «..» se queda en una fila (ver los estilos). -->
+        <Grid Classes="tile-row" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <mi:MaterialIcon Width="22" Height="22" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center"
+                           Kind="{Binding IsParent, Converter={StaticResource ParentFolderIconConverter}}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            <TextBlock Text="{Binding CountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+          </StackPanel>
+        </Grid>
+        <Grid Classes="tile-tall" RowDefinitions="*,Auto,Auto">
           <Border CornerRadius="{DynamicResource RadiusControl}" ClipToBounds="True" Grid.Row="0" Background="{DynamicResource Ink05}" Margin="0,0,0,10">
             <mi:MaterialIcon Width="44" Height="44" Foreground="{DynamicResource Ink40}"
                              HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -215,6 +260,7 @@
           <TextBlock Grid.Row="2" Text="{Binding CountLabel}" Classes="faint" FontSize="{StaticResource FontSizeMeta}" Margin="0,4,0,0"
                      TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>
+        </Panel>
       </Button>
     </DataTemplate>
 
@@ -544,11 +590,11 @@
             </Grid>
 
             <Panel Grid.Row="1">
-              <ScrollViewer>
+              <ScrollViewer x:Name="BrowserScroll">
                 <!-- El aviso de carpeta vacía va en su propia fila: centrado sobre la rejilla tapaba la
                      tarjeta «..», que es cómo se sube de nivel y donde se sueltan los archivos. -->
-                <Grid RowDefinitions="Auto,*">
-                  <ItemsControl x:Name="BrowserList" ItemsSource="{Binding BrowserItems}" Margin="18,14,2,18">
+                <Grid RowDefinitions="Auto,*" Classes.empty="{Binding ShowFolderEmptyState}">
+                  <ItemsControl x:Name="BrowserList" ItemsSource="{Binding BrowserItems}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal" />
@@ -558,7 +604,7 @@
 
                   <Decorator x:Name="FolderEmptySlot" Grid.Row="1">
                   <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Spacing="14" MaxWidth="380" Margin="24,0,24,24">
+                              MaxWidth="380">
                     <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
                       <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />

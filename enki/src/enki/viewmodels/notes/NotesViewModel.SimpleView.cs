@@ -105,10 +105,14 @@ public sealed partial class NotesViewModel
             EditorPreferences.SimplifiedNotesView = IsSimplifiedView;
         }
 
-        // Sin desuscripción: este viewmodel vive lo que vive la ventana (se construye una sola vez en
-        // MainWindowViewModel.InitializeShell), igual que la suscripción equivalente de SettingsViewModel.
-        EditorPreferences.Changed += () => IsSimplifiedView = EditorPreferences.SimplifiedNotesView;
+        // Se da de baja al cerrar la ventana (ver Detach): EditorPreferences es estático y la retendría.
+        EditorPreferences.Changed += FollowSimplifiedViewPreference;
     }
+
+    private void FollowSimplifiedViewPreference() => IsSimplifiedView = EditorPreferences.SimplifiedNotesView;
+
+    /// <summary>Suelta las suscripciones a objetos que viven más que la ventana.</summary>
+    public void Detach() => EditorPreferences.Changed -= FollowSimplifiedViewPreference;
 
     partial void OnIsSimplifiedViewChanged(bool value)
     {
