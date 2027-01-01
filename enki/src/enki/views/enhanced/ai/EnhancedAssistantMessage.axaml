@@ -1,0 +1,295 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:vm="clr-namespace:enki.ViewModels"
+             xmlns:views="clr-namespace:enki.Views"
+             xmlns:controls="clr-namespace:enki.Controls"
+             xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+             xmlns:loc="clr-namespace:enki.Localization"
+             x:Class="enki.Views.EnhancedAssistantMessage"
+             x:DataType="vm:AiChatMessageViewModel">
+
+  <!-- Un mensaje del hilo: la hora y el estado en el margen de 64, el contenido siempre en el mismo eje. Lo que
+       se aprueba o se rechaza va debajo de la respuesta, junto al compositor, y se enseña entero. Sin el hueco
+       del margen (panel lateral, ventana estrecha) la hora pasa encima del mensaje. -->
+
+  <Grid ColumnDefinitions="Auto,*">
+    <StackPanel Classes="chat-gutter">
+      <TextBlock Classes="chat-time" Text="{Binding TimeLabel}" />
+      <controls:LoadingSpinner Classes="chat-state" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                               IsVisible="{Binding IsStreaming}" />
+      <controls:StatusMark Classes="chat-state" Kind="Warning" ShowText="False" Text="{loc:Tr Assistant_Approval_Eyebrow}"
+                           IsVisible="{Binding HasPendingApproval}" />
+      <mi:MaterialIcon Classes="chat-state" Kind="StopCircleOutline" Width="14" Height="14" IsVisible="{Binding IsInterrupted}" />
+    </StackPanel>
+
+    <Panel Grid.Column="1">
+      <!-- Mensaje del usuario: sobre el lienzo, marcado con la línea de 2 px. -->
+      <StackPanel IsVisible="{Binding IsUser}" Spacing="8">
+        <TextBlock Classes="chat-time chat-inline-time" Text="{Binding TimeLabel}" />
+        <Border Classes="chat-question">
+          <SelectableTextBlock Classes="chat-question-text" Text="{Binding Text}" SelectionBrush="{DynamicResource SelectionBackgroundBrush}" />
+        </Border>
+        <ItemsControl ItemsSource="{Binding Attachments}" IsVisible="{Binding HasAttachments}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="8" LineSpacing="8" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:AiAttachmentChipViewModel">
+              <Border Classes="chat-chip" ToolTip.Tip="{Binding WorkspaceLabel}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <mi:MaterialIcon Kind="{Binding Icon}" Width="14" Height="14" />
+                  <TextBlock Classes="chat-label" Text="{Binding Title}" MaxWidth="200" />
+                  <TextBlock Classes="chat-meta" Text="{Binding Detail}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Respuesta: texto directo sobre el lienzo. -->
+      <StackPanel IsVisible="{Binding IsAssistant}" Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Classes="chat-author"
+                     Text="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).AssistantName, FallbackValue={x:Null}}" />
+          <TextBlock Classes="chat-time chat-inline-time" Text="{Binding TimeLabel}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsThinking}">
+          <controls:LoadingSpinner Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Classes="chat-label" Text="{loc:Tr Assistant_Message_Thinking}" />
+        </StackPanel>
+
+        <!-- Acciones plegadas por defecto en cada respuesta; cada paso es una línea que se despliega. -->
+        <StackPanel IsVisible="{Binding HasActivities}" Spacing="4">
+          <WrapPanel ItemSpacing="8" LineSpacing="4">
+            <Button Name="ActivitiesToggle" Classes="ghost chat-group" Command="{Binding ToggleActivitiesCommand}"
+                    ToolTip.Tip="{Binding ActivitiesToggleTooltip}" AutomationProperties.Name="{Binding ActivitiesToggleTooltip}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="{Binding IsActivitiesExpanded, Converter={StaticResource ExpandChevronConverter}}" Width="14" Height="14" />
+                <TextBlock Text="{Binding ActivitiesLabel}" />
+              </StackPanel>
+            </Button>
+            <Button Name="RevertButton" Classes="ghost chat-group"
+                    Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).RequestRevertMessageCommand}"
+                    CommandParameter="{Binding}"
+                    ToolTip.Tip="{loc:Tr Assistant_Undo_Tooltip}" AutomationProperties.Name="{loc:Tr Assistant_Undo_Action}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static conv:BoolConverters.And}">
+                  <Binding Path="CanRevert" />
+                  <Binding Path="$parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).CanRevertResponses" />
+                </MultiBinding>
+              </Button.IsVisible>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="UndoVariant" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Assistant_Undo_Action}" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <ItemsControl Name="ActivitiesList" ItemsSource="{Binding Activities}" IsVisible="{Binding IsActivitiesExpanded}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:AiToolActivityViewModel">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <ToggleButton x:Name="Step" Classes="chat-step" AutomationProperties.Name="{Binding Label}">
+                      <ToggleButton.IsHitTestVisible>
+                        <MultiBinding Converter="{x:Static conv:BoolConverters.Or}">
+                          <Binding Path="HasTarget" />
+                          <Binding Path="HasError" />
+                          <Binding Path="HasRevertNote" />
+                        </MultiBinding>
+                      </ToggleButton.IsHitTestVisible>
+                      <ToggleButton.Focusable>
+                        <MultiBinding Converter="{x:Static conv:BoolConverters.Or}">
+                          <Binding Path="HasTarget" />
+                          <Binding Path="HasError" />
+                          <Binding Path="HasRevertNote" />
+                        </MultiBinding>
+                      </ToggleButton.Focusable>
+                      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+                        <Panel Width="14" Height="14">
+                          <controls:LoadingSpinner Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   IsVisible="{Binding IsRunning}" />
+                          <mi:MaterialIcon Kind="Check" Width="14" Height="14" Foreground="{DynamicResource SuccessBrush}"
+                                           IsVisible="{Binding IsSucceeded}" />
+                          <mi:MaterialIcon Kind="AlertCircleOutline" Width="14" Height="14" Foreground="{DynamicResource DangerBrush}"
+                                           IsVisible="{Binding IsFailed}" />
+                          <mi:MaterialIcon Kind="Cancel" Width="14" Height="14" IsVisible="{Binding IsDenied}" />
+                          <mi:MaterialIcon Kind="ProgressClock" Width="14" Height="14" IsVisible="{Binding IsPending}" />
+                          <mi:MaterialIcon Kind="CloseCircleOutline" Width="14" Height="14" IsVisible="{Binding IsDiscarded}" />
+                        </Panel>
+                        <mi:MaterialIcon Grid.Column="1" Classes="chat-step-kind" Kind="{Binding Icon}" Width="14" Height="14" />
+                        <TextBlock Grid.Column="2" Classes="chat-step-label" Text="{Binding Label}" />
+                        <TextBlock Grid.Column="3" Classes="chat-step-target" Text="{Binding Target}" />
+                        <mi:MaterialIcon Grid.Column="4" Kind="{Binding #Step.IsChecked, Converter={StaticResource ExpandChevronConverter}}"
+                                         Width="14" Height="14">
+                          <mi:MaterialIcon.IsVisible>
+                            <MultiBinding Converter="{x:Static conv:BoolConverters.Or}">
+                              <Binding Path="HasTarget" />
+                              <Binding Path="HasError" />
+                              <Binding Path="HasRevertNote" />
+                            </MultiBinding>
+                          </mi:MaterialIcon.IsVisible>
+                        </mi:MaterialIcon>
+                      </Grid>
+                    </ToggleButton>
+                    <Button Grid.Column="1" Classes="icon-btn" IsVisible="{Binding CanOpen}"
+                            Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).OpenActivityCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="{loc:Tr Assistant_Activity_Open}" AutomationProperties.Name="{loc:Tr Assistant_Activity_Open}">
+                      <mi:MaterialIcon Kind="OpenInNew" Width="14" Height="14" />
+                    </Button>
+                  </Grid>
+                  <!-- El fallo se ve sin desplegar nada. -->
+                  <TextBlock Classes="chat-step-error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                  <StackPanel Classes="chat-step-detail" IsVisible="{Binding #Step.IsChecked, FallbackValue=False}">
+                    <SelectableTextBlock Classes="chat-step-full" Text="{Binding Target}" IsVisible="{Binding HasTarget}" />
+                    <TextBlock Classes="chat-meta" Text="{Binding RevertNote}" IsVisible="{Binding HasRevertNote}" />
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <controls:ChatMarkdownView Markdown="{Binding Text}" IsVisible="{Binding HasText}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsInterrupted}">
+          <mi:MaterialIcon Kind="StopCircleOutline" Width="14" Height="14" />
+          <TextBlock Classes="chat-meta" Text="{loc:Tr Assistant_Message_Interrupted}" />
+        </StackPanel>
+
+        <!-- Revisión de cambios por lotes: cada cambio con su diff, sin recortar títulos ni rutas. -->
+        <Border Name="ReviewCard" Classes="chat-request" IsVisible="{Binding HasReview}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <mi:MaterialIcon Classes="chat-request-icon" Kind="FileCompare" Width="16" Height="16" />
+              <TextBlock Grid.Column="1" Classes="chat-request-title" Text="{Binding Review.Summary, FallbackValue={x:Null}}" />
+              <Button Grid.Column="2" Classes="ghost" Command="{Binding Review.ToggleAllCommand, FallbackValue={x:Null}}"
+                      Content="{Binding Review.ToggleAllLabel, FallbackValue={x:Null}}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Review.Items, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:AiReviewChangeItemViewModel">
+                  <Border Classes="chat-change">
+                    <StackPanel Spacing="8">
+                      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                        <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Title}" />
+                        <mi:MaterialIcon Grid.Column="1" Classes="chat-request-icon" Kind="{Binding Icon}" Width="14" Height="14" />
+                        <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Classes="chat-change-title" ToolTip.Tip="{Binding Location}">
+                            <Run Text="{Binding Action}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding Title}" FontWeight="SemiBold" />
+                          </TextBlock>
+                          <TextBlock Classes="chat-meta" Text="{Binding Location}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="3" Classes="chat-stats" Text="{Binding Stats}" />
+                        <Button Grid.Column="4" Classes="icon-btn" Command="{Binding ToggleExpandedCommand}"
+                                ToolTip.Tip="{Binding ToggleTooltip}" AutomationProperties.Name="{Binding ToggleTooltip}">
+                          <mi:MaterialIcon Kind="{Binding IsExpanded, Converter={StaticResource ExpandChevronConverter}}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                      <Border Classes="chat-diff" IsVisible="{Binding IsExpanded}">
+                        <views:AssistantDiffView Lines="{Binding DiffLines}" />
+                      </Border>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="chat-meta" Text="{loc:Tr Assistant_Review_Hint}" />
+            <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8">
+              <Button Name="DiscardReviewButton" Classes="ghost" Content="{loc:Tr Assistant_Review_Discard, Converter={StaticResource UpperCaseConverter}}"
+                      Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).DiscardReviewCommand}"
+                      CommandParameter="{Binding}"
+                      IsEnabled="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).CanResolveReview}" />
+              <Button Name="ApplyReviewButton" Classes="pill-primary" Content="{Binding Review.ApplyLabel, FallbackValue={x:Null}}"
+                      Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).ApplyReviewCommand}"
+                      CommandParameter="{Binding}">
+                <Button.IsEnabled>
+                  <MultiBinding Converter="{x:Static conv:BoolConverters.And}">
+                    <Binding Path="Review.HasSelection" FallbackValue="False" />
+                    <Binding Path="$parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).CanResolveReview" />
+                  </MultiBinding>
+                </Button.IsEnabled>
+              </Button>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Permiso de consulta. -->
+        <Border Name="ReadAccessCard" Classes="chat-request" IsVisible="{Binding HasPendingReadAccess}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Classes="chat-request-icon" Kind="FileSearchOutline" Width="16" Height="16" />
+              <TextBlock Grid.Column="1" Classes="chat-request-title" Text="{loc:Tr Assistant_ReadAccess_Eyebrow}" />
+            </Grid>
+            <TextBlock Classes="chat-request-text" Text="{Binding PendingReadAccess.Question}" />
+            <TextBlock Classes="chat-label" Text="{Binding PendingReadAccess.Detail}" />
+            <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8">
+              <Button Classes="ghost" Content="{loc:Tr Assistant_ReadAccess_Deny, Converter={StaticResource UpperCaseConverter}}" Command="{Binding PendingReadAccess.DenyCommand}" />
+              <Button Classes="pill-primary" Content="{loc:Tr Assistant_ReadAccess_Allow, Converter={StaticResource UpperCaseConverter}}" Command="{Binding PendingReadAccess.AllowCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Confirmación de una acción sin vuelta atrás: la lista entera, sin desplazamiento propio. -->
+        <Border Name="ApprovalCard" Classes="chat-request danger" IsVisible="{Binding HasPendingApproval}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <mi:MaterialIcon Classes="chat-request-icon" Kind="AlertCircleOutline" Width="16" Height="16"
+                               Foreground="{DynamicResource DangerBrush}" />
+              <TextBlock Grid.Column="1" Classes="chat-request-title" Text="{loc:Tr Assistant_Approval_Eyebrow}" />
+            </Grid>
+            <TextBlock Classes="chat-request-text" Text="{Binding PendingApproval.Title}" />
+            <ItemsControl Name="ApprovalItems" ItemsSource="{Binding PendingApproval.Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Classes="chat-approval-item" Text="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="chat-meta" Text="{Binding PendingApproval.Hint}" />
+            <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8">
+              <Button Classes="ghost" Content="{loc:Tr Assistant_Approval_Deny, Converter={StaticResource UpperCaseConverter}}" Command="{Binding PendingApproval.DenyCommand}" />
+              <Button Classes="pill-primary-danger" Content="{loc:Tr Assistant_Approval_Allow, Converter={StaticResource UpperCaseConverter}}" Command="{Binding PendingApproval.AllowCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Classes="chat-actions" Orientation="Horizontal" Spacing="4" IsVisible="{Binding CanAct}">
+          <Button Classes="icon-btn"
+                  Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).CopyMessageCommand}" CommandParameter="{Binding}"
+                  ToolTip.Tip="{loc:Tr Assistant_Message_Copy}" AutomationProperties.Name="{loc:Tr Assistant_Message_Copy}">
+            <Panel>
+              <mi:MaterialIcon Kind="ContentCopy" Width="14" Height="14" IsVisible="{Binding !IsCopied}" />
+              <mi:MaterialIcon Kind="Check" Width="14" Height="14" IsVisible="{Binding IsCopied}" Foreground="{DynamicResource SuccessBrush}" />
+            </Panel>
+          </Button>
+          <Button Classes="icon-btn"
+                  Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).RequestAppendToNoteCommand}" CommandParameter="{Binding}"
+                  IsVisible="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).CanAppendToActiveNote}"
+                  ToolTip.Tip="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).AppendToActiveNoteLabel}"
+                  AutomationProperties.Name="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).AppendToActiveNoteLabel}">
+            <mi:MaterialIcon Kind="TextBoxPlusOutline" Width="14" Height="14" />
+          </Button>
+          <Button Classes="icon-btn"
+                  Command="{Binding $parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).SaveMessageAsNoteCommand}" CommandParameter="{Binding}"
+                  ToolTip.Tip="{loc:Tr Assistant_Message_SaveAsNote}" AutomationProperties.Name="{loc:Tr Assistant_Message_SaveAsNote}">
+            <mi:MaterialIcon Kind="NotePlusOutline" Width="14" Height="14" />
+          </Button>
+        </StackPanel>
+        <TextBlock Name="UsageLabel" Classes="chat-meta" Text="{Binding UsageLabel}">
+          <TextBlock.IsVisible>
+            <MultiBinding Converter="{x:Static conv:BoolConverters.And}">
+              <Binding Path="HasUsage" />
+              <Binding Path="$parent[views:AssistantTranscriptView].((vm:AssistantViewModel)DataContext).ShowUsage" />
+            </MultiBinding>
+          </TextBlock.IsVisible>
+        </TextBlock>
+      </StackPanel>
+    </Panel>
+  </Grid>
+</UserControl>

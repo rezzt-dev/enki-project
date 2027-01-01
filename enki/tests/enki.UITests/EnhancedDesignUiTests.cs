@@ -61,7 +61,8 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
     }
 
     private void Open(int width, int height, string language = "es-ES", string theme = "Dark",
-        string corners = "Square", string? customTheme = null, string notesView = "Full", Action<string>? seed = null)
+        string corners = "Square", string? customTheme = null, string notesView = "Full", Action<string>? seed = null,
+        Action<SettingsService>? configure = null)
     {
         enki.Localization.LocalizationService.Instance.SetLanguage(language);
         var settings = new SettingsService(_directory);
@@ -80,6 +81,7 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
         File.WriteAllText(Path.Combine(settings.Settings.VaultPath, "Informe trimestral.md"),
             "Objetivos del trimestre y lo que queda por cerrar antes de la revisión.\n\n## Pendiente\n\n- [ ] Cifras\n");
         seed?.Invoke(settings.Settings.VaultPath);
+        configure?.Invoke(settings);
         settings.Save();
 
         Application.Current!.RequestedThemeVariant = theme == "Light"

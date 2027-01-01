@@ -260,7 +260,8 @@ Lo actualiza quien desarrolla cada fase. Para lanzar una, usar `prompt-fase.md` 
 | 6c | Terminada el 31-12-2026: Calendario |
 | 6d | Terminada el 31-12-2026: Kanban y tareas de Polar |
 | 6e | Terminada el 01-01-2027: Recordatorios, Hábitos, Estadísticas, Notificaciones y Papelera |
-| 7a, 7b, 7c | Pendiente |
+| 7a | Terminada el 01-01-2027: Asistente |
+| 7b, 7c | Pendiente |
 | 8 | Pendiente |
 
 **Decisiones aprobadas:**
@@ -505,6 +506,31 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 - Pruebas: compila sin avisos ni errores. Las baterías no se repitieron al integrar la entrega: por indicación del
   propietario, las había ejecutado otro agente.
 
+**Cómo quedó la 7a:**
+
+- La sección y el panel tienen vista mejorada (`views/enhanced/ai/`) que hereda la predeterminada y recoloca los
+  mismos controles; solo el mensaje tiene plantilla propia. La predeterminada no cambia.
+- Cabecera de 48 px sin ajustes del chat. La respuesta va sobre el lienzo, con la hora y el estado en el margen
+  de 64 px (encima del mensaje por debajo de 440 px); cada paso se despliega por separado, y la revisión por
+  lotes, el permiso de lectura y la confirmación son hojas bajo el texto, con la lista de la confirmación entera.
+- La bienvenida queda en el eje del hilo, sin marca ni antetítulos y sin repetir los chips del compositor.
+- **Pedido durante la 7a** (01-01-2027): dentro del recuadro quedan solo los iconos (adjuntar, habilidad,
+  métricas, ayuda y enviar). Agente, personalidad, ámbito, modelo, esfuerzo, internet y nota abierta van debajo,
+  en una o dos filas que ocupan el ancho del recuadro (`JustifiedWrapPanel`). Manda sobre el «un solo recuadro
+  de composición» de la especificación.
+- Con solo teclado, los desplegables del compositor no recibían el foco ni se cerraban con Esc; en la mejorada
+  ya sí. En la predeterminada sigue igual.
+- Sin textos nuevos en los recursos. No cambian permisos, confirmaciones ni avisos de datos del proveedor.
+- Pruebas: compila sin avisos; pasan las 3572 unitarias, las del Asistente y las del cambio de diseño, salvo la del
+  compositor centrado de la predeterminada, anotada más abajo. No se repitió la batería completa de interfaz.
+
+**Pendiente que deja la 7a:**
+
+| Qué | Fase |
+| --- | --- |
+| Los diálogos del Asistente (`AssistantDialogs`) conservan la composición anterior | 7c |
+| En la predeterminada, los desplegables del compositor abiertos con teclado no reciben el foco y Esc no los cierra | Ninguna |
+
 **Cómo quedó la 5:**
 
 - Inicio tiene vista propia (`views/enhanced/dashboard/`), con las 10 secciones y los 20 widgets sobre el mismo
@@ -572,7 +598,7 @@ sección, y la ayuda emergente solo sale si añade algo (la que repite un nombre
 | El código y las tablas sobresalen 8 px de la columna de lectura (ya pasaba antes) | 4 |
 | El texto del botón «Insertar tabla» queda alto | 2 |
 | Con muchas pestañas, la barra de desplazamiento se dibuja sobre su borde inferior | 4 |
-| `AssistantViewUiTests.Section_EmptyChat_CentersTheComposer_AndDocksItOnceTheChatHasMessages` fallaba antes de esta fase (15,5 px de desvío) | 7a |
+| `AssistantViewUiTests.Section_EmptyChat_CentersTheComposer_AndDocksItOnceTheChatHasMessages` falla (15,5 px de desvío). Revisado en la 7a: es de la predeterminada, cuya bienvenida mide 790 px y a 1280 × 860 solo tiene 759 | Ninguna |
 
 **Pendiente que deja la 1A:**
 

@@ -63,7 +63,7 @@ public partial class ShellView : UserControl, IShellView
         var assistantShown = vm.IsAssistantPanelVisible || vm.CurrentPage is ViewModels.AssistantViewModel;
         if (vm.IsAssistantPanelVisible && AssistantPanelHost.Children.Count == 1)
         {
-            var panel = new AssistantPanelView();
+            var panel = DesignViews.CreateEnhanced(typeof(AssistantPanelView)) ?? new AssistantPanelView();
             panel.Bind(DataContextProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.Assistant)));
             AssistantPanelHost.Children.Insert(0, panel);
         }
