@@ -545,13 +545,36 @@
 
             <Panel Grid.Row="1">
               <ScrollViewer>
-                <ItemsControl x:Name="BrowserList" ItemsSource="{Binding BrowserItems}" Margin="18,14,2,18">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                <!-- El aviso de carpeta vacía va en su propia fila: centrado sobre la rejilla tapaba la
+                     tarjeta «..», que es cómo se sube de nivel y donde se sueltan los archivos. -->
+                <Grid RowDefinitions="Auto,*">
+                  <ItemsControl x:Name="BrowserList" ItemsSource="{Binding BrowserItems}" Margin="18,14,2,18">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+
+                  <Decorator x:Name="FolderEmptySlot" Grid.Row="1">
+                  <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Spacing="14" MaxWidth="380" Margin="24,0,24,24">
+                    <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                      <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{loc:Tr Files_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Files_FolderEmpty_Hint}" Classes="muted" HorizontalAlignment="Center"
+                               TextAlignment="Center" TextWrapping="Wrap" />
+                    <Button Classes="pill" Command="{Binding ImportCommand}" HorizontalAlignment="Center" Margin="0,6,0,0">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <mi:MaterialIcon Kind="TrayArrowDown" Width="14" Height="14" />
+                        <TextBlock Text="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                  </Decorator>
+                </Grid>
               </ScrollViewer>
 
               <!-- Almacén (o sesión) sin nada todavía: las dos formas de empezar, a un clic. -->
@@ -578,23 +601,6 @@
                     </StackPanel>
                   </Button>
                 </StackPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding ShowFolderEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Spacing="14" MaxWidth="380" Margin="24">
-                <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
-                  <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-                <TextBlock Text="{loc:Tr Files_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
-                <TextBlock Text="{loc:Tr Files_FolderEmpty_Hint}" Classes="muted" HorizontalAlignment="Center"
-                           TextAlignment="Center" TextWrapping="Wrap" />
-                <Button Classes="pill" Command="{Binding ImportCommand}" HorizontalAlignment="Center" Margin="0,6,0,0">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <mi:MaterialIcon Kind="TrayArrowDown" Width="14" Height="14" />
-                    <TextBlock Text="{loc:Tr Files_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
-                  </StackPanel>
-                </Button>
               </StackPanel>
 
               <StackPanel x:Name="SearchEmptyNotice" IsVisible="{Binding ShowSearchEmptyState}" HorizontalAlignment="Center" VerticalAlignment="Center"

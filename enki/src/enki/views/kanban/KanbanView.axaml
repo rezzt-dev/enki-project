@@ -2799,18 +2799,26 @@
               <!-- Dependencias «bloquea a» (MED-07): de solo lectura, se editan desde el formulario. -->
               <StackPanel Spacing="6" IsVisible="{Binding IsBlocked}">
                 <TextBlock Text="{loc:Tr Kanban_Field_DependenciesLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}" />
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <mi:MaterialIcon Kind="LockOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-                  <TextBlock Text="{Binding BlockedByLabel}" Classes="dependency-text muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
-                </StackPanel>
+                <!-- Rejilla y no StackPanel horizontal, que da ancho infinito y no deja partir el texto. El icono va
+                     con la primera línea, no centrado con todo el párrafo. -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                  <mi:MaterialIcon Kind="LockOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}"
+                                   VerticalAlignment="Top" Margin="0,2,0,0" views:IconTextAlignment.IsEnabled="False" />
+                  <TextBlock Grid.Column="1" Text="{Binding BlockedByLabel}" Classes="dependency-text muted" FontSize="{StaticResource FontSizeBody}"
+                             HorizontalAlignment="Left" TextWrapping="Wrap" />
+                </Grid>
               </StackPanel>
               <StackPanel Spacing="6" IsVisible="{Binding BlocksOthers}">
                 <TextBlock Text="{loc:Tr Kanban_Field_DependenciesLabel, Converter={StaticResource UpperCaseConverter}}" Classes="eyebrow" FontSize="{StaticResource FontSizeMicro}"
                            IsVisible="{Binding !IsBlocked}" />
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <mi:MaterialIcon Kind="LockOpenVariantOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}" VerticalAlignment="Center" Margin="0,0,0,0" />
-                  <TextBlock Text="{Binding BlocksLabel}" Classes="dependency-text muted" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
-                </StackPanel>
+                <!-- Rejilla y no StackPanel horizontal, que da ancho infinito y no deja partir el texto. El icono va
+                     con la primera línea, no centrado con todo el párrafo. -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                  <mi:MaterialIcon Kind="LockOpenVariantOutline" Width="13" Height="13" Foreground="{DynamicResource Ink40}"
+                                   VerticalAlignment="Top" Margin="0,2,0,0" views:IconTextAlignment.IsEnabled="False" />
+                  <TextBlock Grid.Column="1" Text="{Binding BlocksLabel}" Classes="dependency-text muted" FontSize="{StaticResource FontSizeBody}"
+                             HorizontalAlignment="Left" TextWrapping="Wrap" />
+                </Grid>
               </StackPanel>
 
               <!-- Subtareas: la única parte interactiva del diálogo — solo se pueden marcar/desmarcar. -->

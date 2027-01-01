@@ -12,10 +12,9 @@
              x:DataType="vm:AssistantViewModel">
 
   <!-- Bienvenida de un chat vacío, compartida por el panel lateral (dentro de AssistantTranscriptView, con el
-       compositor fijo abajo) y la sección (clase "hero", con el compositor dentro de ComposerSlot). En "hero"
-       la cabecera y las sugerencias comparten alto (SharedSizeGroup, con Grid.IsSharedSizeScope puesto por el
-       host), así que el compositor queda en el centro exacto de la bienvenida y esta, centrada en la vista.
-       Las sugerencias rellenan el compositor, nunca envían solas. -->
+       compositor fijo abajo) y la sección (clase "hero", con el compositor dentro de ComposerSlot). En la
+       sección el compositor queda en el centro de la vista, con la cabecera encima y las sugerencias debajo
+       (ver ViewportHeight en el code-behind). Las sugerencias rellenan el compositor, nunca envían solas. -->
 
   <UserControl.Styles>
     <Style Selector="Button.suggestion">
@@ -111,7 +110,7 @@
     <!-- · Sección: bloque centrado, con el compositor en medio · -->
     <Style Selector="views|AssistantWelcomeView.hero Grid#WelcomeLayout">
       <Setter Property="MaxWidth" Value="760" />
-      <Setter Property="Margin" Value="40,32" />
+      <Setter Property="Margin" Value="40,16" />
     </Style>
     <Style Selector="views|AssistantWelcomeView.hero StackPanel#WelcomeHeader">
       <Setter Property="HorizontalAlignment" Value="Center" />
@@ -151,14 +150,8 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid x:Name="WelcomeLayout" VerticalAlignment="Center"
+  <Grid x:Name="WelcomeLayout" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center"
         views:MotionReveal.Revision="{Binding WelcomeRevision}">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" SharedSizeGroup="WelcomeBalance" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" SharedSizeGroup="WelcomeBalance" />
-    </Grid.RowDefinitions>
-
     <StackPanel x:Name="WelcomeHeader" Grid.Row="0" Spacing="10" VerticalAlignment="Bottom">
       <!-- Marca: la de Enki o, con un agente elegido, su icono. -->
       <Border CornerRadius="{DynamicResource RadiusControlS}" x:Name="WelcomeMark" Width="48" Height="48" Margin="0,0,0,8" HorizontalAlignment="Center"

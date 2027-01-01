@@ -19,6 +19,7 @@
        asistente (este último solo con la IA encendida).
        Deliberately NOT gated by UseCustomTitleBar like the window controls below, since they carry app
        content (not window chrome) and stay meaningful whether Enki or the OS is drawing the title bar.
+       Mientras haya una pantalla de configuración abierta (IsSetupOpen) se esconden todas, botón a botón.
        Each is independently hideable from Ajustes › Notificaciones (MainWindowViewModel
        .NotificationsPanelEnabled/RemindersPanelEnabled/InboxPanelEnabled) instead. They are NOT the
        same feature: the bell is a push-driven system event log (NotificationCenterViewModel — vault
@@ -33,7 +34,7 @@
 
     <!-- Global search: abre un popup con consulta en paralelo a notas, tarjetas, tareas y recordatorios. -->
     <Grid>
-      <Button Name="GlobalSearchTrigger" Classes="titlebar-btn titlebar-btn-plain"
+      <Button Name="GlobalSearchTrigger" Classes="titlebar-btn titlebar-btn-plain" IsVisible="{Binding !IsSetupOpen}"
               Command="{Binding OpenGlobalSearchCommand}" ToolTip.Tip="{loc:Tr Shell_SearchTooltip}"
               AutomationProperties.Name="{loc:Tr Shell_SearchTooltip}">
         <mi:MaterialIcon Kind="Magnify" Width="19" Height="19"
@@ -419,6 +420,7 @@
     <Grid DataContext="{Binding NotificationCenter}"
           IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NotificationsPanelEnabled}">
       <Button Name="NotificationsTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleCommand}"
+              IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsSetupOpen}"
               ToolTip.Tip="{loc:Tr Notification_BellTooltip}"
               AutomationProperties.Name="{loc:Tr Notification_BellTooltip}">
         <Panel Width="20" Height="20">
@@ -535,6 +537,7 @@
     <Grid DataContext="{Binding ReminderInbox}"
           IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemindersPanelEnabled}">
       <Button Name="RemindersTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleCommand}"
+              IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsSetupOpen}"
               ToolTip.Tip="{loc:Tr Reminder_InboxTooltip}"
               AutomationProperties.Name="{loc:Tr Reminder_InboxTooltip}">
         <Panel Width="20" Height="20">
@@ -687,6 +690,7 @@
     <Grid DataContext="{Binding QuickCapture}"
           IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).InboxPanelEnabled}">
       <Button Name="InboxTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleCommand}"
+              IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsSetupOpen}"
               ToolTip.Tip="{loc:Tr Shell_InboxTooltip}"
               AutomationProperties.Name="{loc:Tr Shell_InboxTooltip}">
         <mi:MaterialIcon Kind="InboxOutline" Width="19" Height="19"
@@ -764,6 +768,7 @@
          del usuario y con una marca cuando hay una respuesta lista sin ver. Pulsarlo lleva a la conversación. -->
     <Grid IsVisible="{Binding AssistantPanelEnabled}">
       <Button Name="AssistantTrigger" Classes="titlebar-btn titlebar-btn-plain" Command="{Binding ToggleAssistantPanelCommand}"
+              IsVisible="{Binding !IsSetupOpen}"
               ToolTip.Tip="{Binding Assistant.ActivityTooltip, FallbackValue={x:Null}}"
               AutomationProperties.Name="{Binding Assistant.ActivityTooltip, FallbackValue={x:Null}}">
         <Panel Width="20" Height="20">

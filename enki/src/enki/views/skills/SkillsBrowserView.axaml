@@ -430,14 +430,29 @@
                 </StackPanel>
               </Grid>
 
-              <ScrollViewer Grid.Row="1" IsVisible="{Binding BrowserItems.Count, Converter={StaticResource CountToBoolConverter}}" Padding="16">
-                <ItemsControl x:Name="SkillsItemsControl" ItemsSource="{Binding BrowserItems}" VerticalAlignment="Top">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <UniformGrid Columns="5" VerticalAlignment="Top" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                </ItemsControl>
+              <ScrollViewer Grid.Row="1" Padding="16">
+                <!-- Como en Archivos: el aviso de carpeta vacía ocupa su propia fila, bajo la tarjeta «..». -->
+                <Grid RowDefinitions="Auto,*">
+                  <ItemsControl x:Name="SkillsItemsControl" ItemsSource="{Binding BrowserItems}" VerticalAlignment="Top">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="5" VerticalAlignment="Top" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+
+                  <Decorator x:Name="FolderEmptySlot" Grid.Row="1">
+                  <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding IsCurrentFolderEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" Margin="0,16,0,0">
+                    <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
+                      <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{loc:Tr Skills_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Skills_FolderEmpty_Description}"
+                               Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380" />
+                  </StackPanel>
+                  </Decorator>
+                </Grid>
               </ScrollViewer>
             </Grid>
 
@@ -455,16 +470,6 @@
                   <TextBlock Text="{loc:Tr Skills_Empty_ImportButton, Converter={StaticResource UpperCaseConverter}}" />
                 </StackPanel>
               </Button>
-            </StackPanel>
-
-            <StackPanel x:Name="FolderEmptyNotice" IsVisible="{Binding IsCurrentFolderEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
-              <Border CornerRadius="{DynamicResource RadiusControl}" Width="72" Height="72" Background="{DynamicResource Ink05}" HorizontalAlignment="Center">
-                <mi:MaterialIcon Kind="FolderOpenOutline" Width="36" Height="36" Foreground="{DynamicResource Ink40}"
-                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <TextBlock Text="{loc:Tr Skills_FolderEmpty_Title}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubtitle}" HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr Skills_FolderEmpty_Description}"
-                         Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380" />
             </StackPanel>
 
             <StackPanel x:Name="SearchEmptyNotice" IsVisible="{Binding HasNoSearchResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">

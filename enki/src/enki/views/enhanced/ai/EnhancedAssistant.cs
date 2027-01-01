@@ -240,8 +240,6 @@ internal static class EnhancedAssistant
             welcome.FindControl<Control>(name)!.IsVisible = false;
 
         var layout = welcome.FindControl<Grid>("WelcomeLayout")!;
-        // Compartir alto entre cabecera y pie centraba el compositor a costa de media vista en blanco.
-        layout.RowDefinitions = new RowDefinitions("Auto,Auto,Auto");
         var header = welcome.FindControl<StackPanel>("WelcomeHeader")!;
         var slot = welcome.FindControl<Decorator>("ComposerSlot")!;
         var footer = welcome.FindControl<StackPanel>("WelcomeFooter")!;

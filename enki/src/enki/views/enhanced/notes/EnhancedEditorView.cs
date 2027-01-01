@@ -159,7 +159,6 @@ public sealed class EnhancedEditorView : EditorView
         // ApplyHeaderDensity decide si el estado de guardado lleva texto, también en la vista simplificada.
         BindingOperations.GetBindingExpressionBase(SaveStatusLabel, IsVisibleProperty)?.Dispose();
         ((Border)SidePanelHost.Children[0]).Margin = default;
-        ArrangeConflictActions();
         new EnhancedEditorSections().Adopt(SidePanel);
 
         _bar.FormatViewport.SizeChanged += (_, _) => FitFormatRow();
@@ -299,24 +298,6 @@ public sealed class EnhancedEditorView : EditorView
         if (_saveState.Parent == host) return;
         Move(_conflict, host, 0);
         Move(_saveState, host, 1);
-    }
-
-    // Las cuatro salidas del conflicto, seguidas y en varias líneas si no caben: en la predeterminada dos se
-    // pintan una encima de la otra.
-    private void ArrangeConflictActions()
-    {
-        var buttons = ExternalConflictActions.Children.ToArray();
-        ExternalConflictActions.Children.Clear();
-        ExternalConflictActions.ColumnDefinitions.Clear();
-        var row = new WrapPanel
-        {
-            HorizontalAlignment = HorizontalAlignment.Right, ItemsAlignment = WrapPanelItemsAlignment.End,
-            ItemSpacing = 8, LineSpacing = 8
-        };
-        var (diff, load, keep, copy) = (buttons[0], buttons[1], buttons[2], buttons[3]);
-        load.Margin = default;
-        row.Children.AddRange([diff, copy, load, keep]);
-        ExternalConflictActions.Children.Add(row);
     }
 
     // ===================== Título =====================

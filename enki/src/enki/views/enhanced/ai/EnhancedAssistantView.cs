@@ -10,6 +10,8 @@ namespace enki.Views;
 /// hueco del compositor— y recoloca las piezas: cabecera de una fila y los ajustes del chat en el recuadro.</summary>
 public sealed class EnhancedAssistantView : AssistantView
 {
+    protected override bool CentresWelcomeComposer => false;
+
     public EnhancedAssistantView()
     {
         EnhancedAssistant.AddStyles(this);
