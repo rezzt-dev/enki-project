@@ -68,7 +68,8 @@ public partial class TitleBarView : UserControl
     private void QuickSwitcherPopup_Opened(object? sender, EventArgs e)
     {
         if (sender is not Popup popup) return;
-        var textBox = popup.FindDescendantOfType<TextBox>();
+        // El contenido de un desplegable no cuelga de él en el árbol visual: hay que buscarlo desde Child.
+        var textBox = popup.Child?.FindDescendantOfType<TextBox>();
         textBox?.Focus();
         textBox?.SelectAll();
     }

@@ -695,6 +695,10 @@ Habilidades, icono de las dependencias y botones del primer arranque) y la prueb
 `AssistantViewUiTests`: el fallo era del código, que igualaba la fila de la cabecera de la bienvenida con la del
 pie y empujaba el compositor por debajo del centro cuando el conjunto no cabía.
 
+En `fix/interfaz-predeterminada-pendientes` se cerró lo que quedaba a 980 × 620 (el compositor entero, y «..» y el
+aviso de carpeta vacía sin desplazar), la mayúscula del diálogo de conflicto, las filas de carpeta y los
+desplegables del Asistente con teclado, y las ventanas que no se liberaban al cerrarse.
+
 **Cómo quedó la 5:**
 
 - Inicio tiene vista propia (`views/enhanced/dashboard/`), con las 10 secciones y los 20 widgets sobre el mismo

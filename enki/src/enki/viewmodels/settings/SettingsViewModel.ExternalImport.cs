@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -15,6 +17,22 @@ public sealed partial class SettingsViewModel
 {
     [ObservableProperty]
     private bool _isExternalImporting;
+
+    [ObservableProperty]
+    private string _externalImportStatus = string.Empty;
+
+    /// <summary>De 0 a 1; solo se sabe cuando ya se está escribiendo.</summary>
+    [ObservableProperty]
+    private double _externalImportProgress;
+
+    [ObservableProperty]
+    private bool _isExternalImportProgressUnknown;
+
+    private CancellationTokenSource? _externalImportCancellation;
+
+    /// <summary>Detiene la importación antes del siguiente archivo; lo ya creado se conserva.</summary>
+    [RelayCommand]
+    private void CancelExternalImport() => _externalImportCancellation?.Cancel();
 
     private readonly ReminderService? _reminderImportService;
     private readonly Action? _onExternalImportCompleted;
@@ -88,10 +106,15 @@ public sealed partial class SettingsViewModel
         }
         if (string.IsNullOrWhiteSpace(source)) return;
         IsExternalImporting = true;
+        IsExternalImportProgressUnknown = true;
+        ExternalImportProgress = 0;
+        ExternalImportStatus = loc["ExternalImport_Reading"];
+        using var cancellation = new CancellationTokenSource();
+        _externalImportCancellation = cancellation;
         ExternalImportService.Plan? plan = null;
+        var importer = new ExternalImportService(_vaultService, _kanbanService, _reminderImportService);
         try
         {
-            var importer = new ExternalImportService(_vaultService, _kanbanService, _reminderImportService);
             plan = await Task.Run(() => kind switch
             {
                 ExternalImportKind.Obsidian => ExternalImportService.ReadObsidian(source),
@@ -109,7 +132,9 @@ public sealed partial class SettingsViewModel
                     LocalizedTextFormatter.Format("ExternalImport_EmptyMessage"), NotificationSeverity.Warning);
                 return;
             }
-            var result = importer.Apply(plan);
+            // Cancelada mientras se leía: no se ha escrito nada y no hay nada que contar.
+            if (cancellation.IsCancellationRequested) return;
+            var result = await ApplyExternalImport(importer, plan, cancellation.Token);
             _onExternalImportCompleted?.Invoke();
             _notificationService.PushLocalized(LocalizedTextFormatter.Format("ExternalImport_SuccessTitle"),
                 LocalizedTextFormatter.Format("ExternalImport_SuccessMessage", result.Notes, result.Tasks, result.Events, result.Assets),
@@ -122,13 +147,15 @@ public sealed partial class SettingsViewModel
         }
         catch (ExternalImportService.ImportInterruptedException ex)
         {
-            LogService.Error("La importación externa se interrumpió después de escribir parte de los datos", ex);
+            var cancelled = ex.InnerException is OperationCanceledException;
+            if (!cancelled) LogService.Error("La importación externa se interrumpió después de escribir parte de los datos", ex);
             _onExternalImportCompleted?.Invoke();
-            _notificationService.PushLocalized(LocalizedTextFormatter.Format("ExternalImport_ErrorTitle"),
+            _notificationService.PushLocalized(
+                LocalizedTextFormatter.Format(cancelled ? "ExternalImport_CancelledTitle" : "ExternalImport_ErrorTitle"),
                 LocalizedTextFormatter.Format("ExternalImport_PartialMessage", ex.Completed.Notes,
-                    ex.Completed.Tasks, ex.Completed.Events, ex.Completed.Assets), NotificationSeverity.Error);
-            if (plan is not null)
-                AnnounceImportReport(new ExternalImportService(_vaultService, _kanbanService, _reminderImportService), plan, ex.Completed, interrupted: true);
+                    ex.Completed.Tasks, ex.Completed.Events, ex.Completed.Assets),
+                cancelled ? NotificationSeverity.Warning : NotificationSeverity.Error);
+            if (plan is not null) AnnounceImportReport(importer, plan, ex.Completed, interrupted: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException or ArgumentException)
         {
@@ -136,7 +163,28 @@ public sealed partial class SettingsViewModel
             _notificationService.PushLocalized(LocalizedTextFormatter.Format("ExternalImport_ErrorTitle"),
                 LocalizedTextFormatter.Format("ExternalImport_ErrorMessage"), NotificationSeverity.Error);
         }
-        finally { IsExternalImporting = false; }
+        finally
+        {
+            _externalImportCancellation = null;
+            IsExternalImporting = false;
+        }
+    }
+
+    /// <summary>Notas y adjuntos en segundo plano; tareas y eventos, aquí. El vault avisa una vez, al final.</summary>
+    private async Task<ExternalImportService.Result> ApplyExternalImport(ExternalImportService importer,
+        ExternalImportService.Plan plan, CancellationToken token)
+    {
+        var total = plan.Notes.Count + plan.Assets.Count;
+        IsExternalImportProgressUnknown = total == 0;
+        var progress = new Progress<int>(done =>
+        {
+            ExternalImportProgress = (double)done / total;
+            ExternalImportStatus = string.Format(CultureInfo.CurrentCulture,
+                LocalizationService.Instance["ExternalImport_Progress"], done, total);
+        });
+        using var batch = _vaultService.BeginBatch();
+        var files = await Task.Run(() => importer.ApplyFiles(plan, progress, token));
+        return importer.ApplyRecords(plan, files);
     }
 
     /// <summary>Guarda el informe de la importación como nota en la carpeta importada y avisa de cuántos

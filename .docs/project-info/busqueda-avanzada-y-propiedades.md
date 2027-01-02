@@ -16,6 +16,6 @@ resto del YAML y se usa el guardado comprobado del editor (`WriteContentChecked`
 de conflictos externos y de sesión bloqueada que el texto de la nota. Las propiedades anidadas o listas
 importadas se pueden consultar; el editor de propiedades escribe valores escalares.
 
-El motor vive en `NoteQueryService`, el lector/escritor de YAML en `NotePropertyHelper` y la caché de notas
+El motor vive en `NoteQueryService`, el lector/escritor de YAML en `NotePropertyHelper` y el catálogo de notas
 sigue siendo `VaultNoteCache`. La búsqueda global y el Quick Switcher mantienen su búsqueda de texto
 completa; el panel avanzado actúa sobre la vista de Notas.

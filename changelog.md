@@ -10,6 +10,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir las pruebas del catalogo de notas, la busqueda y las operaciones masivas (`VaultCatalogTests`, `ExternalImportBulkTests`)
+- añadir una traza de fluidez apagada por defecto (`ENKI_TRACE_UI=1`), que anota cuánto tarda en responder la interfaz y qué la bloquea (`InteractionTrace`)
+- añadir el banco de rendimiento con vaults sintéticos y su línea base (`scripts/performance-benchmark/`, `rendimiento-linea-base.md`, `rendimiento-plan.md`)
 - añadir a las carpetas, resultados, conversaciones y agentes de la interfaz mejorada el foco con Tab y la activación con Intro o Espacio (`RowActivation`)
 - añadir `.docs/resources/program-screenshots/mejorada/` con las capturas de la interfaz mejorada en español de España e inglés británico, en claro y en oscuro
 - añadir la descripción de la interfaz mejorada a `tema-diseno-estilo-enki.md` y `sistema-diseno-web.md`
@@ -270,6 +273,18 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir las pruebas de Esc en los editores y de la confirmación para quitar un calendario externo en `EnhancedDesignUiTests.Discard.cs`
 
 #### CAMBIOS
+- separar en `VaultService` un catalogo de metadatos, siempre en memoria, de una cache de contenido de 16 MB, y recorrer el contenido nota a nota sin retenerlo (`VaultNoteCache`)
+- resolver los enlaces entrantes con un indice inverso y leer solo las notas que enlazan al renombrar una nota o enseñar sus relaciones (`NoteLinkIndex`)
+- buscar dentro de las notas en varios hilos y con buferes reutilizados, y recorrer el vault una sola vez mientras el selector rapido o la busqueda global estan abiertos
+- enseñar en el selector rapido primero los aciertos de titulo y etiqueta y despues los de contenido
+- importar desde otras aplicaciones en segundo plano, con progreso, cancelacion, un solo aviso de cambio y un solo guardado del tablero y de los recordatorios
+- copiar en segundo plano las importaciones grandes de archivos y vaciar en segundo plano las papeleras grandes, con opcion de cancelar
+- calcular en segundo plano los enlaces, las notas relacionadas y las menciones, y solo en la pestaña activa con su panel a la vista, para que abrir y guardar no esperen por ellos (`EditorViewModel`)
+- resolver los wikilinks contra un índice de nombres y títulos en vez de recorrer todas las notas por cada enlace (`NoteLinkIndex`)
+- actualizar tras un guardado solo la tarjeta, la fila y las etiquetas de la nota guardada en vez de recargar Notas entera
+- buscar fuera del hilo de interfaz en el selector rápido, en Notas, en la vista simplificada y en Archivos, con los resultados anteriores a la vista hasta que llegan los nuevos
+- recargar las secciones ocultas al mostrarlas o de una en una en reposo, no en cadena, contar las etiquetas en segundo plano y no repetir en la precarga las secciones ya abiertas
+- dejar de copiar el documento entero en cada pulsación y compararlo con lo guardado sin materializarlo
 - cambiar «Personalizar esta organización» de Inicio para que, en la mejorada y sin disposición propia, parta de las dos columnas que están a la vista
 - cambiar el aviso del ajuste de diseño: la interfaz mejorada está completa y aún en pruebas
 - sustituir `.docs/agent-docs/ui-ux-audit.md` por las convenciones vigentes y el resultado de las comprobaciones de las dos interfaces
@@ -438,6 +453,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - hacer que Esc pregunte antes de descartar los cambios de un editor de tarjeta, tarea, lista, evento, recordatorio, hábito o agente, y que cierre primero su selector abierto; «Cancelar» sigue descartando sin preguntar (`ModalOverlayHost.Draft`)
 
 #### CORREGIDO
+- corregir que el informe de una importacion interrumpida se guardara en una carpeta nueva en lugar de la importada
+- corregir que el selector rápido (`ctrl+p`) no llevara el foco a su cuadro de búsqueda en la interfaz predeterminada
+- corregir que una nota de varios megabytes impidiera leer todo el vault, sus retroenlaces y el grafo (`VaultService`, `WikiLinkParser`)
 - corregir en la interfaz mejorada los mensajes de sección vacía de Inicio, que salían desplazados y cortados
 - corregir en sus Ajustes los nombres de interruptor, las descripciones de atajos y el nombre de la fuente elegida que no cabían y salían cortados
 - corregir en ella el icono de la vista previa de widgets, que se dibujaba por debajo de su caja
@@ -453,6 +471,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - corregir los botones montados unos sobre otros en el dialogo de cambios externos del editor: pasan a otra linea cuando no caben (`EditorView.axaml`)
 - corregir que en el primer arranque la franja superior enseñara busqueda, avisos, recordatorios, bandeja y asistente sobre la eleccion de idioma y almacen, y que sus atajos y la captura rapida se abrieran entonces
 - corregir en la predeterminada el compositor del asistente, que con la conversacion vacia quedaba mas abajo de lo necesario en ventanas bajas, hasta fuera de la vista a 980 × 620: ahora se centra siempre que la cabecera cabe encima
+- corregir en la predeterminada el compositor del asistente, cuya parte baja aun quedaba bajo el borde a 980 × 620: con la conversacion vacia, la marca de la bienvenida se aparta cuando con ella no cabe entero
+- corregir en la predeterminada la carpeta vacia de archivos y habilidades con poco alto: «..» se queda en una fila y el aviso pierde su icono, y los dos se ven sin desplazar (`CrampedEmptyFolder`)
+- corregir que «guardar la mia como copia» no fuera en mayusculas como los otros botones del dialogo de cambios externos
+- corregir en la predeterminada las filas de carpeta, que no se abrian con el teclado (`styles/Styles.axaml`)
+- corregir que los desplegables del asistente abiertos con teclado no recibieran el foco ni se cerraran con esc (`PopoverKeyboard.FocusContent`)
+- corregir que una ventana cerrada siguiera en memoria por los temporizadores del calendario y las suscripciones a ajustes, atajos y tema; las pruebas de la interfaz mejorada en un solo proceso bajan de mas de 12 gb a unos 7
+- corregir el boton del almacen, que con la barra lateral plegada quedaba desalineado respecto a las secciones en las dos interfaces
 - corregir en la interfaz mejorada que la marca de la opción elegida de los selectores segmentados no siguiera las esquinas del botón en la forma redondeada
 - quitar la palabra española «DE» de la cabecera de fecha de la agenda y de la vista de dia en frances
 - impedir que un mismo vault se abra en dos instancias de enki, tanto al arrancar como al crear, abrir, restaurar o cambiar de vault (`VaultInstanceLock`); cada instancia puede abrir un vault distinto, y el bloqueo se libera solo si enki se cierra de forma inesperada
@@ -534,6 +559,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - corregir en todos los idiomas los avisos de eliminar lista y tarea para indicar que van a la papelera, la ruta de ajustes de las etiquetas ocultas y el texto vacio de inicio
 
 #### SEGURIDAD
+- usar una copia de la clave de sesion al cifrar y descifrar, para que bloquear la sesion a la vez no pueda dejar un archivo indescifrable
 - desactivar por defecto las imagenes remotas en configuraciones nuevas y exportarlas como enlaces, con csp contra cargas externas en html y diagramas y contra scripts en html
 - validar svg antes de rasterizar o incrustar, rechazando dtd, contenido activo y referencias externas, y limitar dimensiones y pixeles
 - actualizar `YamlDotNet` de 16.1.3 a 18.1.2 por una vulnerabilidad de gravedad alta (GHSA-r5w3-c3gf-w53h) que ademas impedia restaurar los paquetes
@@ -541,6 +567,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add tests for the note catalog, search and bulk operations (`VaultCatalogTests`, `ExternalImportBulkTests`)
+- add a responsiveness trace, off by default (`ENKI_TRACE_UI=1`), that logs how long the interface takes to respond and what blocks it (`InteractionTrace`)
+- add the performance benchmark with synthetic vaults and its baseline (`scripts/performance-benchmark/`, `rendimiento-linea-base.md`, `rendimiento-plan.md`)
 - add Tab focus and Enter or Space activation to folders, results, chats and agents in the enhanced interface (`RowActivation`)
 - add `.docs/resources/program-screenshots/mejorada/` with enhanced interface captures in Spanish (Spain) and British English, light and dark
 - add the enhanced interface description to `tema-diseno-estilo-enki.md` and `sistema-diseno-web.md`
@@ -801,6 +830,18 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add tests for Esc in the editors and for the external calendar removal confirmation in `EnhancedDesignUiTests.Discard.cs`
 
 #### CHANGED
+- split `VaultService` into an in-memory metadata catalog and a 16 MB content cache, and walk content note by note without retaining it (`VaultNoteCache`)
+- resolve incoming links through a reverse index and read only the linking notes when renaming a note or showing its relations (`NoteLinkIndex`)
+- search inside notes on several threads with reused buffers, and walk the vault once while the quick switcher or global search is open
+- show title and tag matches first in the quick switcher, followed by content matches
+- import from other apps in the background, with progress, cancellation, a single change notification and a single save of the board and reminders
+- copy large file imports in the background and empty large trash folders in the background, with a cancel option
+- compute links, related notes and mentions in the background, only for the active tab with its panel on screen, so opening and saving never wait for them (`EditorViewModel`)
+- resolve wikilinks against an index of names and titles instead of scanning every note for each link (`NoteLinkIndex`)
+- update only the saved note's card, row and tags after a save instead of reloading the whole Notes section
+- search off the UI thread in the quick switcher, Notes, the simplified view and Files, keeping the previous results on screen until the new ones arrive
+- reload hidden sections when shown or one at a time while idle instead of in a chain, count tags in the background and skip already opened sections during warm-up
+- stop copying the whole document on every keystroke and compare it with the saved text without materializing it
 - change Home's "Customise this arrangement" so that, in the enhanced design and with no layout of your own, it starts from the two columns on screen
 - change the design setting notice: the enhanced interface is complete and still being tested
 - replace `.docs/agent-docs/ui-ux-audit.md` with the current conventions and the check results for both interfaces
@@ -968,6 +1009,9 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - make Esc ask before discarding the changes of a card, task, list, event, reminder, habit or agent editor, closing its open picker first; "Cancel" still discards without asking (`ModalOverlayHost.Draft`)
 
 #### FIXED
+- fix the report of an interrupted import being saved to a new folder instead of the imported one
+- fix the quick switcher (`ctrl+p`) not focusing its search box in the default interface
+- fix a note of several megabytes preventing the whole vault, its backlinks and the graph from being read (`VaultService`, `WikiLinkParser`)
 - fix the enhanced Home empty section messages, which were drawn off-centre and clipped
 - fix switch names, shortcut descriptions and the chosen font name being cut off in enhanced Settings
 - fix the enhanced widget preview icon being drawn below its box
@@ -983,6 +1027,13 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - fix overlapping buttons in the editor's external changes dialog: they wrap to another line when they do not fit (`EditorView.axaml`)
 - fix the top strip showing search, notifications, reminders, inbox and assistant over the first run language and vault screens, and their shortcuts and quick capture opening there
 - fix the assistant composer in the default interface sitting lower than needed in an empty chat in short windows, even out of view at 980 × 620: it now centres whenever the header fits above it
+- fix the assistant composer in the default interface, whose lower part was still below the edge at 980 × 620: in an empty chat, the welcome mark now steps aside when the composer would not fit whole with it
+- fix the empty folder in Files and Skills in the default interface in short windows: ".." shrinks to one row and the notice drops its icon, so both show without scrolling (`CrampedEmptyFolder`)
+- fix "Save mine as a copy" not being in capitals like the other buttons of the external changes dialog
+- fix folder rows in the default interface, which could not be opened with the keyboard (`styles/Styles.axaml`)
+- fix assistant dropdowns opened with the keyboard not taking the focus or closing with Esc (`PopoverKeyboard.FocusContent`)
+- fix a closed window staying in memory because of the calendar timers and the subscriptions to settings, shortcuts and theme; the enhanced interface tests in a single process drop from over 12 gb to about 7
+- fix the vault button sitting off the axis of the sections in the collapsed sidebar, in both designs
 - fix in the enhanced interface the mark of the selected option in segmented controls not following the button corners in the rounded shape
 - remove the spanish word «DE» from the date heading of the agenda and day views in french
 - prevent the same vault from being open in two enki instances, at startup and when creating, opening, restoring or switching vaults (`VaultInstanceLock`); each instance can open a different vault, and the lock is released automatically if enki closes unexpectedly
@@ -1064,6 +1115,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - fix the delete list and task prompts in every language to say they move to the trash, the settings path for hidden tags and the home empty text
 
 #### SECURITY
+- use a copy of the session key to encrypt and decrypt, so locking the session at the same time cannot leave a file undecryptable
 - disable remote images by default for new configurations and export them as links, with csp blocking scripts or external loads in html and external connections in the diagram engine
 - validate svg before rasterizing or embedding, rejecting dtd, active content and external references, and bound dimensions and pixels
 - update `YamlDotNet` from 16.1.3 to 18.1.2 because of a high severity vulnerability (GHSA-r5w3-c3gf-w53h) that also prevented package restore

@@ -3,7 +3,9 @@ using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Avalonia.Headless;
@@ -60,6 +62,8 @@ public sealed partial class EnhancedDesignUiTests
         Capture(FixName("archivos", design, language, theme, corners, customTheme));
         AssertNoticeBelowParent("Files_FolderEmpty_Title",
             button => button.DataContext is FileFolderCardViewModel { IsParent: true });
+        AssertWholeWithoutScrolling("Files_FolderEmpty_Title",
+            button => button.DataContext is FileFolderCardViewModel { IsParent: true });
         var import = Assert.Single(Shown<Button>(), button => button.Command == _vm.Files.ImportCommand
             && button.FindAncestorOfType<ItemsControl>() is null && NoticeOf("Files_FolderEmpty_Title")
                 .GetVisualDescendants().Contains(button));
@@ -72,6 +76,208 @@ public sealed partial class EnhancedDesignUiTests
         Capture(FixName("habilidades", design, language, theme, corners, customTheme));
         AssertNoticeBelowParent("Skills_FolderEmpty_Title",
             button => button.DataContext is SkillFolderCardViewModel { IsParent: true });
+        AssertWholeWithoutScrolling("Skills_FolderEmpty_Title",
+            button => button.DataContext is SkillFolderCardViewModel { IsParent: true });
+    }
+
+    private void AssertWholeWithoutScrolling(string titleKey, Predicate<Button> isParentCard)
+    {
+        var card = Assert.Single(Shown<Button>(), isParentCard);
+        var notice = NoticeOf(titleKey);
+        var scroll = notice.FindAncestorOfType<ScrollViewer>()!;
+        var view = InWindow(scroll);
+        Assert.Equal(0, scroll.Offset.Y);
+        Assert.All(new[] { InWindow(card), InWindow(notice) }, bounds =>
+        {
+            Assert.True(bounds.Top >= view.Top - 0.5 && bounds.Bottom <= view.Bottom + 0.5,
+                $"{bounds} no se ve entero en {view}");
+        });
+    }
+
+    [Fact]
+    public void EmptyFolder_CompactParentCardStillGoesUp_AndGrowsBackWithRoom()
+    {
+        Open(980, 620, design: InterfaceDesign.Default,
+            seed: vault => Directory.CreateDirectory(Path.Combine(vault, "Vacía")));
+        Show(AppPage.Files);
+        void Enter() => _vm.Files!.OpenFolderCardCommand.Execute(_vm.Files.BrowserItems
+            .OfType<FileFolderCardViewModel>().Single(card => card.Name == "Vacía"));
+        Button Parent() => Assert.Single(Shown<Button>(),
+            button => button.DataContext is FileFolderCardViewModel { IsParent: true });
+
+        Enter();
+        Spin(400);
+        var compact = Parent().Bounds.Height;
+
+        _window.Height = 820;
+        _window.Width = 1320;
+        Spin(400);
+        Assert.True(Parent().Bounds.Height > compact + 20, $"{Parent().Bounds.Height} frente a {compact}");
+
+        _window.Height = 620;
+        _window.Width = 980;
+        Spin(400);
+        Assert.Equal(compact, Parent().Bounds.Height);
+
+        Assert.True(Parent().Focus(NavigationMethod.Tab));
+        Press(Key.Enter);
+        Assert.DoesNotContain(_vm.Files!.BrowserItems.OfType<FileFolderCardViewModel>(), card => card.IsParent);
+    }
+
+    [Theory]
+    [MemberData(nameof(FixCases))]
+    public void AssistantWelcome_ComposerIsWholeWithoutScrolling(InterfaceDesign design, string language, string theme,
+        string corners, string? customTheme)
+    {
+        Open(980, 620, language, theme, corners, customTheme, design: design,
+            configure: settings => UseFakeCli(settings));
+        ShowWelcome();
+        Capture(FixName("compositor", design, language, theme, corners, customTheme));
+
+        var surface = Assert.Single(Shown<Border>(), border => border.Name == "ComposerSurface");
+        var scroll = surface.FindAncestorOfType<ScrollViewer>(includeSelf: false)!;
+        while (scroll.FindAncestorOfType<AssistantWelcomeView>() is null
+               && !scroll.GetVisualDescendants().OfType<AssistantWelcomeView>().Any())
+            scroll = scroll.FindAncestorOfType<ScrollViewer>()!;
+        Assert.Equal(0, scroll.Offset.Y);
+        Assert.True(InWindow(surface).Bottom <= InWindow(scroll).Bottom + 0.5,
+            $"El compositor {InWindow(surface)} sigue bajo el borde de {InWindow(scroll)}");
+        Assert.True(InWindow(surface).Top >= InWindow(scroll).Top - 0.5);
+    }
+
+    [Fact]
+    public void AssistantWelcome_KeepsTheMarkWhenThereIsRoom()
+    {
+        Open(1320, 820, "de-DE", design: InterfaceDesign.Default, configure: settings => UseFakeCli(settings));
+        ShowWelcome();
+
+        Assert.Single(Shown<Border>(), border => border.Name == "WelcomeMark");
+    }
+
+    private void ShowWelcome()
+    {
+        Show(AppPage.Assistant);
+        var assistant = _vm.Assistant!;
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while ((!assistant.Cli.IsKnown || assistant.Cli.IsChecking) && DateTime.UtcNow < deadline) Spin(100);
+        Spin(600);
+        _window.UpdateLayout();
+    }
+
+    [Theory]
+    [InlineData("ComposerHelpTrigger")]
+    [InlineData("AttachNoteTrigger")]
+    [InlineData("SkillTrigger")]
+    [InlineData("AgentTrigger")]
+    [InlineData("ScopeTrigger")]
+    [InlineData("PersonaTrigger")]
+    [InlineData("EffortTrigger")]
+    public void AssistantPopup_TakesTheFocus_AndEscapeGivesItBack(string name)
+    {
+        Open(1320, 820, design: InterfaceDesign.Default, configure: settings => UseFakeCli(settings));
+        ShowWelcome();
+        var trigger = Assert.Single(Shown<Button>(), button => button.Name == name);
+        Assert.True(trigger.Focus(NavigationMethod.Tab));
+
+        Press(Key.Enter);
+        var popup = Assert.Single(_window.GetLogicalDescendants().OfType<Popup>(),
+            candidate => candidate.IsOpen && ReferenceEquals(candidate.PlacementTarget, trigger));
+        var content = popup.Child!;
+        var focused = Assert.IsAssignableFrom<Visual>(
+            TopLevel.GetTopLevel(content)!.FocusManager!.GetFocusedElement());
+        Assert.True(focused.GetSelfAndVisualAncestors().Contains(content), $"El foco se quedó en {focused}");
+
+        Press(Key.Escape);
+        Assert.False(popup.IsOpen);
+        Assert.Same(trigger, Focused);
+    }
+
+    [Theory]
+    [InlineData(AppPage.Files)]
+    [InlineData(AppPage.Notes)]
+    [InlineData(AppPage.Skills)]
+    public void FolderRow_InTheDefaultDesign_IsReachedWithTab_AndEnterOpensIt(AppPage page)
+    {
+        Open(1320, 820, design: InterfaceDesign.Default, seed: vault =>
+        {
+            Directory.CreateDirectory(Path.Combine(vault, "Escritura"));
+            Directory.CreateDirectory(Path.Combine(vault, ".enki", "skills", "Escritura"));
+        });
+        Show(page);
+        bool IsTheFolder(object? element) => element is Border border && border.Classes.Contains("folder-row")
+            && border.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == "Escritura");
+
+        // La fila se busca por dónde llega el foco y no de antemano: la lista puede rehacerse al acabar de cargar.
+        Assert.True(Shown<TextBox>().First().Focus(NavigationMethod.Tab));
+        for (var step = 0; step < 120 && !IsTheFolder(Focused); step++) Press(Key.Tab, PhysicalKey.Tab);
+        Assert.True(IsTheFolder(Focused), $"Tab no llegó a la carpeta: el foco acabó en {Focused}");
+        var row = (Border)Focused!;
+        Capture($"fallo-fila-carpeta-{page}".ToLowerInvariant());
+
+        Press(Key.Enter);
+        Assert.Same(row.DataContext, CurrentFolderOf(page));
+    }
+
+    private object? CurrentFolderOf(AppPage page) => page switch
+    {
+        AppPage.Files => _vm.Files!.CurrentFolder,
+        AppPage.Skills => _vm.Skills!.CurrentFolder,
+        _ => _vm.Notes!.CurrentFolder
+    };
+
+    [Theory]
+    [MemberData(nameof(FixCases))]
+    public void CollapsedSidebar_VaultButtonSharesTheAxisOfTheSections(InterfaceDesign design, string language,
+        string theme, string corners, string? customTheme)
+    {
+        Open(980, 620, language, theme, corners, customTheme, design: design);
+        if (_vm.IsSidebarShownExpanded) _vm.ToggleSidebarCommand.Execute(null);
+        Spin(600);
+        _window.UpdateLayout();
+        Capture(FixName("barra-plegada", design, language, theme, corners, customTheme));
+
+        var buttons = Shown<Button>().Where(button => button.Classes.Contains("nav-item")).ToList();
+        var vault = Assert.Single(buttons, button => button.Name == "VaultSwitcherTrigger");
+        var section = buttons.First(button => button.Name is null);
+        double IconAxis(Button button)
+        {
+            var icon = InWindow(button.GetVisualDescendants().OfType<MaterialIcon>()
+                .First(icon => icon.IsEffectivelyVisible));
+            return icon.X + icon.Width / 2;
+        }
+
+        Assert.Equal(IconAxis(section), IconAxis(vault), 0.5);
+        // Y la caja del botón, la misma que la de una sección.
+        Assert.Equal(InWindow(section).Left, InWindow(vault).Left, 0.5);
+        Assert.Equal(InWindow(section).Width, InWindow(vault).Width, 0.5);
+    }
+
+    [Fact]
+    public void ClosedWindows_AreReleased()
+    {
+        // Dos seguidas: la última puede seguir colgando de una operación pendiente del hilo de interfaz.
+        var first = OpenAndCloseWindow();
+        OpenAndCloseWindow();
+        for (var i = 0; i < 10 && first.IsAlive; i++)
+        {
+            Spin(200);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+        Assert.False(first.IsAlive, "La ventana cerrada sigue en memoria");
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private WeakReference OpenAndCloseWindow()
+    {
+        Open(980, 620);
+        Show(AppPage.Calendar);
+        var reference = new WeakReference(_window);
+        CloseWindow();
+        _window = null!;
+        _vm = null!;
+        return reference;
     }
 
     private Control NoticeOf(string titleKey)
@@ -179,6 +385,11 @@ public sealed partial class EnhancedDesignUiTests
             for (var j = i + 1; j < buttons.Count; j++)
                 Assert.False(Overlap(InWindow(buttons[i]), InWindow(buttons[j])),
                     $"Los botones {i} {InWindow(buttons[i])} y {j} {InWindow(buttons[j])} se montan");
+        // La interfaz predeterminada rotula los botones en mayúsculas: los cuatro por igual.
+        if (design == InterfaceDesign.Default)
+            Assert.All(buttons, button => Assert.All(
+                button.GetVisualDescendants().OfType<TextBlock>().Where(text => !string.IsNullOrEmpty(text.Text)),
+                text => Assert.Equal(text.Text!.ToUpper(), text.Text, StringComparer.CurrentCulture)));
         editor.IsExternalConflictOpen = false;
     }
 
@@ -202,6 +413,7 @@ public sealed partial class EnhancedDesignUiTests
         settings.Save();
         Application.Current!.RequestedThemeVariant = theme == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
         InterfaceDesignService.Apply(design);
+        HeadlessApp.PostToDispatcher();
         _window = new MainWindow(settings) { Width = 980, Height = 620 };
         _window.Show();
         Spin(300);
@@ -251,5 +463,20 @@ public sealed partial class EnhancedDesignUiTests
             .Single(button => button.Name == "GlobalSearchTrigger").IsEffectivelyVisible);
         Assert.Equal(_vm.AssistantPanelEnabled, actions.GetVisualDescendants().OfType<Button>()
             .Single(button => button.Name == "AssistantTrigger").IsEffectivelyVisible);
+    }
+
+    [Theory]
+    [InlineData(InterfaceDesign.Default)]
+    [InlineData(InterfaceDesign.Enhanced)]
+    public void QuickSwitcher_TakesTheFocusWhenItOpens(InterfaceDesign design)
+    {
+        Open(1280, 800, design: design);
+
+        _vm.OpenQuickSwitcher();
+        Spin(300);
+
+        var field = Assert.IsAssignableFrom<TextBox>(Focused);
+        field.Text = "x";
+        Assert.Equal("x", _vm.QuickSwitcher.SearchText);
     }
 }

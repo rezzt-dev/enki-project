@@ -6504,6 +6504,9 @@ Viel Erfolg beim Schreiben.</value>
   <data name="ExternalImport_EmptyMessage" xml:space="preserve"><value>Der Export enthält keine unterstützten Einträge.</value></data>
   <data name="ExternalImport_SuccessTitle" xml:space="preserve"><value>Import abgeschlossen</value></data>
   <data name="ExternalImport_SuccessMessage" xml:space="preserve"><value>Notizen: {0}; Aufgaben: {1}; Termine: {2}; Anhänge: {3}.</value></data>
+  <data name="ExternalImport_Reading" xml:space="preserve"><value>Export wird gelesen…</value></data>
+  <data name="ExternalImport_Progress" xml:space="preserve"><value>{0} von {1} werden importiert…</value></data>
+  <data name="ExternalImport_CancelledTitle" xml:space="preserve"><value>Import abgebrochen</value></data>
   <data name="ExternalImport_ErrorTitle" xml:space="preserve"><value>Import fehlgeschlagen</value></data>
   <data name="ExternalImport_ErrorMessage" xml:space="preserve"><value>Die Daten konnten nicht importiert werden. Prüfen Sie Format und Dateiberechtigungen.</value></data>
   <data name="ExternalImport_PartialMessage" xml:space="preserve"><value>Der Import wurde unterbrochen. Bereits hinzugefügt: {0} Notizen, {1} Aufgaben, {2} Termine und {3} Anhänge.</value></data>

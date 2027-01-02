@@ -54,8 +54,9 @@ ENKI_UI_AUDIT=<carpeta> ENKI_GRAPH_PREVIEW=1 dotnet test tests/enki.UITests --fi
 dos interfaces los captura `EnhancedDesignUiTests` (`Dialogs_Captures` y `Dialogs_DefaultCaptures`). Una captura
 reducida puede esconder un texto cortado: `EverySectionAndSettingsPage_ShowsItsTextWhole` lo mide por código.
 
-`EnhancedDesignUiTests` se reparte en varios procesos con `--filter`: cada caso deja memoria sin liberar (unos
-70 MB) y, los 201 en uno solo, pasan de 12 GB.
+`EnhancedDesignUiTests` cabe en un solo proceso, con un pico de unos 7 GB (220 casos, 21 minutos): algunas
+capturas del Asistente con conversación aún dejan su ventana en memoria (unos 70 MB cada una). Con poca memoria
+libre, conviene repartirla en varios procesos con `--filter`.
 
 ## 4. Resultado de la mejorada
 
@@ -80,10 +81,6 @@ No se ha comprobado en Windows ni en macOS, ni con un lector de pantalla.
 
 ## 5. Pendiente conocido
 
-Son anteriores al rework y solo afectan a la predeterminada:
+Es anterior al rework y afecta a las dos interfaces:
 
-- Las filas de carpeta no se alcanzan con Tab y los desplegables del compositor del Asistente abiertos con teclado
-  no reciben el foco ni se cierran con Esc.
-- En el diálogo de cambios externos, «Guardar la mía como copia» no va en mayúsculas como los otros tres botones.
-- Con la conversación vacía a 980 × 620, la parte de abajo del compositor del Asistente queda bajo el borde y hay
-  que desplazarse, sobre todo en alemán y francés.
+- Las filas de la lista de sesiones, en «Sesiones y grafo», no se alcanzan con Tab.

@@ -150,6 +150,9 @@ public sealed partial class SettingsViewModel
         _settingsService.Save();
     }
 
+    /// <summary>Suelta la suscripción al registro de atajos, que es estático y retendría este ViewModel y la ventana.</summary>
+    public void Detach() => ShortcutRegistry.Changed -= RefreshAllShortcutRows;
+
     /// <summary>Refresca <see cref="ShortcutRowViewModel.GestureDisplay"/>/<see cref="ShortcutRowViewModel.IsCustomized"/>
     /// en todas las filas — suscrito a <see cref="Services.ShortcutRegistry.Changed"/> en el constructor,
     /// así que también cubre los cambios que ya aplicó este mismo viewmodel, no solo los externos.</summary>

@@ -647,6 +647,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _reminderTimer.Stop();
         _autoBackupTimer.Stop();
         _polarSyncTimer.Stop();
+        Calendar?.StopTimers();
+        Settings?.Detach();
+        Notes?.Detach();
 
         MarkdownImageCache.Clear();
         ShortcutRegistry.Changed -= _shortcutChangedHandler;

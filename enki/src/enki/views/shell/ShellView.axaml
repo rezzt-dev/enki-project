@@ -15,6 +15,14 @@
              x:DataType="vm:MainWindowViewModel"
              IsVisible="{Binding IsVaultReady}">
 
+  <UserControl.Styles>
+    <!-- El selector de almacén reparte el ancho solo desplegado (nombre y flecha). Plegado centra su icono como
+         el resto del raíl: fijado en el botón, se quedaba a la izquierda del eje de las secciones. -->
+    <Style Selector="Button#VaultSwitcherTrigger:not(.collapsed)">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+  </UserControl.Styles>
+
   <!-- La shell entera —sidebar, barra de título, host de secciones— vive aquí y no dentro de
        MainWindow.axaml para que su XAML no exista durante el primer fotograma de la aplicación.
 
@@ -120,7 +128,6 @@
                  que cualquier otra fila del raíl. -->
             <Grid Grid.Row="2" Name="VaultSwitcherRow">
               <Button Name="VaultSwitcherTrigger" Classes="nav-item" Margin="0,4,0,0"
-                      HorizontalContentAlignment="Stretch"
                       Classes.collapsed="{Binding !IsSidebarShownExpanded}"
                       Classes.active="{Binding VaultSwitcher.IsOpen}"
                       IsVisible="{Binding VaultSwitcherEnabled}"

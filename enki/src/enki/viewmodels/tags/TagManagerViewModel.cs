@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using enki.Localization;
@@ -104,16 +106,66 @@ public sealed partial class TagManagerViewModel : ViewModelBase
         foreach (var item in _allItems) item.RefreshLocalizedLabels();
     }
 
+    /// <summary>La lectura que esté en marcha, o una tarea ya terminada.</summary>
+    public Task PendingLoad { get; private set; } = Task.CompletedTask;
+
+    private CancellationTokenSource? _loadCancellation;
+
+    /// <summary>Vuelve a contar las etiquetas. Las notas se leen en segundo plano y, mientras tanto, se sigue
+    /// viendo la lista anterior.</summary>
     public void Reload()
     {
+        _loadCancellation?.Cancel();
+        PendingLoad = LoadAsync(_tagManagerService.SnapshotTaskTags());
+    }
+
+    private async Task LoadAsync(TaskTags tasks)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _loadCancellation = cancellation;
+        var token = cancellation.Token;
+        try
+        {
+            var entries = await Task.Run(() => _tagManagerService.ReadEntries(tasks, token), token);
+            if (token.IsCancellationRequested) return;
+            Show(entries);
+        }
+        catch (OperationCanceledException)
+        {
+            // La sustituye otra lectura.
+        }
+        catch (Exception ex)
+        {
+            LogService.Error("No se pudieron leer las etiquetas", ex);
+        }
+        finally
+        {
+            if (ReferenceEquals(_loadCancellation, cancellation)) _loadCancellation = null;
+        }
+    }
+
+    private void Show(List<TagManagerEntry> entries)
+    {
+        var selected = _allItems.Where(i => i.IsSelected).Select(i => i.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _allItems) item.PropertyChanged -= OnItemPropertyChanged;
 
-        _allItems = _tagManagerService.BuildEntries().Select(entry => new TagManagerItemViewModel(entry)).ToList();
-        foreach (var item in _allItems) item.PropertyChanged += OnItemPropertyChanged;
+        _allItems = entries.Select(entry => new TagManagerItemViewModel(entry)).ToList();
+        foreach (var item in _allItems)
+        {
+            item.IsSelected = selected.Contains(item.Name);
+            item.PropertyChanged += OnItemPropertyChanged;
+        }
 
         IsEmpty = _allItems.Count == 0;
         ApplyFilter();
         NotifySelectionChanged();
+    }
+
+    /// <summary>Tras renombrar, fusionar o eliminar, la selección ya no vale.</summary>
+    private void ReloadAfterChange()
+    {
+        foreach (var item in _allItems) item.IsSelected = false;
+        Reload();
     }
 
     private void OnItemPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -162,7 +214,7 @@ public sealed partial class TagManagerViewModel : ViewModelBase
         if (summary is null) return;
         PendingRename = null;
         NotifySummary(LocalizedTextFormatter.Format("TagManager_Notify_Renamed_Title"), summary.Value);
-        Reload();
+        ReloadAfterChange();
     }
 
     // ===================== Fusionar =====================
@@ -190,7 +242,7 @@ public sealed partial class TagManagerViewModel : ViewModelBase
         if (summary is null) return;
         IsMergeDialogOpen = false;
         NotifySummary(LocalizedTextFormatter.Format("TagManager_Notify_Merged_Title"), summary.Value);
-        Reload();
+        ReloadAfterChange();
     }
 
     // ===================== Eliminar =====================
@@ -210,7 +262,7 @@ public sealed partial class TagManagerViewModel : ViewModelBase
         if (summary is null) return;
         PendingDelete = null;
         NotifySummary(LocalizedTextFormatter.Format("TagManager_Notify_Deleted_Title"), summary.Value);
-        Reload();
+        ReloadAfterChange();
     }
 
     /// <summary>Guarda primero las pestañas abiertas; ante un error de disco, anuncia el fallo y
@@ -240,7 +292,7 @@ public sealed partial class TagManagerViewModel : ViewModelBase
             _notificationService.PushLocalized(
                 LocalizedTextFormatter.Format("TagManager_Error_Title"),
                 LocalizedTextFormatter.Format("TagManager_Error_Message"), NotificationSeverity.Error);
-            Reload();
+            ReloadAfterChange();
             return null;
         }
     }

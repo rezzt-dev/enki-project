@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using enki.Models;
 
 namespace enki.Services;
@@ -12,6 +13,9 @@ public readonly record struct TagChangeSummary(int Notes, int Kanban, int Polar)
 {
     public int Total => Notes + Kanban + Polar;
 }
+
+/// <summary>Etiquetas de cada tarjeta Kanban y de cada tarea Polar en un momento dado.</summary>
+public sealed record TaskTags(IReadOnlyList<IReadOnlyList<string>> Kanban, IReadOnlyList<IReadOnlyList<string>> Polar);
 
 /// <summary>Gestor global de etiquetas (renombrar/fusionar/eliminar) que unifica Notas, Kanban y Polar en
 /// una sola vista de mantenimiento del vault — mismo molde que <see cref="CalendarAggregationService"/>:
@@ -36,7 +40,21 @@ public sealed class TagManagerService(VaultService vaultService, KanbanService k
 
     /// <summary>Lo mismo sobre un conjunto concreto de notas (las del ámbito de un chat del asistente) y, si
     /// <paramref name="includeTasks"/> es <see langword="false"/>, sin Kanban ni Polar, que cuelgan del vault.</summary>
-    public List<TagManagerEntry> BuildEntries(IEnumerable<NoteFile> notes, bool includeTasks)
+    public List<TagManagerEntry> BuildEntries(IEnumerable<NoteFile> notes, bool includeTasks) =>
+        BuildEntries(notes, includeTasks ? SnapshotTaskTags() : new TaskTags([], []));
+
+    /// <summary>Copia de las etiquetas de Kanban y Polar. Sus almacenes son mutables y solo se tocan desde el
+    /// hilo de interfaz, así que se copia allí antes de agregar en segundo plano.</summary>
+    public TaskTags SnapshotTaskTags() => new(
+        kanbanService.AllColumns.SelectMany(c => c.Cards).Select(c => (IReadOnlyList<string>)c.Tags.ToList()).ToList(),
+        polarTaskService.Store.Tasks.Where(t => !t.IsDeleted).Select(t => (IReadOnlyList<string>)t.Tags.ToList()).ToList());
+
+    /// <summary>Lee las notas y las agrega con una copia ya tomada de las tareas: para segundo plano.</summary>
+    public List<TagManagerEntry> ReadEntries(TaskTags tasks, CancellationToken token) =>
+        BuildEntries(vaultService.GetAllNotesAcrossVault(token), tasks);
+
+    /// <summary>La agregación, sin tocar ningún almacén: puede ejecutarse en segundo plano.</summary>
+    public static List<TagManagerEntry> BuildEntries(IEnumerable<NoteFile> notes, TaskTags tasks)
     {
         var noteCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var kanbanCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -53,11 +71,8 @@ public sealed class TagManagerService(VaultService vaultService, KanbanService k
         }
 
         foreach (var note in notes) Count(noteCounts, note.Tags);
-        if (includeTasks)
-        {
-            foreach (var card in kanbanService.AllColumns.SelectMany(c => c.Cards)) Count(kanbanCounts, card.Tags);
-            foreach (var task in polarTaskService.Store.Tasks.Where(t => !t.IsDeleted)) Count(polarCounts, task.Tags);
-        }
+        foreach (var tags in tasks.Kanban) Count(kanbanCounts, tags);
+        foreach (var tags in tasks.Polar) Count(polarCounts, tags);
 
         return names.Values
             .Select(name => new TagManagerEntry

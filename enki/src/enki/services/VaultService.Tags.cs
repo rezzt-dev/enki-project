@@ -10,7 +10,7 @@ namespace enki.Services;
 public sealed partial class VaultService
 {
     /// <summary>Renombra, fusiona o elimina una etiqueta en todas las notas activas del vault (raíz +
-    /// todas las sesiones desbloqueadas, vía <see cref="GetAllNotesAcrossVaultWithContent"/> — las notas
+    /// todas las sesiones desbloqueadas, vía <see cref="SnapshotAllNotesAcrossVault"/> — las notas
     /// de la Papelera quedan fuera a propósito, igual que <see cref="TagManagerService"/> excluye el resto
     /// de la Papelera). Para cada nota cuyas <see cref="NoteFile.Tags"/> coinciden con
     /// <paramref name="sourceTags"/>: reescribe su lista de etiquetas con <see cref="TagListRewriter.Apply"/>,
@@ -33,8 +33,10 @@ public sealed partial class VaultService
         EnsureVaultAvailable();
 
         var touched = 0;
-        foreach (var (cachedNote, _) in GetAllNotesAcrossVaultWithContent())
+        using var batch = BeginBatch();
+        foreach (var cachedNote in SnapshotAllNotesAcrossVault())
         {
+            if (!TagListRewriter.Matches(cachedNote.Tags, sourceTags)) continue;
             if (includePath is not null && !includePath(cachedNote.FullPath)) continue;
             var disk = ReadFromDisk(cachedNote.FullPath);
             if (disk is not { } fresh) continue;

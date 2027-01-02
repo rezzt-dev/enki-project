@@ -17,6 +17,8 @@ public sealed class EnhancedSkillsBrowserView : SkillsBrowserView
     private const double CardMinWidth = 200;
     private const double CardSpacing = 12;
 
+    protected override bool CompactsEmptyFolder => false;
+
     public EnhancedSkillsBrowserView()
     {
         ComposeHeader();

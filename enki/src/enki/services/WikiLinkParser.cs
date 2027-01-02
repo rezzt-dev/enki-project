@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using enki.Models;
 
 namespace enki.Services;
@@ -54,27 +53,52 @@ public readonly record struct WikiLinkTarget(string Note, string? Heading, strin
 /// feed is the session graph's derived edges, not any on-screen rendering.</summary>
 public static class WikiLinkParser
 {
-    private static readonly Regex Pattern = new(@"\[\[([^\]|#]+?)(?:[|#][^\]]*)?\]\]", RegexOptions.Compiled, RegexSafety.MatchTimeout);
+    private static readonly char[] TargetTerminators = [']', '|', '#'];
 
     /// <summary>Every wikilink occurrence in <paramref name="markdown"/>, in document order, with its
     /// position — the shared primitive behind <see cref="ExtractTargets"/>,
     /// <see cref="EditorBacklinksService.FindBacklinks"/> and the rename-cascade rewrite in
-    /// <see cref="VaultService.RenameNote"/>, so all three agree on what counts as a wikilink.</summary>
+    /// <see cref="VaultService.RenameNote"/>, so all three agree on what counts as a wikilink.
+    ///
+    /// <para>Equivale a <c>\[\[([^\]|#]+?)(?:[|#][^\]]*)?\]\]</c>, pero recorre el texto una sola vez: con la
+    /// expresión regular, un <c>[[</c> sin cerrar en una nota de varios megabytes agotaba el tiempo límite y
+    /// la excepción dejaba sin retroenlaces, grafo ni renombrado a todo el vault.</para></summary>
     public static IEnumerable<WikiLinkOccurrence> FindOccurrences(string markdown)
     {
         if (string.IsNullOrEmpty(markdown)) yield break;
 
-        foreach (Match match in Pattern.Matches(markdown))
+        var position = 0;
+        while (true)
         {
-            var target = match.Groups[1].Value.Trim();
+            var start = markdown.IndexOf("[[", position, StringComparison.Ordinal);
+            if (start < 0) yield break;
+
+            var targetStart = start + 2;
+            var targetEnd = markdown.IndexOfAny(TargetTerminators, targetStart);
+            if (targetEnd < 0) yield break;
+            var close = markdown[targetEnd] == ']' ? targetEnd : markdown.IndexOf(']', targetEnd);
+            if (close < 0) yield break;
+
+            if (targetEnd == targetStart)
+            {
+                position = targetEnd;
+                continue;
+            }
+
+            // Cualquier otro «[[» anterior a este cierre acabaría en él, así que tampoco sería un enlace.
+            position = close + 1;
+            if (position >= markdown.Length || markdown[position] != ']') continue;
+            position++;
+
+            var target = markdown[targetStart..targetEnd].Trim();
             if (target.Length == 0) continue;
 
             yield return new WikiLinkOccurrence
             {
                 Target = target,
-                Start = match.Index,
-                End = match.Index + match.Length,
-                RawText = match.Value
+                Start = start,
+                End = position,
+                RawText = markdown[start..position]
             };
         }
     }

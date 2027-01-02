@@ -555,7 +555,8 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
                     ? new InlineObjectElement(length, BuildImage(imageSpan, spacer, zone.ImageMaxWidth))
                     : null,
                 ZoneKind.Transclusion => zone.Span is { LinkTarget: { } reference }
-                    ? new InlineObjectElement(length, BuildTransclusion(reference, spacer))
+                    && BuildTransclusion(reference, spacer) is { } transclusion
+                    ? new InlineObjectElement(length, transclusion)
                     : null,
                 ZoneKind.Math => zone is { Span: { } mathSpan, Formula: { } formula }
                     ? new InlineObjectElement(length, BuildFormula(mathSpan, formula, spacer))
@@ -649,13 +650,14 @@ public sealed class MarkdownElementGenerator : VisualLineElementGenerator
         MarkdownImageMeasurer.Measure(_state, _textArea.TextView, span,
             maxWidth > 0 ? maxWidth : double.PositiveInfinity);
 
-    private Control BuildTransclusion(string reference, double leadingWidth)
+    private Control? BuildTransclusion(string reference, double leadingWidth)
     {
         var context = _state.Transclusions;
-        var result = context.Resolve?.Invoke(reference,
-            context.CurrentNotePath is { } path ? [path] : null)
-            ?? new NoteTransclusionResult(NoteTransclusionStatus.Broken, reference, null, string.Empty,
+        var result = context.Resolve is { } resolve
+            ? resolve(reference, context.CurrentNotePath is { } path ? [path] : null)
+            : new NoteTransclusionResult(NoteTransclusionStatus.Broken, reference, null, string.Empty,
                 Array.Empty<string>());
+        if (result is null) return null;
         var available = Math.Max(180, _textArea.TextView.Bounds.Width - leadingWidth);
         var control = MarkdownTransclusionPresenter.Build(result, context, _style, available);
         control.Margin = new Thickness(leadingWidth, control.Margin.Top, control.Margin.Right, control.Margin.Bottom);

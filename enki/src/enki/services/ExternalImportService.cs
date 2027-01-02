@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using enki.Models;
 
 namespace enki.Services;
@@ -213,15 +214,42 @@ public sealed partial class ExternalImportService(VaultService vault, KanbanServ
         return new Plan("Google Calendar", [], [], events, []) { RecurringSeries = recurringSeries, Issues = issues.Items, IssuesOmitted = issues.Overflow };
     }
 
-    /// <summary>Crea elementos en los servicios existentes; cada servicio persiste y anuncia su cambio.
-    /// Se conserva lo ya importado si una operación posterior falla y se comunica el recuento.</summary>
+    /// <summary>Cuántas notas y adjuntos se crean entre dos avisos de progreso.</summary>
+    private const int ProgressStep = 25;
+
+    /// <summary>Crea elementos en los servicios existentes, con un solo aviso de cambio en el vault y un solo
+    /// guardado del tablero y de los recordatorios. Se conserva lo ya importado si una operación posterior
+    /// falla y se comunica el recuento.</summary>
     public Result Apply(Plan plan)
+    {
+        using var batch = _vault.BeginBatch();
+        return ApplyRecords(plan, ApplyFiles(plan));
+    }
+
+    /// <summary>La parte de <see cref="Apply"/> que escribe notas y adjuntos; puede llamarse fuera del hilo de
+    /// interfaz. Quien la llame abre el lote. Se detiene entre dos archivos si se cancela o si el vault
+    /// abierto cambia.</summary>
+    /// <param name="progress">Recibe cuántas notas y adjuntos van creados.</param>
+    public Result ApplyFiles(Plan plan, IProgress<int>? progress = null, CancellationToken token = default)
     {
         _lastImportFolder = null;
         var importedNotes = 0;
-        var importedTasks = 0;
-        var importedEvents = 0;
         var importedAssets = 0;
+        var vaultPath = _vault.VaultPath;
+
+        void Step()
+        {
+            token.ThrowIfCancellationRequested();
+            if (!string.Equals(vaultPath, _vault.VaultPath, StringComparison.Ordinal))
+                throw new InvalidOperationException("El vault cambió durante la importación.");
+        }
+
+        void Report()
+        {
+            var done = importedNotes + importedAssets;
+            if (done % ProgressStep == 0 || done == plan.Notes.Count + plan.Assets.Count) progress?.Report(done);
+        }
+
         try
         {
             if (plan.Notes.Count + plan.Assets.Count > 0)
@@ -244,11 +272,14 @@ public sealed partial class ExternalImportService(VaultService vault, KanbanServ
                 }
                 foreach (var note in plan.Notes)
                 {
+                    Step();
                     _vault.CreateNote(Path.GetFileNameWithoutExtension(note.RelativePath), ParentFor(note.RelativePath), note.Content);
                     importedNotes++;
+                    Report();
                 }
                 foreach (var asset in plan.Assets)
                 {
+                    Step();
                     var parent = ParentFor(asset.RelativePath);
                     if (asset.SourcePath is { } source) _vault.ImportFile(source, parent);
                     else if (asset.Bytes is { } bytes)
@@ -264,33 +295,48 @@ public sealed partial class ExternalImportService(VaultService vault, KanbanServ
                         finally { Directory.Delete(temporaryDirectory, recursive: true); }
                     }
                     importedAssets++;
+                    Report();
                 }
             }
+            return new Result(importedNotes, 0, 0, importedAssets);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
+            or ArgumentException or OperationCanceledException)
+        {
+            throw new ImportInterruptedException(new Result(importedNotes, 0, 0, importedAssets), ex);
+        }
+    }
+
+    /// <summary>Tareas y eventos, que viven en almacenes que solo toca el hilo de interfaz. Cada almacén se
+    /// guarda una vez, y entran todos sus elementos o ninguno.</summary>
+    public Result ApplyRecords(Plan plan, Result files)
+    {
+        var result = files;
+        try
+        {
             if (plan.Tasks.Count > 0)
             {
                 var column = _kanban.DefaultBoard.Columns.First(c => c.Role == CoreColumnRole.Backlog);
                 var done = _kanban.DefaultBoard.Columns.First(c => c.Role == CoreColumnRole.Done);
-                foreach (var task in plan.Tasks)
-                {
-                    _kanban.CreateCard(_kanban.DefaultBoard.Id, (task.Completed ? done : column).Id, new KanbanCard
+                _kanban.CreateCards(_kanban.DefaultBoard.Id, plan.Tasks.Select(task =>
+                    ((task.Completed ? done : column).Id, new KanbanCard
                     {
                         Id = Guid.NewGuid().ToString("N"), Title = task.Title, Description = task.Description,
                         DueDateUtc = task.DueUtc, Priority = task.Priority,
                         CompletedAtUtc = task.Completed ? DateTime.UtcNow : null
-                    });
-                    importedTasks++;
-                }
+                    })).ToList());
+                result = result with { Tasks = plan.Tasks.Count };
             }
-            foreach (var item in plan.Events)
+            if (plan.Events.Count > 0)
             {
-                _reminders.CreateImportedEvent(item.Title, item.Description, item.StartUtc, item.DurationMinutes);
-                importedEvents++;
+                _reminders.CreateImportedEvents(plan.Events);
+                result = result with { Events = plan.Events.Count };
             }
-            return new Result(importedNotes, importedTasks, importedEvents, importedAssets);
+            return result;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
-            throw new ImportInterruptedException(new Result(importedNotes, importedTasks, importedEvents, importedAssets), ex);
+            throw new ImportInterruptedException(result, ex);
         }
     }
 

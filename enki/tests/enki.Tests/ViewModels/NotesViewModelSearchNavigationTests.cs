@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Services;
 using enki.ViewModels;
 using Xunit;
@@ -82,7 +83,7 @@ public class NotesViewModelSearchNavigationTests : IDisposable
     }
 
     [Fact]
-    public void SearchText_FiltersTheGridByNoteBody_NotJustTheFirst160Characters()
+    public async Task SearchText_FiltersTheGridByNoteBody_NotJustTheFirst160Characters()
     {
         var (notes, _) = CreateSetup();
         var relleno = string.Join(" ", Enumerable.Repeat("relleno", 60));
@@ -92,6 +93,7 @@ public class NotesViewModelSearchNavigationTests : IDisposable
 
         notes.SearchText = "la aguja del pajar";
         notes.Reload();
+        await notes.PendingReload;
 
         var card = Assert.Single(notes.Notes);
         Assert.Equal("Larga", card.Note.Title);

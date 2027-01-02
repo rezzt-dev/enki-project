@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using enki.Models;
 
@@ -125,6 +126,29 @@ public sealed partial class KanbanService
         column.Cards.Add(card);
         try { Save(); }
         catch { column.Cards.Remove(card); throw; }
+    }
+
+    /// <summary>Como <see cref="CreateCard"/> para muchas: un solo guardado, y entran todas o ninguna.</summary>
+    public void CreateCards(string boardId, IReadOnlyList<(string ColumnId, KanbanCard Card)> cards)
+    {
+        var board = Boards.FirstOrDefault(b => b.Id == boardId)
+            ?? throw new ArgumentException("Kanban_Multi_MissingDestination");
+        var ids = AllColumns.SelectMany(c => c.Cards).Concat(AllTrashedCards.Select(t => t.Card))
+            .Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        var additions = cards.Select(item =>
+        {
+            var column = board.Columns.FirstOrDefault(c => c.Id == item.ColumnId);
+            if (column is null || !ids.Add(item.Card.Id)) throw new ArgumentException("Kanban_Multi_MissingDestination");
+            return (Column: column, item.Card);
+        }).ToList();
+
+        foreach (var (column, card) in additions) column.Cards.Add(card);
+        try { Save(); }
+        catch
+        {
+            foreach (var (column, card) in additions) column.Cards.Remove(card);
+            throw;
+        }
     }
 
     /// <summary>Envía la tarjeta a la papelera de su tablero recordando columna y posición, para que

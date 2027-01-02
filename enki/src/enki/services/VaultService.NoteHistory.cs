@@ -19,7 +19,7 @@ namespace enki.Services;
 /// itself encrypted by the exact same mechanism as the note (<see cref="ResolveEncryptedSessionRoot"/> keys
 /// off path prefix, so anything under the session root qualifies) — version history must never become the
 /// one place a protected note's content sits in the clear. Both roots start with a dot, so every existing
-/// enumeration that already skips hidden directories (<see cref="IsUnderHiddenDirectory"/>,
+/// enumeration that already skips hidden directories (<see cref="EnumerateVisibleFileInfos"/>,
 /// <see cref="BuildFolderChildren"/>, <see cref="GetFiles"/>) skips this too, without needing to know it
 /// exists.</para>
 ///

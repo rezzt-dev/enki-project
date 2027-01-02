@@ -112,8 +112,8 @@ internal static class MarkdownTransclusionPresenter
             var standalone = StandaloneTransclusion(model, lines[i], offset);
             if (standalone?.LinkTarget is { } nestedReference && context.Resolve is not null)
             {
-                var nested = context.Resolve(nestedReference, result.Ancestry);
-                stack.Children.Add(Build(nested, context, style, 660));
+                if (context.Resolve(nestedReference, result.Ancestry) is { } nested)
+                    stack.Children.Add(Build(nested, context, style, 660));
             }
             else if (!fence.IsDelimiter && (lines[i].Length > 0 || model.Kind == MdBlockKind.HorizontalRule))
             {

@@ -73,6 +73,7 @@ public partial class MainWindowViewModel
         if (newValue is AssistantViewModel && oldValue is not null && oldValue is not AssistantViewModel)
             _pageBeforeAssistant = PageOf(oldValue) ?? _pageBeforeAssistant;
         OnPropertyChanged(nameof(IsAssistantPanelVisible));
+        NotePageShown(newValue);
     }
 
     partial void OnAssistantPanelEnabledChanged(bool value)

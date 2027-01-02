@@ -1,12 +1,15 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Enumeration;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using enki.Localization;
 using enki.Models;
@@ -408,13 +411,17 @@ public sealed partial class VaultService
     private void InvalidateVaultSizeCache()
     {
         lock (_vaultSizeLock) { _vaultSizeCacheValid = false; }
-        ContentChanged?.Invoke();
+        RaiseContentChanged();
     }
 
     /// <summary>Drops every note cached under <paramref name="rootPath"/> from <see cref="_noteCache"/> —
     /// called by <see cref="SessionService.Lock"/> so no plaintext content read while a session was
     /// unlocked stays resident in memory after it's locked again.</summary>
     public void InvalidateCacheUnderPath(string rootPath) => _noteCache.InvalidatePrefix(rootPath);
+
+    /// <summary>Cambia al bloquear una sesión o cambiar de vault. Quien calcule algo en segundo plano a partir
+    /// del contenido de las notas lo compara antes de publicarlo (ver <see cref="VaultNoteCache.PurgeEpoch"/>).</summary>
+    public long ContentPurgeEpoch => _noteCache.PurgeEpoch;
 
     /// <summary>Reads a file's plaintext bytes into memory, decrypting first if it falls under an
     /// encrypted session — for callers (image thumbnail decoding) that can consume a byte buffer directly
@@ -500,37 +507,113 @@ public sealed partial class VaultService
         return (total, incomplete);
     }
 
+    /// <summary>A partir de cuántas notas sin catalogar se leen en paralelo.</summary>
+    private const int ParallelReadThreshold = 32;
+
+    /// <summary>Lecturas simultáneas como mucho: más no acelera un disco y compite con la interfaz.</summary>
+    internal static int ReadParallelism => Math.Clamp(Environment.ProcessorCount - 1, 1, 8);
+
     public List<NoteFile> GetNotes(string? folderPath = null)
     {
         folderPath ??= VaultPath;
-        if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath)) return [];
-
-        return ReadableMarkdownFiles(folderPath, SearchOption.TopDirectoryOnly)
-            .Select(TryReadCached)
-            .Where(entry => entry is not null)
-            .Select(entry => entry!.Value.Note)
-            .OrderByDescending(n => n.ModifiedUtc)
-            .ToList();
+        return Clone(SnapshotNotes(folderPath, SearchOption.TopDirectoryOnly));
     }
 
-    /// <summary>Reads one note through <see cref="_noteCache"/>, yielding null instead of throwing when the
-    /// note belongs to a session that's currently locked (or whose manifest can't be read — see
-    /// <see cref="ResolveEncryptedSessionRoot"/>).
+    private static List<NoteFile> Clone(List<NoteFile> notes) => notes.ConvertAll(note => note.Clone());
+
+    /// <summary>Los metadatos de las notas de <paramref name="root"/>, de la más reciente a la más antigua,
+    /// sin retener contenido. Son las instancias del catálogo: de solo lectura.
     ///
-    /// <para>Every enumeration below used to call <c>_noteCache.GetOrRead</c> straight inside a LINQ
-    /// <c>Select</c>, so a single locked note aborted the whole scan with a
-    /// <see cref="SessionLockedException"/> escaping from inside an <see cref="IEnumerable{T}"/> — only
-    /// <see cref="GetAllNotesAcrossVaultWithContent"/> guarded against it, and only at whole-session
-    /// granularity. That made <see cref="GetAllNotesRecursive"/> over a locked session throw rather than
-    /// return, which is a latent crash in every caller that enumerates notes without first checking the
-    /// lock state (the note grid checks; the trash view, the session sidebar and search do not). Skipping
-    /// is the behaviour the rest of the app already assumes: "a locked session contributes nothing",
-    /// exactly like <c>SessionService.LoadGraph</c>.</para></summary>
-    private (NoteFile Note, string Content)? TryReadCached(FileInfo info)
+    /// <para>Solo se leen las notas nuevas o cambiadas desde la última vez; el resto cuesta lo que enumerar
+    /// el directorio. Una nota de una sesión bloqueada (o con el manifiesto ilegible, ver
+    /// <see cref="ResolveEncryptedSessionRoot"/>) no aporta nada, igual que en
+    /// <c>SessionService.LoadGraph</c>.</para></summary>
+    internal List<NoteFile> SnapshotNotes(string? root, SearchOption option, CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return [];
+
+        var files = ReadableMarkdownFiles(root, option);
+        var notes = new NoteFile?[files.Count];
+        var missing = new List<int>();
+        for (var i = 0; i < files.Count; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (TryGetCatalogued(files[i]) is { } known) notes[i] = known;
+            else missing.Add(i);
+        }
+
+        if (missing.Count < ParallelReadThreshold)
+        {
+            foreach (var i in missing)
+            {
+                token.ThrowIfCancellationRequested();
+                notes[i] = Catalogue(files[i]);
+            }
+        }
+        else
+        {
+            RunInParallel(missing, i => notes[i] = Catalogue(files[i]), token);
+        }
+
+        var result = new List<NoteFile>(files.Count);
+        foreach (var note in notes)
+            if (note is not null) result.Add(note);
+        return result.OrderByDescending(n => n.ModifiedUtc).ToList();
+    }
+
+    /// <summary><see cref="Parallel.ForEach{TSource}(IEnumerable{TSource}, ParallelOptions, Action{TSource})"/>
+    /// con la cancelación de siempre y sin envolver los fallos en <see cref="AggregateException"/>.</summary>
+    internal static void RunInParallel<T>(IEnumerable<T> items, Action<T> action, CancellationToken token)
     {
         try
         {
-            return _noteCache.GetOrRead(info, ReadNoteAndContent);
+            Parallel.ForEach(items, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = ReadParallelism }, action);
+        }
+        catch (AggregateException ex) when (ex.InnerExceptions.Count > 0)
+        {
+            ExceptionDispatchInfo.Capture(ex.InnerExceptions[0]).Throw();
+        }
+    }
+
+    private NoteFile? TryGetCatalogued(FileInfo info)
+    {
+        try
+        {
+            return _noteCache.TryGetMetadata(info.FullName, info.LastWriteTimeUtc, info.Length);
+        }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Lee una nota y apunta sus metadatos, sin retener el texto. Null si desapareció o su sesión
+    /// está bloqueada.</summary>
+    private NoteFile? Catalogue(FileInfo info)
+    {
+        try
+        {
+            var writeUtc = info.LastWriteTimeUtc;
+            var length = info.Length;
+            var epoch = _noteCache.PurgeEpoch;
+            var note = ReadNoteMetadata(info, SafeReadContent(info.FullName));
+            _noteCache.Store(info.FullName, note, writeUtc, length, epoch);
+            return note;
+        }
+        catch (Exception ex) when (ex is SessionLockedException or FileNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>El texto de una nota que acaba de salir de un listado, para recorrer muchas: sirve el que
+    /// esté en la caché, pero no retiene el que lea. Null si ya no se puede leer.</summary>
+    internal string? ReadContentForScan(NoteFile note)
+    {
+        if (_noteCache.TryGetContent(note.FullPath, note.ModifiedUtc, note.SizeBytes) is { } cached) return cached;
+        try
+        {
+            return File.Exists(note.FullPath) ? SafeReadContent(note.FullPath) : null;
         }
         catch (SessionLockedException)
         {
@@ -538,24 +621,80 @@ public sealed partial class VaultService
         }
     }
 
-    /// <summary>One folder's notes with their content — the same relationship to <see cref="GetNotes"/> that
-    /// <see cref="GetAllNotesRecursiveWithContent"/> has to <see cref="GetAllNotesRecursive"/>. Needed by the
-    /// note grid's search filter, which searches the folder the user is currently looking at and now does so
-    /// over each note's full body rather than <see cref="NoteFile.Preview"/>'s first 160 characters. Shares
-    /// <see cref="_noteCache"/> with <see cref="GetNotes"/>, so asking for both inside one
-    /// <c>NotesViewModel.Reload</c> doesn't read the disk twice.</summary>
-    public List<(NoteFile Note, string Content)> GetNotesWithContent(string? folderPath = null)
-    {
-        folderPath ??= VaultPath;
-        if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath)) return [];
+    internal delegate T ContentScan<out T>(ReadOnlySpan<char> content);
 
-        return ReadableMarkdownFiles(folderPath, SearchOption.TopDirectoryOnly)
-            .Select(TryReadCached)
-            .Where(entry => entry is not null)
-            .Select(entry => entry!.Value)
-            .OrderByDescending(t => t.Note.ModifiedUtc)
-            .ToList();
+    /// <summary>Por encima de este tamaño no se usan búferes compartidos: quedarían retenidos.</summary>
+    private const long PooledScanLimit = 1024 * 1024;
+
+    /// <summary>Como <see cref="ReadContentForScan"/> cuando solo hace falta mirar el texto: reutiliza los
+    /// búferes de lectura en vez de crear una cadena por nota. Lo cifrado no pasa por ellos, porque
+    /// seguiría en memoria después de bloquear la sesión. Null si la nota ya no se puede leer.</summary>
+    internal T? ScanContent<T>(NoteFile note, ContentScan<T> scan) where T : class?
+    {
+        if (_noteCache.TryGetContent(note.FullPath, note.ModifiedUtc, note.SizeBytes) is { } cached) return scan(cached);
+        try
+        {
+            if (note.SizeBytes > PooledScanLimit || ResolveEncryptedSessionRoot(note.FullPath) is not null)
+                return ReadContentForScan(note) is { } text ? scan(text) : null;
+        }
+        catch (SessionLockedException)
+        {
+            return null;
+        }
+
+        byte[]? bytes = null;
+        char[]? chars = null;
+        try
+        {
+            int length;
+            try
+            {
+                using var handle = File.OpenHandle(note.FullPath);
+                var size = checked((int)RandomAccess.GetLength(handle));
+                bytes = ArrayPool<byte>.Shared.Rent(size);
+                for (length = 0; length < size;)
+                {
+                    var read = RandomAccess.Read(handle, bytes.AsSpan(length, size - length), length);
+                    if (read == 0) break;
+                    length += read;
+                }
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LogService.Warning($"No se pudo leer la nota '{note.FullPath}'", ex);
+                return scan(default);
+            }
+
+            chars = ArrayPool<char>.Shared.Rent(length);
+            return scan(NoteTextCodec.DecodeForScan(bytes.AsSpan(0, length), chars));
+        }
+        finally
+        {
+            if (bytes is not null) ArrayPool<byte>.Shared.Return(bytes);
+            if (chars is not null) ArrayPool<char>.Shared.Return(chars);
+        }
     }
+
+    /// <summary>Las notas de <paramref name="notes"/> con su contenido, leído de una en una según se
+    /// recorren: nunca hay en memoria más texto que el de la nota en curso.</summary>
+    internal IEnumerable<(NoteFile Note, string Content)> WithContent(IEnumerable<NoteFile> notes,
+        CancellationToken token = default)
+    {
+        foreach (var note in notes)
+        {
+            token.ThrowIfCancellationRequested();
+            if (ReadContentForScan(note) is { } content) yield return (note, content);
+        }
+    }
+
+    /// <summary>Las notas de una carpeta con su contenido, en flujo (ver <see cref="WithContent"/>).</summary>
+    public IEnumerable<(NoteFile Note, string Content)> GetNotesWithContent(string? folderPath = null,
+        CancellationToken token = default) =>
+        WithContent(Clone(SnapshotNotes(folderPath ?? VaultPath, SearchOption.TopDirectoryOnly, token)), token);
 
     public List<NoteFolder> GetFolderTree(string? root = null)
     {
@@ -567,18 +706,13 @@ public sealed partial class VaultService
     /// <summary>All notes under <paramref name="root"/>, at any depth — unlike <see cref="GetNotes"/>
     /// (a single folder's notes for the browsing grid), this powers session graphs, which relate every
     /// file in the session regardless of which subfolder it lives in.</summary>
-    public List<NoteFile> GetAllNotesRecursive(string root)
-    {
-        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return [];
+    public List<NoteFile> GetAllNotesRecursive(string root, CancellationToken token = default) =>
+        Clone(SnapshotAllNotes(root, token));
 
-        return ReadableMarkdownFiles(root, SearchOption.AllDirectories)
-            .Where(info => !IsUnderHiddenDirectory(root, info.FullName))
-            .Select(TryReadCached)
-            .Where(entry => entry is not null)
-            .Select(entry => entry!.Value.Note)
-            .OrderByDescending(n => n.ModifiedUtc)
-            .ToList();
-    }
+    /// <summary>Como <see cref="GetAllNotesRecursive"/>, pero con las instancias del catálogo, que son de
+    /// solo lectura.</summary>
+    internal List<NoteFile> SnapshotAllNotes(string root, CancellationToken token = default) =>
+        SnapshotNotes(root, SearchOption.AllDirectories, token);
 
     /// <summary>Cuenta las notas visibles bajo una carpeta sin leer su contenido. Comparte las reglas de
     /// exclusión de <see cref="GetAllNotesRecursive"/>; al aplicarse a la raíz del vault no incluye las
@@ -587,71 +721,49 @@ public sealed partial class VaultService
     {
         if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return 0;
 
-        return ReadableMarkdownFiles(root, SearchOption.AllDirectories)
-            .Count(info => !IsUnderHiddenDirectory(root, info.FullName));
+        return ReadableMarkdownFiles(root, SearchOption.AllDirectories).Count;
     }
 
-    /// <summary>Same file set as <see cref="GetAllNotesRecursive"/>, but also hands back each note's raw
-    /// content alongside its metadata — callers that need both (session graphs need title for the node
-    /// label and content to extract <c>[[wikilinks]]</c>, the backlinks panel needs content to find
-    /// occurrences and metadata to resolve what they point to) used to call this (or
-    /// <see cref="GetAllNotesRecursive"/>) and then re-read every file's content themselves, hitting disk
-    /// twice per note per refresh. Both now share <see cref="_noteCache"/>, so the second read is a
-    /// dictionary lookup instead of a second pass over the vault (docs/analisis-proyecto/roadmap.md, Fase
-    /// 6, análisis §3).</summary>
-    public List<(NoteFile Note, string Content)> GetAllNotesRecursiveWithContent(string root)
-    {
-        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return [];
+    /// <summary>Las notas de <see cref="GetAllNotesRecursive"/> con su contenido, en flujo (ver
+    /// <see cref="WithContent"/>).</summary>
+    public IEnumerable<(NoteFile Note, string Content)> GetAllNotesRecursiveWithContent(string root,
+        CancellationToken token = default) =>
+        WithContent(GetAllNotesRecursive(root, token), token);
 
-        return ReadableMarkdownFiles(root, SearchOption.AllDirectories)
-            .Where(info => !IsUnderHiddenDirectory(root, info.FullName))
-            .Select(TryReadCached)
-            .Where(entry => entry is not null)
-            .Select(entry => entry!.Value)
-            .OrderByDescending(t => t.Note.ModifiedUtc)
-            .ToList();
-    }
-
-    /// <summary>Every note in the vault, with content — the vault root (<see cref="GetAllNotesRecursiveWithContent"/>
-    /// excludes <c>.sessions/</c> as a hidden directory on its own) plus every session folder directly under
-    /// it, walked here rather than through <see cref="SessionService"/> (which depends on this class, so a
-    /// reference back would be circular) — <c>.sessions/&lt;folder&gt;</c> is the session-root convention
-    /// <see cref="SessionService"/> itself uses, so no wiring from composition is needed for this to see
-    /// every session by construction. A session that's currently locked throws
-    /// <see cref="SessionLockedException"/> on its very first note (its content can't be decrypted to even
-    /// read a title) — caught per session so one locked session excludes only itself, exactly like every
-    /// other place a locked session is silently skipped (<c>SessionService.LoadGraph</c>/<c>LoadGlobalGraph</c>).
-    /// The single enumeration every wikilink-aware feature resolves against — Ctrl+click
-    /// (<c>EditorViewModel.OpenWikiLink</c>), live-preview coloring, the backlinks panel
-    /// (<see cref="EditorBacklinksService"/>) and the rename cascade (<see cref="RenameNote"/>) — so a
-    /// <c>[[wikilink]]</c> that crosses a session boundary resolves the same way everywhere instead of only
-    /// in the session graph's own view of the vault (<c>SessionService.LoadGlobalGraph</c>).</summary>
-    public List<(NoteFile Note, string Content)> GetAllNotesAcrossVaultWithContent()
+    /// <summary>Every note in the vault: the vault root (which excludes <c>.sessions/</c> as a hidden
+    /// directory on its own) plus every session folder directly under it, walked here rather than through
+    /// <see cref="SessionService"/> (which depends on this class, so a reference back would be circular).
+    /// A locked session contributes nothing. The single enumeration every wikilink-aware feature resolves
+    /// against — Ctrl+click, live-preview colouring, the backlinks panel and the rename cascade — so a
+    /// <c>[[wikilink]]</c> that crosses a session boundary resolves the same way everywhere.
+    ///
+    /// <para>Instancias del catálogo, de solo lectura: para el índice de enlaces y los recorridos.</para></summary>
+    internal List<NoteFile> SnapshotAllNotesAcrossVault(CancellationToken token = default)
     {
-        var result = GetAllNotesRecursiveWithContent(VaultPath);
+        var result = SnapshotAllNotes(VaultPath, token);
 
         var sessionsRoot = Path.Combine(VaultPath, ".sessions");
-        if (!Directory.Exists(sessionsRoot)) return result;
-
-        foreach (var sessionDir in Directory.EnumerateDirectories(sessionsRoot))
+        if (Directory.Exists(sessionsRoot))
         {
-            try
+            foreach (var sessionDir in Directory.EnumerateDirectories(sessionsRoot))
             {
-                result.AddRange(GetAllNotesRecursiveWithContent(sessionDir));
-            }
-            catch (SessionLockedException)
-            {
+                // Bloqueada: ni se recorre, en vez de intentar descifrar cada nota para descartarla.
+                if (IsPathInLockedSession(sessionDir)) continue;
+                result.AddRange(SnapshotAllNotes(sessionDir, token));
             }
         }
 
+        if (_noteCache.Count > result.Count) _noteCache.Prune(result.Select(note => note.FullPath));
         return result;
     }
 
-    /// <summary>Same note set as <see cref="GetAllNotesAcrossVaultWithContent"/>, without the content —
-    /// what Ctrl+click and live-preview coloring need (just <see cref="NoteFile"/> to resolve a target
-    /// against), without paying to read every file's body for callers that never look at it.</summary>
-    public List<NoteFile> GetAllNotesAcrossVault() =>
-        GetAllNotesAcrossVaultWithContent().Select(t => t.Note).ToList();
+    /// <summary>Todas las notas del vault con su contenido, en flujo (ver <see cref="WithContent"/>).</summary>
+    public IEnumerable<(NoteFile Note, string Content)> GetAllNotesAcrossVaultWithContent(CancellationToken token = default) =>
+        WithContent(GetAllNotesAcrossVault(token), token);
+
+    /// <summary>Todas las notas del vault, sin leer el contenido de las ya catalogadas.</summary>
+    public List<NoteFile> GetAllNotesAcrossVault(CancellationToken token = default) =>
+        Clone(SnapshotAllNotesAcrossVault(token));
 
     /// <summary>Enumerates <c>.md</c> files as <see cref="FileInfo"/> rather than plain path strings — the
     /// OS enumeration API already has to stat each entry to report it, so this carries
@@ -714,13 +826,6 @@ public sealed partial class VaultService
     {
         var content = SafeReadContent(info.FullName);
         return (ReadNoteMetadata(info, content), content);
-    }
-
-    private static bool IsUnderHiddenDirectory(string root, string fullPath)
-    {
-        var relative = Path.GetRelativePath(root, fullPath);
-        var segments = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        return segments.Take(segments.Length - 1).Any(IsHiddenDirectoryName);
     }
 
     /// <summary>Oculta carpetas internas y adjuntos de notas en la navegación y sus recuentos.</summary>
@@ -991,6 +1096,8 @@ public sealed partial class VaultService
             Tags = tags,
             Properties = NotePropertyHelper.Extract(content),
             ModifiedUtc = info.LastWriteTimeUtc,
+            SizeBytes = info.Length,
+            OutgoingLinks = WikiLinkParser.ExtractTargets(content),
             WordCount = CountWords(content)
         };
     }
@@ -1078,6 +1185,7 @@ public sealed partial class VaultService
         var lines = content.Replace("\r\n", "\n").Split('\n');
         string? title = null;
         var bodyLines = new List<string>();
+        var bodyLength = 0;
         var inFence = false;
 
         foreach (var line in lines)
@@ -1096,8 +1204,12 @@ public sealed partial class VaultService
                 title = trimmed.TrimStart('#', ' ').Trim();
                 continue;
             }
-            if (PreviewTableSeparator.IsMatch(trimmed)) continue;
-            if (!string.IsNullOrWhiteSpace(line)) bodyLines.Add(PreviewLinePrefix.Replace(line, string.Empty));
+            // El resto de la nota solo se recorre en busca del título: el extracto ya tiene texto de sobra.
+            if (bodyLength >= PreviewSourceLimit || string.IsNullOrWhiteSpace(line)) continue;
+            if (IsTableSeparator(trimmed)) continue;
+            var bodyLine = StripLinePrefix(line);
+            bodyLines.Add(bodyLine);
+            bodyLength += bodyLine.Length + 1;
         }
 
         title ??= fallbackTitle;
@@ -1118,10 +1230,74 @@ public sealed partial class VaultService
     private static readonly Regex PreviewTableSeparator = new(@"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$",
         RegexOptions.Compiled, RegexSafety.MatchTimeout);
 
-    /// <summary>Una sola línea del cuerpo, sin la marca de bloque del principio ni las de formato.</summary>
-    internal static string ToSnippetText(string line) => ToPreviewText(PreviewLinePrefix.Replace(line, string.Empty));
+    /// <summary>Caracteres de la nota que se analizan para un extracto de 160. Pasar el cuerpo entero por las
+    /// expresiones regulares agotaba <see cref="RegexSafety.MatchTimeout"/> en las notas de varios megabytes.</summary>
+    private const int PreviewSourceLimit = 4096;
 
+    /// <summary>A partir de este tamaño, el destino de un enlace (una imagen incrustada en base64) se descarta
+    /// antes de recortar, para que no consuma el límite ni aparezca a medias en el extracto.</summary>
+    private const int PreviewLinkTargetLimit = 256;
+
+    /// <summary>Recorta a <see cref="PreviewSourceLimit"/> en tiempo lineal. Un texto que ya cabe se devuelve
+    /// intacto.</summary>
+    private static string LimitPreviewSource(string text)
+    {
+        if (text.Length <= PreviewSourceLimit) return text;
+
+        var result = new StringBuilder(PreviewSourceLimit);
+        var position = 0;
+        while (position < text.Length && result.Length < PreviewSourceLimit)
+        {
+            var open = text.IndexOf("](", position, StringComparison.Ordinal);
+            var close = open < 0 ? -1 : text.IndexOf(')', open + 2);
+            // Sin más enlaces cerrados, el resto se copia tal cual.
+            var end = close < 0 ? text.Length : close;
+            var skipsTarget = close >= 0 && close - open - 2 > PreviewLinkTargetLimit;
+            var copyEnd = skipsTarget ? open + 2 : end;
+            result.Append(text, position, Math.Min(copyEnd - position, PreviewSourceLimit - result.Length));
+            position = end;
+            if (close >= 0 && result.Length < PreviewSourceLimit)
+            {
+                result.Append(')');
+                position++;
+            }
+        }
+        return result.ToString();
+    }
+
+    private static bool IsTableSeparator(string line)
+    {
+        try { return PreviewTableSeparator.IsMatch(LimitPreviewSource(line)); }
+        catch (RegexMatchTimeoutException) { return false; }
+    }
+
+    private static string StripLinePrefix(string line)
+    {
+        line = LimitPreviewSource(line);
+        try { return PreviewLinePrefix.Replace(line, string.Empty); }
+        catch (RegexMatchTimeoutException) { return line; }
+    }
+
+    /// <summary>Una sola línea del cuerpo, sin la marca de bloque del principio ni las de formato.</summary>
+    internal static string ToSnippetText(string line) => ToPreviewText(StripLinePrefix(line));
+
+    /// <summary>Texto legible sin marcas de Markdown. Nunca lanza por tiempo agotado: el extracto es un
+    /// adorno y su fallo no puede impedir leer la nota ni, con ella, el resto del vault.</summary>
     internal static string ToPreviewText(string body)
+    {
+        body = LimitPreviewSource(body);
+        try
+        {
+            return RemovePreviewMarkup(body);
+        }
+        catch (RegexMatchTimeoutException ex)
+        {
+            LogService.Warning("No se pudo limpiar el extracto de una nota a tiempo", ex);
+            return string.Join(' ', body.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    private static string RemovePreviewMarkup(string body)
     {
         var options = RegexOptions.None;
         var timeout = RegexSafety.MatchTimeout;
@@ -1136,16 +1312,29 @@ public sealed partial class VaultService
         return body;
     }
 
+    /// <summary>Tramos sin espacios, como <c>Split(null, RemoveEmptyEntries)</c> pero sin crear una cadena
+    /// por palabra.</summary>
     private static int CountWords(string content)
     {
-        if (string.IsNullOrWhiteSpace(content)) return 0;
-        return content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        var count = 0;
+        var inWord = false;
+        foreach (var c in content)
+        {
+            var space = char.IsWhiteSpace(c);
+            if (!space && !inWord) count++;
+            inWord = !space;
+        }
+        return count;
     }
 
     /// <summary>Reads a single note's metadata from an arbitrary path — e.g. a session graph node, whose
     /// only durable identity is the path itself. Returns null if the file no longer exists.</summary>
-    public NoteFile? GetNote(string fullPath) =>
-        File.Exists(fullPath) ? _noteCache.GetOrRead(new FileInfo(fullPath), ReadNoteAndContent).Note : null;
+    public NoteFile? GetNote(string fullPath)
+    {
+        var info = new FileInfo(fullPath);
+        if (!info.Exists) return null;
+        return TryGetCatalogued(info)?.Clone() ?? _noteCache.GetOrRead(info, ReadNoteAndContent).Note;
+    }
 
     public string ReadContent(NoteFile note) =>
         File.Exists(note.FullPath) ? _noteCache.GetOrRead(new FileInfo(note.FullPath), ReadNoteAndContent).Content : string.Empty;
@@ -1264,7 +1453,7 @@ public sealed partial class VaultService
     {
         var info = new FileInfo(path);
         var note = ReadNoteMetadata(info, content);
-        _noteCache.Put(path, note, content, info.LastWriteTimeUtc);
+        _noteCache.Put(path, note, content, info.LastWriteTimeUtc, info.Length);
         InvalidateVaultSizeCache();
         // Cloned, not the same instance just stored above — the caller (EditorViewModel.Save,
         // NotesViewModel.NewNote, ...) routinely mutates its own copy of a returned NoteFile in place, which
@@ -1340,7 +1529,15 @@ public sealed partial class VaultService
         }
 
         InvalidateVaultSizeCache();
-        return ReadNoteMetadata(destination);
+        // De un binario solo interesa dónde ha quedado: leerlo entero para sacar un título no sirve a nadie.
+        return destination.EndsWith(".md", StringComparison.OrdinalIgnoreCase)
+            ? ReadNoteMetadata(destination)
+            : new NoteFile
+            {
+                FullPath = destination,
+                Title = Path.GetFileNameWithoutExtension(destination),
+                ModifiedUtc = File.GetLastWriteTimeUtc(destination)
+            };
     }
 
     /// <summary>Escribe un archivo binario dentro del vault (creando su carpeta si hace falta) con la
@@ -1434,17 +1631,27 @@ public sealed partial class VaultService
     /// needs this to read/restore correctly.</summary>
     private void RecordTrashOrigin(string trashPath, string originalPath)
     {
-        var origins = ReadTrashOrigins();
-        origins[trashPath] = originalPath;
-        WriteTrashOrigins(origins);
+        // Leer, cambiar y escribir en bloque: vaciar la papelera en segundo plano no puede pisar el origen de
+        // lo que se esté borrando a la vez, o una nota cifrada quedaría sin forma de descifrarse.
+        lock (_trashOriginsLock)
+        {
+            var origins = ReadTrashOrigins();
+            origins[trashPath] = originalPath;
+            WriteTrashOrigins(origins);
+        }
     }
+
+    private readonly object _trashOriginsLock = new();
 
     /// <summary>Drops the origin recorded for <paramref name="trashPath"/> once it's no longer in the
     /// trash (restored or purged) — a no-op if none was ever recorded (the common, plain-text case).</summary>
     private void RemoveTrashOrigin(string trashPath)
     {
-        var origins = ReadTrashOrigins();
-        if (origins.Remove(trashPath)) WriteTrashOrigins(origins);
+        lock (_trashOriginsLock)
+        {
+            var origins = ReadTrashOrigins();
+            if (origins.Remove(trashPath)) WriteTrashOrigins(origins);
+        }
     }
 
     /// <summary>True for a trashed note/file whose recorded origin (see <see cref="RecordTrashOrigin"/>)
@@ -1453,11 +1660,13 @@ public sealed partial class VaultService
     /// <see cref="SafeReadContent"/> throw <see cref="SessionLockedException"/> while building the trash
     /// view, or exposing a locked session's attachment names, mirroring the same "a locked session
     /// contributes nothing" stance <see cref="SessionService.LoadGraph"/> already takes.</summary>
-    private bool IsTrashedItemFromLockedSession(string trashPath)
-    {
-        if (!ReadTrashOrigins().TryGetValue(trashPath, out var originalPath)) return false;
-        return IsPathInLockedSession(originalPath);
-    }
+    private bool IsTrashedItemFromLockedSession(string trashPath) =>
+        IsTrashedItemFromLockedSession(trashPath, ReadTrashOrigins());
+
+    /// <summary>Con los orígenes ya leídos: preguntar por miles de elementos no relee el archivo por cada
+    /// uno.</summary>
+    private bool IsTrashedItemFromLockedSession(string trashPath, Dictionary<string, string> origins) =>
+        origins.TryGetValue(trashPath, out var originalPath) && IsPathInLockedSession(originalPath);
 
     /// <summary>Indica si un elemento de la papelera procede de una sesión protegida. El asistente no lo
     /// lista ni modifica: el contenido protegido solo es accesible desde el chat propio de esa sesión.</summary>
@@ -1494,9 +1703,12 @@ public sealed partial class VaultService
     {
         if (!Directory.Exists(TrashPath)) return [];
 
+        var origins = ReadTrashOrigins();
         return ReadableMarkdownFiles(TrashPath, SearchOption.TopDirectoryOnly)
-            .Where(info => !IsTrashedItemFromLockedSession(info.FullName))
-            .Select(info => _noteCache.GetOrRead(info, ReadNoteAndContent).Note)
+            .Where(info => !IsTrashedItemFromLockedSession(info.FullName, origins))
+            .Select(info => TryGetCatalogued(info) ?? Catalogue(info))
+            .OfType<NoteFile>()
+            .Select(note => note.Clone())
             .OrderByDescending(n => n.ModifiedUtc)
             .ToList();
     }
@@ -1535,7 +1747,7 @@ public sealed partial class VaultService
     }
 
     /// <summary>Renames <paramref name="note"/>'s file and, unlike before Fase 5, keeps the rest of the
-    /// vault's wikilink graph pointing at it: every other note in the vault (<see cref="GetAllNotesAcrossVaultWithContent"/>
+    /// vault's wikilink graph pointing at it: every other note in the vault (<see cref="SnapshotAllNotesAcrossVault"/>
     /// — every session too, not just the renamed note's own) whose <c>[[...]]</c> references resolved to the
     /// old file — by filename or by unambiguous title, same rule <see cref="WikiLinkParser.ResolveTarget"/>
     /// uses everywhere else — gets rewritten to reference the new filename instead
@@ -1556,49 +1768,47 @@ public sealed partial class VaultService
         if (File.Exists(newPath)) newPath = ResolveCollision(currentDir, safeName, ".md");
 
         var oldPath = note.FullPath;
-        var notesBeforeRename = GetAllNotesAcrossVaultWithContent();
+        // Antes de mover: qué resuelve cada enlace hay que decidirlo con el vault como estaba.
+        var notesBeforeRename = new NoteLinkIndex(SnapshotAllNotesAcrossVault());
 
-        try
+        using (BeginBatch())
         {
-            File.Move(oldPath, newPath);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            LogService.Error($"No se pudo renombrar '{oldPath}' a '{newPath}'", ex);
-            throw;
-        }
+            try
+            {
+                File.Move(oldPath, newPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LogService.Error($"No se pudo renombrar '{oldPath}' a '{newPath}'", ex);
+                throw;
+            }
 
-        note.FullPath = newPath;
-        MoveAttachmentsFolder(oldPath, newPath);
-        MoveVersionHistory(oldPath, newPath);
-        RewriteWikilinksToRenamedNote(notesBeforeRename, oldPath, Path.GetFileNameWithoutExtension(newPath));
+            note.FullPath = newPath;
+            MoveAttachmentsFolder(oldPath, newPath);
+            MoveVersionHistory(oldPath, newPath);
+            RewriteWikilinksToRenamedNote(notesBeforeRename, oldPath, Path.GetFileNameWithoutExtension(newPath));
 
-        // The rewrite pass above may have touched any note in the pre-rename snapshot (plus the renamed
-        // note itself moved off oldPath entirely) — invalidate the whole snapshot rather than tracking
-        // exactly which ones changed, since a rename is a rare, user-initiated action where a few extra
-        // cache misses on the next scan cost nothing compared to the risk of a stale entry surviving it.
-        _noteCache.Invalidate(oldPath);
-        foreach (var (noteFile, _) in notesBeforeRename) _noteCache.Invalidate(noteFile.FullPath);
-        InvalidateVaultSizeCache();
+            _noteCache.Invalidate(oldPath);
+            InvalidateVaultSizeCache();
+        }
         NoteRelocated?.Invoke(oldPath, newPath);
 
         return note;
     }
 
-    /// <summary>Rewrites, in every note captured by <paramref name="notesBeforeRename"/>, each wikilink
+    /// <summary>Rewrites, in every note of <paramref name="notesBeforeRename"/> that linked to it, each wikilink
     /// occurrence that resolved (against that pre-rename snapshot) to <paramref name="oldPath"/> — replacing
     /// its target text with <paramref name="newLinkName"/> while preserving any <c>|alias</c>/<c>#anchor</c>
     /// suffix. Writes go through the same atomic path as everything else in this class; a note that fails
     /// to rewrite (locked, permissions) is logged and skipped rather than aborting the rename that already
     /// succeeded — a stale link on one note is recoverable, an interrupted rename is not.</summary>
-    private void RewriteWikilinksToRenamedNote(
-        IReadOnlyList<(NoteFile Note, string Content)> notesBeforeRename, string oldPath, string newLinkName)
+    private void RewriteWikilinksToRenamedNote(NoteLinkIndex notesBeforeRename, string oldPath, string newLinkName)
     {
-        var notesSnapshot = notesBeforeRename.Select(t => t.Note).ToList();
         var newDir = Path.GetDirectoryName(oldPath)!;
         var renamedNotePath = Path.Combine(newDir, newLinkName + ".md");
 
-        foreach (var (noteFile, _) in notesBeforeRename)
+        // Solo se leen las notas que el catálogo sabe que enlazaban a la renombrada.
+        foreach (var noteFile in notesBeforeRename.LinkingTo(oldPath))
         {
             // The renamed note itself now lives at its new path on disk; every other note keeps its own.
             var writePath = PathsEqual(noteFile.FullPath, oldPath) ? renamedNotePath : noteFile.FullPath;
@@ -1606,7 +1816,7 @@ public sealed partial class VaultService
             {
                 var disk = ReadFromDisk(writePath);
                 if (disk is not { } fresh) continue;
-                var rewritten = RewriteLinksTo(fresh.Content, notesSnapshot, oldPath, newLinkName);
+                var rewritten = RewriteLinksTo(fresh.Content, notesBeforeRename, oldPath, newLinkName);
                 if (rewritten == fresh.Content) continue;
                 CaptureSnapshot(fresh.Note, fresh.Content, NoteVersionTrigger.PreBulkOperation);
                 WriteContentChecked(fresh.Note, rewritten, fresh.Stamp);
@@ -1618,7 +1828,7 @@ public sealed partial class VaultService
         }
     }
 
-    private static string RewriteLinksTo(string content, IReadOnlyList<NoteFile> notes, string oldPath, string newLinkName)
+    private static string RewriteLinksTo(string content, NoteLinkIndex notes, string oldPath, string newLinkName)
     {
         var occurrences = WikiLinkParser.FindOccurrences(content).ToList();
         if (occurrences.Count == 0) return content;
@@ -1629,7 +1839,7 @@ public sealed partial class VaultService
 
         foreach (var occurrence in occurrences)
         {
-            var resolved = WikiLinkParser.ResolveTarget(notes, occurrence.Target);
+            var resolved = notes.Resolve(occurrence.Target);
             if (resolved is null || !PathsEqual(resolved.FullPath, oldPath)) continue;
 
             sb.Append(content, cursor, occurrence.Start - cursor);
@@ -1680,17 +1890,18 @@ public sealed partial class VaultService
     /// un <c>SearchOption.AllDirectories</c> propio, así que excluye exactamente lo mismo que la navegación:
     /// notas, archivos ocultos, carpetas que empiezan por punto (<c>.trash</c>, <c>.sessions</c>)
     /// y carpetas de adjuntos (<c>*.attachments</c>).</summary>
-    public List<VaultFile> GetFilesRecursive(string root)
+    public List<VaultFile> GetFilesRecursive(string root, CancellationToken token = default)
     {
         var result = GetFiles(root);
-        foreach (var folder in GetFolderTree(root)) CollectFilesRecursive(folder, result);
+        foreach (var folder in GetFolderTree(root)) CollectFilesRecursive(folder, result, token);
         return result;
     }
 
-    private void CollectFilesRecursive(NoteFolder folder, List<VaultFile> result)
+    private void CollectFilesRecursive(NoteFolder folder, List<VaultFile> result, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         result.AddRange(GetFiles(folder.FullPath));
-        foreach (var child in folder.Children) CollectFilesRecursive(child, result);
+        foreach (var child in folder.Children) CollectFilesRecursive(child, result, token);
     }
 
     /// <summary>Cuenta archivos visibles sin cargar contenido ni metadatos. Excluye Markdown y
@@ -1829,10 +2040,11 @@ public sealed partial class VaultService
     {
         if (!Directory.Exists(TrashPath)) return [];
 
+        var origins = ReadTrashOrigins();
         return Directory.EnumerateFiles(TrashPath, "*", SearchOption.TopDirectoryOnly)
             .Where(path => !path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
             .Where(path => !PathsEqual(path, TrashOriginsPath))
-            .Where(path => !IsTrashedItemFromLockedSession(path))
+            .Where(path => !IsTrashedItemFromLockedSession(path, origins))
             .Select(ReadFileMetadata)
             .OrderByDescending(f => f.ModifiedUtc)
             .ToList();

@@ -437,8 +437,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
                     group.Select(d => new ShortcutRowViewModel(
                         d.Id, d.LabelKey, ShortcutRegistry.GetGestureDisplay(d.Id), ShortcutRegistry.IsCustomized(d.Id), group.Key)).ToList())));
         // Mantiene las filas al día si otra ventana (o un reset disparado desde aquí mismo) cambia un
-        // atajo — mismo "live mirror" que EditorPreferences.Changed, sin desuscripción porque este
-        // viewmodel vive tanto como la shell (igual que Notes/Kanban, nunca se reconstruye salvo reinicio).
+        // atajo — mismo "live mirror" que EditorPreferences.Changed. Se da de baja al cerrar (ver Detach).
         ShortcutRegistry.Changed += RefreshAllShortcutRows;
 
         CustomThemes = new ObservableCollection<CustomThemeRowViewModel>();

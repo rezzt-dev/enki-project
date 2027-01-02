@@ -90,8 +90,9 @@ public sealed partial class NotesViewModel
         QueryIncludeSubfolders = value.IncludeSubfolders;
         IsQueryPanelOpen = true;
         _applyingQuery = false;
+        // Las etiquetas guardadas se marcan al llegar el listado, que es el que trae sus chips.
+        _tagsToSelect = value.SelectedTags ?? [];
         Reload();
-        TagFilter.SelectTags(value.SelectedTags ?? []);
         QueryChanged();
     }
 

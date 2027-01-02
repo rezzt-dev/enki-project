@@ -34,7 +34,7 @@
 
     <Popup x:Name="PersonaPopup" PlacementTarget="{Binding #PersonaTrigger}" Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
            IsLightDismissEnabled="True" OverlayInputPassThroughElement="{Binding #PersonaTrigger}"
-           controls:PopoverKeyboard.CloseOnEscape="True"
+           controls:PopoverKeyboard.CloseOnEscape="True" controls:PopoverKeyboard.FocusContent="True"
            controls:PopoverViewport.Constrain="True"
            controls:SharedPopover.IsOpen="{Binding IsPersonaEditorOpen, Mode=TwoWay}">
       <Border Classes="dropdown-popover ai-popover" Width="380" MaxHeight="640">

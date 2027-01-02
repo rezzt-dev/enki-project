@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using enki.Localization;
 using enki.Models;
 
@@ -16,21 +19,20 @@ public static class EditorBacklinksService
     /// apunta un enlace (docs/analisis-proyecto/roadmap.md, Fase 5). Devuelve contexto reducido: la línea
     /// que contiene el primer wikilink de cada nota que resuelve a <paramref name="targetNote"/>.
     ///
-    /// <para>Takes each note's content already read (<see cref="VaultService.GetAllNotesRecursiveWithContent"/>)
-    /// instead of re-reading every file itself — this used to mean every backlinks refresh scanned the
-    /// vault twice (once for metadata via the caller, once more here for content), the exact "doble barrido"
-    /// docs/analisis-proyecto/roadmap.md, Fase 6, análisis §3 calls out.</para></summary>
-    public static IReadOnlyList<EditorBacklink> FindBacklinks(
-        IReadOnlyList<(NoteFile Note, string Content)> allNotesWithContent, NoteFile targetNote)
+    /// <para>Qué notas enlazan sale de <see cref="NoteLinkIndex.LinkingTo"/>; solo esas se leen, con
+    /// <paramref name="readContent"/>, para recortar el contexto.</para></summary>
+    public static IReadOnlyList<EditorBacklink> FindBacklinks(NoteLinkIndex index, NoteFile targetNote,
+        Func<NoteFile, string?> readContent, CancellationToken token = default)
     {
-        var allNotes = allNotesWithContent.Select(t => t.Note).ToList();
         var result = new List<EditorBacklink>();
 
-        foreach (var (note, content) in allNotesWithContent)
+        foreach (var note in index.LinkingTo(targetNote.FullPath))
         {
+            token.ThrowIfCancellationRequested();
             if (VaultService.PathsEqual(note.FullPath, targetNote.FullPath)) continue;
+            if (readContent(note) is not { } content) continue;
 
-            var context = FindFirstLinkContext(content, allNotes, targetNote);
+            var context = FindFirstLinkContext(content, index, targetNote);
             if (context is null) continue;
 
             result.Add(new EditorBacklink
@@ -44,30 +46,58 @@ public static class EditorBacklinksService
         return result;
     }
 
+    /// <summary>Lo mismo sobre notas cuyo contenido ya se tiene.</summary>
+    public static IReadOnlyList<EditorBacklink> FindBacklinks(
+        IReadOnlyList<(NoteFile Note, string Content)> allNotesWithContent, NoteFile targetNote)
+    {
+        var (index, read) = NoteLinkIndex.FromContents(allNotesWithContent);
+        return FindBacklinks(index, targetNote, read);
+    }
+
     /// <summary>Pushes a warning notification naming how many other notes will be left with a broken
-    /// wikilink if <paramref name="note"/> is deleted — called right before the delete actually happens
-    /// (<c>ViewModels.NotesViewModel.DeleteNote</c>, <c>ViewModels.EditorViewModel.Delete</c>), never
-    /// blocking it (análisis §3, "Integridad de la red de enlaces"). No-op when there's nothing to warn
-    /// about, or when the caller has no <see cref="NotificationService"/> (tests, headless composition).</summary>
-    public static void WarnIfDeletingLeavesBrokenLinks(VaultService vaultService, NotificationService? notificationService, NoteFile note)
+    /// wikilink when <paramref name="note"/> is deleted, never blocking the delete (análisis §3, "Integridad de
+    /// la red de enlaces"). No-op when there's nothing to warn about, or when the caller has no
+    /// <see cref="NotificationService"/> (tests, headless composition).
+    ///
+    /// <para>El recorrido del vault va fuera del hilo de interfaz. La nota borrada se añade a lo leído si ya no
+    /// está en disco: sin ella, sus propios enlaces entrantes no resolverían a nada.</para></summary>
+    public static async Task WarnIfDeletingLeavesBrokenLinksAsync(VaultService vaultService,
+        NotificationService? notificationService, NoteFile note)
     {
         if (notificationService is null) return;
 
-        var allNotesWithContent = vaultService.GetAllNotesAcrossVaultWithContent();
-        var backlinks = FindBacklinks(allNotesWithContent, note);
-        if (backlinks.Count == 0) return;
+        var deleted = note.Clone();
+        int count;
+        try
+        {
+            count = await Task.Run(() =>
+            {
+                // Basta el catálogo: no hace falta leer ninguna nota para contarlas.
+                var notes = vaultService.SnapshotAllNotesAcrossVault();
+                if (!notes.Exists(note => VaultService.PathsEqual(note.FullPath, deleted.FullPath)))
+                    notes.Add(deleted);
+                return new NoteLinkIndex(notes).LinkingTo(deleted.FullPath)
+                    .Count(note => !VaultService.PathsEqual(note.FullPath, deleted.FullPath));
+            });
+        }
+        catch (Exception ex)
+        {
+            LogService.Warning($"No se pudieron contar los enlaces a '{deleted.FullPath}'", ex);
+            return;
+        }
+        if (count == 0) return;
 
         notificationService.PushLocalized(
             LocalizedTextFormatter.Format("Notification_NoteDeletedWithBacklinks_Title"),
-            LocalizedTextFormatter.Format("Notification_NoteDeletedWithBacklinks_Message", note.Title, LocalizedTextFormatter.PluralFormat("Notification_NoteDeletedWithBacklinks_Notes", backlinks.Count, backlinks.Count)),
+            LocalizedTextFormatter.Format("Notification_NoteDeletedWithBacklinks_Message", deleted.Title, LocalizedTextFormatter.PluralFormat("Notification_NoteDeletedWithBacklinks_Notes", count, count)),
             NotificationSeverity.Warning);
     }
 
-    private static string? FindFirstLinkContext(string content, IReadOnlyList<NoteFile> allNotes, NoteFile targetNote)
+    private static string? FindFirstLinkContext(string content, NoteLinkIndex index, NoteFile targetNote)
     {
         foreach (var link in WikiLinkParser.FindOccurrences(content))
         {
-            var resolved = WikiLinkParser.ResolveTarget(allNotes, link.Target);
+            var resolved = index.Resolve(link.Target);
             if (resolved is null || !VaultService.PathsEqual(resolved.FullPath, targetNote.FullPath)) continue;
 
             return ExtractContext(content, link);

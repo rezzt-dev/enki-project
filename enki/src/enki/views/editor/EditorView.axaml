@@ -1431,7 +1431,7 @@
               <TextBlock Text="{Binding ExternalDiffToggleLabel, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
             <Button Classes="pill" Command="{Binding SaveMineAsCopyCommand}">
-              <TextBlock Text="{loc:Tr Editor_External_Conflict_SaveCopy}" />
+              <TextBlock Text="{loc:Tr Editor_External_Conflict_SaveCopy, Converter={StaticResource UpperCaseConverter}}" />
             </Button>
             <Button Classes="ghost modal-cancel" Command="{Binding LoadFromDiskCommand}">
               <TextBlock Text="{loc:Tr Editor_External_Conflict_LoadFromDisk, Converter={StaticResource UpperCaseConverter}}" />

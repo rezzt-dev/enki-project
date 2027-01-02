@@ -3282,4 +3282,19 @@
     <Setter Property="Margin" Value="0,14,14,14" />
   </Style>
 
+  <!-- Filas que solo atendían al puntero: llegan con el tabulador y responden a Intro y Espacio. -->
+  <Style Selector=":is(views|FullNotesView) Border.folder-row, :is(views|FilesBrowserView) Border.folder-row,
+                   :is(views|SkillsBrowserView) Border.folder-row, :is(views|SkillsTreeView) Border.folder-row,
+                   :is(views|FilesTreeView) Border.folder-row.search-hit,
+                   :is(views|AssistantHistoryList) Border.folder-row, :is(views|AssistantAgentShelf) Border.folder-row">
+      <Setter Property="Focusable" Value="True" />
+      <Setter Property="views:RowActivation.IsEnabled" Value="True" />
+      <Setter Property="FocusAdorner">
+          <FocusAdornerTemplate>
+              <Border BorderBrush="{DynamicResource InkBrush}" BorderThickness="2"
+                      CornerRadius="{DynamicResource RadiusControl}" />
+          </FocusAdornerTemplate>
+      </Setter>
+  </Style>
+
 </Styles>

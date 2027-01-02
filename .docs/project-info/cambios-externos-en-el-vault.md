@@ -91,7 +91,7 @@ sincronizador vuelca una carpeta entera).
 
 Solo se **evalúan** las rutas registradas, que hoy son las pestañas abiertas del editor: son las únicas con
 contenido en memoria que un cambio ajeno pueda pisar. Una nota que no está abierta no necesita vigilancia;
-el siguiente escaneo del vault ya la relee sola, porque `VaultNoteCache` compara fechas de modificación.
+el siguiente escaneo del vault ya la relee sola, porque `VaultNoteCache` compara fecha de modificación y tamaño.
 
 Se ignoran, además, las rutas que nunca son una nota del usuario aunque acaben en `.md`: `.enki/` (historial
 local), `.trash/`, cualquier `.history/`, los temporales de la escritura atómica (`*.tmp-<guid>`) y los

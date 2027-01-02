@@ -74,12 +74,19 @@ public partial class MainWindow : Window
         // claro con E oscura en tema oscuro, para mantener contraste en la barra de
         // título/taskbar del SO y en el brand del sidebar (docs/project-icons/).
         UpdateWindowIcon();
-        if (Application.Current is not null)
-            Application.Current.ActualThemeVariantChanged += (_, _) =>
+        // La aplicación y el registro de atajos viven más que la ventana: quien se suscribe a ellos se da de baja al
+        // cerrarse, o la ventana cerrada sigue en memoria con todo lo que enseñaba.
+        if (Application.Current is { } application)
+        {
+            void OnThemeChanged(object? sender, EventArgs args)
             {
                 UpdateWindowIcon();
                 UpdateBrandIcon();
-            };
+            }
+
+            application.ActualThemeVariantChanged += OnThemeChanged;
+            Closed += (_, _) => application.ActualThemeVariantChanged -= OnThemeChanged;
+        }
 
         // Resuelve también el logo personalizado antes del primer fotograma, desde los mismos ajustes
         // y archivo que usa la shell. Así no hay un primer launcher con la E y otro con el logo elegido.
@@ -108,6 +115,8 @@ public partial class MainWindow : Window
         // puede tocar nada del programa, pero la ventana ya recibe eventos.
         AddHandler(PointerPressedEvent, (_, _) => _viewModel?.NoteUserInteraction(), RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, (_, _) => _viewModel?.NoteUserInteraction(), RoutingStrategies.Tunnel);
+
+        InteractionTrace.Attach(this);
 
         PropertyChanged += OnWindowPropertyChanged;
         Closing += OnWindowClosing;
@@ -173,7 +182,9 @@ public partial class MainWindow : Window
             // literales en MainWindow.axaml — se construyen aquí a partir de ShortcutRegistry y se reconstruyen
             // cada vez que Ajustes › Atajos remapea o restaura uno, sin necesidad de reiniciar Enki.
             BuildKeyBindings(viewModel);
-            ShortcutRegistry.Changed += () => BuildKeyBindings(viewModel);
+            void OnShortcutsChanged() => BuildKeyBindings(viewModel);
+            ShortcutRegistry.Changed += OnShortcutsChanged;
+            Closed += (_, _) => ShortcutRegistry.Changed -= OnShortcutsChanged;
 
             ApplyTitleBarMode(viewModel.UseCustomTitleBar);
 

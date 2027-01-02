@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Services;
 using enki.ViewModels;
 using Xunit;
@@ -10,7 +11,7 @@ namespace enki.Tests.ViewModels;
 public class NotesViewModelQueryTests
 {
     [Fact]
-    public void SavedQuery_FiltersNestedNotesAndSurvivesReopen()
+    public async Task SavedQuery_FiltersNestedNotesAndSurvivesReopen()
     {
         var temp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         var vaultPath = Path.Combine(temp, "vault");
@@ -38,7 +39,9 @@ public class NotesViewModelQueryTests
             vm.QueryModifiedTo = "2026-10-15";
             vm.QueryName = "Active work";
             vm.Reload();
+            await vm.PendingReload;
             vm.TagFilter.Items.Single(item => item.Tag == "work").ToggleCommand.Execute(null);
+            await vm.PendingReload;
             Assert.Single(vm.Notes);
             Assert.Equal("A", vm.Notes[0].Title);
             vm.SaveQueryCommand.Execute(null);
@@ -51,6 +54,7 @@ public class NotesViewModelQueryTests
             Assert.True(restored.SavedQueries[0].ExactPropertyValue);
             restored.SelectedQuery = restored.SavedQueries.Single();
             restored.Reload();
+            await restored.PendingReload;
             Assert.Single(restored.Notes);
             Assert.Equal("work", restored.TagFilter.SelectedTags.Single());
             Assert.Equal("A", restored.Notes[0].Title);

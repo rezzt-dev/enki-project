@@ -33,19 +33,19 @@ public sealed partial class AiVaultToolbox
                 var (_, path) = FindNote(call);
                 var scope = call.Context.Scope;
                 var limit = call.GetInteger("limit", 1, MaxLinkSuggestions) ?? DefaultLinkSuggestions;
-                var notes = AccessibleNotesWithContent(scope);
-                var target = notes.FirstOrDefault(n => VaultService.PathsEqual(n.Note.FullPath, path));
-                if (target.Note is null) throw NoteNotFound(call.GetText("path"));
-                call.Target(AiToolTargetKind.Note, target.Note.Title, path);
+                var index = new NoteLinkIndex(AccessibleNotes(scope));
+                var all = index.Notes;
+                var target = all.FirstOrDefault(n => VaultService.PathsEqual(n.FullPath, path))
+                    ?? throw NoteNotFound(call.GetText("path"));
+                call.Target(AiToolTargetKind.Note, target.Title, path);
 
-                var all = notes.Select(n => n.Note).ToList();
-                var linked = LinkedPaths(notes, target.Note, target.Content);
+                var linked = LinkedPaths(index, target);
                 var candidates = new Dictionary<string, LinkCandidate>(PathComparer);
                 LinkCandidate For(NoteFile note) => candidates.TryGetValue(note.FullPath, out var existing)
                     ? existing
                     : candidates[note.FullPath] = new LinkCandidate(note);
 
-                foreach (var mention in NoteRelationsService.FindMentionedNotes(notes, target.Note, MaxLinkSuggestions))
+                foreach (var mention in NoteRelationsService.FindMentionedNotes(index, target, _vault.ReadContentForScan, MaxLinkSuggestions))
                 {
                     var candidate = For(all.First(n => VaultService.PathsEqual(n.FullPath, mention.FullPath)));
                     candidate.Reasons.Add("mentioned_in_this_note");
@@ -53,7 +53,7 @@ public sealed partial class AiVaultToolbox
                     candidate.Context ??= mention.Context;
                     candidate.Where ??= "this_note";
                 }
-                foreach (var mention in NoteRelationsService.FindUnlinkedMentions(notes, target.Note, MaxLinkSuggestions))
+                foreach (var mention in NoteRelationsService.FindUnlinkedMentions(index, target, _vault.ReadContentForScan, MaxLinkSuggestions))
                 {
                     var candidate = For(all.First(n => VaultService.PathsEqual(n.FullPath, mention.FullPath)));
                     candidate.Reasons.Add("mentions_this_note");
@@ -61,7 +61,7 @@ public sealed partial class AiVaultToolbox
                     candidate.Context ??= mention.Context;
                     candidate.Where ??= "other_note";
                 }
-                foreach (var related in NoteRelationsService.FindRelated(notes, target.Note, MaxLinkSuggestions))
+                foreach (var related in NoteRelationsService.FindRelated(index, target, MaxLinkSuggestions))
                 {
                     var candidate = For(all.First(n => VaultService.PathsEqual(n.FullPath, related.FullPath)));
                     if (related.SharedTags.Count > 0) candidate.Reasons.Add("shared_tags");
@@ -93,7 +93,7 @@ public sealed partial class AiVaultToolbox
                     .ToList();
                 return new
                 {
-                    Note = NoteLocation(scope, target.Note),
+                    Note = NoteLocation(scope, target),
                     SemanticSearch = semantic ? "on" : "off",
                     Suggestions = ranked.Select(c => new
                     {
@@ -115,16 +115,12 @@ public sealed partial class AiVaultToolbox
     }
 
     /// <summary>Notas ya enlazadas con la nota en cualquier sentido: no hay nada que sugerir sobre ellas.</summary>
-    private static HashSet<string> LinkedPaths(List<(NoteFile Note, string Content)> notes, NoteFile target, string content)
+    private static HashSet<string> LinkedPaths(NoteLinkIndex index, NoteFile target)
     {
-        var all = notes.Select(n => n.Note).ToList();
         var linked = new HashSet<string>(PathComparer) { target.FullPath };
-        foreach (var link in WikiLinkParser.ExtractTargets(content))
-            if (WikiLinkParser.ResolveTarget(all, link) is { } resolved) linked.Add(resolved.FullPath);
-        foreach (var (note, noteContent) in notes)
-            if (WikiLinkParser.ExtractTargets(noteContent).Any(t => WikiLinkParser.ResolveTarget(all, t) is { } r
-                    && VaultService.PathsEqual(r.FullPath, target.FullPath)))
-                linked.Add(note.FullPath);
+        foreach (var link in target.OutgoingLinks)
+            if (index.Resolve(link) is { } resolved) linked.Add(resolved.FullPath);
+        foreach (var note in index.LinkingTo(target.FullPath)) linked.Add(note.FullPath);
         return linked;
     }
 

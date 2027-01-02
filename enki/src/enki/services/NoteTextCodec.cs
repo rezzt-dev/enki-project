@@ -75,6 +75,23 @@ public static class NoteTextCodec
         return (text, encoding);
     }
 
+    /// <summary>El mismo texto que <see cref="Decode"/>, pero escrito en <paramref name="buffer"/> cuando la
+    /// nota es UTF-8, para recorrer muchas sin crear una cadena por cada una. Las demás codificaciones, poco
+    /// frecuentes, pasan por <see cref="Decode"/>.</summary>
+    /// <param name="bytes">Contenido del archivo.</param>
+    /// <param name="buffer">Al menos tantos caracteres como bytes.</param>
+    internal static ReadOnlySpan<char> DecodeForScan(ReadOnlySpan<byte> bytes, char[] buffer)
+    {
+        var body = bytes.StartsWith("\uFEFF"u8) ? bytes[3..] : bytes;
+        var otherBom = bytes is [0xFF, 0xFE, ..] or [0xFE, 0xFF, ..];
+        if (!otherBom && !body.Contains((byte)0))
+        {
+            try { return buffer.AsSpan(0, StrictUtf8.GetChars(body, buffer)); }
+            catch (DecoderFallbackException) { /* Codificación antigua: la resuelve Decode. */ }
+        }
+        return Decode(bytes).Text;
+    }
+
     /// <summary>Codifica <paramref name="text"/> en <paramref name="encoding"/>, con su BOM si lo tenía.</summary>
     /// <exception cref="UnsupportedNoteEncodingException">La codificación original es
     /// <see cref="NoteTextEncoding.Legacy"/>.</exception>

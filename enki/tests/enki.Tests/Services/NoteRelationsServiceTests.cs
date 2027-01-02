@@ -240,7 +240,7 @@ public sealed class NoteRelationsServiceTests : IDisposable
         var vault = CreateVault();
         var target = vault.CreateNote("Termodinámica");
         var source = vault.CreateNote("Física", initialContent: "# Física\n\nRepaso de termodinámica.\n");
-        var mention = Assert.Single(NoteRelationsService.FindUnlinkedMentions(vault.GetAllNotesAcrossVaultWithContent(), target));
+        var mention = Assert.Single(NoteRelationsService.FindUnlinkedMentions(vault.GetAllNotesAcrossVaultWithContent().ToList(), target));
 
         var changed = vault.LinkMention(mention, target);
 
@@ -255,7 +255,7 @@ public sealed class NoteRelationsServiceTests : IDisposable
         var vault = CreateVault();
         var target = vault.CreateNote("Termodinámica");
         var source = vault.CreateNote("Física", initialContent: "Repaso de termodinámica.\n");
-        var mention = Assert.Single(NoteRelationsService.FindUnlinkedMentions(vault.GetAllNotesAcrossVaultWithContent(), target));
+        var mention = Assert.Single(NoteRelationsService.FindUnlinkedMentions(vault.GetAllNotesAcrossVaultWithContent().ToList(), target));
 
         // El usuario (u otro programa) ya la enlazó a mano entre el cálculo y el clic.
         File.WriteAllText(source.FullPath, "Repaso de [[Termodinámica]].\n");
@@ -270,7 +270,7 @@ public sealed class NoteRelationsServiceTests : IDisposable
         var vault = CreateVault();
         var target = vault.CreateNote("Termodinámica");
         var source = vault.CreateNote("Física", initialContent: "Repaso de termodinámica.\n");
-        var mention = Assert.Single(NoteRelationsService.FindUnlinkedMentions(vault.GetAllNotesAcrossVaultWithContent(), target));
+        var mention = Assert.Single(NoteRelationsService.FindUnlinkedMentions(vault.GetAllNotesAcrossVaultWithContent().ToList(), target));
 
         var timestamp = File.GetLastWriteTimeUtc(source.FullPath);
         File.WriteAllText(source.FullPath, "Texto nuevo externo. Repaso de termodinámica.\n");

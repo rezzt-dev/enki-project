@@ -36,7 +36,12 @@ El arranque va en tres fases (ver `MainWindowViewModel.RunSectionWarmUpAsync`):
    la cortina, respetando la línea temporal de la barra: la aplicación no espera a las demás secciones.
    Antes de pedirlo, `SettleStartupPageAsync` deja quieta la sección (ver «Qué garantiza la salida»).
 3. **El resto de secciones**, ya sin cortina, en los huecos libres del hilo de interfaz. Lo que falte se
-   construye al abrir su sección, como funcionaba antes de que existiera la precarga.
+   construye al abrir su sección, como funcionaba antes de que existiera la precarga. Las que el usuario
+   ya haya abierto se saltan.
+
+Después del arranque, un cambio en el vault marca como pendientes las secciones afectadas, pero solo se
+recargan al momento la visible y la papelera (de ella sale el contador de la barra lateral). Las demás
+esperan a mostrarse o a dos segundos de calma, y entonces de una en una.
 
 Cada tramo de interfaz que dura lo bastante como para notarse devuelve un fotograma entero al compositor
 antes de encadenar el siguiente. La precarga de fondo deja un margen inicial para que la cortina termine

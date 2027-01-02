@@ -131,7 +131,7 @@ public sealed partial class EditorViewModel
         if (IsClosed) return;
         if (pendingText is not null)
         {
-            _pendingText = pendingText;
+            PendingText = pendingText;
             IsDirty = pendingText != _lastSavedContent;
         }
 
@@ -184,7 +184,7 @@ public sealed partial class EditorViewModel
             AdoptDiskStamp(fresh.Stamp);
             _lastSavedContent = fresh.Content;
             IsDirty = false;
-            _pendingText = null;
+            PendingText = null;
             _saveTimer.Stop();
             ClearSaveFailure();
             ResolveConflict();
@@ -384,7 +384,7 @@ public sealed partial class EditorViewModel
         AdoptDiskStamp(NoteDiskStamps.TryRead(recreated.FullPath));
         TrackForExternalChanges();
         _lastSavedContent = Document.Text;
-        _pendingText = null;
+        PendingText = null;
         IsDirty = false;
         ClearSaveFailure();
         _lastSavedUtc = DateTime.UtcNow;
@@ -408,7 +408,7 @@ public sealed partial class EditorViewModel
     {
         IsExternallyDeleted = false;
         IsAutosavePaused = false;
-        _pendingText = null;
+        PendingText = null;
         IsDirty = false;
         _onBack();
     }
@@ -432,7 +432,7 @@ public sealed partial class EditorViewModel
     private void ApplyExternalContent((NoteFile Note, string Content, NoteDiskStamp Stamp) fresh)
     {
         _saveTimer.Stop();
-        _pendingText = null;
+        PendingText = null;
         Document.Text = fresh.Content;
         _lastSavedContent = fresh.Content;
         IsDirty = false;
@@ -444,8 +444,7 @@ public sealed partial class EditorViewModel
         AdoptDiskStamp(fresh.Stamp);
         RefreshEncodingProtection();
         TagsInput = string.Join(", ", Note.Tags);
-        RefreshWikiLinkScopeNotes();
-        Backlinks.Refresh(Note);
+        InvalidateLinks(scope: true);
         Stats.Refresh();
         History.Reload();
         RefreshDailyNoteState();
@@ -459,7 +458,7 @@ public sealed partial class EditorViewModel
     /// con el motivo "conflicto externo", que es exactamente donde el usuario ya sabe buscarlo.</summary>
     private bool PreserveUnsavedTextOnClose()
     {
-        var unsaved = _pendingText ?? Document.Text;
+        var unsaved = PendingText ?? Document.Text;
         if (!TryPreserveConflictSnapshot(unsaved)) return false;
 
         _notificationService?.PushLocalized(

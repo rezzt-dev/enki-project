@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using enki.Localization;
@@ -449,10 +451,39 @@ public sealed partial class TrashViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void CancelEmpty() => PendingEmptyTarget = null;
+    private void CancelEmpty()
+    {
+        _emptyCancellation?.Cancel();
+        PendingEmptyTarget = null;
+    }
+
+    /// <summary>Hasta cuántos archivos se borran de un tirón en el hilo de interfaz.</summary>
+    private const int InlineDeleteLimit = 50;
+
+    private CancellationTokenSource? _emptyCancellation;
+
+    /// <summary>Borra para siempre cada elemento; muchos, en segundo plano. Devuelve cuántos, que son menos
+    /// que los pedidos si se cancela.</summary>
+    private static async Task<int> DeleteAll<T>(IReadOnlyList<T> items, Action<T> delete, CancellationToken token)
+    {
+        var deleted = 0;
+        void Run()
+        {
+            foreach (var item in items)
+            {
+                if (token.IsCancellationRequested) return;
+                delete(item);
+                deleted++;
+            }
+        }
+
+        if (items.Count <= InlineDeleteLimit) Run();
+        else await Task.Run(Run, CancellationToken.None);
+        return deleted;
+    }
 
     [RelayCommand]
-    private void ConfirmEmpty()
+    private async Task ConfirmEmpty()
     {
         var notesDeleted = 0;
         var tasksDeleted = 0;
@@ -461,43 +492,49 @@ public sealed partial class TrashViewModel : ViewModelBase
         var remindersDeleted = 0;
         var sessionsDeleted = 0;
 
-        if (PendingEmptyTarget is TrashEmptyTarget.All)
+        // El diálogo sigue abierto mientras se borra, y su botón de cancelar detiene lo que falte.
+        var target = PendingEmptyTarget;
+        // Sin «using»: no arrastra recursos y así cancelar nunca encuentra uno ya descartado.
+        var cancellation = new CancellationTokenSource();
+        _emptyCancellation = cancellation;
+        var token = cancellation.Token;
+        using var batch = _vaultService.BeginBatch();
+
+        if (target is TrashEmptyTarget.All)
             foreach (var folder in _vaultService.GetTrashedFolders())
                 if (!TryFolderTrashOperation(() => _vaultService.PermanentlyDeleteFolder(folder))) { Reload(); return; }
 
-        if (PendingEmptyTarget is TrashEmptyTarget.Documents or TrashEmptyTarget.All)
+        if (target is TrashEmptyTarget.Documents or TrashEmptyTarget.All)
         {
             var trashedNotes = _vaultService.GetTrashedNotes();
-            notesDeleted = trashedNotes.Count;
-            foreach (var note in trashedNotes) _vaultService.PermanentlyDelete(note);
+            notesDeleted = await DeleteAll(trashedNotes, _vaultService.PermanentlyDelete, token);
         }
 
-        if (PendingEmptyTarget is TrashEmptyTarget.Tasks or TrashEmptyTarget.All)
+        if (!token.IsCancellationRequested && target is TrashEmptyTarget.Tasks or TrashEmptyTarget.All)
         {
             tasksDeleted = _kanbanService.PermanentlyDeleteAllTrashedCards();
         }
 
-        if (PendingEmptyTarget is TrashEmptyTarget.Files or TrashEmptyTarget.All)
+        if (!token.IsCancellationRequested && target is TrashEmptyTarget.Files or TrashEmptyTarget.All)
         {
             var trashedFiles = _vaultService.GetTrashedFiles();
-            filesDeleted = trashedFiles.Count;
-            foreach (var file in trashedFiles) _vaultService.PermanentlyDelete(file);
+            filesDeleted = await DeleteAll(trashedFiles, _vaultService.PermanentlyDelete, token);
         }
 
-        if (PendingEmptyTarget is TrashEmptyTarget.PolarTasks or TrashEmptyTarget.All)
+        if (!token.IsCancellationRequested && target is TrashEmptyTarget.PolarTasks or TrashEmptyTarget.All)
         {
             polarTasksDeleted = _polarTaskService.Store.Lists.Count(l => l.IsDeleted)
                               + _polarTaskService.Store.Tasks.Count(t => t.IsDeleted);
             _polarTaskService.PurgeAllDeleted();
         }
 
-        if (PendingEmptyTarget is TrashEmptyTarget.Reminders or TrashEmptyTarget.All)
+        if (!token.IsCancellationRequested && target is TrashEmptyTarget.Reminders or TrashEmptyTarget.All)
         {
             remindersDeleted = _reminderService.DeletedReminders.Count();
             _reminderService.PurgeAllDeleted();
         }
 
-        if (PendingEmptyTarget is TrashEmptyTarget.Sessions or TrashEmptyTarget.All)
+        if (!token.IsCancellationRequested && target is TrashEmptyTarget.Sessions or TrashEmptyTarget.All)
         {
             var trashedSessions = _sessionService.ListTrashedSessions();
             sessionsDeleted = trashedSessions.Count;
@@ -510,6 +547,7 @@ public sealed partial class TrashViewModel : ViewModelBase
                 BuildEmptyPushMessage(notesDeleted, tasksDeleted, filesDeleted, polarTasksDeleted, remindersDeleted, sessionsDeleted),
                 NotificationSeverity.Warning);
 
+        _emptyCancellation = null;
         PendingEmptyTarget = null;
         Reload();
     }

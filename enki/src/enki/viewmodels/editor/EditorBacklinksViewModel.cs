@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using enki.Localization;
@@ -9,6 +11,10 @@ using enki.Models;
 using enki.Services;
 
 namespace enki.ViewModels;
+
+/// <summary>Lo que enseña el panel de enlaces de una nota, calculado fuera del hilo de interfaz.</summary>
+internal sealed record EditorLinksSnapshot(NoteFile Note, IReadOnlyList<EditorBacklink> Backlinks,
+    IReadOnlyList<RelatedNote> Related, IReadOnlyList<UnlinkedMention> Mentions);
 
 /// <summary>Panel «enlaces» del editor: enlaces entrantes (<see cref="Items"/>), notas relacionadas por
 /// etiquetas y enlaces compartidos (<see cref="Related"/>) y menciones sin enlazar
@@ -19,6 +25,7 @@ public sealed partial class EditorBacklinksViewModel : ObservableObject
     private readonly Action<NoteFile> _onOpenNote;
     private readonly Action<string>? _insertWikiLink;
     private readonly NotificationService? _notificationService;
+    private readonly Action _requestRefresh;
     private NoteFile _currentNote;
 
     public ObservableCollection<EditorBacklink> Items { get; } = [];
@@ -34,41 +41,49 @@ public sealed partial class EditorBacklinksViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasMentions;
 
+    /// <param name="requestRefresh">Pide a la pestaña que vuelva a calcular el panel (ver
+    /// <c>EditorViewModel.Links.cs</c>): este viewmodel no recorre el vault por su cuenta.</param>
     public EditorBacklinksViewModel(NoteFile note, VaultService vaultService, Action<NoteFile> onOpenNote,
-        Action<string>? insertWikiLink = null, NotificationService? notificationService = null)
+        Action<string>? insertWikiLink = null, NotificationService? notificationService = null,
+        Action? requestRefresh = null)
     {
         _vaultService = vaultService;
         _onOpenNote = onOpenNote;
         _insertWikiLink = insertWikiLink;
         _notificationService = notificationService;
+        _requestRefresh = requestRefresh ?? (() => { });
         _currentNote = note;
-        Refresh(note);
     }
 
-    /// <summary>Recomputes <see cref="Items"/> against <paramref name="currentNote"/> — the caller
-    /// (<c>ViewModels.EditorViewModel</c>) always passes its own, current <c>Note</c>, since resolution now
-    /// matches by path (see <see cref="EditorBacklinksService.FindBacklinks"/>) and a stale path from before
-    /// a rename would never match any note the fresh vault scan below finds
-    /// (docs/analisis-proyecto/roadmap.md, Fase 5). Las notas relacionadas y las menciones salen de ese
-    /// mismo barrido, sin releer el vault.</summary>
-    public void Refresh(NoteFile currentNote)
+    /// <summary>Calcula los tres bloques sobre un recorrido ya hecho. No toca nada observable: sirve fuera del
+    /// hilo de interfaz. Las notas relacionadas y las menciones salen de ese mismo barrido.</summary>
+    internal static EditorLinksSnapshot Compute(NoteLinkIndex index, NoteFile currentNote,
+        Func<NoteFile, string?> readContent, CancellationToken token)
     {
-        _currentNote = currentNote;
-        var allNotesWithContent = _vaultService.GetAllNotesAcrossVaultWithContent();
-        var backlinks = EditorBacklinksService.FindBacklinks(allNotesWithContent, currentNote);
+        var backlinks = EditorBacklinksService.FindBacklinks(index, currentNote, readContent, token);
+        token.ThrowIfCancellationRequested();
+        var related = NoteRelationsService.FindRelated(index, currentNote, token: token);
+        token.ThrowIfCancellationRequested();
+        var mentions = NoteRelationsService.FindUnlinkedMentions(index, currentNote, readContent, token: token);
+        return new EditorLinksSnapshot(currentNote, backlinks, related, mentions);
+    }
 
-        Items.Clear();
-        foreach (var link in backlinks) Items.Add(link);
+    /// <summary>Pinta un cálculo de <see cref="Compute"/>. La nota que trae es la vigente entonces: la
+    /// resolución es por ruta, y la de antes de un renombrado no encajaría con nada.</summary>
+    internal void Publish(EditorLinksSnapshot snapshot)
+    {
+        _currentNote = snapshot.Note;
+        Replace(Items, snapshot.Backlinks);
         IsEmpty = Items.Count == 0;
-
-        Replace(Related, NoteRelationsService.FindRelated(allNotesWithContent, currentNote));
+        Replace(Related, snapshot.Related);
         HasRelated = Related.Count > 0;
-        Replace(Mentions, NoteRelationsService.FindUnlinkedMentions(allNotesWithContent, currentNote));
+        Replace(Mentions, snapshot.Mentions);
         HasMentions = Mentions.Count > 0;
     }
 
-    private static void Replace<T>(ObservableCollection<T> target, System.Collections.Generic.IEnumerable<T> items)
+    private static void Replace<T>(ObservableCollection<T> target, IReadOnlyList<T> items)
     {
+        if (target.Count == items.Count && target.SequenceEqual(items)) return;
         target.Clear();
         foreach (var item in items) target.Add(item);
     }
@@ -132,7 +147,7 @@ public sealed partial class EditorBacklinksViewModel : ObservableObject
             Push("Notification_MentionLinkFailed_Message", NotificationSeverity.Error, mention.Title);
         }
 
-        Refresh(_currentNote);
+        _requestRefresh();
     }
 
     private void Push(string messageKey, NotificationSeverity severity, string noteTitle) =>

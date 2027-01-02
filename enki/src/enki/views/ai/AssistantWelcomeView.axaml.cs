@@ -27,6 +27,15 @@ public partial class AssistantWelcomeView : UserControl
         }
     }
 
+    // La marca es lo único decorativo de la cabecera: se aparta cuando con ella el compositor no se vería entero sin
+    // desplazar. Se cuenta como si estuviera puesta, o al quitarla volvería a caber y oscilaría.
+    private void FitHeader(double top, double slot)
+    {
+        var mark = WelcomeMark.Height + WelcomeMark.Margin.Top + WelcomeMark.Margin.Bottom + WelcomeHeader.Spacing;
+        var header = WelcomeHeader.DesiredSize.Height + (Classes.Contains("cramped") ? mark : 0);
+        Classes.Set("cramped", top + header + slot > _viewportHeight);
+    }
+
     // El compositor va al centro de la vista quepan o no las sugerencias debajo: si no caben, se desplazan. La
     // cabecera solo lo baja cuando ella misma no cabe encima. Igualar el alto de cabecera y sugerencias, como
     // antes, lo descentraba en cuanto las sugerencias (la mayor de las dos) no cabían por duplicado.
@@ -35,6 +44,7 @@ public partial class AssistantWelcomeView : UserControl
         if (_viewportHeight <= 0) return;
         var margin = WelcomeLayout.Margin;
         var slot = ComposerSlot.DesiredSize.Height;
+        FitHeader(margin.Top, slot);
         var above = Math.Max(0, (_viewportHeight - slot) / 2 - margin.Top);
         var header = Math.Max(WelcomeHeader.DesiredSize.Height, above);
         WelcomeLayout.RowDefinitions[0].MinHeight = above;

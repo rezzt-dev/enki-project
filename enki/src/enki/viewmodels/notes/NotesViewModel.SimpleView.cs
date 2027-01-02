@@ -81,7 +81,8 @@ public sealed partial class NotesViewModel
     public bool HasSimpleTreeItems => SimpleTreeRoots.Count > 0;
 
     public bool ShowSimpleSearchEmptyState =>
-        IsSimpleSearchMode && !string.IsNullOrWhiteSpace(SimpleSearchText) && SimpleSearchResults.Count == 0;
+        IsSimpleSearchMode && !_simpleSearchPending && !string.IsNullOrWhiteSpace(SimpleSearchText)
+        && SimpleSearchResults.Count == 0;
 
     /// <summary>Se llama una vez desde el constructor. Lee el modo de vista y el estado del panel
     /// directamente de <see cref="AppSettings"/> (en vez de esperar a <see cref="EditorPreferences"/>,
@@ -105,10 +106,14 @@ public sealed partial class NotesViewModel
             EditorPreferences.SimplifiedNotesView = IsSimplifiedView;
         }
 
-        // Sin desuscripción: este viewmodel vive lo que vive la ventana (se construye una sola vez en
-        // MainWindowViewModel.InitializeShell), igual que la suscripción equivalente de SettingsViewModel.
-        EditorPreferences.Changed += () => IsSimplifiedView = EditorPreferences.SimplifiedNotesView;
+        // Se da de baja al cerrar la ventana (ver Detach): EditorPreferences es estático y la retendría.
+        EditorPreferences.Changed += FollowSimplifiedViewPreference;
     }
+
+    private void FollowSimplifiedViewPreference() => IsSimplifiedView = EditorPreferences.SimplifiedNotesView;
+
+    /// <summary>Suelta las suscripciones a objetos que viven más que la ventana.</summary>
+    public void Detach() => EditorPreferences.Changed -= FollowSimplifiedViewPreference;
 
     partial void OnIsSimplifiedViewChanged(bool value)
     {
@@ -163,6 +168,7 @@ public sealed partial class NotesViewModel
     {
         if (!IsSimplifiedView) return;
 
+        using var span = InteractionTrace.Measure("Notas.RecargarÁrbol");
         var expandedPaths = SimpleTreeRoots.Count > 0
             ? CollectExpandedTreePaths(SimpleTreeRoots).ToHashSet(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>(_settingsService?.Settings.NotesSimpleExpandedFolderPaths ?? [],
@@ -513,21 +519,21 @@ public sealed partial class NotesViewModel
 
     private void ReloadSimpleSearch()
     {
-        SimpleSearchResults.Clear();
+        CancelSimpleSearch();
 
         if (!IsSimpleSearchMode || IsSelectedSessionLocked || string.IsNullOrWhiteSpace(SimpleSearchText))
         {
+            SimpleSearchResults.Clear();
             OnPropertyChanged(nameof(ShowSimpleSearchEmptyState));
             return;
         }
 
+        if (_simpleSearchEpoch != _vaultService.ContentPurgeEpoch) SimpleSearchResults.Clear();
+
         // Busca en el contenido completo de cada nota del árbol seleccionado, no en NoteFile.Preview
         // (los primeros 160 caracteres), que es lo que este filtro comparaba antes.
-        var matches = _noteSearchService.SearchTree(EffectiveRootPath, SimpleSearchText, maxResults: 200);
-
-        foreach (var hit in matches) SimpleSearchResults.Add(new NoteCardViewModel(hit.Note));
-        UpdateCutAppearance();
-        ApplyPinnedState();
+        _simpleSearchPending = true;
+        PendingSimpleSearch = SearchSimpleInBackgroundAsync(EffectiveRootPath, SimpleSearchText);
         OnPropertyChanged(nameof(ShowSimpleSearchEmptyState));
     }
 }

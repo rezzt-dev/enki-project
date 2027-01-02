@@ -292,11 +292,13 @@ public sealed partial class FilesViewModel : ViewModelBase
 
     public void Reload()
     {
+        using var span = InteractionTrace.Measure("Archivos.Recargar");
         if (IsSelectedSessionLocked) FolderManager.CloseCommand.Execute(null);
         PasteEntryCommand.NotifyCanExecuteChanged();
         CopyEntryCommand.NotifyCanExecuteChanged();
         CutEntryCommand.NotifyCanExecuteChanged();
-        _appliedSearch = SearchText.Trim();
+        CancelListing();
+        var search = SearchText.Trim();
         if (ActivePreview is { } open && (_vaultService.IsPathInLockedSession(open.File.FullPath)
             || !IsSameOrUnder(open.File.FullPath, EffectiveRootPath)))
         {
@@ -304,18 +306,10 @@ public sealed partial class FilesViewModel : ViewModelBase
             ActivePreview = null;
         }
 
-        // Drop any decrypted PDF temp copies the outgoing cards were holding onto before discarding them —
-        // Reload() runs on every folder switch/search keystroke, so this is the main point at which those
-        // temp files would otherwise leak for the lifetime of the process. La tarjeta que se está
-        // previsualizando queda fuera: su PdfDocument sujeta la copia descifrada que el visor sigue leyendo
-        // página a página, y además se reutiliza tal cual en la rejilla nueva (ver abajo).
-        foreach (var card in Files)
-        {
-            if (!ReferenceEquals(card, ActivePreview)) card.PdfDocument?.Close();
-        }
-
         if (IsSelectedSessionLocked)
         {
+            _appliedSearch = search;
+            ClosePreviousCards();
             Files.Clear();
             BrowserItems.Clear();
             Breadcrumbs.Clear();
@@ -328,8 +322,36 @@ public sealed partial class FilesViewModel : ViewModelBase
         var folderPath = CurrentFolderPath;
 
         // Buscando se baja a las subcarpetas: buscar un archivo que no se sabe dónde está es justo para lo que
-        // se busca, y limitarlo a la carpeta abierta devolvía "sin resultados" para algo que sí existe.
-        var all = IsSearchActive ? _vaultService.GetFilesRecursive(folderPath) : _vaultService.GetFiles(folderPath);
+        // se busca, y limitarlo a la carpeta abierta devolvía "sin resultados" para algo que sí existe. Ese
+        // recorrido enumera toda la raíz, así que va en segundo plano (ver FilesViewModel.Listing.cs).
+        if (search.Length > 0)
+        {
+            SearchInBackground(folderPath, search);
+            // El árbol no depende de la búsqueda de la rejilla: se rehace ya.
+            if (IsTreeView) RebuildTree();
+            return;
+        }
+
+        ApplyListing(folderPath, search, _vaultService.GetFiles(folderPath));
+    }
+
+    /// <summary>Drop any decrypted PDF temp copies the outgoing cards were holding onto before discarding them —
+    /// this is the main point at which those temp files would otherwise leak for the lifetime of the process.
+    /// La tarjeta que se está previsualizando queda fuera: su PdfDocument sujeta la copia descifrada que el
+    /// visor sigue leyendo página a página, y además se reutiliza tal cual en la rejilla nueva.</summary>
+    private void ClosePreviousCards()
+    {
+        foreach (var card in Files)
+        {
+            if (!ReferenceEquals(card, ActivePreview)) card.PdfDocument?.Close();
+        }
+    }
+
+    private void ApplyListing(string folderPath, string search, List<VaultFile> all)
+    {
+        _appliedSearch = search;
+        _listingEpoch = _vaultService.ContentPurgeEpoch;
+        ClosePreviousCards();
 
         IEnumerable<VaultFile> visible = FilterKind is { } kind ? all.Where(f => f.Kind == kind) : all;
         if (IsSearchActive)
@@ -691,27 +713,53 @@ public sealed partial class FilesViewModel : ViewModelBase
     /// <summary>Shared entry point for every way a file can land in the vault — the "IMPORTAR" picker and
     /// dropping files from the OS file explorer onto the grid, a folder row or the tree — all funnel through
     /// the same <see cref="VaultService.ImportFile"/> call, just with a different source.</summary>
-    public void ImportPaths(IEnumerable<string> sourcePaths, string? destinationFolderPath = null)
+    public void ImportPaths(IEnumerable<string> sourcePaths, string? destinationFolderPath = null) =>
+        PendingImport = ImportPathsAsync(sourcePaths.ToList(), destinationFolderPath ?? CurrentFolderPath);
+
+    /// <summary>La última importación, o una tarea ya terminada.</summary>
+    public Task PendingImport { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Hasta cuántos archivos, y cuánto en total, se copian sin salir del hilo de interfaz.</summary>
+    private const int InlineImportCount = 20;
+    private const long InlineImportBytes = 16 * 1024 * 1024;
+
+    private async Task ImportPathsAsync(List<string> sourcePaths, string destination)
     {
-        var destination = destinationFolderPath ?? CurrentFolderPath;
         var importedPaths = new List<string>();
         Exception? failure = null;
 
-        foreach (var path in sourcePaths)
+        void Copy()
         {
-            try
+            foreach (var path in sourcePaths)
             {
-                importedPaths.Add(_vaultService.ImportFile(path, destination).FullPath);
+                try
+                {
+                    importedPaths.Add(_vaultService.ImportFile(path, destination).FullPath);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
+                {
+                    // Importar a una sesión protegida y bloqueada cifra con una clave que no está en memoria, y
+                    // eso lanza SessionLockedException desde dentro de un manejador de Drop: sin este catch la
+                    // excepción salía a la cara del usuario en vez de contarle qué pasa. Se guarda solo la
+                    // primera —un lote entero suele fallar por el mismo motivo, y no tiene sentido apilar un
+                    // aviso por archivo— pero se sigue intentando el resto, que puede que sí entre.
+                    failure ??= ex;
+                }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
-            {
-                // Importar a una sesión protegida y bloqueada cifra con una clave que no está en memoria, y
-                // eso lanza SessionLockedException desde dentro de un manejador de Drop: sin este catch la
-                // excepción salía a la cara del usuario en vez de contarle qué pasa. Se guarda solo la
-                // primera —un lote entero suele fallar por el mismo motivo, y no tiene sentido apilar un
-                // aviso por archivo— pero se sigue intentando el resto, que puede que sí entre.
-                failure ??= ex;
-            }
+        }
+
+        try
+        {
+            using var batch = _vaultService.BeginBatch();
+            var small = sourcePaths.Count <= InlineImportCount
+                && sourcePaths.Sum(p => File.Exists(p) ? new FileInfo(p).Length : 0) <= InlineImportBytes;
+            if (small) Copy();
+            else await Task.Run(Copy);
+        }
+        catch (Exception ex)
+        {
+            LogService.Error("La importación de archivos se interrumpió", ex);
+            failure ??= ex;
         }
 
         if (importedPaths.Count > 0)
@@ -1094,6 +1142,9 @@ public sealed partial class FilesViewModel : ViewModelBase
 
         card.PdfDocument?.Close();
         if (wasPreviewed) ActivePreview = null;
+        // Al momento: con una búsqueda en marcha, el listado nuevo tarda.
+        Files.Remove(card);
+        BrowserItems.Remove(card);
         Reload();
 
         if (neighbourPath is not null && PreviewSequence.FirstOrDefault(c => PathsEqual(c.File.FullPath, neighbourPath)) is { } next)

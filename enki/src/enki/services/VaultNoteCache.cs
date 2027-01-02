@@ -2,38 +2,50 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using enki.Models;
 
 namespace enki.Services;
 
-/// <summary>In-memory cache of parsed note metadata + raw content, keyed by full path, shared by every
-/// <see cref="VaultService"/> method that reads notes (the backlinks panel, global search, the quick
-/// switcher, the note grid, session graphs) — a full vault scan used to mean every one of those callers
-/// independently re-read and re-parsed the same <c>.md</c> files from disk, and the backlinks panel alone
-/// did it twice per refresh (once for metadata via <c>GetAllNotesRecursive</c>, once more for content via
-/// its own <c>File.ReadAllText</c>) (docs/analisis-proyecto/roadmap.md, Fase 6, análisis §3).
+/// <summary>Lo que <see cref="VaultService"/> recuerda de las notas, en dos almacenes con vidas distintas
+/// que comparten cerrojo y purga:
 ///
-/// <para>Freshness is checked against <see cref="FileInfo.LastWriteTimeUtc"/>, captured for free as part of
-/// the directory enumeration <see cref="VaultService"/> already has to do (no extra stat call per file), so
-/// an edit made outside the app (another editor, another Enki window) is still picked up on the next scan
-/// instead of serving stale content forever. Every in-app write additionally calls <see cref="Put"/> or
-/// <see cref="Invalidate"/> directly so the common case — this app being the one making the change — never
-/// depends on that mtime granularity at all.</para></summary>
+/// <para><b>Catálogo de metadatos.</b> Una entrada por nota leída (ruta, título, extracto, etiquetas,
+/// propiedades, fecha, tamaño y enlaces salientes). No se desaloja: listar, ordenar y resolver enlaces no
+/// puede depender de cuánto texto quepa en memoria.</para>
+///
+/// <para><b>Caché de contenido.</b> El texto de las notas usadas hace poco, con un tope en bytes y desalojo
+/// de la menos usada en tiempo constante. Un recorrido de todo el vault no entra en ella: expulsaría lo que
+/// el usuario tiene entre manos y, si el vault no cabe, se expulsaría a sí mismo antes de reutilizarse.</para>
+///
+/// <para>La vigencia de cada entrada se comprueba contra la fecha de modificación y el tamaño del archivo,
+/// que la enumeración del directorio ya trae, así que un cambio hecho fuera de Enki se recoge en el
+/// siguiente recorrido aunque se haya perdido su aviso. Las escrituras de la aplicación llaman además a
+/// <see cref="Put"/> o <see cref="Invalidate"/>.</para>
+///
+/// <para>Las <see cref="NoteFile"/> del catálogo son de solo lectura: un cambio sustituye la entrada, nunca
+/// la modifica. Quien entregue una fuera de <see cref="VaultService"/> debe clonarla.</para></summary>
 internal sealed class VaultNoteCache
 {
-    private const long DefaultMemoryBudgetBytes = 64L * 1024 * 1024;
+    private const long DefaultContentBudgetBytes = 16L * 1024 * 1024;
 
     private readonly object _lock = new();
-    private readonly Dictionary<string, Entry> _entries;
-    private readonly long _memoryBudgetBytes;
-    private long _approximateBytes;
-    private long _usageSequence;
+    private readonly Dictionary<string, CatalogEntry> _catalog;
+    private readonly Dictionary<string, LinkedListNode<ContentEntry>> _contents;
 
-    public VaultNoteCache(long memoryBudgetBytes = DefaultMemoryBudgetBytes)
+    /// <summary>Delante, la usada más recientemente.</summary>
+    private readonly LinkedList<ContentEntry> _recency = new();
+
+    private readonly long _contentBudgetBytes;
+    private long _contentBytes;
+    private long _purgeEpoch;
+
+    public VaultNoteCache(long contentBudgetBytes = DefaultContentBudgetBytes)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(memoryBudgetBytes);
-        _memoryBudgetBytes = memoryBudgetBytes;
-        _entries = new Dictionary<string, Entry>(PathComparer());
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(contentBudgetBytes);
+        _contentBudgetBytes = contentBudgetBytes;
+        _catalog = new Dictionary<string, CatalogEntry>(PathComparer());
+        _contents = new Dictionary<string, LinkedListNode<ContentEntry>>(PathComparer());
     }
 
     private static StringComparer PathComparer() =>
@@ -41,122 +53,157 @@ internal sealed class VaultNoteCache
             ? StringComparer.OrdinalIgnoreCase
             : StringComparer.Ordinal;
 
-    private sealed record Entry(NoteFile Note, string Content, DateTime FileWriteUtc, long ApproximateBytes)
-    {
-        public long LastUsed { get; set; }
-    }
+    private readonly record struct CatalogEntry(NoteFile Note, DateTime FileWriteUtc, long Length);
 
-    internal int Count { get { lock (_lock) return _entries.Count; } }
-    internal long ApproximateBytes { get { lock (_lock) return _approximateBytes; } }
+    private sealed record ContentEntry(string Path, string Content, DateTime FileWriteUtc, long Length, long Bytes);
 
-    /// <summary>Returns the cached (note, content) pair for <paramref name="info"/> if it's still fresh
-    /// (same <see cref="FileInfo.LastWriteTimeUtc"/> as when it was cached), otherwise reads it via
-    /// <paramref name="read"/> and caches the result. Always hands back a fresh
-    /// <see cref="NoteFile.Clone"/> of whatever's cached rather than the stored instance itself — callers
-    /// throughout <see cref="VaultService"/> mutate a returned <see cref="NoteFile"/> in place (a rename
-    /// reassigns its own <c>FullPath</c>), which would otherwise silently corrupt the cache entry (and any
-    /// snapshot another caller took moments earlier from the same entry) instead of just updating the
-    /// caller's own copy.</summary>
-    public (NoteFile Note, string Content) GetOrRead(FileInfo info, Func<FileInfo, (NoteFile Note, string Content)> read)
+    /// <summary>Cambia cada vez que se purgan entradas por privacidad o cambio de vault (<see cref="InvalidatePrefix"/>
+    /// y <see cref="Clear"/>). Un recorrido en segundo plano lo compara para no publicar ni volver a cachear lo
+    /// que leyó antes de la purga.</summary>
+    internal long PurgeEpoch => Interlocked.Read(ref _purgeEpoch);
+
+    /// <summary>Notas en el catálogo.</summary>
+    internal int Count { get { lock (_lock) return _catalog.Count; } }
+
+    /// <summary>Lo que ocupa el texto retenido.</summary>
+    internal long ContentBytes { get { lock (_lock) return _contentBytes; } }
+
+    /// <summary>Los metadatos vigentes de <paramref name="fullPath"/>, o null si no están o el archivo ha
+    /// cambiado. La instancia es la del catálogo: no se modifica.</summary>
+    public NoteFile? TryGetMetadata(string fullPath, DateTime fileWriteUtc, long length)
     {
         lock (_lock)
         {
-            if (_entries.TryGetValue(info.FullName, out var cached) && cached.FileWriteUtc == info.LastWriteTimeUtc)
-            {
-                cached.LastUsed = ++_usageSequence;
-                return (cached.Note.Clone(), cached.Content);
-            }
+            return _catalog.TryGetValue(fullPath, out var entry) && entry.FileWriteUtc == fileWriteUtc && entry.Length == length
+                ? entry.Note
+                : null;
         }
+    }
 
+    /// <summary>Anota los metadatos leídos, salvo que haya habido una purga desde <paramref name="epoch"/>.</summary>
+    public void Store(string fullPath, NoteFile note, DateTime fileWriteUtc, long length, long epoch)
+    {
+        lock (_lock)
+        {
+            if (epoch == _purgeEpoch) _catalog[fullPath] = new CatalogEntry(note, fileWriteUtc, length);
+        }
+    }
+
+    /// <summary>El contenido retenido de <paramref name="fullPath"/> si sigue vigente.</summary>
+    public string? TryGetContent(string fullPath, DateTime fileWriteUtc, long length)
+    {
+        lock (_lock)
+        {
+            if (!_contents.TryGetValue(fullPath, out var node)) return null;
+            if (node.Value.FileWriteUtc != fileWriteUtc || node.Value.Length != length) return null;
+            _recency.Remove(node);
+            _recency.AddFirst(node);
+            return node.Value.Content;
+        }
+    }
+
+    /// <summary>Metadatos y contenido de <paramref name="info"/>, leyendo con <paramref name="read"/> lo que
+    /// falte y reteniendo ambos. La nota devuelta es siempre una copia: quien renombra cambia su
+    /// <c>FullPath</c> y eso no puede alcanzar al catálogo.</summary>
+    public (NoteFile Note, string Content) GetOrRead(FileInfo info, Func<FileInfo, (NoteFile Note, string Content)> read)
+    {
+        var path = info.FullName;
+        var writeUtc = info.LastWriteTimeUtc;
+        var length = info.Length;
+
+        if (TryGetContent(path, writeUtc, length) is { } cached && TryGetMetadata(path, writeUtc, length) is { } known)
+            return (known.Clone(), cached);
+
+        var epoch = PurgeEpoch;
         var result = read(info);
-        lock (_lock) { PutUnderLock(info.FullName, result.Note, result.Content, info.LastWriteTimeUtc); }
+        lock (_lock)
+        {
+            // Una sesión pudo bloquearse mientras se leía: ese texto ya no se puede quedar en memoria.
+            if (epoch == _purgeEpoch) PutUnderLock(path, result.Note, result.Content, writeUtc, length);
+        }
         return (result.Note.Clone(), result.Content);
     }
 
-    /// <summary>Seeds/refreshes the cache directly with content and metadata this call already has in
-    /// hand (a note that was just written), so the very next read of it doesn't need to touch disk at all.</summary>
-    public void Put(string fullPath, NoteFile note, string content, DateTime fileWriteUtc)
+    /// <summary>Anota lo que quien llama ya tiene en la mano (una nota recién escrita), para que la siguiente
+    /// lectura no toque el disco.</summary>
+    public void Put(string fullPath, NoteFile note, string content, DateTime fileWriteUtc, long length)
     {
-        lock (_lock) { PutUnderLock(fullPath, note, content, fileWriteUtc); }
+        lock (_lock) { PutUnderLock(fullPath, note, content, fileWriteUtc, length); }
     }
 
-    /// <summary>Drops any cached entry for <paramref name="fullPath"/> — called wherever a note stops
-    /// existing at that path (deleted, moved, renamed), so a stale entry never lingers under a path a
-    /// future scan won't even enumerate.</summary>
+    /// <summary>Olvida <paramref name="fullPath"/> — allí donde una nota deja de existir en esa ruta.</summary>
     public void Invalidate(string fullPath)
     {
-        lock (_lock) { RemoveUnderLock(fullPath); }
+        lock (_lock)
+        {
+            _catalog.Remove(fullPath);
+            RemoveContentUnderLock(fullPath);
+        }
     }
 
-    /// <summary>Drops every cached entry under <paramref name="rootPath"/> — called when a session is
-    /// locked, so no plaintext content cached in memory while it was unlocked survives the lock (the cache
-    /// itself never persists to disk, but keeping decrypted content resident in memory after the user
-    /// deliberately locked the session would defeat the point of locking it).</summary>
+    /// <summary>Olvida todo lo que hay bajo <paramref name="rootPath"/> — al bloquear una sesión: ni su texto
+    /// ni sus títulos, extractos o etiquetas pueden seguir en memoria.</summary>
     public void InvalidatePrefix(string rootPath)
     {
         lock (_lock)
         {
+            Interlocked.Increment(ref _purgeEpoch);
             var prefix = rootPath.EndsWith(Path.DirectorySeparatorChar) ? rootPath : rootPath + Path.DirectorySeparatorChar;
-            var toRemove = _entries.Keys
-                .Where(key => key.StartsWith(prefix, VaultService.PathComparison) || string.Equals(key, rootPath, VaultService.PathComparison))
-                .ToList();
-            foreach (var key in toRemove) RemoveUnderLock(key);
+            bool IsUnderRoot(string key) =>
+                key.StartsWith(prefix, VaultService.PathComparison) || string.Equals(key, rootPath, VaultService.PathComparison);
+
+            foreach (var key in _catalog.Keys.Where(IsUnderRoot).ToList()) _catalog.Remove(key);
+            foreach (var key in _contents.Keys.Where(IsUnderRoot).ToList()) RemoveContentUnderLock(key);
         }
     }
 
-    /// <summary>Vacía la caché entera — lo llama <see cref="VaultService.SetVaultPath"/> al cambiar de
-    /// vault en caliente (T4). <see cref="InvalidatePrefix"/> no sirve para eso: las notas del vault
-    /// anterior no están bajo la ruta del nuevo, así que sin este método se quedarían residentes en
-    /// memoria (con su contenido) durante todo lo que dure la sesión del vault nuevo.</summary>
+    /// <summary>Quita las entradas de archivos que ya no existen. <paramref name="seen"/> son las rutas que un
+    /// recorrido completo acaba de ver; de las demás (la papelera, por ejemplo) se comprueba el disco.</summary>
+    public void Prune(IEnumerable<string> seen)
+    {
+        List<string> unseen;
+        lock (_lock)
+        {
+            var remaining = new HashSet<string>(_catalog.Keys, PathComparer());
+            remaining.ExceptWith(seen);
+            unseen = remaining.ToList();
+        }
+        foreach (var path in unseen.Where(path => !File.Exists(path))) Invalidate(path);
+    }
+
+    /// <summary>Lo vacía todo — al cambiar de vault: sus notas no están bajo la ruta del nuevo y se quedarían
+    /// en memoria mientras dure.</summary>
     public void Clear()
     {
         lock (_lock)
         {
-            _entries.Clear();
-            _approximateBytes = 0;
+            Interlocked.Increment(ref _purgeEpoch);
+            _catalog.Clear();
+            _contents.Clear();
+            _recency.Clear();
+            _contentBytes = 0;
         }
     }
 
-    private void PutUnderLock(string fullPath, NoteFile note, string content, DateTime fileWriteUtc)
+    private void PutUnderLock(string fullPath, NoteFile note, string content, DateTime fileWriteUtc, long length)
     {
-        RemoveUnderLock(fullPath);
+        _catalog[fullPath] = new CatalogEntry(note, fileWriteUtc, length);
+        RemoveContentUnderLock(fullPath);
 
-        var approximateBytes = EstimateBytes(fullPath, note, content);
-        _entries[fullPath] = new Entry(note, content, fileWriteUtc, approximateBytes)
-        {
-            LastUsed = ++_usageSequence
-        };
-        _approximateBytes += approximateBytes;
-        TrimUnderLock();
+        var bytes = (long)content.Length * sizeof(char);
+        // Una nota que no cabe no se retiene: guardarla expulsaría todas las demás para nada.
+        if (bytes > _contentBudgetBytes) return;
+
+        _contents[fullPath] = _recency.AddFirst(new ContentEntry(fullPath, content, fileWriteUtc, length, bytes));
+        _contentBytes += bytes;
+        while (_contentBytes > _contentBudgetBytes && _recency.Last is { } oldest)
+            RemoveContentUnderLock(oldest.Value.Path);
     }
 
-    private void RemoveUnderLock(string fullPath)
+    private void RemoveContentUnderLock(string fullPath)
     {
-        if (!_entries.Remove(fullPath, out var removed)) return;
-        _approximateBytes -= removed.ApproximateBytes;
-    }
-
-    /// <summary>Desaloja primero la nota menos usada. La estimación cuenta los caracteres UTF-16 de
-    /// contenido y metadatos; no pretende medir cada cabecera del runtime, solo imponer un techo estable
-    /// al componente dominante (el texto completo de las notas).</summary>
-    private void TrimUnderLock()
-    {
-        while (_approximateBytes > _memoryBudgetBytes && _entries.Count > 0)
-        {
-            var oldest = _entries.Aggregate((left, right) =>
-                left.Value.LastUsed <= right.Value.LastUsed ? left : right);
-            RemoveUnderLock(oldest.Key);
-        }
-    }
-
-    private static long EstimateBytes(string key, NoteFile note, string content)
-    {
-        static long StringBytes(string? value) => (long)(value?.Length ?? 0) * sizeof(char);
-
-        var total = StringBytes(key) + StringBytes(content) + StringBytes(note.FullPath)
-                    + StringBytes(note.Title) + StringBytes(note.Preview) + 128;
-        foreach (var tag in note.Tags) total += StringBytes(tag) + 16;
-        foreach (var (property, value) in note.Properties) total += StringBytes(property) + StringBytes(value) + 32;
-        return total;
+        if (!_contents.Remove(fullPath, out var node)) return;
+        _recency.Remove(node);
+        _contentBytes -= node.Value.Bytes;
     }
 }

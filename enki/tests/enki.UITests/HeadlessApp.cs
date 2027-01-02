@@ -1,3 +1,5 @@
+using System.Threading;
+using Avalonia.Threading;
 using Avalonia;
 using Avalonia.Headless;
 using enki;
@@ -36,4 +38,10 @@ internal static class HeadlessApp
             _initialized = true;
         }
     }
+
+    /// <summary>Manda al despachador las continuaciones de lo que arranque la prueba (enlaces y búsquedas en
+    /// segundo plano). Hay que llamarlo desde la propia prueba: el contexto que pone xUnit espera a todas antes
+    /// de darla por terminada, y sin nadie atendiendo el despachador se queda colgada.</summary>
+    public static void PostToDispatcher() =>
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext());
 }
