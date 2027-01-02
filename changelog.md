@@ -438,6 +438,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - hacer que Esc pregunte antes de descartar los cambios de un editor de tarjeta, tarea, lista, evento, recordatorio, hábito o agente, y que cierre primero su selector abierto; «Cancelar» sigue descartando sin preguntar (`ModalOverlayHost.Draft`)
 
 #### CORREGIDO
+- corregir que una nota de varios megabytes impidiera leer todo el vault, sus retroenlaces y el grafo (`VaultService`, `WikiLinkParser`)
 - corregir en la interfaz mejorada los mensajes de sección vacía de Inicio, que salían desplazados y cortados
 - corregir en sus Ajustes los nombres de interruptor, las descripciones de atajos y el nombre de la fuente elegida que no cabían y salían cortados
 - corregir en ella el icono de la vista previa de widgets, que se dibujaba por debajo de su caja
@@ -975,6 +976,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - make Esc ask before discarding the changes of a card, task, list, event, reminder, habit or agent editor, closing its open picker first; "Cancel" still discards without asking (`ModalOverlayHost.Draft`)
 
 #### FIXED
+- fix a note of several megabytes preventing the whole vault, its backlinks and the graph from being read (`VaultService`, `WikiLinkParser`)
 - fix the enhanced Home empty section messages, which were drawn off-centre and clipped
 - fix switch names, shortcut descriptions and the chosen font name being cut off in enhanced Settings
 - fix the enhanced widget preview icon being drawn below its box

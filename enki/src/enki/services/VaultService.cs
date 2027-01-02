@@ -1078,6 +1078,7 @@ public sealed partial class VaultService
         var lines = content.Replace("\r\n", "\n").Split('\n');
         string? title = null;
         var bodyLines = new List<string>();
+        var bodyLength = 0;
         var inFence = false;
 
         foreach (var line in lines)
@@ -1096,8 +1097,12 @@ public sealed partial class VaultService
                 title = trimmed.TrimStart('#', ' ').Trim();
                 continue;
             }
-            if (PreviewTableSeparator.IsMatch(trimmed)) continue;
-            if (!string.IsNullOrWhiteSpace(line)) bodyLines.Add(PreviewLinePrefix.Replace(line, string.Empty));
+            // El resto de la nota solo se recorre en busca del título: el extracto ya tiene texto de sobra.
+            if (bodyLength >= PreviewSourceLimit || string.IsNullOrWhiteSpace(line)) continue;
+            if (IsTableSeparator(trimmed)) continue;
+            var bodyLine = StripLinePrefix(line);
+            bodyLines.Add(bodyLine);
+            bodyLength += bodyLine.Length + 1;
         }
 
         title ??= fallbackTitle;
@@ -1118,10 +1123,74 @@ public sealed partial class VaultService
     private static readonly Regex PreviewTableSeparator = new(@"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$",
         RegexOptions.Compiled, RegexSafety.MatchTimeout);
 
-    /// <summary>Una sola línea del cuerpo, sin la marca de bloque del principio ni las de formato.</summary>
-    internal static string ToSnippetText(string line) => ToPreviewText(PreviewLinePrefix.Replace(line, string.Empty));
+    /// <summary>Caracteres de la nota que se analizan para un extracto de 160. Pasar el cuerpo entero por las
+    /// expresiones regulares agotaba <see cref="RegexSafety.MatchTimeout"/> en las notas de varios megabytes.</summary>
+    private const int PreviewSourceLimit = 4096;
 
+    /// <summary>A partir de este tamaño, el destino de un enlace (una imagen incrustada en base64) se descarta
+    /// antes de recortar, para que no consuma el límite ni aparezca a medias en el extracto.</summary>
+    private const int PreviewLinkTargetLimit = 256;
+
+    /// <summary>Recorta a <see cref="PreviewSourceLimit"/> en tiempo lineal. Un texto que ya cabe se devuelve
+    /// intacto.</summary>
+    private static string LimitPreviewSource(string text)
+    {
+        if (text.Length <= PreviewSourceLimit) return text;
+
+        var result = new StringBuilder(PreviewSourceLimit);
+        var position = 0;
+        while (position < text.Length && result.Length < PreviewSourceLimit)
+        {
+            var open = text.IndexOf("](", position, StringComparison.Ordinal);
+            var close = open < 0 ? -1 : text.IndexOf(')', open + 2);
+            // Sin más enlaces cerrados, el resto se copia tal cual.
+            var end = close < 0 ? text.Length : close;
+            var skipsTarget = close >= 0 && close - open - 2 > PreviewLinkTargetLimit;
+            var copyEnd = skipsTarget ? open + 2 : end;
+            result.Append(text, position, Math.Min(copyEnd - position, PreviewSourceLimit - result.Length));
+            position = end;
+            if (close >= 0 && result.Length < PreviewSourceLimit)
+            {
+                result.Append(')');
+                position++;
+            }
+        }
+        return result.ToString();
+    }
+
+    private static bool IsTableSeparator(string line)
+    {
+        try { return PreviewTableSeparator.IsMatch(LimitPreviewSource(line)); }
+        catch (RegexMatchTimeoutException) { return false; }
+    }
+
+    private static string StripLinePrefix(string line)
+    {
+        line = LimitPreviewSource(line);
+        try { return PreviewLinePrefix.Replace(line, string.Empty); }
+        catch (RegexMatchTimeoutException) { return line; }
+    }
+
+    /// <summary>Una sola línea del cuerpo, sin la marca de bloque del principio ni las de formato.</summary>
+    internal static string ToSnippetText(string line) => ToPreviewText(StripLinePrefix(line));
+
+    /// <summary>Texto legible sin marcas de Markdown. Nunca lanza por tiempo agotado: el extracto es un
+    /// adorno y su fallo no puede impedir leer la nota ni, con ella, el resto del vault.</summary>
     internal static string ToPreviewText(string body)
+    {
+        body = LimitPreviewSource(body);
+        try
+        {
+            return RemovePreviewMarkup(body);
+        }
+        catch (RegexMatchTimeoutException ex)
+        {
+            LogService.Warning("No se pudo limpiar el extracto de una nota a tiempo", ex);
+            return string.Join(' ', body.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    private static string RemovePreviewMarkup(string body)
     {
         var options = RegexOptions.None;
         var timeout = RegexSafety.MatchTimeout;
