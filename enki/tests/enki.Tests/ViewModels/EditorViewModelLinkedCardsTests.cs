@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Models;
 using enki.Services;
 using enki.ViewModels;
@@ -68,7 +69,7 @@ public class EditorViewModelLinkedCardsTests : IDisposable
     }
 
     [Fact]
-    public void OpenWikiLink_ResolvesNoteInSameWorkspace_AndInvokesCallback()
+    public async Task OpenWikiLink_ResolvesNoteInSameWorkspace_AndInvokesCallback()
     {
         var vault = CreateVault(out var vaultDir);
         File.WriteAllText(Path.Combine(vaultDir, "Origen.md"), "# Origen\n\nVer [[Destino]].");
@@ -79,6 +80,7 @@ public class EditorViewModelLinkedCardsTests : IDisposable
         var editor = new EditorViewModel(vault, origin, onBack: () => { }, onChanged: () => { },
             onOpenNote: n => opened = n);
 
+        await editor.PendingLinks;
         editor.OpenWikiLink("Destino");
 
         Assert.NotNull(opened);
@@ -86,7 +88,7 @@ public class EditorViewModelLinkedCardsTests : IDisposable
     }
 
     [Fact]
-    public void OpenWikiLink_DoesNothing_WhenTargetDoesNotResolve()
+    public async Task OpenWikiLink_DoesNothing_WhenTargetDoesNotResolve()
     {
         var vault = CreateVault(out var vaultDir);
         File.WriteAllText(Path.Combine(vaultDir, "Origen.md"), "# Origen\n\nContenido.");
@@ -96,6 +98,7 @@ public class EditorViewModelLinkedCardsTests : IDisposable
         var editor = new EditorViewModel(vault, origin, onBack: () => { }, onChanged: () => { },
             onOpenNote: _ => invoked = true);
 
+        await editor.PendingLinks;
         editor.OpenWikiLink("No existe");
 
         Assert.False(invoked);

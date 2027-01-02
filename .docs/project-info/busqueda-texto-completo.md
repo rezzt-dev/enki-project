@@ -53,6 +53,22 @@ Los tres comparten el mismo emparejado y el mismo orden; solo cambia el conjunto
 - **El fragmento no cruza saltos de línea.** Un fragmento que pegara dos líneas se leería como una frase
   que la nota no contiene.
 
+## Fuera del hilo de interfaz
+
+Ninguna superficie busca en el hilo de interfaz: con miles de notas una búsqueda dura segundos. Todas siguen
+el mismo esquema:
+
+- `Task.Run` con un `CancellationToken` que la consulta siguiente cancela; el token llega hasta la lectura
+  archivo a archivo.
+- Los resultados anteriores siguen en pantalla hasta que llegan los nuevos.
+- Lo leído se descarta si `VaultService.ContentPurgeEpoch` cambió por el camino (una sesión bloqueada o un
+  cambio de vault), y en ese caso la pantalla se vacía antes de volver a buscar.
+- Cada vista expone la tarea en curso (`PendingSearch`, `PendingReload`, `PendingSimpleSearch`) para que las
+  pruebas la esperen.
+
+El selector rápido espera además 20 ms entre pulsaciones, y un `Enter` mientras busca abre el primer resultado
+de lo escrito, no el que se veía antes.
+
 ## Llegar a la coincidencia, no solo a la nota
 
 Un acierto de contenido lleva su desplazamiento hasta el editor:

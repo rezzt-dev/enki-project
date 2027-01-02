@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Models;
 using enki.Services;
 using enki.ViewModels;
@@ -41,7 +42,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
         new(new SettingsService(Path.Combine(_tempDir, "notifications")), Path.Combine(_tempDir, "notifications"));
 
     [Fact]
-    public void Delete_WhenOtherNotesLinkToIt_WarnsWithBacklinkCount_ButStillDeletes()
+    public async Task Delete_WhenOtherNotesLinkToIt_WarnsWithBacklinkCount_ButStillDeletes()
     {
         var vault = CreateVault();
         var target = vault.CreateNote("Objetivo");
@@ -51,6 +52,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
             notificationService: notifications);
 
         editor.ConfirmDeleteCommand.Execute(null);
+        await editor.PendingDeleteWarning;
 
         Assert.False(File.Exists(target.FullPath));
         Assert.Single(notifications.Notifications);
@@ -90,7 +92,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
     }
 
     [Fact]
-    public void OpenWikiLink_ResolvesAgainstScopeNotes_AndInvokesCallback()
+    public async Task OpenWikiLink_ResolvesAgainstScopeNotes_AndInvokesCallback()
     {
         var vault = CreateVault();
         var current = vault.CreateNote("Actual");
@@ -99,6 +101,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
         var editor = new EditorViewModel(vault, current, onBack: () => { }, onChanged: () => { },
             onOpenNote: n => opened = n);
 
+        await editor.PendingLinks;
         editor.OpenWikiLink("Destino");
 
         Assert.NotNull(opened);
@@ -106,7 +109,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
     }
 
     [Fact]
-    public void OpenWikiLink_UnresolvedTarget_DoesNothing()
+    public async Task OpenWikiLink_UnresolvedTarget_DoesNothing()
     {
         var vault = CreateVault();
         var current = vault.CreateNote("Actual");
@@ -114,6 +117,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
         var editor = new EditorViewModel(vault, current, onBack: () => { }, onChanged: () => { },
             onOpenNote: _ => invoked = true);
 
+        await editor.PendingLinks;
         editor.OpenWikiLink("No existe");
 
         Assert.False(invoked);
@@ -125,7 +129,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
     /// Ctrl+click on a cross-session wikilink actually open the right note instead of silently doing
     /// nothing.</summary>
     [Fact]
-    public void OpenWikiLink_ResolvesAgainstANoteInADifferentSession_AndInvokesCallback()
+    public async Task OpenWikiLink_ResolvesAgainstANoteInADifferentSession_AndInvokesCallback()
     {
         var vault = CreateVault();
         var current = vault.CreateNote("Actual");
@@ -137,6 +141,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
         var editor = new EditorViewModel(vault, current, onBack: () => { }, onChanged: () => { },
             onOpenNote: n => opened = n);
 
+        await editor.PendingLinks;
         editor.OpenWikiLink("Destino");
 
         Assert.NotNull(opened);
@@ -149,7 +154,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
     /// to that root — so ".sessions" was excluded entirely and a note living inside *any* session always
     /// showed zero backlinks, even from another note in that exact same session.</summary>
     [Fact]
-    public void Backlinks_ForANoteInsideASession_FindsALinkFromAnotherNoteInThatSameSession()
+    public async Task Backlinks_ForANoteInsideASession_FindsALinkFromAnotherNoteInThatSameSession()
     {
         var vault = CreateVault();
         var sessionFolder = Path.Combine(_vaultDir, ".sessions", "mi-sesion");
@@ -160,6 +165,7 @@ public class EditorViewModelWikiLinkTests : IDisposable
         var target = vault.GetNote(targetPath)!;
 
         var editor = new EditorViewModel(vault, target, onBack: () => { }, onChanged: () => { });
+        await editor.PendingLinks;
 
         Assert.False(editor.Backlinks.IsEmpty);
         Assert.Single(editor.Backlinks.Items);

@@ -41,6 +41,7 @@ public class EditorViewZenModeUiTests : IDisposable
 
     private (NotesView View, NotesViewModel ViewModel, Window Window) CreateView()
     {
+        HeadlessApp.PostToDispatcher();
         var settings = new SettingsService(_tempDir);
         var vault = new VaultService(settings);
         vault.SetVaultPath(_vaultDir);

@@ -118,6 +118,13 @@ public partial class EditorView : UserControl, IDisposable
         _imageToolText = null;
         _imageToolDocument = null;
         vm.PropertyChanged -= OnEditorStateChanged;
+        vm.LinkScopeChanged -= OnLinkScopeChanged;
+    }
+
+    /// <summary>Han llegado las notas del vault: los enlaces rotos o ambiguos y las transclusiones se pintan ya.</summary>
+    private void OnLinkScopeChanged()
+    {
+        if (!_disposed) Editor.TextArea.TextView.Redraw();
     }
 
     private void OnEditorStateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -570,7 +577,8 @@ public partial class EditorView : UserControl, IDisposable
             Math.Clamp(selectionLength, 0, vm.Document.TextLength - Math.Clamp(selectionStart, 0, vm.Document.TextLength)));
         if (selectionLength == 0) Editor.CaretOffset = Math.Clamp(caret, 0, vm.Document.TextLength);
         Editor.FontSize = EditorPreferences.FontSize;
-        _colorizer.WikiLinkNotesProvider = () => vm.WikiLinkScopeNotes;
+        _colorizer.WikiLinkNotesProvider = () => vm.LinkScope;
+        vm.LinkScopeChanged += OnLinkScopeChanged;
         _livePreviewState.Transclusions = new MarkdownTransclusionContext(
             vm.ResolveTransclusion, vm.OpenWikiLink, vm.Note.FullPath);
         ApplyImageContext(vm);
@@ -842,7 +850,7 @@ public partial class EditorView : UserControl, IDisposable
             return;
         }
 
-        if (!_boundVm.NoteLinkPicker.IsOpen) _boundVm.NoteLinkPicker.Open(_boundVm.CollectLinkableNotes());
+        if (!_boundVm.NoteLinkPicker.IsOpen) _ = _boundVm.NoteLinkPicker.OpenAsync(_boundVm.CollectLinkableNotes);
         _boundVm.NoteLinkPicker.Filter = context.Value.Filter;
         PositionNoteLinkPickerPopup();
     }
@@ -1001,7 +1009,11 @@ public partial class EditorView : UserControl, IDisposable
         _livePreviewState.SearchMatches = [];
         if (_boundVm?.FindReplace.IsOpen == true)
             _boundVm.FindReplace.ScheduleRefreshStatus();
-        if (DataContext is EditorViewModel vm) vm.OnTextChanged(Editor.Text ?? string.Empty);
+        if (DataContext is EditorViewModel vm)
+        {
+            if (ReferenceEquals(Editor.Document, vm.Document)) vm.OnDocumentChanged();
+            else vm.OnTextChanged(Editor.Text ?? string.Empty);
+        }
         UpdateSlashCommands();
         UpdateNoteLinkPicker();
     }

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Localization;
 using enki.Services;
 using enki.ViewModels;
@@ -153,13 +154,14 @@ public class FilesViewModelBrowserTests : IDisposable
 
     /// <summary>Buscar se limitaba a la carpeta abierta: un archivo de una subcarpeta respondía "sin resultados".</summary>
     [Fact]
-    public void Search_LooksIntoSubfolders_AndSaysWhereEachResultLives()
+    public async Task Search_LooksIntoSubfolders_AndSaysWhereEachResultLives()
     {
         SeedVault();
         var (vm, _, _) = CreateViewModel();
 
         vm.SearchText = "marca";
         vm.Reload();
+        await vm.PendingReload;
 
         var card = Assert.Single(vm.Files);
         Assert.Equal("marca.png", card.FileName);
@@ -169,13 +171,14 @@ public class FilesViewModelBrowserTests : IDisposable
     }
 
     [Fact]
-    public void Search_WithNoMatches_ShowsItsOwnEmptyState()
+    public async Task Search_WithNoMatches_ShowsItsOwnEmptyState()
     {
         SeedVault();
         var (vm, _, _) = CreateViewModel();
 
         vm.SearchText = "no-existe";
         vm.Reload();
+        await vm.PendingReload;
 
         Assert.True(vm.ShowSearchEmptyState);
         Assert.False(vm.ShowEmptyState);

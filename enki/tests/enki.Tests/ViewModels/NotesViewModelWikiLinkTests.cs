@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Models;
 using enki.Services;
 using enki.ViewModels;
@@ -41,7 +42,7 @@ public class NotesViewModelWikiLinkTests : IDisposable
     }
 
     [Fact]
-    public void DeleteNote_WhenOtherNotesLinkToIt_WarnsBeforeDeleting()
+    public async Task DeleteNote_WhenOtherNotesLinkToIt_WarnsBeforeDeleting()
     {
         var (notes, vault, notifications) = CreateSetup();
         var target = vault.CreateNote("Objetivo");
@@ -51,6 +52,7 @@ public class NotesViewModelWikiLinkTests : IDisposable
 
         notes.RequestDeleteNoteCommand.Execute(card);
         notes.ConfirmDeleteNoteCommand.Execute(null);
+        await notes.PendingDeleteWarning;
 
         Assert.False(File.Exists(target.FullPath));
         Assert.Single(notifications.Notifications);

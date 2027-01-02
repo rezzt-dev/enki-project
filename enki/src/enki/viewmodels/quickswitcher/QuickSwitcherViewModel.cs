@@ -43,7 +43,7 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value)
     {
-        RefreshResults();
+        if (IsOpen) StartSearch(TypingPause);
     }
 
     partial void OnIsOpenChanged(bool value)
@@ -52,8 +52,15 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
         {
             SearchText = string.Empty;
             SelectedIndex = 0;
-            RefreshResults();
+            StartSearch(TimeSpan.Zero);
+            return;
         }
+
+        // Cerrado no conserva títulos ni extractos: pueden ser de una sesión que se bloquee después.
+        CancelSearch();
+        Results.Clear();
+        OnPropertyChanged(nameof(HasResults));
+        OnPropertyChanged(nameof(ShowPrompt));
     }
 
     partial void OnSelectedIndexChanged(int value)
@@ -76,6 +83,13 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
     [RelayCommand]
     private void OpenSelected()
     {
+        // Con una búsqueda en marcha, lo que se ve responde a lo escrito antes: se abre al llegar lo nuevo.
+        if (_searchPending)
+        {
+            _openWhenReady = true;
+            return;
+        }
+
         if (Results.Count == 0) return;
         var note = Results[Math.Clamp(SelectedIndex, 0, Results.Count - 1)].Note;
         IsOpen = false;
@@ -101,35 +115,6 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
     {
         IsOpen = false;
         _onOpenNote(item.Note);
-    }
-
-    /// <summary>Sin consulta, las notas más recientes del vault entero; con consulta, el conjunto que
-    /// devuelve <see cref="NoteSearchService"/> reordenado por el scoring difuso de título que este
-    /// switcher ya usaba.
-    ///
-    /// <para>La lista de partida es ahora <see cref="VaultService.GetAllNotesAcrossVault"/> y no
-    /// <c>GetAllNotesRecursive(VaultPath)</c>: aquel recorrido excluye <c>.sessions/</c>, así que las notas
-    /// guardadas dentro de una sesión nunca aparecían en Ctrl+P. Y el filtro por contenido ya no mira
-    /// <see cref="NoteFile.Preview"/> (160 caracteres) sino el cuerpo completo de cada nota.</para></summary>
-    private void RefreshResults()
-    {
-        using var span = InteractionTrace.Measure("SelectorRápido.Buscar");
-        Results.Clear();
-        SelectedIndex = 0;
-
-        var trimmed = SearchText.Trim();
-        var isPinned = IsPinnedNote ?? (_ => false);
-        var filtered = string.IsNullOrEmpty(trimmed)
-            ? _vaultService.GetAllNotesAcrossVault().OrderByDescending(n => isPinned(n.FullPath)).ThenByDescending(n => n.ModifiedUtc)
-            : RankHits(_noteSearchService.Search(trimmed, maxResults: 200), trimmed, isPinned);
-
-        foreach (var note in filtered.Take(20))
-            Results.Add(new QuickSwitcherItemViewModel(note) { IsPinned = isPinned(note.FullPath) });
-
-        if (Results.Count > 0) Results[0].IsSelected = true;
-
-        OnPropertyChanged(nameof(HasResults));
-        OnPropertyChanged(nameof(ShowPrompt));
     }
 
     /// <summary>Un acierto de título mantiene el peso difuso original (exacto &gt; empieza por &gt; contiene);

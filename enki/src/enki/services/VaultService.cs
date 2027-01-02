@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using enki.Localization;
 using enki.Models;
@@ -416,6 +417,10 @@ public sealed partial class VaultService
     /// unlocked stays resident in memory after it's locked again.</summary>
     public void InvalidateCacheUnderPath(string rootPath) => _noteCache.InvalidatePrefix(rootPath);
 
+    /// <summary>Cambia al bloquear una sesión o cambiar de vault. Quien calcule algo en segundo plano a partir
+    /// del contenido de las notas lo compara antes de publicarlo (ver <see cref="VaultNoteCache.PurgeEpoch"/>).</summary>
+    public long ContentPurgeEpoch => _noteCache.PurgeEpoch;
+
     /// <summary>Reads a file's plaintext bytes into memory, decrypting first if it falls under an
     /// encrypted session — for callers (image thumbnail decoding) that can consume a byte buffer directly
     /// and don't need a real path on disk. Throws <see cref="SessionLockedException"/> if the session is
@@ -526,8 +531,12 @@ public sealed partial class VaultService
     /// lock state (the note grid checks; the trash view, the session sidebar and search do not). Skipping
     /// is the behaviour the rest of the app already assumes: "a locked session contributes nothing",
     /// exactly like <c>SessionService.LoadGraph</c>.</para></summary>
-    private (NoteFile Note, string Content)? TryReadCached(FileInfo info)
+    private (NoteFile Note, string Content)? TryReadCached(FileInfo info) => TryReadCached(info, default);
+
+    private (NoteFile Note, string Content)? TryReadCached(FileInfo info, CancellationToken token)
     {
+        // Entre nota y nota: así una búsqueda o un cálculo de enlaces que ya no interesa deja de leer enseguida.
+        token.ThrowIfCancellationRequested();
         try
         {
             return _noteCache.GetOrRead(info, ReadNoteAndContent);
@@ -544,13 +553,14 @@ public sealed partial class VaultService
     /// over each note's full body rather than <see cref="NoteFile.Preview"/>'s first 160 characters. Shares
     /// <see cref="_noteCache"/> with <see cref="GetNotes"/>, so asking for both inside one
     /// <c>NotesViewModel.Reload</c> doesn't read the disk twice.</summary>
-    public List<(NoteFile Note, string Content)> GetNotesWithContent(string? folderPath = null)
+    public List<(NoteFile Note, string Content)> GetNotesWithContent(string? folderPath = null,
+        CancellationToken token = default)
     {
         folderPath ??= VaultPath;
         if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath)) return [];
 
         return ReadableMarkdownFiles(folderPath, SearchOption.TopDirectoryOnly)
-            .Select(TryReadCached)
+            .Select(info => TryReadCached(info, token))
             .Where(entry => entry is not null)
             .Select(entry => entry!.Value)
             .OrderByDescending(t => t.Note.ModifiedUtc)
@@ -567,13 +577,13 @@ public sealed partial class VaultService
     /// <summary>All notes under <paramref name="root"/>, at any depth — unlike <see cref="GetNotes"/>
     /// (a single folder's notes for the browsing grid), this powers session graphs, which relate every
     /// file in the session regardless of which subfolder it lives in.</summary>
-    public List<NoteFile> GetAllNotesRecursive(string root)
+    public List<NoteFile> GetAllNotesRecursive(string root, CancellationToken token = default)
     {
         if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return [];
 
         return ReadableMarkdownFiles(root, SearchOption.AllDirectories)
             .Where(info => !IsUnderHiddenDirectory(root, info.FullName))
-            .Select(TryReadCached)
+            .Select(info => TryReadCached(info, token))
             .Where(entry => entry is not null)
             .Select(entry => entry!.Value.Note)
             .OrderByDescending(n => n.ModifiedUtc)
@@ -599,13 +609,14 @@ public sealed partial class VaultService
     /// twice per note per refresh. Both now share <see cref="_noteCache"/>, so the second read is a
     /// dictionary lookup instead of a second pass over the vault (docs/analisis-proyecto/roadmap.md, Fase
     /// 6, análisis §3).</summary>
-    public List<(NoteFile Note, string Content)> GetAllNotesRecursiveWithContent(string root)
+    public List<(NoteFile Note, string Content)> GetAllNotesRecursiveWithContent(string root,
+        CancellationToken token = default)
     {
         if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return [];
 
         return ReadableMarkdownFiles(root, SearchOption.AllDirectories)
             .Where(info => !IsUnderHiddenDirectory(root, info.FullName))
-            .Select(TryReadCached)
+            .Select(info => TryReadCached(info, token))
             .Where(entry => entry is not null)
             .Select(entry => entry!.Value)
             .OrderByDescending(t => t.Note.ModifiedUtc)
@@ -626,9 +637,9 @@ public sealed partial class VaultService
     /// (<see cref="EditorBacklinksService"/>) and the rename cascade (<see cref="RenameNote"/>) — so a
     /// <c>[[wikilink]]</c> that crosses a session boundary resolves the same way everywhere instead of only
     /// in the session graph's own view of the vault (<c>SessionService.LoadGlobalGraph</c>).</summary>
-    public List<(NoteFile Note, string Content)> GetAllNotesAcrossVaultWithContent()
+    public List<(NoteFile Note, string Content)> GetAllNotesAcrossVaultWithContent(CancellationToken token = default)
     {
-        var result = GetAllNotesRecursiveWithContent(VaultPath);
+        var result = GetAllNotesRecursiveWithContent(VaultPath, token);
 
         var sessionsRoot = Path.Combine(VaultPath, ".sessions");
         if (!Directory.Exists(sessionsRoot)) return result;
@@ -637,7 +648,7 @@ public sealed partial class VaultService
         {
             try
             {
-                result.AddRange(GetAllNotesRecursiveWithContent(sessionDir));
+                result.AddRange(GetAllNotesRecursiveWithContent(sessionDir, token));
             }
             catch (SessionLockedException)
             {
@@ -650,8 +661,8 @@ public sealed partial class VaultService
     /// <summary>Same note set as <see cref="GetAllNotesAcrossVaultWithContent"/>, without the content —
     /// what Ctrl+click and live-preview coloring need (just <see cref="NoteFile"/> to resolve a target
     /// against), without paying to read every file's body for callers that never look at it.</summary>
-    public List<NoteFile> GetAllNotesAcrossVault() =>
-        GetAllNotesAcrossVaultWithContent().Select(t => t.Note).ToList();
+    public List<NoteFile> GetAllNotesAcrossVault(CancellationToken token = default) =>
+        GetAllNotesAcrossVaultWithContent(token).Select(t => t.Note).ToList();
 
     /// <summary>Enumerates <c>.md</c> files as <see cref="FileInfo"/> rather than plain path strings — the
     /// OS enumeration API already has to stat each entry to report it, so this carries
@@ -1663,7 +1674,7 @@ public sealed partial class VaultService
     private void RewriteWikilinksToRenamedNote(
         IReadOnlyList<(NoteFile Note, string Content)> notesBeforeRename, string oldPath, string newLinkName)
     {
-        var notesSnapshot = notesBeforeRename.Select(t => t.Note).ToList();
+        var notesSnapshot = new NoteLinkIndex(notesBeforeRename.Select(t => t.Note));
         var newDir = Path.GetDirectoryName(oldPath)!;
         var renamedNotePath = Path.Combine(newDir, newLinkName + ".md");
 
@@ -1687,7 +1698,7 @@ public sealed partial class VaultService
         }
     }
 
-    private static string RewriteLinksTo(string content, IReadOnlyList<NoteFile> notes, string oldPath, string newLinkName)
+    private static string RewriteLinksTo(string content, NoteLinkIndex notes, string oldPath, string newLinkName)
     {
         var occurrences = WikiLinkParser.FindOccurrences(content).ToList();
         if (occurrences.Count == 0) return content;
@@ -1698,7 +1709,7 @@ public sealed partial class VaultService
 
         foreach (var occurrence in occurrences)
         {
-            var resolved = WikiLinkParser.ResolveTarget(notes, occurrence.Target);
+            var resolved = notes.Resolve(occurrence.Target);
             if (resolved is null || !PathsEqual(resolved.FullPath, oldPath)) continue;
 
             sb.Append(content, cursor, occurrence.Start - cursor);
@@ -1749,17 +1760,18 @@ public sealed partial class VaultService
     /// un <c>SearchOption.AllDirectories</c> propio, así que excluye exactamente lo mismo que la navegación:
     /// notas, archivos ocultos, carpetas que empiezan por punto (<c>.trash</c>, <c>.sessions</c>)
     /// y carpetas de adjuntos (<c>*.attachments</c>).</summary>
-    public List<VaultFile> GetFilesRecursive(string root)
+    public List<VaultFile> GetFilesRecursive(string root, CancellationToken token = default)
     {
         var result = GetFiles(root);
-        foreach (var folder in GetFolderTree(root)) CollectFilesRecursive(folder, result);
+        foreach (var folder in GetFolderTree(root)) CollectFilesRecursive(folder, result, token);
         return result;
     }
 
-    private void CollectFilesRecursive(NoteFolder folder, List<VaultFile> result)
+    private void CollectFilesRecursive(NoteFolder folder, List<VaultFile> result, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         result.AddRange(GetFiles(folder.FullPath));
-        foreach (var child in folder.Children) CollectFilesRecursive(child, result);
+        foreach (var child in folder.Children) CollectFilesRecursive(child, result, token);
     }
 
     /// <summary>Cuenta archivos visibles sin cargar contenido ni metadatos. Excluye Markdown y

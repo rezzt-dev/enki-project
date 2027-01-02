@@ -272,6 +272,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir las pruebas de Esc en los editores y de la confirmación para quitar un calendario externo en `EnhancedDesignUiTests.Discard.cs`
 
 #### CAMBIOS
+- calcular en segundo plano los enlaces, las notas relacionadas y las menciones, y solo en la pestaña activa con su panel a la vista, para que abrir y guardar no esperen por ellos (`EditorViewModel`)
+- resolver los wikilinks contra un índice de nombres y títulos en vez de recorrer todas las notas por cada enlace (`NoteLinkIndex`)
+- actualizar tras un guardado solo la tarjeta, la fila y las etiquetas de la nota guardada en vez de recargar Notas entera
+- buscar fuera del hilo de interfaz en el selector rápido, en Notas, en la vista simplificada y en Archivos, con los resultados anteriores a la vista hasta que llegan los nuevos
+- recargar las secciones ocultas al mostrarlas o de una en una en reposo, no en cadena, contar las etiquetas en segundo plano y no repetir en la precarga las secciones ya abiertas
+- dejar de copiar el documento entero en cada pulsación y compararlo con lo guardado sin materializarlo
 - cambiar «Personalizar esta organización» de Inicio para que, en la mejorada y sin disposición propia, parta de las dos columnas que están a la vista
 - cambiar el aviso del ajuste de diseño: la interfaz mejorada está completa y aún en pruebas
 - sustituir `.docs/agent-docs/ui-ux-audit.md` por las convenciones vigentes y el resultado de las comprobaciones de las dos interfaces
@@ -813,6 +819,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add tests for Esc in the editors and for the external calendar removal confirmation in `EnhancedDesignUiTests.Discard.cs`
 
 #### CHANGED
+- compute links, related notes and mentions in the background, only for the active tab with its panel on screen, so opening and saving never wait for them (`EditorViewModel`)
+- resolve wikilinks against an index of names and titles instead of scanning every note for each link (`NoteLinkIndex`)
+- update only the saved note's card, row and tags after a save instead of reloading the whole Notes section
+- search off the UI thread in the quick switcher, Notes, the simplified view and Files, keeping the previous results on screen until the new ones arrive
+- reload hidden sections when shown or one at a time while idle instead of in a chain, count tags in the background and skip already opened sections during warm-up
+- stop copying the whole document on every keystroke and compare it with the saved text without materializing it
 - change Home's "Customise this arrangement" so that, in the enhanced design and with no layout of your own, it starts from the two columns on screen
 - change the design setting notice: the enhanced interface is complete and still being tested
 - replace `.docs/agent-docs/ui-ux-audit.md` with the current conventions and the check results for both interfaces

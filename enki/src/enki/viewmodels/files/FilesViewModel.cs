@@ -297,7 +297,8 @@ public sealed partial class FilesViewModel : ViewModelBase
         PasteEntryCommand.NotifyCanExecuteChanged();
         CopyEntryCommand.NotifyCanExecuteChanged();
         CutEntryCommand.NotifyCanExecuteChanged();
-        _appliedSearch = SearchText.Trim();
+        CancelListing();
+        var search = SearchText.Trim();
         if (ActivePreview is { } open && (_vaultService.IsPathInLockedSession(open.File.FullPath)
             || !IsSameOrUnder(open.File.FullPath, EffectiveRootPath)))
         {
@@ -305,18 +306,10 @@ public sealed partial class FilesViewModel : ViewModelBase
             ActivePreview = null;
         }
 
-        // Drop any decrypted PDF temp copies the outgoing cards were holding onto before discarding them —
-        // Reload() runs on every folder switch/search keystroke, so this is the main point at which those
-        // temp files would otherwise leak for the lifetime of the process. La tarjeta que se está
-        // previsualizando queda fuera: su PdfDocument sujeta la copia descifrada que el visor sigue leyendo
-        // página a página, y además se reutiliza tal cual en la rejilla nueva (ver abajo).
-        foreach (var card in Files)
-        {
-            if (!ReferenceEquals(card, ActivePreview)) card.PdfDocument?.Close();
-        }
-
         if (IsSelectedSessionLocked)
         {
+            _appliedSearch = search;
+            ClosePreviousCards();
             Files.Clear();
             BrowserItems.Clear();
             Breadcrumbs.Clear();
@@ -329,8 +322,36 @@ public sealed partial class FilesViewModel : ViewModelBase
         var folderPath = CurrentFolderPath;
 
         // Buscando se baja a las subcarpetas: buscar un archivo que no se sabe dónde está es justo para lo que
-        // se busca, y limitarlo a la carpeta abierta devolvía "sin resultados" para algo que sí existe.
-        var all = IsSearchActive ? _vaultService.GetFilesRecursive(folderPath) : _vaultService.GetFiles(folderPath);
+        // se busca, y limitarlo a la carpeta abierta devolvía "sin resultados" para algo que sí existe. Ese
+        // recorrido enumera toda la raíz, así que va en segundo plano (ver FilesViewModel.Listing.cs).
+        if (search.Length > 0)
+        {
+            SearchInBackground(folderPath, search);
+            // El árbol no depende de la búsqueda de la rejilla: se rehace ya.
+            if (IsTreeView) RebuildTree();
+            return;
+        }
+
+        ApplyListing(folderPath, search, _vaultService.GetFiles(folderPath));
+    }
+
+    /// <summary>Drop any decrypted PDF temp copies the outgoing cards were holding onto before discarding them —
+    /// this is the main point at which those temp files would otherwise leak for the lifetime of the process.
+    /// La tarjeta que se está previsualizando queda fuera: su PdfDocument sujeta la copia descifrada que el
+    /// visor sigue leyendo página a página, y además se reutiliza tal cual en la rejilla nueva.</summary>
+    private void ClosePreviousCards()
+    {
+        foreach (var card in Files)
+        {
+            if (!ReferenceEquals(card, ActivePreview)) card.PdfDocument?.Close();
+        }
+    }
+
+    private void ApplyListing(string folderPath, string search, List<VaultFile> all)
+    {
+        _appliedSearch = search;
+        _listingEpoch = _vaultService.ContentPurgeEpoch;
+        ClosePreviousCards();
 
         IEnumerable<VaultFile> visible = FilterKind is { } kind ? all.Where(f => f.Kind == kind) : all;
         if (IsSearchActive)
@@ -1095,6 +1116,9 @@ public sealed partial class FilesViewModel : ViewModelBase
 
         card.PdfDocument?.Close();
         if (wasPreviewed) ActivePreview = null;
+        // Al momento: con una búsqueda en marcha, el listado nuevo tarda.
+        Files.Remove(card);
+        BrowserItems.Remove(card);
         Reload();
 
         if (neighbourPath is not null && PreviewSequence.FirstOrDefault(c => PathsEqual(c.File.FullPath, neighbourPath)) is { } next)

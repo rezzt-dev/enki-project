@@ -123,5 +123,14 @@ class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
-            .LogToTrace(Avalonia.Logging.LogEventLevel.Debug);
+            .LogToTrace(AvaloniaLogLevel);
+
+    /// <summary>El detalle de Avalonia (cada pasada de layout, cada enlace de datos) solo sirve para desarrollar
+    /// o diagnosticar: en Release hace falta <c>ENKI_TRACE_UI=1</c>.</summary>
+    private static Avalonia.Logging.LogEventLevel AvaloniaLogLevel =>
+#if DEBUG
+        Avalonia.Logging.LogEventLevel.Debug;
+#else
+        InteractionTrace.Enabled ? Avalonia.Logging.LogEventLevel.Debug : Avalonia.Logging.LogEventLevel.Error;
+#endif
 }

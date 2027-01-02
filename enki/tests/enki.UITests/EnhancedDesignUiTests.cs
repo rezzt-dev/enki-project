@@ -75,6 +75,7 @@ public sealed partial class EnhancedDesignUiTests : IDisposable
         string corners = "Square", string? customTheme = null, string notesView = "Full", Action<string>? seed = null,
         Action<SettingsService>? configure = null, InterfaceDesign design = InterfaceDesign.Enhanced)
     {
+        HeadlessApp.PostToDispatcher();
         enki.Localization.LocalizationService.Instance.SetLanguage(language);
         var settings = new SettingsService(_directory);
         settings.Settings.Language = language;

@@ -107,7 +107,7 @@ public sealed partial class EditorViewModel
         }
         if (IsEncodingProtected) return;
 
-        if (HasSaveError && _pendingText is { } pending)
+        if (HasSaveError && PendingText is { } pending)
         {
             _saveTimer.Stop();
             Save(pending);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 using enki.Models;
 using enki.Services;
@@ -125,15 +126,15 @@ public class EditorBacklinksServiceTests : IDisposable
     }
 
     [Fact]
-    public void WarnIfDeletingLeavesBrokenLinks_NoNotificationService_DoesNotThrow()
+    public async Task WarnIfDeletingLeavesBrokenLinks_NoNotificationService_DoesNotThrow()
     {
         var target = CreateNote("Objetivo.md", "# Objetivo");
         var settings = new SettingsService(_tempDir);
         var vault = new VaultService(settings);
         vault.InitializeVault(_tempDir, seedWelcomeNote: false);
 
-        var exception = Record.Exception(() =>
-            EditorBacklinksService.WarnIfDeletingLeavesBrokenLinks(vault, notificationService: null, target));
+        var exception = await Record.ExceptionAsync(() =>
+            EditorBacklinksService.WarnIfDeletingLeavesBrokenLinksAsync(vault, notificationService: null, target));
 
         Assert.Null(exception);
     }

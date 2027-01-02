@@ -53,6 +53,10 @@ public sealed class NoteTransclusionService
     /// la nota que contiene el embebido debe ir ya en <paramref name="ancestry"/>; eso permite detectar
     /// A → B → A antes de leer y evita exponer una sesión que se haya bloqueado entre ambos pasos.</summary>
     public NoteTransclusionResult Resolve(string reference, IReadOnlyList<NoteFile> notes,
+        IReadOnlyList<string>? ancestry = null) =>
+        Resolve(reference, new NoteLinkIndex(notes), ancestry);
+
+    public NoteTransclusionResult Resolve(string reference, NoteLinkIndex notes,
         IReadOnlyList<string>? ancestry = null)
     {
         var chain = ancestry ?? Array.Empty<string>();
@@ -63,7 +67,7 @@ public sealed class NoteTransclusionService
         if (string.IsNullOrWhiteSpace(target.Note))
             return Failure(NoteTransclusionStatus.Broken, reference, chain);
 
-        var resolution = WikiLinkParser.ResolveTargetWithStatus(notes, target.Note);
+        var resolution = notes.ResolveWithStatus(target.Note);
         if (resolution.Note is not { } note)
             return Failure(resolution.Status == WikiLinkResolution.Ambiguous
                 ? NoteTransclusionStatus.Ambiguous

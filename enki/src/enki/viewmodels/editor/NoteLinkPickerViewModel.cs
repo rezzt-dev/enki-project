@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,6 +16,7 @@ namespace enki.ViewModels;
 public sealed partial class NoteLinkPickerViewModel : ObservableObject
 {
     private List<NotePickerItemViewModel> _allNotes = [];
+    private int _openings;
 
     public ObservableCollection<NotePickerItemViewModel> FilteredResults { get; } = [];
 
@@ -56,6 +58,24 @@ public sealed partial class NoteLinkPickerViewModel : ObservableObject
         Filter = string.Empty;
         Refresh();
         IsOpen = true;
+    }
+
+    /// <summary>Abre el selector ya, sin filas, y las añade cuando termina de reunirlas fuera del hilo de
+    /// interfaz: reunirlas lee el vault entero y no puede retener la pulsación que lo abrió.</summary>
+    public async Task OpenAsync(Func<IEnumerable<NotePickerItemViewModel>> collect)
+    {
+        Open([]);
+        var opening = ++_openings;
+        var notes = await Task.Run(() => collect().ToList());
+        if (!IsOpen || opening != _openings) return;
+        _allNotes = notes;
+        Refresh();
+    }
+
+    // Al cerrarse se sueltan las notas: la lista puede incluir las de una sesión que luego se bloquee.
+    partial void OnIsOpenChanged(bool value)
+    {
+        if (!value) _allNotes = [];
     }
 
     [RelayCommand]

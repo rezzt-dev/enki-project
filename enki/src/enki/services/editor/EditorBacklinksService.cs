@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using enki.Localization;
 using enki.Models;
 
@@ -21,16 +24,18 @@ public static class EditorBacklinksService
     /// vault twice (once for metadata via the caller, once more here for content), the exact "doble barrido"
     /// docs/analisis-proyecto/roadmap.md, Fase 6, análisis §3 calls out.</para></summary>
     public static IReadOnlyList<EditorBacklink> FindBacklinks(
-        IReadOnlyList<(NoteFile Note, string Content)> allNotesWithContent, NoteFile targetNote)
+        IReadOnlyList<(NoteFile Note, string Content)> allNotesWithContent, NoteFile targetNote,
+        NoteLinkIndex? index = null, CancellationToken token = default)
     {
-        var allNotes = allNotesWithContent.Select(t => t.Note).ToList();
+        index ??= new NoteLinkIndex(allNotesWithContent.Select(t => t.Note));
         var result = new List<EditorBacklink>();
 
         foreach (var (note, content) in allNotesWithContent)
         {
+            token.ThrowIfCancellationRequested();
             if (VaultService.PathsEqual(note.FullPath, targetNote.FullPath)) continue;
 
-            var context = FindFirstLinkContext(content, allNotes, targetNote);
+            var context = FindFirstLinkContext(content, index, targetNote);
             if (context is null) continue;
 
             result.Add(new EditorBacklink
@@ -45,29 +50,47 @@ public static class EditorBacklinksService
     }
 
     /// <summary>Pushes a warning notification naming how many other notes will be left with a broken
-    /// wikilink if <paramref name="note"/> is deleted — called right before the delete actually happens
-    /// (<c>ViewModels.NotesViewModel.DeleteNote</c>, <c>ViewModels.EditorViewModel.Delete</c>), never
-    /// blocking it (análisis §3, "Integridad de la red de enlaces"). No-op when there's nothing to warn
-    /// about, or when the caller has no <see cref="NotificationService"/> (tests, headless composition).</summary>
-    public static void WarnIfDeletingLeavesBrokenLinks(VaultService vaultService, NotificationService? notificationService, NoteFile note)
+    /// wikilink when <paramref name="note"/> is deleted, never blocking the delete (análisis §3, "Integridad de
+    /// la red de enlaces"). No-op when there's nothing to warn about, or when the caller has no
+    /// <see cref="NotificationService"/> (tests, headless composition).
+    ///
+    /// <para>El recorrido del vault va fuera del hilo de interfaz. La nota borrada se añade a lo leído si ya no
+    /// está en disco: sin ella, sus propios enlaces entrantes no resolverían a nada.</para></summary>
+    public static async Task WarnIfDeletingLeavesBrokenLinksAsync(VaultService vaultService,
+        NotificationService? notificationService, NoteFile note)
     {
         if (notificationService is null) return;
 
-        var allNotesWithContent = vaultService.GetAllNotesAcrossVaultWithContent();
-        var backlinks = FindBacklinks(allNotesWithContent, note);
-        if (backlinks.Count == 0) return;
+        var deleted = note.Clone();
+        int count;
+        try
+        {
+            count = await Task.Run(() =>
+            {
+                var notes = vaultService.GetAllNotesAcrossVaultWithContent();
+                if (!notes.Exists(entry => VaultService.PathsEqual(entry.Note.FullPath, deleted.FullPath)))
+                    notes.Add((deleted, string.Empty));
+                return FindBacklinks(notes, deleted).Count;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogService.Warning($"No se pudieron contar los enlaces a '{deleted.FullPath}'", ex);
+            return;
+        }
+        if (count == 0) return;
 
         notificationService.PushLocalized(
             LocalizedTextFormatter.Format("Notification_NoteDeletedWithBacklinks_Title"),
-            LocalizedTextFormatter.Format("Notification_NoteDeletedWithBacklinks_Message", note.Title, LocalizedTextFormatter.PluralFormat("Notification_NoteDeletedWithBacklinks_Notes", backlinks.Count, backlinks.Count)),
+            LocalizedTextFormatter.Format("Notification_NoteDeletedWithBacklinks_Message", deleted.Title, LocalizedTextFormatter.PluralFormat("Notification_NoteDeletedWithBacklinks_Notes", count, count)),
             NotificationSeverity.Warning);
     }
 
-    private static string? FindFirstLinkContext(string content, IReadOnlyList<NoteFile> allNotes, NoteFile targetNote)
+    private static string? FindFirstLinkContext(string content, NoteLinkIndex index, NoteFile targetNote)
     {
         foreach (var link in WikiLinkParser.FindOccurrences(content))
         {
-            var resolved = WikiLinkParser.ResolveTarget(allNotes, link.Target);
+            var resolved = index.Resolve(link.Target);
             if (resolved is null || !VaultService.PathsEqual(resolved.FullPath, targetNote.FullPath)) continue;
 
             return ExtractContext(content, link);

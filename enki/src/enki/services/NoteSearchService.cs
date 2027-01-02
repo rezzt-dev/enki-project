@@ -41,19 +41,19 @@ public sealed class NoteSearchService
     /// etiqueta, contenido) y, a igualdad, alfabético por título, para que el resultado no baile entre
     /// pulsaciones.</summary>
     public List<NoteSearchHit> Search(string query, int maxResults = 200, CancellationToken token = default) =>
-        SearchIn(_vaultService.GetAllNotesAcrossVaultWithContent(), query, maxResults, token);
+        SearchIn(_vaultService.GetAllNotesAcrossVaultWithContent(token), query, maxResults, token);
 
     /// <summary>Igual que <see cref="Search"/> pero acotado a las notas directamente dentro de
     /// <paramref name="folderPath"/>, sin bajar a sus subcarpetas — el alcance del buscador de la rejilla de
     /// Notas, que filtra lo que el usuario está viendo en ese momento.</summary>
     public List<NoteSearchHit> SearchFolder(string folderPath, string query, int maxResults = 200, CancellationToken token = default) =>
-        SearchIn(_vaultService.GetNotesWithContent(folderPath), query, maxResults, token);
+        SearchIn(_vaultService.GetNotesWithContent(folderPath, token), query, maxResults, token);
 
     /// <summary>Igual que <see cref="Search"/> pero acotado al árbol completo bajo <paramref name="root"/> —
     /// el alcance del buscador de la vista simplificada, que busca en toda la sesión (o en todo el vault)
     /// que el usuario tenga seleccionada.</summary>
     public List<NoteSearchHit> SearchTree(string root, string query, int maxResults = 200, CancellationToken token = default) =>
-        SearchIn(_vaultService.GetAllNotesRecursiveWithContent(root), query, maxResults, token);
+        SearchIn(_vaultService.GetAllNotesRecursiveWithContent(root, token), query, maxResults, token);
 
     private static List<NoteSearchHit> SearchIn(
         IEnumerable<(NoteFile Note, string Content)> notes,

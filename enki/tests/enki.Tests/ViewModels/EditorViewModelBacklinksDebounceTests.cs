@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using enki.Services;
 using enki.ViewModels;
 using Xunit;
@@ -37,29 +39,35 @@ public class EditorViewModelBacklinksDebounceTests : IDisposable
     }
 
     [Fact]
-    public void OnTextChanged_WithADirtyEdit_DoesNotImmediatelyRefreshBacklinks()
+    public async Task OnTextChanged_WithADirtyEdit_DoesNotImmediatelyRefreshBacklinks()
     {
         var vault = CreateVault();
         var target = vault.CreateNote("Objetivo");
         File.WriteAllText(Path.Combine(_vaultDir, "Enlazadora.md"), "Sin enlace todavía.");
         var editor = new EditorViewModel(vault, target, onBack: () => { }, onChanged: () => { });
-        Assert.True(editor.Backlinks.IsEmpty);
+        await editor.PendingLinks;
+        Assert.Empty(editor.Backlinks.Items);
 
         // A link to the target appears on disk (simulating another tab/process), and this tab's own text
         // changes — under the old per-keystroke refresh this alone would have picked it up immediately.
         File.WriteAllText(Path.Combine(_vaultDir, "Enlazadora.md"), "Ahora sí: [[Objetivo]].");
         editor.OnTextChanged("# Objetivo\n\nEditando...");
+        await editor.PendingLinks;
 
-        Assert.True(editor.Backlinks.IsEmpty);
+        Assert.Empty(editor.Backlinks.Items);
     }
 
     [Fact]
-    public void FlushPendingSave_AfterADirtyEdit_RefreshesTheBacklinksThatWerePending()
+    public async Task FlushPendingSave_AfterADirtyEdit_RefreshesTheBacklinksThatWerePending()
     {
         var vault = CreateVault();
         var target = vault.CreateNote("Objetivo");
         File.WriteAllText(Path.Combine(_vaultDir, "Enlazadora.md"), "Sin enlace todavía.");
         var editor = new EditorViewModel(vault, target, onBack: () => { }, onChanged: () => { });
+        // El documento pertenece a un hilo y la prueba puede seguir en otro: se suelta antes de esperar.
+        editor.Document.SetOwnerThread(null);
+        await editor.PendingLinks;
+        editor.Document.SetOwnerThread(Thread.CurrentThread);
         Assert.True(editor.Backlinks.IsEmpty);
 
         var linking = Path.Combine(_vaultDir, "Enlazadora.md");
@@ -70,6 +78,7 @@ public class EditorViewModelBacklinksDebounceTests : IDisposable
         Assert.True(editor.Backlinks.IsEmpty);
 
         editor.FlushPendingSave();
+        await editor.PendingLinks;
 
         Assert.False(editor.Backlinks.IsEmpty);
         Assert.Single(editor.Backlinks.Items);

@@ -36,6 +36,7 @@ public sealed partial class EnhancedDesignUiTests
         Application.Current!.RequestedThemeVariant = theme == "Light"
             ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         InterfaceDesignService.Apply(InterfaceDesign.Enhanced);
+        HeadlessApp.PostToDispatcher();
         _window = new MainWindow(settings) { Width = width, Height = height };
         _window.Show();
         Spin(300);

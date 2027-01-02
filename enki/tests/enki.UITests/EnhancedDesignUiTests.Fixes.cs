@@ -413,6 +413,7 @@ public sealed partial class EnhancedDesignUiTests
         settings.Save();
         Application.Current!.RequestedThemeVariant = theme == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
         InterfaceDesignService.Apply(design);
+        HeadlessApp.PostToDispatcher();
         _window = new MainWindow(settings) { Width = 980, Height = 620 };
         _window.Show();
         Spin(300);

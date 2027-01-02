@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using enki.Models;
 
 namespace enki.Services;
@@ -28,6 +29,7 @@ internal sealed class VaultNoteCache
     private readonly long _memoryBudgetBytes;
     private long _approximateBytes;
     private long _usageSequence;
+    private long _purgeEpoch;
 
     public VaultNoteCache(long memoryBudgetBytes = DefaultMemoryBudgetBytes)
     {
@@ -45,6 +47,11 @@ internal sealed class VaultNoteCache
     {
         public long LastUsed { get; set; }
     }
+
+    /// <summary>Cambia cada vez que se purgan entradas por privacidad o cambio de vault (<see cref="InvalidatePrefix"/>
+    /// y <see cref="Clear"/>). Un recorrido en segundo plano lo compara para no publicar ni volver a cachear lo
+    /// que leyó antes de la purga.</summary>
+    internal long PurgeEpoch => Interlocked.Read(ref _purgeEpoch);
 
     internal int Count { get { lock (_lock) return _entries.Count; } }
     internal long ApproximateBytes { get { lock (_lock) return _approximateBytes; } }
@@ -68,8 +75,13 @@ internal sealed class VaultNoteCache
             }
         }
 
+        var epoch = PurgeEpoch;
         var result = read(info);
-        lock (_lock) { PutUnderLock(info.FullName, result.Note, result.Content, info.LastWriteTimeUtc); }
+        lock (_lock)
+        {
+            // Una sesión pudo bloquearse mientras se leía: ese texto ya no se puede quedar en memoria.
+            if (epoch == _purgeEpoch) PutUnderLock(info.FullName, result.Note, result.Content, info.LastWriteTimeUtc);
+        }
         return (result.Note.Clone(), result.Content);
     }
 
@@ -96,6 +108,7 @@ internal sealed class VaultNoteCache
     {
         lock (_lock)
         {
+            Interlocked.Increment(ref _purgeEpoch);
             var prefix = rootPath.EndsWith(Path.DirectorySeparatorChar) ? rootPath : rootPath + Path.DirectorySeparatorChar;
             var toRemove = _entries.Keys
                 .Where(key => key.StartsWith(prefix, VaultService.PathComparison) || string.Equals(key, rootPath, VaultService.PathComparison))
@@ -112,6 +125,7 @@ internal sealed class VaultNoteCache
     {
         lock (_lock)
         {
+            Interlocked.Increment(ref _purgeEpoch);
             _entries.Clear();
             _approximateBytes = 0;
         }

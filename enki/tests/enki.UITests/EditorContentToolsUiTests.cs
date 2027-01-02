@@ -45,6 +45,7 @@ public sealed class EditorContentToolsUiTests : IDisposable
 
     private Control Open(string name)
     {
+        HeadlessApp.PostToDispatcher();
         var owner = _view.FindControl<Button>(name)!;
         owner.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Pump();
@@ -148,6 +149,7 @@ public sealed class EditorContentToolsUiTests : IDisposable
     [Fact]
     public void ImageInspector_RejectsAnExternalReloadWhileTheFormIsOpen()
     {
+        HeadlessApp.PostToDispatcher();
         _editor.Text = "![antigua](a.png)";
         _vm.SaveNowCommand.Execute(null);
         _editor.CaretOffset = 5;

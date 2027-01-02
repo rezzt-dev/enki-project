@@ -26,7 +26,7 @@ public sealed class MarkdownLivePreviewColorizer : DocumentColorizingTransformer
     /// (<c>EditorViewModel.WikiLinkScopeNotes</c>) instead of the colorizer owning a fixed list itself.
     /// Null (e.g. before the first tab finishes binding) makes every wikilink render as resolved rather than
     /// flashing broken for a frame.</summary>
-    public Func<IReadOnlyList<NoteFile>>? WikiLinkNotesProvider { get; set; }
+    public Func<NoteLinkIndex?>? WikiLinkNotesProvider { get; set; }
 
     /// <summary>Quien colorea el interior de los bloques de código, o null en un contexto sin resaltado
     /// (los tests de geometría, que no quieren cargar gramáticas). Sin él, el código se sigue viendo como
@@ -276,8 +276,9 @@ public sealed class MarkdownLivePreviewColorizer : DocumentColorizingTransformer
     /// (<c>ViewModels.EditorViewModel.OpenWikiLink</c>) or the backlinks panel would do with the same link.</summary>
     private WikiLinkResolution ResolveWikiLinkStatus(string? target)
     {
-        if (string.IsNullOrEmpty(target) || WikiLinkNotesProvider is null) return WikiLinkResolution.Resolved;
-        return WikiLinkParser.ResolveTargetWithStatus(WikiLinkNotesProvider(), target).Status;
+        // Sin notas todavía (se están leyendo) el enlace se pinta como resuelto, no como roto.
+        if (string.IsNullOrEmpty(target) || WikiLinkNotesProvider?.Invoke() is not { } notes) return WikiLinkResolution.Resolved;
+        return notes.ResolveWithStatus(target).Status;
     }
 
     private void Safe(int start, int end, System.Action<VisualLineElement> action)

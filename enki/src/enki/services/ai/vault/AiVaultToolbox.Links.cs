@@ -117,12 +117,12 @@ public sealed partial class AiVaultToolbox
     /// <summary>Notas ya enlazadas con la nota en cualquier sentido: no hay nada que sugerir sobre ellas.</summary>
     private static HashSet<string> LinkedPaths(List<(NoteFile Note, string Content)> notes, NoteFile target, string content)
     {
-        var all = notes.Select(n => n.Note).ToList();
+        var all = new NoteLinkIndex(notes.Select(n => n.Note));
         var linked = new HashSet<string>(PathComparer) { target.FullPath };
         foreach (var link in WikiLinkParser.ExtractTargets(content))
-            if (WikiLinkParser.ResolveTarget(all, link) is { } resolved) linked.Add(resolved.FullPath);
+            if (all.Resolve(link) is { } resolved) linked.Add(resolved.FullPath);
         foreach (var (note, noteContent) in notes)
-            if (WikiLinkParser.ExtractTargets(noteContent).Any(t => WikiLinkParser.ResolveTarget(all, t) is { } r
+            if (WikiLinkParser.ExtractTargets(noteContent).Any(t => all.Resolve(t) is { } r
                     && VaultService.PathsEqual(r.FullPath, target.FullPath)))
                 linked.Add(note.FullPath);
         return linked;

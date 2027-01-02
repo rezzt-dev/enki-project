@@ -5,9 +5,9 @@ cifras de partida están en [rendimiento-linea-base.md](rendimiento-linea-base.m
 
 ## Estado
 
-- **Fase actual:** 0, línea base. Terminada; a la espera de aprobación para la fase 1.
-- **Siguiente paso:** aprobar el orden de trabajo y las decisiones pendientes.
-- **Ninguna optimización aplicada todavía.**
+- **Fase actual:** 1, dejar libre el hilo de interfaz. Implementada y confirmada en git; verificación incompleta.
+- **Siguiente paso:** cerrar las pruebas de interfaz pendientes y medir (ver «Sin verificar»).
+- La corrección de H20 y la fase 0 están confirmadas (`fcb52e4`, `ebd0d60`) en `changes/rendimiento-fase-1`.
 
 ## Hallazgos
 
@@ -46,6 +46,37 @@ Fallos funcionales vistos al medir, sin corregir: en el diseño predeterminado, 
 (`TitleBarView.axaml.cs`, `QuickSwitcherPopup_Opened`); la búsqueda global y la paleta de comandos usan el mismo
 código, sin comprobar. Y el nombre de archivo de las tarjetas de Notas se dibuja sobre el extracto.
 
+## Fase 1: qué se hizo
+
+| Id | Cambio |
+| --- | --- |
+| H1 | Un guardado actualiza solo la tarjeta, la fila y las etiquetas de su nota (`NotesViewModel.Saved.cs`) |
+| H2, H3 | Enlaces, relacionadas y menciones en segundo plano, cancelables y solo en la pestaña activa (`EditorViewModel.Links.cs`). Las pestañas restauradas ya no recorren el vault |
+| H4 | `NoteLinkIndex` resuelve cada enlace en tiempo constante |
+| H5, H6 | Selector rápido, Notas, vista simplificada y Archivos buscan fuera del hilo de interfaz, igual que el selector de enlaces y el aviso de enlaces rotos |
+| H7, H21 | Las secciones ocultas se recargan al mostrarse o de una en una en reposo; las etiquetas se cuentan en segundo plano; la precarga salta lo ya abierto |
+| H14 | Teclear ya no copia el documento |
+| H16 | En Release el detalle de Avalonia solo se registra con `ENKI_TRACE_UI=1`. En una sesión corta eran 372 líneas (44 KB); no se mide efecto en tiempos |
+
+Queda fuera de H3 crear las pestañas restauradas solo al seleccionarlas. Construir cada una cuesta 1 ms (nota
+de 4 KB), 3 ms (32 KB) o 16 ms (128 KB), casi todo leer el archivo y montar el documento. Hacerlas perezosas
+obliga a tocar el guardado y la detección de conflictos: pendiente de decidir.
+
+Siguen en el hilo de interfaz, para las fases siguientes: renombrar una nota (recorre el vault) y listar una
+carpeta sin búsqueda.
+
+### Sin verificar
+
+- **Sin medir:** no hay cifras posteriores a los cambios; no se afirma ninguna mejora de tiempos.
+- `SimpleNotesViewUiTests.Search_MatchesNotesAtAnyDepth` falla: comprueba los resultados antes de que
+  llegue la búsqueda.
+- `NotesViewUiTests`, `NotesTemplatePickerUiTests` y `SimpleNotesViewUiTests` se quedan colgadas: les falta
+  llamar a `HeadlessApp.PostToDispatcher()` en su preparación.
+- `EditorContentToolsUiTests`, `EditorViewTablesUiTests`, `EditorViewZenModeUiTests` y
+  `EnhancedDesignUiTests` ya lo llaman, pero no se han vuelto a ejecutar.
+- Siete clases de interfaz no llegaron a ejecutarse.
+- La suite unitaria completa no se ha repetido tras los últimos ajustes.
+
 ## Orden propuesto
 
 1. **Fase 1, liberar la interfaz** (H1, H2, H3, H5, H6, H7), **adelantando H4**. Sacar del hilo de interfaz un cálculo de
@@ -63,6 +94,7 @@ código, sin comprobar. Y el nombre de archivo de las tarjetas de Notas se dibuj
 | Confirmar los cambios previos antes de empezar | Aprobada: commits `881167a` y `9a0a2e5` |
 | Búsqueda: lectura en flujo o SQLite FTS5 | Pendiente. Se propone lectura en flujo y medir antes de añadir una dependencia |
 | Guardar en disco datos derivados de las notas | Pendiente. Se propone no hacerlo hasta ver el arranque tras la fase 2 |
-| Corregir el foco de Ctrl+P y las tarjetas de Notas | Pendiente: cambia algo visible |
+| Corregir el foco de Ctrl+P | Aprobada y corregida. La búsqueda global y la paleta de comandos fallan igual: pendiente |
+| Corregir las tarjetas de Notas | Pendiente: cambia algo visible |
 | Migrar a .NET 10 | Pendiente. Se propone al final, para no mezclar sus efectos |
 | Presupuestos | Se propone no relajar ninguno |

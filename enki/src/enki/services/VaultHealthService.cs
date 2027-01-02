@@ -80,7 +80,7 @@ public sealed class VaultHealthService(VaultService vaultService)
     /// <summary>Recorre el vault y analiza. Lee del disco: llamar fuera del hilo de interfaz.</summary>
     public VaultHealthReport Analyze(VaultHealthOptions options, CancellationToken token = default)
     {
-        var notes = vaultService.GetAllNotesAcrossVaultWithContent();
+        var notes = vaultService.GetAllNotesAcrossVaultWithContent(token);
         token.ThrowIfCancellationRequested();
         var (files, locked) = EnumerateFiles(token);
         return Analyze(notes, files, locked, options, token);
@@ -92,6 +92,7 @@ public sealed class VaultHealthService(VaultService vaultService)
     {
         var issues = new List<VaultHealthIssue>();
         var noteList = notes.Select(n => n.Note).ToList();
+        var linkIndex = new NoteLinkIndex(noteList);
         var degree = new Dictionary<string, int>(PathComparer);
         foreach (var note in noteList) degree[note.FullPath] = 0;
 
@@ -103,7 +104,7 @@ public sealed class VaultHealthService(VaultService vaultService)
             {
                 var target = WikiLinkParser.ParseTarget(occurrence.Target).Note;
                 if (target.Length == 0) continue; // [[#Sección]] apunta a la propia nota.
-                var (status, resolved) = WikiLinkParser.ResolveTargetWithStatus(noteList, target);
+                var (status, resolved) = linkIndex.ResolveWithStatus(target);
                 if (status == WikiLinkResolution.Broken)
                 {
                     if (!broken.Contains(target, StringComparer.OrdinalIgnoreCase)) broken.Add(target);

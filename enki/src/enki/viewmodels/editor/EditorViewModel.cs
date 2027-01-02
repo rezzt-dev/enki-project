@@ -33,13 +33,13 @@ public sealed partial class EditorViewModel : ViewModelBase
     private readonly NoteTransclusionService _transclusionService;
     private readonly Action _onBack;
     private readonly Action _onChanged;
+    private readonly Action<NoteFile>? _onSaved;
     private readonly Action<NoteFile>? _onOpenNote;
     private readonly Action<string>? _onOpenLinkedCard;
     private readonly Action<NoteFile, string>? _onExportHtml;
     private readonly Func<NoteFile, ExportFormat, Task>? _onExportDocument;
     private readonly DispatcherTimer _saveTimer;
     private string _lastSavedContent;
-    private string? _pendingText;
     private bool _suppressTitleRename;
     private DateTime _lastSavedUtc;
 
@@ -96,7 +96,12 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     partial void OnIsActiveChanged(bool value)
     {
-        if (!value) IsLinkedCardsExpanded = false;
+        if (!value)
+        {
+            IsLinkedCardsExpanded = false;
+            if (_linksOnDemand) CancelLinks();
+        }
+        else PumpLinks();
     }
 
     /// <summary>Backs the "delete this note" confirmation dialog opened from the editor's own toolbar —
@@ -207,6 +212,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(SidePanelWidth));
         OnPropertyChanged(nameof(ShowFormattingToolbar));
         OnPropertyChanged(nameof(ShowFullViewChrome));
+        PumpLinks();
         OnPropertyChanged(nameof(RootMargin));
         OnPropertyChanged(nameof(TitleFontSize));
         OnPropertyChanged(nameof(HeaderMargin));
@@ -223,6 +229,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(SidePanelWidth));
         OnPropertyChanged(nameof(SidePanelToggleIcon));
+        PumpLinks();
     }
 
     [RelayCommand]
@@ -283,6 +290,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowFormattingToolbar));
         OnPropertyChanged(nameof(ShowLinkedCards));
         OnPropertyChanged(nameof(ZenModeToggleIcon));
+        PumpLinks();
     }
 
     /// <summary>Toggled by the "focus mode" header button, the <c>Ctrl+Shift+Enter</c> shortcut
@@ -373,12 +381,14 @@ public sealed partial class EditorViewModel : ViewModelBase
         SettingsService? settingsService = null, NotificationService? notificationService = null,
         Action<NoteFile, string>? onExportHtml = null, SessionService? sessionService = null,
         DailyNoteService? dailyNoteService = null, Action<DateOnly>? onOpenDailyNoteFor = null,
-        VaultChangeWatcher? changeWatcher = null, Func<NoteFile, ExportFormat, Task>? onExportDocument = null)
+        VaultChangeWatcher? changeWatcher = null, Func<NoteFile, ExportFormat, Task>? onExportDocument = null,
+        bool linksOnDemand = false, Action<NoteFile>? onSaved = null)
     {
         _vaultService = vaultService;
         SlashCommands.SnippetProvider = ListSnippets;
         _onBack = onBack;
         _onChanged = onChanged;
+        _onSaved = onSaved;
         _onOpenNote = onOpenNote;
         _kanbanService = kanbanService;
         _sessionService = sessionService;
@@ -412,18 +422,20 @@ public sealed partial class EditorViewModel : ViewModelBase
         _isEncodingProtected = vaultService.GetNoteEncoding(note.FullPath) == NoteTextEncoding.Legacy;
 
         Outline = new EditorOutlineViewModel(Document);
-        Backlinks = new EditorBacklinksViewModel(note, vaultService, onOpenNote ?? (_ => { }), AppendWikiLink, notificationService);
+        _linksOnDemand = linksOnDemand;
+        Backlinks = new EditorBacklinksViewModel(note, vaultService, onOpenNote ?? (_ => { }), AppendWikiLink,
+            notificationService, () => InvalidateLinks());
         Stats = new EditorStatsViewModel(Document, note.FullPath);
         History = new EditorVersionHistoryViewModel(vaultService, note, notificationService, () => Document.Text,
             ApplyRestoredContent, TryRestoreVersion);
-        RefreshWikiLinkScopeNotes();
+        PumpLinks();
 
         _saveTimer = new DispatcherTimer { Interval = SaveDebounceDelay };
         _saveTimer.Tick += (_, _) =>
         {
             _saveTimer.Stop();
-            if (_pendingText is { } text) Save(text);
-            Backlinks.Refresh(Note);
+            if (PendingText is { } text) Save(text);
+            InvalidateLinks();
             RefreshDailyTemplateState();
         };
 
@@ -464,8 +476,20 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         if (_onOpenNote is null) return;
 
-        var match = WikiLinkParser.ResolveTarget(WikiLinkScopeNotes, target);
-        if (match is not null) _onOpenNote(match);
+        if (_linkScope is { } scope)
+        {
+            if (scope.Resolve(target) is { } match) _onOpenNote(match);
+            return;
+        }
+
+        _ = OpenWikiLinkWhenReadyAsync(target);
+    }
+
+    private async Task OpenWikiLinkWhenReadyAsync(string target)
+    {
+        PumpLinks();
+        await PendingLinks;
+        if (!IsClosed && _linkScope?.Resolve(target) is { } match) _onOpenNote?.Invoke(match);
     }
 
     /// <summary>Avisa de que un Ctrl+clic no abrió el enlace y por qué — lo llama <c>EditorView</c> cuando
@@ -492,24 +516,13 @@ public sealed partial class EditorViewModel : ViewModelBase
             severity);
     }
 
-    /// <summary>Every note in the vault (<see cref="VaultService.GetAllNotesAcrossVault"/> — root plus every
-    /// unlocked session, not just this note's own) — what <see cref="OpenWikiLink"/> resolves a Ctrl+click
-    /// against, and what the live-preview colorizer (<c>Views.Editor.Markdown.MarkdownLivePreviewColorizer</c>)
-    /// uses to tell a resolved wikilink apart from a broken or ambiguous one. Cached rather than rescanned
-    /// per keystroke — unlike <see cref="Backlinks"/> (which needs fresh content from every other note on
-    /// every change), this only needs to know which notes *exist*, which only this tab's own rename/delete
-    /// actions change while it's open — so it's refreshed there, not in <see cref="OnTextChanged"/>. A note
-    /// created or renamed from a different tab isn't picked up until this one reopens, same "reload to see"
-    /// tolerance the rest of the app already has for cross-tab state (docs/analisis-proyecto/roadmap.md,
-    /// Fase 5).</summary>
-    public IReadOnlyList<NoteFile> WikiLinkScopeNotes { get; private set; } = [];
-
     /// <summary>Resuelve el contenido que el live preview pide para <c>![[…]]</c>. Se queda en el VM para
     /// que la vista no lea el vault por su cuenta; el servicio sigue trabajando sobre las entidades reales
     /// y la lista de alcance idéntica a la de los wikilinks.</summary>
-    public NoteTransclusionResult ResolveTransclusion(string reference, IReadOnlyList<string>? ancestry = null) =>
-        _transclusionService.Resolve(reference, WikiLinkScopeNotes,
-            ancestry ?? [Note.FullPath]);
+    public NoteTransclusionResult? ResolveTransclusion(string reference, IReadOnlyList<string>? ancestry = null) =>
+        _linkScope is { } scope
+            ? _transclusionService.Resolve(reference, scope, ancestry ?? [Note.FullPath])
+            : null;
 
     /// <summary>Añade <c>[[nombre]]</c> en una línea propia al final de la nota — lo usa el bloque de notas
     /// relacionadas del panel de enlaces. Escribe en el documento del editor y no en disco, de modo que el
@@ -522,12 +535,6 @@ public sealed partial class EditorViewModel : ViewModelBase
             : text.EndsWith('\n') ? "\n" : "\n\n";
         Document.Insert(Document.TextLength, separator + "[[" + linkName + "]]\n");
         OnTextChanged(Document.Text);
-    }
-
-    private void RefreshWikiLinkScopeNotes()
-    {
-        using var span = InteractionTrace.Measure("Editor.DestinosDeEnlace");
-        WikiLinkScopeNotes = _vaultService.GetAllNotesAcrossVault();
     }
 
     /// <summary>Every note in the vault, labeled by which workspace it lives in — feeds
@@ -544,9 +551,13 @@ public sealed partial class EditorViewModel : ViewModelBase
     public void OnTextChanged(string currentText)
     {
         if (IsClosed) return;
-        var dirty = currentText != _lastSavedContent;
+        PendingText = currentText;
+        OnContentEdited(currentText != _lastSavedContent);
+    }
+
+    private void OnContentEdited(bool dirty)
+    {
         IsDirty = dirty;
-        _pendingText = currentText;
         UpdateSaveStatus();
 
         // Backlinks.Refresh rescans the vault, so it rides the same 600ms debounce as autosave instead of
@@ -567,9 +578,9 @@ public sealed partial class EditorViewModel : ViewModelBase
     public void FlushPendingSave()
     {
         _saveTimer.Stop();
-        if (IsAutosavePaused || !IsDirty || _pendingText is not { } text) return;
+        if (IsAutosavePaused || !IsDirty || PendingText is not { } text) return;
         Save(text);
-        Backlinks.Refresh(Note);
+        InvalidateLinks();
     }
 
     /// <summary>Cierra esta pestaña: vuelca lo que quedara pendiente y suelta lo que tenía enganchado
@@ -584,6 +595,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (!TryPrepareClose()) return false;
         IsClosed = true;
         _saveTimer.Stop();
+        CancelLinks();
         FindReplace.Dispose();
         Outline.Dispose();
         Stats.Dispose();
@@ -614,13 +626,13 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (currentText == _lastSavedContent)
         {
             IsDirty = false;
-            _pendingText = null;
+            PendingText = null;
             _saveTimer.Stop();
             ClearSaveFailure();
             UpdateSaveStatus();
             return;
         }
-        _pendingText = currentText;
+        PendingText = currentText;
         IsDirty = currentText != _lastSavedContent;
         // Check-before-write, same criterion as FilesViewModel.IsSelectedSessionLocked (docs/version-alfa-3/
         // 01-analisis-detallado.md §4.1): this note's session can go from unlocked to locked while this tab
@@ -632,7 +644,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         {
             // Hay un conflicto externo esperando decisión: se conserva el texto pendiente y no se toca el
             // disco. El guardado se reanuda solo cuando el usuario resuelve el diálogo.
-            _pendingText = currentText;
+            PendingText = currentText;
             return;
         }
 
@@ -675,7 +687,9 @@ public sealed partial class EditorViewModel : ViewModelBase
         RefreshProperties();
         _lastSavedUtc = DateTime.UtcNow;
         UpdateSaveStatus();
-        _onChanged();
+        // Un guardado solo cambia esta nota: quien la liste actualiza su fila en vez de recargarlo todo.
+        if (_onSaved is not null) _onSaved(Note);
+        else _onChanged();
     }
 
     /// <summary>Applies content <see cref="History"/> just restored from an older version straight into this
@@ -687,7 +701,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     private void ApplyRestoredContent(string content)
     {
         _saveTimer.Stop();
-        _pendingText = null;
+        PendingText = null;
         Document.Text = content;
         _lastSavedContent = content;
         IsDirty = false;
@@ -701,8 +715,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         AdoptDiskStamp(NoteDiskStamps.TryRead(Note.FullPath));
         TagsInput = string.Join(", ", Note.Tags);
         RefreshProperties();
-        RefreshWikiLinkScopeNotes();
-        Backlinks.Refresh(Note);
+        InvalidateLinks(scope: true);
         Stats.Refresh();
         _onChanged();
     }
@@ -735,7 +748,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// retries on its own, without requiring another keystroke.</summary>
     private void HandleSaveFailure(Exception ex, string currentText)
     {
-        _pendingText = currentText;
+        PendingText = currentText;
         RegisterSaveFailure(ex);
     }
 
@@ -773,9 +786,9 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         if (IsClosed || IsEditorReadOnly || IsAutosavePaused) return;
         _saveTimer.Stop();
-        if (IsDirty && _pendingText is { } pending) Save(pending);
+        if (IsDirty && PendingText is { } pending) Save(pending);
         if (IsDirty) return;
-        _pendingText = null;
+        PendingText = null;
 
         var parsed = TagsInput
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -858,8 +871,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         TrackForExternalChanges();
         _kanbanService?.RelinkNotePath(oldPath, Note.FullPath);
         RefreshLinkedCards();
-        RefreshWikiLinkScopeNotes();
-        Backlinks.Refresh(Note);
+        InvalidateLinks(scope: true);
         Stats.Refresh();
         History.Retarget(Note);
         // El día de una nota diaria está en el nombre del archivo: este renombrado puede haber convertido
@@ -901,8 +913,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         Title = System.IO.Path.GetFileNameWithoutExtension(note.FullPath);
         _suppressTitleRename = false;
         RefreshLinkedCards();
-        RefreshWikiLinkScopeNotes();
-        Backlinks.Refresh(Note);
+        InvalidateLinks(scope: true);
         Stats.Refresh();
         History.Retarget(Note);
         RefreshDailyNoteState();
@@ -968,9 +979,12 @@ public sealed partial class EditorViewModel : ViewModelBase
         Delete();
     }
 
+    /// <summary>El aviso de enlaces rotos del último borrado, que se calcula en segundo plano.</summary>
+    public Task PendingDeleteWarning { get; private set; } = Task.CompletedTask;
+
     private void Delete()
     {
-        EditorBacklinksService.WarnIfDeletingLeavesBrokenLinks(_vaultService, _notificationService, Note);
+        PendingDeleteWarning = EditorBacklinksService.WarnIfDeletingLeavesBrokenLinksAsync(_vaultService, _notificationService, Note);
         // Antes de borrar, no después: el borrado genera su propio evento en el sistema de archivos y sin
         // esto la pestaña se avisaría a sí misma de que "alguien" borró la nota desde fuera.
         _changeWatcher?.Untrack(Note.FullPath);

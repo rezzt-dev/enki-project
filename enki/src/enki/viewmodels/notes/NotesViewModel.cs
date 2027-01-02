@@ -389,10 +389,13 @@ public sealed partial class NotesViewModel : ViewModelBase
         PasteEntryCommand.NotifyCanExecuteChanged();
         CopyEntryCommand.NotifyCanExecuteChanged();
         CutEntryCommand.NotifyCanExecuteChanged();
+        CancelListing();
         if (IsSelectedSessionLocked)
         {
             Notes.Clear();
             BrowserItems.Clear();
+            _listedNotes.Clear();
+            _tagsToSelect = null;
             IsEmpty = true;
             TagFilter.Reload([]);
             ReloadSimpleTree();
@@ -400,24 +403,42 @@ public sealed partial class NotesViewModel : ViewModelBase
             return;
         }
 
-        // `all` sigue siendo la carpeta entera sin filtrar: es lo que alimenta la lista de etiquetas de
-        // TagFilter más abajo, que no debe encogerse según lo que haya escrito el usuario en el buscador.
-        var query = CurrentQuery();
-        var all = QueryIncludeSubfolders
-            ? _vaultService.GetAllNotesRecursive(CurrentFolderPath)
-            : _vaultService.GetNotes(CurrentFolderPath);
+        // El árbol de la vista simplificada mira el mismo disco que esta rejilla, así que cualquier cosa
+        // que invalide una invalida el otro — un único punto de recarga en vez de que cada comando tenga
+        // que acordarse de refrescar los dos. No-op mientras la vista simplificada está desactivada.
+        ReloadSimpleTree();
 
         // Con búsqueda activa el filtrado se delega en NoteSearchService, que mira el cuerpo completo de
         // cada nota; antes se comparaba contra NoteFile.Preview y una nota solo aparecía si la palabra
-        // buscada caía dentro de sus primeros 160 caracteres. Ambas llamadas comparten la caché de notas
-        // de VaultService, así que esto no duplica lecturas de disco.
-        var filtered = string.IsNullOrWhiteSpace(SearchText)
-            ? all
-            : (QueryIncludeSubfolders
-                ? _noteSearchService.SearchTree(CurrentFolderPath, SearchText)
-                : _noteSearchService.SearchFolder(CurrentFolderPath, SearchText)).Select(h => h.Note);
+        // buscada caía dentro de sus primeros 160 caracteres. Eso y las subcarpetas leen muchas notas, así
+        // que van en segundo plano (ver NotesViewModel.Listing.cs).
+        if (NeedsBackgroundListing)
+        {
+            RefreshListingInBackground();
+            UpdateCutAppearance();
+            ApplyPinnedState();
+            NotifyFilterState();
+            return;
+        }
 
-        filtered = NoteQueryService.Filter(filtered, query);
+        var query = CurrentQuery();
+        var all = _vaultService.GetNotes(CurrentFolderPath);
+        ApplyListing(query, all, NoteQueryService.Filter(all, query));
+    }
+
+    private void ApplyListing(NoteQuery query, IReadOnlyList<NoteFile> all, IEnumerable<NoteFile> filtered)
+    {
+        _listingEpoch = _vaultService.ContentPurgeEpoch;
+        RememberListedNotes(all);
+        // `all` es la carpeta entera sin filtrar: la lista de etiquetas no debe encogerse según lo que haya
+        // escrito el usuario en el buscador.
+        var tags = all.SelectMany(n => n.Tags).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (_tagsToSelect is { } wanted)
+        {
+            _tagsToSelect = null;
+            TagFilter.Reload(tags);
+            TagFilter.SelectTags(wanted);
+        }
 
         var selectedTags = TagFilter.SelectedTags.ToList();
         if (selectedTags.Count > 0)
@@ -430,11 +451,11 @@ public sealed partial class NotesViewModel : ViewModelBase
         foreach (var note in filtered) Notes.Add(new NoteCardViewModel(note));
 
         BrowserItems.Clear();
-        var hasSearch = !string.IsNullOrWhiteSpace(SearchText) ||
+        var hasSearch = !string.IsNullOrWhiteSpace(query.Text) ||
             query.Tag.Length > 0 || query.PropertyKey.Length > 0 ||
             query.ModifiedFrom.Length > 0 || query.ModifiedTo.Length > 0 ||
             query.DatePropertyKey.Length > 0 ||
-            QueryIncludeSubfolders;
+            query.IncludeSubfolders;
         if (!hasSearch)
         {
             if (CurrentFolder is not null)
@@ -452,12 +473,7 @@ public sealed partial class NotesViewModel : ViewModelBase
 
         IsEmpty = BrowserItems.Count == 0;
 
-        TagFilter.Reload(all.SelectMany(n => n.Tags).Distinct(StringComparer.OrdinalIgnoreCase));
-
-        // El árbol de la vista simplificada mira el mismo disco que esta rejilla, así que cualquier cosa
-        // que invalide una invalida el otro — un único punto de recarga en vez de que cada comando tenga
-        // que acordarse de refrescar los dos. No-op mientras la vista simplificada está desactivada.
-        ReloadSimpleTree();
+        TagFilter.Reload(tags);
         UpdateCutAppearance();
         ApplyPinnedState();
         NotifyFilterState();
@@ -739,7 +755,8 @@ public sealed partial class NotesViewModel : ViewModelBase
                 target => OpenNote(target), _kanbanService, _onOpenLinkedCard, _settingsService, _notificationService,
                 onExportHtml: (n, content) => _ = ExportNoteAsHtmlAsync(n, content), sessionService: _sessionService,
                 dailyNoteService: _dailyNoteService, onOpenDailyNoteFor: OpenDailyNoteFor,
-                changeWatcher: _changeWatcher, onExportDocument: ExportNoteDocumentAsync);
+                changeWatcher: _changeWatcher, onExportDocument: ExportNoteDocumentAsync, linksOnDemand: true,
+                onSaved: OnNoteSaved);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
         {
@@ -1120,10 +1137,14 @@ public sealed partial class NotesViewModel : ViewModelBase
         NotePendingDelete = null;
     }
 
+    /// <summary>El aviso de enlaces rotos del último borrado, que se calcula en segundo plano.</summary>
+    public Task PendingDeleteWarning { get; private set; } = Task.CompletedTask;
+
     private void DeleteNote(NoteCardViewModel card)
     {
-        EditorBacklinksService.WarnIfDeletingLeavesBrokenLinks(_vaultService, _notificationService, card.Note);
+        PendingDeleteWarning = EditorBacklinksService.WarnIfDeletingLeavesBrokenLinksAsync(_vaultService, _notificationService, card.Note);
         _vaultService.DeleteNote(card.Note);
+        RemoveListedCard(card.Note.FullPath);
 
         var openEditor = OpenEditors.FirstOrDefault(e =>
             VaultService.PathsEqual(e.Note.FullPath, card.Note.FullPath));

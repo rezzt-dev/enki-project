@@ -86,6 +86,16 @@ public sealed partial class MainWindowViewModel
     private DateTime LastInteractionUtc => new(Interlocked.Read(ref _lastInteractionTicks), DateTimeKind.Utc);
 
     private readonly HashSet<AppPage> _dirtyPages = [];
+
+    /// <summary>Secciones que ya se han enseñado: su vista está construida y sus datos cargados, así que la
+    /// precarga no las repite.</summary>
+    private readonly HashSet<ViewModelBase> _shownPages = [];
+
+    /// <summary>Calma que tiene que haber para recargar una sección pendiente que no se ve, y separación entre
+    /// una y la siguiente: nunca se recargan en cadena.</summary>
+    private static readonly TimeSpan IdleRefreshPeriod = TimeSpan.FromSeconds(2);
+
+    private readonly DispatcherTimer _idleRefreshTimer = new() { Interval = IdleRefreshPeriod };
     private readonly DispatcherTimer _pageRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private bool _pageRefreshQueued;
     private int _vaultInvalidationQueued;
@@ -146,6 +156,7 @@ public sealed partial class MainWindowViewModel
             _pageRefreshTimer.Stop();
             QueueCurrentPageRefresh();
         };
+        _idleRefreshTimer.Tick += (_, _) => RefreshDirtyPageWhenIdle();
         _vaultService.ContentChanged += OnVaultContentChanged;
         _vaultChangeWatcher.ContentsChanged += OnVaultContentChanged;
         _kanbanService.BoardChanged += OnBoardDataChanged;
@@ -215,8 +226,8 @@ public sealed partial class MainWindowViewModel
         }, DispatcherPriority.Background);
     }
 
-    /// <summary>Recarga primero la página visible si está pendiente y, después, el resto de páginas
-    /// marcadas, una por paso.</summary>
+    /// <summary>Recarga ahora la página visible si está pendiente. La papelera también, porque de ella sale el
+    /// contador de la barra lateral. Las demás esperan a mostrarse o a un rato de calma.</summary>
     private void RefreshNextDirtyPage()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -226,14 +237,38 @@ public sealed partial class MainWindowViewModel
             _dirtyPages.UnionWith([AppPage.Dashboard, AppPage.Habits, AppPage.Statistics, AppPage.Kanban]);
         }
 
-        var current = CurrentAppPage();
-        AppPage? next = current is not null && _dirtyPages.Contains(current.Value)
-            ? current
-            : _dirtyPages.Count > 0 ? _dirtyPages.First() : null;
-        if (next is null) return;
+        if (CurrentAppPage() is { } current && _dirtyPages.Contains(current))
+        {
+            ReloadPage(current);
+            if (_dirtyPages.Contains(AppPage.Trash)) QueueCurrentPageRefresh();
+        }
+        else if (_dirtyPages.Contains(AppPage.Trash))
+        {
+            ReloadPage(AppPage.Trash);
+        }
 
-        ReloadPage(next.Value);
-        if (_dirtyPages.Count > 0) QueueCurrentPageRefresh();
+        if (_dirtyPages.Count > 0 && !_idleRefreshTimer.IsEnabled) _idleRefreshTimer.Start();
+    }
+
+    /// <summary>Una sección pendiente por cada periodo de calma.</summary>
+    private void RefreshDirtyPageWhenIdle()
+    {
+        if (_dirtyPages.Count == 0 || _shutdownCompleted)
+        {
+            _idleRefreshTimer.Stop();
+            return;
+        }
+
+        if (IsStartupCurtainVisible || IsSectionWarmUpActive
+            || DateTime.UtcNow - LastInteractionUtc < IdleRefreshPeriod) return;
+        ReloadPage(_dirtyPages.First());
+    }
+
+    private void NotePageShown(ViewModelBase? page)
+    {
+        if (page is null) return;
+        _shownPages.Add(page);
+        if (CurrentAppPage() is { } current && _dirtyPages.Contains(current)) QueueCurrentPageRefresh();
     }
 
     private AppPage? CurrentAppPage() => CurrentPage switch
@@ -308,6 +343,8 @@ public sealed partial class MainWindowViewModel
     {
         if (_shutdownCompleted) return;
         var generation = ++_warmUpGeneration;
+        _shownPages.Clear();
+        if (CurrentPage is not null) _shownPages.Add(CurrentPage);
 
         // El arranque ya carga todas las secciones; las pendientes de antes no hacen falta.
         _dirtyPages.Clear();
@@ -323,7 +360,7 @@ public sealed partial class MainWindowViewModel
             if (_shutdownCompleted || generation != _warmUpGeneration) return;
 
             // En un arranque directo el índice ya va en marcha desde el constructor; al elegir vault, no.
-            var vaultIndex = _startupVaultIndex ?? Task.Run(_vaultService.GetAllNotesAcrossVaultWithContent);
+            var vaultIndex = _startupVaultIndex ?? Task.Run(() => _vaultService.GetAllNotesAcrossVaultWithContent());
             _startupVaultIndex = null;
             await vaultIndex.ConfigureAwait(true);
             if (_shutdownCompleted || generation != _warmUpGeneration) return;
@@ -393,6 +430,13 @@ public sealed partial class MainWindowViewModel
                 if (DateTime.UtcNow - LastInteractionUtc < WarmUpQuietPeriod)
                 {
                     await Task.Delay(WarmUpQuietPollInterval);
+                    continue;
+                }
+
+                // Lo que ya se ha abierto está preparado: repetirlo solo le quita tiempo a quien lo está usando.
+                if (ViewModelFor(steps[index].Page) is { } opened && _shownPages.Contains(opened))
+                {
+                    index++;
                     continue;
                 }
 
@@ -572,6 +616,7 @@ public sealed partial class MainWindowViewModel
     private void StopPageRefresh()
     {
         _pageRefreshTimer.Stop();
+        _idleRefreshTimer.Stop();
         _vaultService.ContentChanged -= OnVaultContentChanged;
         _vaultChangeWatcher.ContentsChanged -= OnVaultContentChanged;
         _kanbanService.BoardChanged -= OnBoardDataChanged;
@@ -582,6 +627,7 @@ public sealed partial class MainWindowViewModel
         _vaultSettingsService.SettingsChanged -= OnVaultSettingsChanged;
         _settingsService.SettingsChanged -= SidePanels.Reload;
         _dirtyPages.Clear();
+        _shownPages.Clear();
         // Un tramo de precarga que vuelva después de esto se descarta en vez de seguir trabajando.
         _warmUpGeneration++;
     }

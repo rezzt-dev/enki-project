@@ -302,16 +302,16 @@ public sealed partial class AiVaultToolbox
                 var target = notes.FirstOrDefault(n => VaultService.PathsEqual(n.Note.FullPath, path));
                 if (target.Note is null) throw NoteNotFound(call.GetText("path"));
                 call.Target(AiToolTargetKind.Note, target.Note.Title, path);
-                var all = notes.Select(n => n.Note).ToList();
+                var all = new NoteLinkIndex(notes.Select(n => n.Note));
                 return new
                 {
                     Outgoing = WikiLinkParser.FindOccurrences(target.Content)
-                        .Select(o => (Occurrence: o, Resolved: WikiLinkParser.ResolveTarget(all, o.Target)))
+                        .Select(o => (Occurrence: o, Resolved: all.Resolve(o.Target)))
                         .Select(t => new { Link = t.Occurrence.Target, Note = t.Resolved is { } note ? NoteLocation(call.Context.Scope, note) : null })
                         .DistinctBy(l => l.Link),
                     Backlinks = notes
                         .Where(n => !VaultService.PathsEqual(n.Note.FullPath, path)
-                            && WikiLinkParser.ExtractTargets(n.Content).Any(t => WikiLinkParser.ResolveTarget(all, t) is { } r
+                            && WikiLinkParser.ExtractTargets(n.Content).Any(t => all.Resolve(t) is { } r
                                 && VaultService.PathsEqual(r.FullPath, path)))
                         .Select(n => NoteLocation(call.Context.Scope, n.Note))
                 };
