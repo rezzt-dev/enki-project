@@ -26,15 +26,21 @@ internal static class ServiceBenchmarks
 
         if (group is null or "read")
         {
-            Measure("Leer el vault entero, en frío", () => Vault().GetAllNotesAcrossVaultWithContent().Count);
-            vault.GetAllNotesAcrossVaultWithContent();
-            Measure("Leer el vault entero, en caliente", () => vault.GetAllNotesAcrossVaultWithContent().Count);
+            Measure("Solo metadatos del vault, en frío", () => Vault().GetAllNotesAcrossVault().Count);
+            vault.GetAllNotesAcrossVault();
             Measure("Solo metadatos del vault, en caliente", () => vault.GetAllNotesAcrossVault().Count);
+            Measure("Recorrer el contenido de todo el vault", () => vault.GetAllNotesAcrossVaultWithContent().Count());
             vault.GetNotes(flat);
             Measure("Carpeta plana, en caliente", () => vault.GetNotes(flat).Count);
             Measure("Árbol de carpetas", () => vault.GetFolderTree().Count);
             Measure("Todos los adjuntos", () => vault.GetFilesRecursive(vault.VaultPath).Count);
-            Retained("Lista con el contenido de todo el vault", () => vault.GetAllNotesAcrossVaultWithContent());
+            Retained("Lo que retiene VaultService tras listar y recorrer todo", () =>
+            {
+                var kept = Vault();
+                kept.GetAllNotesAcrossVault();
+                _ = kept.GetAllNotesAcrossVaultWithContent().Count();
+                return kept;
+            });
         }
 
         if (group is null or "search")
@@ -45,12 +51,15 @@ internal static class ServiceBenchmarks
             Measure("Buscar una palabra rara", () => search.Search(VaultGenerator.RareWord).Count);
             Measure("Buscar dos letras", () => search.Search("añ").Count);
             var switcher = new QuickSwitcherViewModel(vault, search, _ => { });
-            Measure("Selector rápido: abrir", () => { switcher.IsOpen = false; switcher.IsOpen = true; return switcher.Results.Count; });
+            int Settled() { switcher.PendingSearch.Wait(); return switcher.Results.Count; }
+            Measure("Selector rápido: abrir", () => { switcher.IsOpen = false; switcher.IsOpen = true; return Settled(); });
             var letter = 0;
-            Measure("Selector rápido: una pulsación", () => { switcher.SearchText = "monta" + (char)('a' + letter++ % 26); return switcher.Results.Count; });
+            Measure("Selector rápido: una pulsación", () => { switcher.SearchText = letter++ % 2 == 0 ? "diseño" : "monta"; return Settled(); });
         }
 
         if (group is null or "editor") Editor(vault);
+
+        if (group is null or "rename") Rename(vault);
 
         if (group is null or "kanban")
         {
@@ -61,7 +70,7 @@ internal static class ServiceBenchmarks
 
     private static void Editor(VaultService vault)
     {
-        var notes = vault.GetAllNotesAcrossVaultWithContent();
+        var notes = vault.GetAllNotesAcrossVaultWithContent().ToList();
         var small = notes.Where(n => n.Content.Length is > 8_000 and < 12_000).MinBy(n => n.Note.FullPath, StringComparer.Ordinal).Note;
         var large = notes.Where(n => n.Content.Length is > 100_000 and < 200_000).Select(n => n.Note)
             .OrderBy(n => n.FullPath, StringComparer.Ordinal).FirstOrDefault();
@@ -70,7 +79,14 @@ internal static class ServiceBenchmarks
         EditorViewModel Open(NoteFile note) => new(vault, note.Clone(), () => { }, () => { });
 
         Measure("Resolver 200 enlaces", () => targets.Count(t => WikiLinkParser.ResolveTarget(metadata, t) is not null));
-        Measure("Panel de enlaces: refrescar", () => new EditorBacklinksViewModel(small, vault, _ => { }).Items.Count);
+        Measure("Abrir una nota y calcular sus enlaces", () =>
+        {
+            var editor = Open(small);
+            editor.PendingLinks.Wait();
+            var found = editor.Backlinks.Items.Count;
+            editor.Close();
+            return found;
+        });
         foreach (var (name, note) in new[] { ("10 KB", small), ("128 KB", large) })
         {
             if (note is null) continue;
@@ -89,6 +105,24 @@ internal static class ServiceBenchmarks
             tab.Save(original);
             tab.Close();
         }
+    }
+
+    /// <summary>Renombra y deshace: el vault queda como estaba.</summary>
+    private static void Rename(VaultService vault)
+    {
+        var note = vault.GetAllNotesAcrossVault()
+            .Where(n => Path.GetFileName(Path.GetDirectoryName(n.FullPath)) != VaultGenerator.FlatFolder)
+            .OrderBy(n => n.FullPath, StringComparer.Ordinal).First();
+        var original = note.FileNameWithoutExtension;
+        var changes = 0;
+        vault.ContentChanged += () => changes++;
+        Measure("Renombrar una nota (ida y vuelta)", () =>
+        {
+            vault.RenameNote(note, original + " provisional");
+            vault.RenameNote(note, original);
+            return 1;
+        });
+        Console.WriteLine($"Avisos de cambio emitidos al renombrar: {changes}");
     }
 
     public static void Import(string directory, int count)

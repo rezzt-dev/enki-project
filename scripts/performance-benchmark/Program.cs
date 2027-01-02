@@ -1,11 +1,11 @@
 // Banco de rendimiento de Enki. Datos sintéticos en carpetas nuevas: nunca abre el vault configurado del usuario.
 //   generate <S|M|L|XL> <carpeta> [bytes]  crea vault/ y config/Enki/; bytes recorta las notas más grandes
-//   services <carpeta> [grupo]  mide los servicios sobre ese vault; grupos: read, search, editor, kanban
+//   services <carpeta> [grupo]  mide los servicios sobre ese vault; grupos: read, search, editor, rename, kanban
 //   import <carpeta nueva> [n]  importa n notas y n/5 tareas en un vault vacío
 //   limits <carpeta nueva>      lee carpetas con una sola nota, de 128 KB a 5 MB
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("Uso: generate <S|M|L|XL> <carpeta> [bytes] | services <carpeta> [read|search|editor|kanban] | import <carpeta nueva> [n] | limits <carpeta nueva>");
+    Console.Error.WriteLine("Uso: generate <S|M|L|XL> <carpeta> [bytes] | services <carpeta> [read|search|editor|rename|kanban] | import <carpeta nueva> [n] | limits <carpeta nueva>");
     return 2;
 }
 

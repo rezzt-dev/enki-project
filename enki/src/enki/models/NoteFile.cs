@@ -12,6 +12,15 @@ public sealed class NoteFile
     public DateTime ModifiedUtc { get; set; }
     public int WordCount { get; set; }
 
+    /// <summary>Tamaño del archivo en disco, en bytes (en una sesión protegida, el del cifrado). Con la
+    /// fecha de modificación es lo que dice si lo leído sigue valiendo.</summary>
+    public long SizeBytes { get; set; }
+
+    /// <summary>Destinos distintos de sus <c>[[enlaces]]</c>, tal como están escritos, en orden de
+    /// aparición. Solo los rellenan las notas que produce <see cref="Services.VaultService"/>; permite
+    /// resolver el grafo de enlaces sin volver a leer el contenido. No se modifica una vez creado.</summary>
+    public IReadOnlyList<string> OutgoingLinks { get; set; } = [];
+
     /// <summary>Etiquetas persistidas en el frontmatter YAML del archivo <c>.md</c>. Se leen y escriben
     /// a través de <see cref="Services.NoteTagHelper"/>; el frontmatter visible forma parte del texto
     /// plano de la nota.</summary>
@@ -39,6 +48,8 @@ public sealed class NoteFile
         Preview = Preview,
         ModifiedUtc = ModifiedUtc,
         WordCount = WordCount,
+        SizeBytes = SizeBytes,
+        OutgoingLinks = OutgoingLinks,
         Tags = [..Tags],
         Properties = new Dictionary<string, string>(Properties, StringComparer.OrdinalIgnoreCase)
     };

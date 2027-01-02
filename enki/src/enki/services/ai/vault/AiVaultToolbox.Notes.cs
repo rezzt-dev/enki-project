@@ -298,22 +298,20 @@ public sealed partial class AiVaultToolbox
             call =>
             {
                 var (_, path) = FindNote(call);
-                var notes = AccessibleNotesWithContent(call.Context.Scope);
-                var target = notes.FirstOrDefault(n => VaultService.PathsEqual(n.Note.FullPath, path));
-                if (target.Note is null) throw NoteNotFound(call.GetText("path"));
-                call.Target(AiToolTargetKind.Note, target.Note.Title, path);
-                var all = new NoteLinkIndex(notes.Select(n => n.Note));
+                var all = new NoteLinkIndex(AccessibleNotes(call.Context.Scope));
+                var target = all.Notes.FirstOrDefault(n => VaultService.PathsEqual(n.FullPath, path))
+                    ?? throw NoteNotFound(call.GetText("path"));
+                call.Target(AiToolTargetKind.Note, target.Title, path);
+                var targetContent = _vault.ReadContentForScan(target) ?? string.Empty;
                 return new
                 {
-                    Outgoing = WikiLinkParser.FindOccurrences(target.Content)
+                    Outgoing = WikiLinkParser.FindOccurrences(targetContent)
                         .Select(o => (Occurrence: o, Resolved: all.Resolve(o.Target)))
                         .Select(t => new { Link = t.Occurrence.Target, Note = t.Resolved is { } note ? NoteLocation(call.Context.Scope, note) : null })
                         .DistinctBy(l => l.Link),
-                    Backlinks = notes
-                        .Where(n => !VaultService.PathsEqual(n.Note.FullPath, path)
-                            && WikiLinkParser.ExtractTargets(n.Content).Any(t => all.Resolve(t) is { } r
-                                && VaultService.PathsEqual(r.FullPath, path)))
-                        .Select(n => NoteLocation(call.Context.Scope, n.Note))
+                    Backlinks = all.LinkingTo(target.FullPath)
+                        .Where(n => !VaultService.PathsEqual(n.FullPath, path))
+                        .Select(n => NoteLocation(call.Context.Scope, n))
                 };
             });
     }
@@ -531,10 +529,11 @@ public sealed partial class AiVaultToolbox
     private static AiToolException NoteNotFound(string? requested) => new(AiToolErrorKind.NotFound,
         $"There is no note \"{requested}\" in that workspace. Use list_notes or search_notes to find it.");
 
-    private List<(NoteFile Note, string Content)> AccessibleNotesWithContent(AiAccessScope scope) =>
+    /// <summary>Las notas del ámbito del chat, como las da el catálogo (de solo lectura).</summary>
+    private List<NoteFile> AccessibleNotes(AiAccessScope scope) =>
         Workspaces(scope)
             .Where(w => w.Session is null || _sessions.IsUnlocked(w.Session))
-            .SelectMany(w => _vault.GetAllNotesRecursiveWithContent(w.RootPath))
+            .SelectMany(w => _vault.SnapshotAllNotes(w.RootPath))
             .ToList();
 
     /// <summary>Si sale del ámbito un contenido de una sesión protegida (moverlo o copiarlo fuera de ella), su

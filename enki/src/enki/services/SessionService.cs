@@ -344,10 +344,9 @@ public sealed class SessionService
         // cross-scope wikilink pass (and the cross-scope manual links below) resolve against. Seeded with
         // vault-root notes first since they have no session loop of their own to fold them in from.
         var byGlobalId = new Dictionary<string, NoteFile>(StringComparer.OrdinalIgnoreCase);
-        var contentByGlobalId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         var rootManifest = ReadRootManifest();
-        var (rootNodes, rootEdges, rootNodesChanged) = LoadRootGroup(rootManifest, byGlobalId, contentByGlobalId);
+        var (rootNodes, rootEdges, rootNodesChanged) = LoadRootGroup(rootManifest, byGlobalId);
         combined.Nodes.AddRange(rootNodes);
         combined.Edges.AddRange(rootEdges);
 
@@ -367,12 +366,10 @@ public sealed class SessionService
             // left out of the cross-scope universe too, same as it's left out of everything else.
             if (session.IsEncrypted && !_encryptionService.IsUnlocked(session.RootPath)) continue;
 
-            foreach (var (note, content) in _vaultService.GetAllNotesRecursiveWithContent(session.RootPath))
+            foreach (var note in _vaultService.SnapshotAllNotes(session.RootPath))
             {
                 var relativePath = RelativePath(session.RootPath, note.FullPath);
-                var globalId = $"{session.Id}::{relativePath}";
-                byGlobalId[globalId] = note;
-                contentByGlobalId[globalId] = content;
+                byGlobalId[$"{session.Id}::{relativePath}"] = note;
             }
         }
 
@@ -400,7 +397,7 @@ public sealed class SessionService
             });
         }
 
-        foreach (var (fromGlobalId, toGlobalId) in ComputeGlobalWikiLinkEdges(byGlobalId, contentByGlobalId))
+        foreach (var (fromGlobalId, toGlobalId) in ComputeGlobalWikiLinkEdges(byGlobalId))
         {
             var (fromGroupId, fromRelativePath) = SplitGlobalId(fromGlobalId);
             var (toGroupId, toRelativePath) = SplitGlobalId(toGlobalId);
@@ -428,7 +425,7 @@ public sealed class SessionService
     public Task<SessionGraph> LoadGlobalGraphAsync() => Task.Run(() => LoadGlobalGraph());
 
     /// <summary>Builds the vault-root pseudo-group's own nodes and within-group wikilink edges — the notes
-    /// living directly under the vault path, outside every session folder (<see cref="VaultService.GetAllNotesRecursiveWithContent"/>
+    /// living directly under the vault path, outside every session folder (<see cref="VaultService.SnapshotAllNotes"/>
     /// already excludes any path under a dot-prefixed directory, so this naturally excludes <c>.sessions</c>
     /// and <c>.trash</c>). Mirrors <see cref="LoadGraph"/>'s self-healing behavior for a real session, but
     /// against <paramref name="manifest"/> — the vault-level <c>.graph.json</c> — since root notes have no
@@ -436,25 +433,18 @@ public sealed class SessionService
     /// changes it (returns <c>Changed</c> instead): the caller (<see cref="LoadGlobalGraph"/>) still needs to
     /// reconcile <see cref="RootGraphManifest.CrossLinks"/> against the *complete* vault-wide note set, which
     /// isn't assembled until after every session has run too — writing here and again there would mean two
-    /// disk writes on most loads instead of one. Also feeds every root note's GlobalId and content into
-    /// <paramref name="byGlobalId"/>/<paramref name="contentByGlobalId"/> so the caller's cross-scope
+    /// disk writes on most loads instead of one. Also feeds every root note's GlobalId into
+    /// <paramref name="byGlobalId"/> so the caller's cross-scope
     /// wikilink pass can resolve links into/out of this group too.</summary>
     private (List<SessionGraphNode> Nodes, List<SessionGraphEdge> Edges, bool Changed) LoadRootGroup(
-        RootGraphManifest manifest, Dictionary<string, NoteFile> byGlobalId, Dictionary<string, string> contentByGlobalId)
+        RootGraphManifest manifest, Dictionary<string, NoteFile> byGlobalId)
     {
-        var notesWithContent = _vaultService.GetAllNotesRecursiveWithContent(_vaultService.VaultPath);
-
         var byPath = new Dictionary<string, NoteFile>(StringComparer.OrdinalIgnoreCase);
-        var contentByPath = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (note, content) in notesWithContent)
+        foreach (var note in _vaultService.SnapshotAllNotes(_vaultService.VaultPath))
         {
             var relativePath = RelativePath(_vaultService.VaultPath, note.FullPath);
             byPath[relativePath] = note;
-            contentByPath[relativePath] = content;
-
-            var globalId = $"{SessionGraph.RootGroupId}::{relativePath}";
-            byGlobalId[globalId] = note;
-            contentByGlobalId[globalId] = content;
+            byGlobalId[$"{SessionGraph.RootGroupId}::{relativePath}"] = note;
         }
 
         var storedPositions = manifest.Nodes.ToDictionary(n => n.RelativePath, StringComparer.OrdinalIgnoreCase);
@@ -501,7 +491,7 @@ public sealed class SessionService
 
         var edges = new List<SessionGraphEdge>();
         var edgeKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (from, to) in ComputeWikiLinkEdges(byPath, contentByPath))
+        foreach (var (from, to) in ComputeWikiLinkEdges(byPath))
         {
             if (edgeKeys.Add(EdgeKey(from, to)))
             {
@@ -547,24 +537,16 @@ public sealed class SessionService
     {
         // A locked encrypted session contributes nothing to the graph — not even opaque placeholder nodes,
         // since a node's label is a note's decrypted title. Short-circuits before any disk read (no
-        // GetAllNotesRecursiveWithContent call at all), so nothing here ever touches SessionLockedException.
+        // SnapshotAllNotes call at all), so nothing here ever touches SessionLockedException.
         if (session.IsEncrypted && !_encryptionService.IsUnlocked(session.RootPath)) return new SessionGraph();
 
         var manifest = ReadManifest(session.RootPath) ?? EmptyManifestFor(session);
-        // Reads every note's content exactly once — the metadata (title) and the wikilink edges below both
-        // need it, and re-reading each file a second time to extract [[wikilinks]] (the old SafeRead call)
-        // doubled every session's disk I/O for no reason.
-        var notesWithContent = _vaultService.GetAllNotesRecursiveWithContent(session.RootPath);
+        // Títulos y enlaces salen del catálogo: el grafo no necesita el texto de ninguna nota.
         var changed = false;
 
         var byPath = new Dictionary<string, NoteFile>(StringComparer.OrdinalIgnoreCase);
-        var contentByPath = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (note, content) in notesWithContent)
-        {
-            var relativePath = RelativePath(session.RootPath, note.FullPath);
-            byPath[relativePath] = note;
-            contentByPath[relativePath] = content;
-        }
+        foreach (var note in _vaultService.SnapshotAllNotes(session.RootPath))
+            byPath[RelativePath(session.RootPath, note.FullPath)] = note;
 
         var storedPositions = manifest.Nodes.ToDictionary(n => n.RelativePath, StringComparer.OrdinalIgnoreCase);
         if (manifest.Nodes.RemoveAll(n => !byPath.ContainsKey(n.RelativePath)) > 0) changed = true;
@@ -610,7 +592,7 @@ public sealed class SessionService
         var edges = new List<SessionGraphEdge>();
         var edgeKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var derived in ComputeWikiLinkEdges(byPath, contentByPath))
+        foreach (var derived in ComputeWikiLinkEdges(byPath))
         {
             if (edgeKeys.Add(EdgeKey(derived.From, derived.To)))
                 edges.Add(new SessionGraphEdge { FromSessionId = session.Id, ToSessionId = session.Id, FromRelativePath = derived.From, ToRelativePath = derived.To });
@@ -744,8 +726,7 @@ public sealed class SessionService
         }
     }
 
-    private static IEnumerable<(string From, string To)> ComputeWikiLinkEdges(
-        Dictionary<string, NoteFile> byPath, Dictionary<string, string> contentByPath)
+    private static IEnumerable<(string From, string To)> ComputeWikiLinkEdges(Dictionary<string, NoteFile> byPath)
     {
         // File names are unique on disk (VaultService.CreateNote de-duplicates them), but every fresh note
         // starts life with the exact same "# Nueva nota" heading, so two or more untitled notes routinely
@@ -773,8 +754,7 @@ public sealed class SessionService
 
         foreach (var (relativePath, note) in byPath)
         {
-            var content = contentByPath[relativePath];
-            foreach (var target in WikiLinkParser.ExtractTargets(content))
+            foreach (var target in note.OutgoingLinks)
             {
                 if (!byFileName.TryGetValue(target, out var resolved) && !byTitle.TryGetValue(target, out resolved))
                     continue;
@@ -793,7 +773,7 @@ public sealed class SessionService
     /// filename or title held by more than one note vault-wide resolves to nothing rather than an arbitrary
     /// guess, exactly like <see cref="ComputeWikiLinkEdges"/> already does for titles within one session.</summary>
     private static IEnumerable<(string FromGlobalId, string ToGlobalId)> ComputeGlobalWikiLinkEdges(
-        Dictionary<string, NoteFile> byGlobalId, Dictionary<string, string> contentByGlobalId)
+        Dictionary<string, NoteFile> byGlobalId)
     {
         var byFileName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var ambiguousFileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -822,8 +802,7 @@ public sealed class SessionService
 
         foreach (var (globalId, note) in byGlobalId)
         {
-            var content = contentByGlobalId[globalId];
-            foreach (var target in WikiLinkParser.ExtractTargets(content))
+            foreach (var target in note.OutgoingLinks)
             {
                 if (!byFileName.TryGetValue(target, out var resolved) && !byTitle.TryGetValue(target, out resolved))
                     continue;

@@ -10,9 +10,9 @@
 | notas relacionadas | notas con etiquetas en común o que enlazan a las mismas notas que la activa, con el motivo (`#etiqueta`, nota compartida) | abrir la nota; botón para añadir `[[enlace]]` a la nota abierta |
 | menciones sin enlazar | notas que escriben el título o el nombre de archivo de la nota activa en texto plano | abrir la nota; botón para convertir la mención en `[[enlace]]` |
 
-Todo sale del mismo barrido del vault que ya hacía el panel de enlaces entrantes
-(`VaultService.GetAllNotesAcrossVaultWithContent`), sin leer el disco otra vez, y se recalcula con el mismo
-retardo de 600 ms que el autoguardado.
+Todo sale del catálogo de notas de `VaultService` y de un índice de enlaces (`NoteLinkIndex`). Las
+relacionadas no leen ningún archivo; las menciones leen las notas de una en una, sin retenerlas. Se
+recalcula en segundo plano con el mismo retardo de 600 ms que el autoguardado.
 
 ## 2. REGLAS
 

@@ -620,6 +620,7 @@
           </StackPanel>
 
           <TextBlock Text="{Binding PendingEmptyMessage}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+          <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding ConfirmEmptyCommand.IsRunning}" />
 
           <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
             <Button Classes="ghost modal-cancel" Command="{Binding CancelEmptyCommand}">

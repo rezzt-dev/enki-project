@@ -713,6 +713,14 @@
                     <Button Classes="pill" Command="{Binding ImportKeepCommand}" Content="{loc:Tr ExternalImport_Keep, Converter={StaticResource UpperCaseConverter}}" />
                     <Button Classes="pill" Command="{Binding ImportTickTickCommand}" Content="{loc:Tr ExternalImport_TickTick, Converter={StaticResource UpperCaseConverter}}" />
                   </WrapPanel>
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6"
+                        IsVisible="{Binding IsExternalImporting}">
+                    <TextBlock Classes="muted" FontSize="{StaticResource FontSizeLabel}" Text="{Binding ExternalImportStatus}" TextWrapping="Wrap" />
+                    <ProgressBar Grid.Row="1" Height="3" Minimum="0" Maximum="1" Value="{Binding ExternalImportProgress}"
+                                 IsIndeterminate="{Binding IsExternalImportProgressUnknown}" />
+                    <Button Grid.Column="1" Grid.RowSpan="2" Classes="pill" Command="{Binding CancelExternalImportCommand}"
+                            Content="{loc:Tr Common_Cancel, Converter={StaticResource UpperCaseConverter}}" />
+                  </Grid>
                 </StackPanel>
               </Border>
             </controls:SettingsSearchOption>

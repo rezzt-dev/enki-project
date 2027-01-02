@@ -281,6 +281,16 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
     /// reciente y pisara sus resultados con datos obsoletos — este token es lo que de verdad lo resuelve.</summary>
     private CancellationTokenSource? _searchCts;
 
+    private readonly OpenSearchNotes _openNotes;
+
+    /// <summary>El vault ha cambiado desde fuera: la siguiente búsqueda lo vuelve a recorrer.</summary>
+    public void ForgetNotes() => _openNotes.Forget();
+
+    partial void OnIsOpenChanged(bool value)
+    {
+        if (!value) _openNotes.Forget();
+    }
+
     /// <summary>Decide si una familia de resultados se busca (ALT-02): <see cref="MainWindowViewModel"/> la
     /// conecta a los módulos activos, de modo que un módulo desactivado no deja resultados ni gasta
     /// tiempo de búsqueda. Sin proveedor (tests, uso aislado) se busca en todo.</summary>
@@ -299,6 +309,7 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
     {
         Engine = new GlobalSearchEngine(vaultService, noteSearchService, kanbanService, polarTaskService, reminderService, polarAuthService);
         _onResultSelected = onResultSelected;
+        _openNotes = new OpenSearchNotes(vaultService);
 
         try
         {
@@ -419,9 +430,22 @@ public sealed partial class GlobalSearchViewModel : ObservableObject
             // IEnumerable perezoso (yield return), así que sin materializarlo aquí el recorrido real del
             // vault/tablero/tareas ocurriría al enumerarlo más abajo (SelectMany/OrderBy), es decir en el
             // hilo de UI tras el await — justo el trabajo que Task.Run pretendía sacar de ese hilo.
-            var tasks = Enum.GetValues<GlobalSearchResultType>()
+            var types = Enum.GetValues<GlobalSearchResultType>()
                 .Where(type => GlobalSearchEngine.Includes(criteria, type, IsSourceEnabled))
-                .Select(type => Task.Run(() => Engine.SearchType(criteria, type, token).Select(ToResult).ToList(), token))
+                .ToArray();
+            // Solo las notas necesitan el vault recorrido, y solo cuando hay texto que buscar.
+            var notes = types.Contains(GlobalSearchResultType.Note) && !string.IsNullOrWhiteSpace(criteria.Text)
+                ? _openNotes.GetAsync()
+                : null;
+
+            var tasks = types
+                .Select(type => Task.Run(async () =>
+                {
+                    var list = type == GlobalSearchResultType.Note && notes is not null
+                        ? await notes.WaitAsync(token)
+                        : null;
+                    return Engine.SearchType(criteria, type, token, list).Select(ToResult).ToList();
+                }, token))
                 .ToArray();
 
             var results = await Task.WhenAll(tasks);

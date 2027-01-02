@@ -478,7 +478,8 @@ public sealed partial class EditorViewModel : ViewModelBase
 
         if (_linkScope is { } scope)
         {
-            if (scope.Resolve(target) is { } match) _onOpenNote(match);
+            // Se entrega una copia: la del índice es la del catálogo y quien edita cambia la ruta de la suya.
+            if (scope.Resolve(target) is { } match) _onOpenNote(match.Clone());
             return;
         }
 
@@ -489,7 +490,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         PumpLinks();
         await PendingLinks;
-        if (!IsClosed && _linkScope?.Resolve(target) is { } match) _onOpenNote?.Invoke(match);
+        if (!IsClosed && _linkScope?.Resolve(target) is { } match) _onOpenNote?.Invoke(match.Clone());
     }
 
     /// <summary>Avisa de que un Ctrl+clic no abrió el enlace y por qué — lo llama <c>EditorView</c> cuando

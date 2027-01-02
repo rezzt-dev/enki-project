@@ -57,14 +57,14 @@ public sealed partial class EditorBacklinksViewModel : ObservableObject
 
     /// <summary>Calcula los tres bloques sobre un recorrido ya hecho. No toca nada observable: sirve fuera del
     /// hilo de interfaz. Las notas relacionadas y las menciones salen de ese mismo barrido.</summary>
-    internal static EditorLinksSnapshot Compute(List<(NoteFile Note, string Content)> notes, NoteLinkIndex index,
-        NoteFile currentNote, CancellationToken token)
+    internal static EditorLinksSnapshot Compute(NoteLinkIndex index, NoteFile currentNote,
+        Func<NoteFile, string?> readContent, CancellationToken token)
     {
-        var backlinks = EditorBacklinksService.FindBacklinks(notes, currentNote, index, token);
+        var backlinks = EditorBacklinksService.FindBacklinks(index, currentNote, readContent, token);
         token.ThrowIfCancellationRequested();
-        var related = NoteRelationsService.FindRelated(notes, currentNote, index: index, token: token);
+        var related = NoteRelationsService.FindRelated(index, currentNote, token: token);
         token.ThrowIfCancellationRequested();
-        var mentions = NoteRelationsService.FindUnlinkedMentions(notes, currentNote, index: index, token: token);
+        var mentions = NoteRelationsService.FindUnlinkedMentions(index, currentNote, readContent, token: token);
         return new EditorLinksSnapshot(currentNote, backlinks, related, mentions);
     }
 

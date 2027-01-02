@@ -103,7 +103,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Índice del vault que el constructor adelanta en un arranque directo a la shell. Lo consume y
     /// lo suelta la primera precarga (ver <see cref="RunSectionWarmUpAsync"/>).</summary>
-    private Task<List<(Models.NoteFile Note, string Content)>>? _startupVaultIndex;
+    private Task<List<Models.NoteFile>>? _startupVaultIndex;
 
     /// <summary>Generación de la precarga en curso. Cada arranque la incrementa, así que un tramo que se
     /// quede esperando (al hueco libre del hilo de UI, o a un fotograma) mientras otro arranque toma el
@@ -175,6 +175,10 @@ public sealed partial class MainWindowViewModel
         Dispatcher.UIThread.Post(() =>
         {
             Interlocked.Exchange(ref _vaultInvalidationQueued, 0);
+            // Durante un lote el vigilante avisa de cada archivo; el cierre del lote lo anuncia una vez.
+            if (_vaultService.IsBatching) return;
+            QuickSwitcher.ForgetNotes();
+            GlobalSearch.ForgetNotes();
             InvalidatePages(AppPage.Dashboard, AppPage.Files, AppPage.Sessions, AppPage.Trash,
                 AppPage.TagManager, AppPage.Statistics, AppPage.Skills);
             SavedSearches?.NotifyDataChanged();
@@ -360,7 +364,7 @@ public sealed partial class MainWindowViewModel
             if (_shutdownCompleted || generation != _warmUpGeneration) return;
 
             // En un arranque directo el índice ya va en marcha desde el constructor; al elegir vault, no.
-            var vaultIndex = _startupVaultIndex ?? Task.Run(() => _vaultService.GetAllNotesAcrossVaultWithContent());
+            var vaultIndex = _startupVaultIndex ?? Task.Run(() => _vaultService.SnapshotAllNotesAcrossVault());
             _startupVaultIndex = null;
             await vaultIndex.ConfigureAwait(true);
             if (_shutdownCompleted || generation != _warmUpGeneration) return;

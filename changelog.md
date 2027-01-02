@@ -10,6 +10,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir las pruebas del catalogo de notas, la busqueda y las operaciones masivas (`VaultCatalogTests`, `ExternalImportBulkTests`)
 - añadir una traza de fluidez apagada por defecto (`ENKI_TRACE_UI=1`), que anota cuánto tarda en responder la interfaz y qué la bloquea (`InteractionTrace`)
 - añadir el banco de rendimiento con vaults sintéticos y su línea base (`scripts/performance-benchmark/`, `rendimiento-linea-base.md`, `rendimiento-plan.md`)
 - añadir a las carpetas, resultados, conversaciones y agentes de la interfaz mejorada el foco con Tab y la activación con Intro o Espacio (`RowActivation`)
@@ -272,6 +273,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - añadir las pruebas de Esc en los editores y de la confirmación para quitar un calendario externo en `EnhancedDesignUiTests.Discard.cs`
 
 #### CAMBIOS
+- separar en `VaultService` un catalogo de metadatos, siempre en memoria, de una cache de contenido de 16 MB, y recorrer el contenido nota a nota sin retenerlo (`VaultNoteCache`)
+- resolver los enlaces entrantes con un indice inverso y leer solo las notas que enlazan al renombrar una nota o enseñar sus relaciones (`NoteLinkIndex`)
+- buscar dentro de las notas en varios hilos y con buferes reutilizados, y recorrer el vault una sola vez mientras el selector rapido o la busqueda global estan abiertos
+- enseñar en el selector rapido primero los aciertos de titulo y etiqueta y despues los de contenido
+- importar desde otras aplicaciones en segundo plano, con progreso, cancelacion, un solo aviso de cambio y un solo guardado del tablero y de los recordatorios
+- copiar en segundo plano las importaciones grandes de archivos y vaciar en segundo plano las papeleras grandes, con opcion de cancelar
 - calcular en segundo plano los enlaces, las notas relacionadas y las menciones, y solo en la pestaña activa con su panel a la vista, para que abrir y guardar no esperen por ellos (`EditorViewModel`)
 - resolver los wikilinks contra un índice de nombres y títulos en vez de recorrer todas las notas por cada enlace (`NoteLinkIndex`)
 - actualizar tras un guardado solo la tarjeta, la fila y las etiquetas de la nota guardada en vez de recargar Notas entera
@@ -446,6 +453,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - hacer que Esc pregunte antes de descartar los cambios de un editor de tarjeta, tarea, lista, evento, recordatorio, hábito o agente, y que cierre primero su selector abierto; «Cancelar» sigue descartando sin preguntar (`ModalOverlayHost.Draft`)
 
 #### CORREGIDO
+- corregir que el informe de una importacion interrumpida se guardara en una carpeta nueva en lugar de la importada
 - corregir que el selector rápido (`ctrl+p`) no llevara el foco a su cuadro de búsqueda en la interfaz predeterminada
 - corregir que una nota de varios megabytes impidiera leer todo el vault, sus retroenlaces y el grafo (`VaultService`, `WikiLinkParser`)
 - corregir en la interfaz mejorada los mensajes de sección vacía de Inicio, que salían desplazados y cortados
@@ -551,6 +559,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - corregir en todos los idiomas los avisos de eliminar lista y tarea para indicar que van a la papelera, la ruta de ajustes de las etiquetas ocultas y el texto vacio de inicio
 
 #### SEGURIDAD
+- usar una copia de la clave de sesion al cifrar y descifrar, para que bloquear la sesion a la vez no pueda dejar un archivo indescifrable
 - desactivar por defecto las imagenes remotas en configuraciones nuevas y exportarlas como enlaces, con csp contra cargas externas en html y diagramas y contra scripts en html
 - validar svg antes de rasterizar o incrustar, rechazando dtd, contenido activo y referencias externas, y limitar dimensiones y pixeles
 - actualizar `YamlDotNet` de 16.1.3 a 18.1.2 por una vulnerabilidad de gravedad alta (GHSA-r5w3-c3gf-w53h) que ademas impedia restaurar los paquetes
@@ -558,6 +567,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add tests for the note catalog, search and bulk operations (`VaultCatalogTests`, `ExternalImportBulkTests`)
 - add a responsiveness trace, off by default (`ENKI_TRACE_UI=1`), that logs how long the interface takes to respond and what blocks it (`InteractionTrace`)
 - add the performance benchmark with synthetic vaults and its baseline (`scripts/performance-benchmark/`, `rendimiento-linea-base.md`, `rendimiento-plan.md`)
 - add Tab focus and Enter or Space activation to folders, results, chats and agents in the enhanced interface (`RowActivation`)
@@ -820,6 +830,12 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - add tests for Esc in the editors and for the external calendar removal confirmation in `EnhancedDesignUiTests.Discard.cs`
 
 #### CHANGED
+- split `VaultService` into an in-memory metadata catalog and a 16 MB content cache, and walk content note by note without retaining it (`VaultNoteCache`)
+- resolve incoming links through a reverse index and read only the linking notes when renaming a note or showing its relations (`NoteLinkIndex`)
+- search inside notes on several threads with reused buffers, and walk the vault once while the quick switcher or global search is open
+- show title and tag matches first in the quick switcher, followed by content matches
+- import from other apps in the background, with progress, cancellation, a single change notification and a single save of the board and reminders
+- copy large file imports in the background and empty large trash folders in the background, with a cancel option
 - compute links, related notes and mentions in the background, only for the active tab with its panel on screen, so opening and saving never wait for them (`EditorViewModel`)
 - resolve wikilinks against an index of names and titles instead of scanning every note for each link (`NoteLinkIndex`)
 - update only the saved note's card, row and tags after a save instead of reloading the whole Notes section
@@ -993,6 +1009,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - make Esc ask before discarding the changes of a card, task, list, event, reminder, habit or agent editor, closing its open picker first; "Cancel" still discards without asking (`ModalOverlayHost.Draft`)
 
 #### FIXED
+- fix the report of an interrupted import being saved to a new folder instead of the imported one
 - fix the quick switcher (`ctrl+p`) not focusing its search box in the default interface
 - fix a note of several megabytes preventing the whole vault, its backlinks and the graph from being read (`VaultService`, `WikiLinkParser`)
 - fix the enhanced Home empty section messages, which were drawn off-centre and clipped
@@ -1098,6 +1115,7 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 - fix the delete list and task prompts in every language to say they move to the trash, the settings path for hidden tags and the home empty text
 
 #### SECURITY
+- use a copy of the session key to encrypt and decrypt, so locking the session at the same time cannot leave a file undecryptable
 - disable remote images by default for new configurations and export them as links, with csp blocking scripts or external loads in html and external connections in the diagram engine
 - validate svg before rasterizing or embedding, rejecting dtd, active content and external references, and bound dimensions and pixels
 - update `YamlDotNet` from 16.1.3 to 18.1.2 because of a high severity vulnerability (GHSA-r5w3-c3gf-w53h) that also prevented package restore

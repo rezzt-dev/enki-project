@@ -19,21 +19,18 @@ public static class EditorBacklinksService
     /// apunta un enlace (docs/analisis-proyecto/roadmap.md, Fase 5). Devuelve contexto reducido: la línea
     /// que contiene el primer wikilink de cada nota que resuelve a <paramref name="targetNote"/>.
     ///
-    /// <para>Takes each note's content already read (<see cref="VaultService.GetAllNotesRecursiveWithContent"/>)
-    /// instead of re-reading every file itself — this used to mean every backlinks refresh scanned the
-    /// vault twice (once for metadata via the caller, once more here for content), the exact "doble barrido"
-    /// docs/analisis-proyecto/roadmap.md, Fase 6, análisis §3 calls out.</para></summary>
-    public static IReadOnlyList<EditorBacklink> FindBacklinks(
-        IReadOnlyList<(NoteFile Note, string Content)> allNotesWithContent, NoteFile targetNote,
-        NoteLinkIndex? index = null, CancellationToken token = default)
+    /// <para>Qué notas enlazan sale de <see cref="NoteLinkIndex.LinkingTo"/>; solo esas se leen, con
+    /// <paramref name="readContent"/>, para recortar el contexto.</para></summary>
+    public static IReadOnlyList<EditorBacklink> FindBacklinks(NoteLinkIndex index, NoteFile targetNote,
+        Func<NoteFile, string?> readContent, CancellationToken token = default)
     {
-        index ??= new NoteLinkIndex(allNotesWithContent.Select(t => t.Note));
         var result = new List<EditorBacklink>();
 
-        foreach (var (note, content) in allNotesWithContent)
+        foreach (var note in index.LinkingTo(targetNote.FullPath))
         {
             token.ThrowIfCancellationRequested();
             if (VaultService.PathsEqual(note.FullPath, targetNote.FullPath)) continue;
+            if (readContent(note) is not { } content) continue;
 
             var context = FindFirstLinkContext(content, index, targetNote);
             if (context is null) continue;
@@ -47,6 +44,14 @@ public static class EditorBacklinksService
         }
 
         return result;
+    }
+
+    /// <summary>Lo mismo sobre notas cuyo contenido ya se tiene.</summary>
+    public static IReadOnlyList<EditorBacklink> FindBacklinks(
+        IReadOnlyList<(NoteFile Note, string Content)> allNotesWithContent, NoteFile targetNote)
+    {
+        var (index, read) = NoteLinkIndex.FromContents(allNotesWithContent);
+        return FindBacklinks(index, targetNote, read);
     }
 
     /// <summary>Pushes a warning notification naming how many other notes will be left with a broken
@@ -67,10 +72,12 @@ public static class EditorBacklinksService
         {
             count = await Task.Run(() =>
             {
-                var notes = vaultService.GetAllNotesAcrossVaultWithContent();
-                if (!notes.Exists(entry => VaultService.PathsEqual(entry.Note.FullPath, deleted.FullPath)))
-                    notes.Add((deleted, string.Empty));
-                return FindBacklinks(notes, deleted).Count;
+                // Basta el catálogo: no hace falta leer ninguna nota para contarlas.
+                var notes = vaultService.SnapshotAllNotesAcrossVault();
+                if (!notes.Exists(note => VaultService.PathsEqual(note.FullPath, deleted.FullPath)))
+                    notes.Add(deleted);
+                return new NoteLinkIndex(notes).LinkingTo(deleted.FullPath)
+                    .Count(note => !VaultService.PathsEqual(note.FullPath, deleted.FullPath));
             });
         }
         catch (Exception ex)

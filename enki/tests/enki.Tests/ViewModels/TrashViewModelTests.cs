@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using enki.Models;
 using enki.Services;
 using enki.ViewModels;
@@ -433,6 +434,24 @@ public class TrashViewModelTests : IDisposable
         Assert.Single(vault.GetTrashedNotes());
         Assert.Single(kanban.DefaultBoard.TrashedCards);
         Assert.False(trash.IsFullyEmpty);
+    }
+
+    [Fact]
+    public async Task ConfirmEmpty_WithManyNotes_DeletesThemAllAndAnnouncesOnce()
+    {
+        var (trash, vault, _, _, _, _) = CreateViewModel();
+        for (var i = 0; i < 120; i++) File.WriteAllText(Path.Combine(_vaultPath, $"Nota {i}.md"), "# Nota");
+        foreach (var note in vault.GetNotes()) vault.DeleteNote(note);
+        trash.Reload();
+        var announced = 0;
+        vault.ContentChanged += () => announced++;
+
+        trash.RequestEmptyDocumentsCommand.Execute(null);
+        await trash.ConfirmEmptyCommand.ExecuteAsync(null);
+
+        Assert.Empty(vault.GetTrashedNotes());
+        Assert.Equal(1, announced);
+        Assert.Null(trash.PendingEmptyTarget);
     }
 
     [Fact]

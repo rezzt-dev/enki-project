@@ -121,9 +121,11 @@ public sealed partial class EditorViewModel
         CancellationToken token)
     {
         using var span = InteractionTrace.Measure("Editor.Enlaces");
-        var notes = _vaultService.GetAllNotesAcrossVaultWithContent(token);
-        var scope = new NoteLinkIndex(notes.ConvertAll(entry => entry.Note));
-        return (scope, withPanel ? EditorBacklinksViewModel.Compute(notes, scope, note, token) : null);
+        // Las notas del catálogo, sin copiarlas: así cada pestaña solo añade su índice.
+        var scope = new NoteLinkIndex(_vaultService.SnapshotAllNotesAcrossVault(token));
+        return (scope, withPanel
+            ? EditorBacklinksViewModel.Compute(scope, note, _vaultService.ReadContentForScan, token)
+            : null);
     }
 
     partial void OnActiveSidePanelTabChanged(string value) => PumpLinks();

@@ -6504,6 +6504,9 @@ Bonne rédaction.</value>
   <data name="ExternalImport_EmptyMessage" xml:space="preserve"><value>L’exportation ne contient aucun élément pris en charge.</value></data>
   <data name="ExternalImport_SuccessTitle" xml:space="preserve"><value>Importation terminée</value></data>
   <data name="ExternalImport_SuccessMessage" xml:space="preserve"><value>Notes : {0} ; tâches : {1} ; événements : {2} ; pièces jointes : {3}.</value></data>
+  <data name="ExternalImport_Reading" xml:space="preserve"><value>Lecture de l’export…</value></data>
+  <data name="ExternalImport_Progress" xml:space="preserve"><value>Importation de {0} sur {1}…</value></data>
+  <data name="ExternalImport_CancelledTitle" xml:space="preserve"><value>Importation annulée</value></data>
   <data name="ExternalImport_ErrorTitle" xml:space="preserve"><value>Échec de l’importation</value></data>
   <data name="ExternalImport_ErrorMessage" xml:space="preserve"><value>Impossible d’importer les données. Vérifiez le format et les autorisations du fichier.</value></data>
   <data name="ExternalImport_PartialMessage" xml:space="preserve"><value>L’importation a été interrompue. Éléments déjà ajoutés : {0} notes, {1} tâches, {2} événements et {3} pièces jointes.</value></data>

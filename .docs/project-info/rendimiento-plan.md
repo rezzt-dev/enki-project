@@ -5,9 +5,9 @@ cifras de partida están en [rendimiento-linea-base.md](rendimiento-linea-base.m
 
 ## Estado
 
-- **Fase actual:** 1, dejar libre el hilo de interfaz. Implementada y confirmada en git; verificación incompleta.
-- **Siguiente paso:** cerrar las pruebas de interfaz pendientes y medir (ver «Sin verificar»).
-- La corrección de H20 y la fase 0 están confirmadas (`fcb52e4`, `ebd0d60`) en `changes/rendimiento-fase-1`.
+- **Fase actual:** 2, datos que escalan. Implementada y medida; ver «Fase 2: qué se hizo».
+- **Siguiente paso:** fase 3, listas virtualizadas.
+- Las fases 0, 1 y 2 y la corrección de H20 están integradas en `beta-v3.0`.
 
 ## Hallazgos
 
@@ -77,6 +77,59 @@ carpeta sin búsqueda.
 - Siete clases de interfaz no llegaron a ejecutarse.
 - La suite unitaria completa no se ha repetido tras los últimos ajustes.
 
+## Fase 2: qué se hizo
+
+| Id | Cambio |
+| --- | --- |
+| H8, H9 | `VaultNoteCache` separa un catálogo de metadatos, que no se expulsa, de una caché de contenido de 16 MB. Listar no abre los archivos que no han cambiado y recorrer contenido no lo retiene |
+| H4 | Índice inverso en `NoteLinkIndex`: renombrar, relacionadas y avisos de borrado leen solo las notas que enlazan |
+| H5 | Búsqueda en varios hilos sobre búferes compartidos; el selector rápido publica primero títulos y etiquetas; los buscadores recorren el vault una vez mientras están abiertos (`OpenSearchNotes`) |
+| H15 | Importar de otras aplicaciones escribe en segundo plano, con progreso, cancelación, un solo aviso de cambio y un solo guardado por almacén. Las importaciones grandes de archivos y el vaciado de papeleras grandes van en segundo plano |
+| H17 | Un solo guardado del tablero al importar. No se agrupan los guardados interactivos: cada acción ya guarda una vez, y retrasarlo ampliaría la ventana de pérdida de datos |
+
+Dos fallos corregidos por el camino: el informe de una importación interrumpida acababa en otra carpeta, y
+cifrar en segundo plano mientras se bloqueaba la sesión habría podido usar la clave a medio borrar.
+
+### Diferencia con el encargo
+
+El catálogo no se actualiza por deltas: cada listado compara fecha y tamaño de cada archivo. Así no hay
+eventos que perder ni dos caminos que mantener, y el modo por sondeo funciona igual. El coste es recorrer la
+carpeta: 85 ms en L.
+
+### Medidas
+
+`scripts/performance-benchmark`, Release, sobre vaults sintéticos en Linux, antes (fase 1) y después. p50 /
+p95 en ms.
+
+| Operación | M antes | M después | L antes | L después |
+| --- | --- | --- | --- | --- |
+| Metadatos del vault, en caliente | 1801 / 1894 | 14 / 16 | 6736 / 6750 | 85 / 100 |
+| Recorrer todo el contenido | 1825 / 1840 | 198 / 205 | 6752 / 6753 | 740 / 752 |
+| Buscar una palabra frecuente | 1773 / 1794 | 58 / 64 | 6961 / 6996 | 198 / 310 |
+| Buscar una palabra rara | 1786 / 1823 | 57 / 74 | 6960 / 6994 | 146 / 168 |
+| Selector rápido: abrir | 1792 / 1810 | 13 / 14 | 7460 / 7839 | 66 / 77 |
+| Selector rápido: una pulsación | 1831 / 1861 | 25 / 28 | 7272 / 7359 | 29 / 34 |
+
+En L, lo que retiene `VaultService` baja de 68 a 31 MB y una búsqueda asigna unos 60 MB en vez de 4,6 GB.
+
+### Presupuestos
+
+- **Selector rápido, una pulsación ≤ 50 ms en L:** cumple (34 ms).
+- **Primeros resultados de texto completo ≤ 150 ms en L:** **no cumple** (p95 de 168 a 310 ms). Unos 85 ms
+  son recorrer la carpeta, que la interfaz solo paga en la primera búsqueda de cada apertura. La ventana de
+  búsqueda global suma además su espera de 200 ms antes de buscar, que no se ha tocado.
+
+### Sin verificar
+
+- La RAM en reposo de la aplicación completa en L frente a S: solo se ha medido lo que retiene `VaultService`.
+- El comportamiento en Windows y macOS.
+- La importación, el vaciado de la papelera y el selector en la aplicación con ventana, en los dos diseños.
+- El progreso y la cancelación no existen al copiar archivos sueltos ni notas.
+- Las pruebas de interfaz de la fase 2 quedaron a medias: pasan 12 clases de 86 y el resto no se ha ejecutado.
+- No se han medido el renombrado ni la importación, ni la alternativa de SQLite FTS5.
+- `NotesViewModelQueryTests.SavedQuery_FiltersNestedNotesAndSurvivesReopen` falló una vez de forma
+  intermitente: sin hilo de interfaz en la prueba, dos recargas pueden publicar a la vez.
+
 ## Orden propuesto
 
 1. **Fase 1, liberar la interfaz** (H1, H2, H3, H5, H6, H7), **adelantando H4**. Sacar del hilo de interfaz un cálculo de
@@ -92,7 +145,7 @@ carpeta sin búsqueda.
 | Decisión | Estado |
 | --- | --- |
 | Confirmar los cambios previos antes de empezar | Aprobada: commits `881167a` y `9a0a2e5` |
-| Búsqueda: lectura en flujo o SQLite FTS5 | Pendiente. Se propone lectura en flujo y medir antes de añadir una dependencia |
+| Búsqueda: lectura en flujo o SQLite FTS5 | Lectura en flujo, sin dependencias ni texto derivado en disco |
 | Guardar en disco datos derivados de las notas | Pendiente. Se propone no hacerlo hasta ver el arranque tras la fase 2 |
 | Corregir el foco de Ctrl+P | Aprobada y corregida. La búsqueda global y la paleta de comandos fallan igual: pendiente |
 | Corregir las tarjetas de Notas | Pendiente: cambia algo visible |

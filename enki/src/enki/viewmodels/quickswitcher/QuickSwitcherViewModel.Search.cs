@@ -20,6 +20,9 @@ public sealed partial class QuickSwitcherViewModel
     private bool _searchPending;
     private bool _openWhenReady;
 
+    /// <summary>Filas que enseña el selector.</summary>
+    private const int ResultLimit = 20;
+
     /// <summary>La búsqueda que esté en marcha, o una tarea ya terminada.</summary>
     public Task PendingSearch { get; private set; } = Task.CompletedTask;
 
@@ -39,11 +42,14 @@ public sealed partial class QuickSwitcherViewModel
         PendingSearch = Task.CompletedTask;
     }
 
+    /// <summary>El vault ha cambiado desde fuera: la siguiente búsqueda lo vuelve a recorrer.</summary>
+    public void ForgetNotes() => _openNotes.Forget();
+
     /// <summary>Sin consulta, las notas más recientes del vault entero; con consulta, el conjunto que
     /// devuelve <see cref="NoteSearchService"/> reordenado por el scoring difuso de título que este
     /// switcher ya usaba.
     ///
-    /// <para>La lista de partida es ahora <see cref="VaultService.GetAllNotesAcrossVault"/> y no
+    /// <para>La lista de partida es la de <see cref="VaultService.SnapshotAllNotesAcrossVault"/> y no
     /// <c>GetAllNotesRecursive(VaultPath)</c>: aquel recorrido excluye <c>.sessions/</c>, así que las notas
     /// guardadas dentro de una sesión nunca aparecían en Ctrl+P. Y el filtro por contenido ya no mira
     /// <see cref="NoteFile.Preview"/> (160 caracteres) sino el cuerpo completo de cada nota.</para></summary>
@@ -57,20 +63,24 @@ public sealed partial class QuickSwitcherViewModel
             if (pause > TimeSpan.Zero) await Task.Delay(pause, token);
 
             var epoch = _vaultService.ContentPurgeEpoch;
-            var (notes, hits) = await Task.Run(() => query.Length == 0
-                ? (_vaultService.GetAllNotesAcrossVault(token), null)
-                : ((List<NoteFile>?)null, _noteSearchService.Search(query, maxResults: 200, token: token)), token);
+            var notes = await _openNotes.GetAsync().WaitAsync(token);
+            if (IsOutdated(epoch, token)) return;
 
-            if (token.IsCancellationRequested) return;
-            // Se bloqueó o descartó contenido mientras se leía: lo leído ya no vale.
-            if (epoch != _vaultService.ContentPurgeEpoch)
+            if (query.Length == 0)
             {
-                Results.Clear();
-                StartSearch(TimeSpan.Zero);
+                Publish(ByRecency(notes), extend: false);
                 return;
             }
 
-            Publish(query, notes, hits);
+            // Primero lo que ya se sabe sin abrir archivos; lo que aparezca en los cuerpos va detrás.
+            var known = await Task.Run(() => NoteSearchService.SearchTitlesAndTags(notes, query, 200), token);
+            if (IsOutdated(epoch, token)) return;
+            if (known.Count > 0) Publish(RankHits(known, query, IsPinned), extend: false);
+            if (known.Count >= ResultLimit) return;
+
+            var hits = await Task.Run(() => _noteSearchService.Search(notes, query, 200, token), token);
+            if (IsOutdated(epoch, token)) return;
+            Publish(RankHits(hits, query, IsPinned), extend: known.Count > 0);
         }
         catch (OperationCanceledException)
         {
@@ -91,20 +101,38 @@ public sealed partial class QuickSwitcherViewModel
         }
     }
 
+    private bool IsPinned(string path) => IsPinnedNote?.Invoke(path) ?? false;
+
+    private IEnumerable<NoteFile> ByRecency(IEnumerable<NoteFile> notes) =>
+        notes.OrderByDescending(n => IsPinned(n.FullPath)).ThenByDescending(n => n.ModifiedUtc);
+
+    /// <summary>Si lo leído ya no sirve. Cuando se bloqueó o descartó contenido mientras tanto, además se
+    /// retira lo que hubiera en pantalla y se vuelve a buscar.</summary>
+    private bool IsOutdated(long epoch, CancellationToken token)
+    {
+        if (token.IsCancellationRequested) return true;
+        if (epoch == _vaultService.ContentPurgeEpoch) return false;
+        Results.Clear();
+        StartSearch(TimeSpan.Zero);
+        return true;
+    }
+
     /// <summary>En el hilo de interfaz: las fijadas se consultan aquí y ordenar es barato.</summary>
-    private void Publish(string query, List<NoteFile>? notes, List<NoteSearchHit>? hits)
+    /// <param name="extend">Añade debajo de lo ya publicado para esta consulta, sin mover la selección.</param>
+    private void Publish(IEnumerable<NoteFile> ranked, bool extend)
     {
         using var span = InteractionTrace.Measure("SelectorRápido.Buscar");
-        var isPinned = IsPinnedNote ?? (_ => false);
-        var ranked = hits is null
-            ? (notes ?? []).OrderByDescending(n => isPinned(n.FullPath)).ThenByDescending(n => n.ModifiedUtc)
-            : RankHits(hits, query, isPinned);
+        if (!extend)
+        {
+            Results.Clear();
+            SelectedIndex = 0;
+        }
 
-        Results.Clear();
-        SelectedIndex = 0;
-        foreach (var note in ranked.Take(20))
-            Results.Add(new QuickSwitcherItemViewModel(note) { IsPinned = isPinned(note.FullPath) });
-        if (Results.Count > 0) Results[0].IsSelected = true;
+        var shown = Results.Select(item => item.Note.FullPath).ToHashSet(StringComparer.Ordinal);
+        foreach (var note in ranked.Where(n => !shown.Contains(n.FullPath)).Take(ResultLimit - Results.Count))
+            // Copia: con la consulta vacía son las instancias del catálogo, y abrirlas las haría editables.
+            Results.Add(new QuickSwitcherItemViewModel(note.Clone()) { IsPinned = IsPinned(note.FullPath) });
+        if (Results.Count > 0 && !extend) Results[0].IsSelected = true;
 
         _searchPending = false;
         OnPropertyChanged(nameof(HasResults));

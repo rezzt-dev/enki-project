@@ -583,10 +583,14 @@ public sealed partial class NotesViewModel : ViewModelBase
             FileTypeFilter = [new FilePickerFileType("Markdown") { Patterns = ["*.md", "*.markdown"] }]
         });
 
-        foreach (var file in files)
+        var paths = files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+        var destination = CurrentFolderPath;
+        using (_vaultService.BeginBatch())
         {
-            var path = file.TryGetLocalPath();
-            if (path is not null) _vaultService.ImportFile(path, CurrentFolderPath);
+            await Task.Run(() =>
+            {
+                foreach (var path in paths) _vaultService.ImportFile(path, destination);
+            });
         }
 
         if (files.Count > 0) Reload();

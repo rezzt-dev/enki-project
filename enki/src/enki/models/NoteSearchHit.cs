@@ -40,4 +40,15 @@ public sealed class NoteSearchHit
     /// <summary>Fragmento de una línea alrededor del primer acierto, ya recortado y con elipsis, listo para
     /// pintar como subtítulo del resultado. Cadena vacía para un acierto de título o etiqueta.</summary>
     public string Snippet { get; init; } = string.Empty;
+
+    /// <summary>El mismo acierto sobre otra instancia de la nota.</summary>
+    public NoteSearchHit WithNote(NoteFile note) => new()
+    {
+        Note = note,
+        Field = Field,
+        Offset = Offset,
+        LineNumber = LineNumber,
+        MatchCount = MatchCount,
+        Snippet = Snippet
+    };
 }

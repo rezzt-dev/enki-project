@@ -20,6 +20,7 @@ public sealed class NoteLinkIndex
     private readonly HashSet<string> _repeatedFileNames = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _repeatedTitles = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lazy<Dictionary<string, NoteFile>> _byPath;
+    private readonly Lazy<Dictionary<string, List<NoteFile>>> _incoming;
 
     public NoteLinkIndex(IEnumerable<NoteFile> notes)
     {
@@ -35,6 +36,7 @@ public sealed class NoteLinkIndex
             foreach (var note in Notes) map[Path.GetFullPath(note.FullPath)] = note;
             return map;
         });
+        _incoming = new(BuildIncoming);
     }
 
     public IReadOnlyList<NoteFile> Notes { get; }
@@ -58,6 +60,43 @@ public sealed class NoteLinkIndex
     }
 
     public NoteFile? Resolve(string target) => ResolveWithStatus(target).Note;
+
+    /// <summary>Notas del conjunto con algún enlace saliente (<see cref="NoteFile.OutgoingLinks"/>) que
+    /// resuelve a <paramref name="fullPath"/>, en el orden del conjunto y contando la propia si se enlaza.
+    /// El índice inverso se construye en la primera consulta.</summary>
+    public IReadOnlyList<NoteFile> LinkingTo(string fullPath) =>
+        _incoming.Value.TryGetValue(fullPath, out var sources) ? sources : [];
+
+    private Dictionary<string, List<NoteFile>> BuildIncoming()
+    {
+        var map = new Dictionary<string, List<NoteFile>>(StringComparer.FromComparison(VaultService.PathComparison));
+        foreach (var note in Notes)
+        foreach (var link in note.OutgoingLinks)
+        {
+            if (Resolve(link) is not { } target) continue;
+            if (!map.TryGetValue(target.FullPath, out var sources)) map[target.FullPath] = sources = [];
+            // Varios enlaces de la misma nota al mismo destino cuentan una vez.
+            if (sources.Count == 0 || !ReferenceEquals(sources[^1], note)) sources.Add(note);
+        }
+        return map;
+    }
+
+    /// <summary>El índice de unas notas cuyo contenido ya se tiene, y cómo leerlo. Anota los enlaces en
+    /// copias de las notas, así que vale para listas montadas a mano.</summary>
+    public static (NoteLinkIndex Index, Func<NoteFile, string?> Read) FromContents(
+        IEnumerable<(NoteFile Note, string Content)> notes)
+    {
+        var contents = new Dictionary<string, string>(StringComparer.FromComparison(VaultService.PathComparison));
+        var copies = new List<NoteFile>();
+        foreach (var (note, content) in notes)
+        {
+            var copy = note.Clone();
+            copy.OutgoingLinks = WikiLinkParser.ExtractTargets(content);
+            contents[copy.FullPath] = content;
+            copies.Add(copy);
+        }
+        return (new NoteLinkIndex(copies), note => contents.GetValueOrDefault(note.FullPath));
+    }
 
     /// <summary>El nombre que, escrito dentro de <c>[[…]]</c>, resuelve a <paramref name="note"/> y a
     /// ninguna otra: el nombre de archivo si es único, el título en su defecto.</summary>

@@ -18,7 +18,8 @@ public sealed class VaultNoteCacheTests : IDisposable
     [Fact]
     public void GetOrRead_OverBudget_EvictsLeastRecentlyUsedEntry()
     {
-        var cache = new VaultNoteCache(memoryBudgetBytes: 2_500);
+        // Cada contenido ocupa 600 bytes: caben dos y el tercero desaloja.
+        var cache = new VaultNoteCache(contentBudgetBytes: 1_500);
         var reads = new Dictionary<string, int>(StringComparer.Ordinal);
         var a = Create("a.md");
         var b = Create("b.md");
@@ -38,7 +39,37 @@ public sealed class VaultNoteCacheTests : IDisposable
 
         Assert.Equal(2, reads[b.FullName]);
         Assert.Equal(1, reads[a.FullName]);
-        Assert.True(cache.ApproximateBytes <= 2_500);
+        Assert.True(cache.ContentBytes <= 1_500);
+        // El contenido se desaloja; los metadatos no.
+        Assert.Equal(3, cache.Count);
+    }
+
+    [Fact]
+    public void GetOrRead_ContentLargerThanTheBudget_KeepsOnlyItsMetadata()
+    {
+        var cache = new VaultNoteCache(contentBudgetBytes: 1_500);
+        var small = Create("pequeña.md");
+        var huge = Create("enorme.md");
+
+        cache.GetOrRead(small, info => (new NoteFile { FullPath = info.FullName, Title = info.Name }, new string('a', 300)));
+        cache.GetOrRead(huge, info => (new NoteFile { FullPath = info.FullName, Title = info.Name }, new string('b', 5_000)));
+
+        Assert.Equal(600, cache.ContentBytes);
+        Assert.NotNull(cache.TryGetMetadata(huge.FullName, huge.LastWriteTimeUtc, huge.Length));
+    }
+
+    [Fact]
+    public void InvalidatePrefix_ForgetsTitlesAndContentUnderThatFolder()
+    {
+        var cache = new VaultNoteCache();
+        var info = Create("privada.md");
+        cache.GetOrRead(info, file => (new NoteFile { FullPath = file.FullName, Title = "Privada" }, "secreto"));
+
+        cache.InvalidatePrefix(_root);
+
+        Assert.Equal(0, cache.Count);
+        Assert.Equal(0, cache.ContentBytes);
+        Assert.Null(cache.TryGetMetadata(info.FullName, info.LastWriteTimeUtc, info.Length));
     }
 
     private FileInfo Create(string name)

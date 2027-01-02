@@ -64,7 +64,7 @@ public sealed record VaultHealthFixResult(int Moved, int Skipped, int Failed);
 /// papelera, restaurable) y exportación del informe a una nota.
 ///
 /// <para>Reutiliza lo que ya decide cada cosa en la app: el recorrido del vault con sesiones desbloqueadas
-/// (<see cref="VaultService.GetAllNotesAcrossVaultWithContent"/>, que nunca lee una sesión bloqueada), la
+/// (<see cref="VaultService.SnapshotAllNotesAcrossVault"/>, que nunca lee una sesión bloqueada), la
 /// resolución de wikilinks del editor y del panel de backlinks (<see cref="WikiLinkParser"/>, así que «roto»
 /// significa lo mismo que el subrayado del editor), el criterio de huérfana del grafo (ningún enlace de entrada
 /// ni de salida), la carpeta de adjuntos de cada nota (<see cref="NoteImageAttachments.FolderSuffix"/>) y la
@@ -80,25 +80,29 @@ public sealed class VaultHealthService(VaultService vaultService)
     /// <summary>Recorre el vault y analiza. Lee del disco: llamar fuera del hilo de interfaz.</summary>
     public VaultHealthReport Analyze(VaultHealthOptions options, CancellationToken token = default)
     {
-        var notes = vaultService.GetAllNotesAcrossVaultWithContent(token);
+        var notes = vaultService.SnapshotAllNotesAcrossVault(token);
         token.ThrowIfCancellationRequested();
         var (files, locked) = EnumerateFiles(token);
-        return Analyze(notes, files, locked, options, token);
+        return Analyze(notes, vaultService.ReadContentForScan, files, locked, options, token);
     }
 
-    /// <summary>El análisis en sí, sin tocar el disco: entra lo leído y sale el informe.</summary>
-    internal static VaultHealthReport Analyze(IReadOnlyList<(NoteFile Note, string Content)> notes,
+    /// <summary>El análisis en sí. Las notas se leen de una en una con <paramref name="readContent"/> y no
+    /// se retiene el texto de ninguna.</summary>
+    internal static VaultHealthReport Analyze(IReadOnlyList<NoteFile> noteList, Func<NoteFile, string?> readContent,
         IReadOnlyList<FileInfo> files, int lockedSessions, VaultHealthOptions options, CancellationToken token = default)
     {
         var issues = new List<VaultHealthIssue>();
-        var noteList = notes.Select(n => n.Note).ToList();
+        // Adjuntos aún sin ninguna referencia: cada nota leída descarta los que nombra.
+        var unreferenced = files.Where(f => IsInAttachmentFolder(f.FullName)).ToList();
         var linkIndex = new NoteLinkIndex(noteList);
         var degree = new Dictionary<string, int>(PathComparer);
         foreach (var note in noteList) degree[note.FullPath] = 0;
 
-        foreach (var (note, content) in notes)
+        foreach (var note in noteList)
         {
             token.ThrowIfCancellationRequested();
+            if (readContent(note) is not { } content) continue;
+            unreferenced.RemoveAll(file => IsReferenced(file.Name, content));
             var broken = new List<string>();
             foreach (var occurrence in WikiLinkParser.FindOccurrences(content))
             {
@@ -138,11 +142,11 @@ public sealed class VaultHealthService(VaultService vaultService)
                 issues.Add(new VaultHealthIssue(VaultHealthIssueKind.DuplicateTitle, note.FullPath, note.Title,
                     group.Count().ToString(CultureInfo.InvariantCulture)));
 
-        var allContent = notes.Select(n => n.Content).ToList();
+        var unused = unreferenced.ToHashSet();
         foreach (var file in files)
         {
             token.ThrowIfCancellationRequested();
-            if (IsInAttachmentFolder(file.FullName) && !IsReferenced(file.Name, allContent))
+            if (unused.Contains(file))
                 issues.Add(new VaultHealthIssue(VaultHealthIssueKind.UnusedAttachment, file.FullName, file.Name, string.Empty, SafeLength(file)));
             var size = SafeLength(file);
             if (size >= options.LargeFileThresholdBytes)
@@ -195,14 +199,10 @@ public sealed class VaultHealthService(VaultService vaultService)
         return false;
     }
 
-    private static bool IsReferenced(string fileName, IReadOnlyList<string> contents)
-    {
-        var escaped = Uri.EscapeDataString(fileName);
-        var angle = fileName.Replace(" ", "%20", StringComparison.Ordinal);
-        return contents.Any(c => c.Contains(fileName, StringComparison.OrdinalIgnoreCase)
-                                 || c.Contains(escaped, StringComparison.OrdinalIgnoreCase)
-                                 || c.Contains(angle, StringComparison.OrdinalIgnoreCase));
-    }
+    private static bool IsReferenced(string fileName, string content) =>
+        content.Contains(fileName, StringComparison.OrdinalIgnoreCase)
+        || content.Contains(Uri.EscapeDataString(fileName), StringComparison.OrdinalIgnoreCase)
+        || content.Contains(fileName.Replace(" ", "%20", StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
 
     private static long SafeLength(FileInfo file)
     {

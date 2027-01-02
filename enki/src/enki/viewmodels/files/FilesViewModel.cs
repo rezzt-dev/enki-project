@@ -713,27 +713,53 @@ public sealed partial class FilesViewModel : ViewModelBase
     /// <summary>Shared entry point for every way a file can land in the vault — the "IMPORTAR" picker and
     /// dropping files from the OS file explorer onto the grid, a folder row or the tree — all funnel through
     /// the same <see cref="VaultService.ImportFile"/> call, just with a different source.</summary>
-    public void ImportPaths(IEnumerable<string> sourcePaths, string? destinationFolderPath = null)
+    public void ImportPaths(IEnumerable<string> sourcePaths, string? destinationFolderPath = null) =>
+        PendingImport = ImportPathsAsync(sourcePaths.ToList(), destinationFolderPath ?? CurrentFolderPath);
+
+    /// <summary>La última importación, o una tarea ya terminada.</summary>
+    public Task PendingImport { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Hasta cuántos archivos, y cuánto en total, se copian sin salir del hilo de interfaz.</summary>
+    private const int InlineImportCount = 20;
+    private const long InlineImportBytes = 16 * 1024 * 1024;
+
+    private async Task ImportPathsAsync(List<string> sourcePaths, string destination)
     {
-        var destination = destinationFolderPath ?? CurrentFolderPath;
         var importedPaths = new List<string>();
         Exception? failure = null;
 
-        foreach (var path in sourcePaths)
+        void Copy()
         {
-            try
+            foreach (var path in sourcePaths)
             {
-                importedPaths.Add(_vaultService.ImportFile(path, destination).FullPath);
+                try
+                {
+                    importedPaths.Add(_vaultService.ImportFile(path, destination).FullPath);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
+                {
+                    // Importar a una sesión protegida y bloqueada cifra con una clave que no está en memoria, y
+                    // eso lanza SessionLockedException desde dentro de un manejador de Drop: sin este catch la
+                    // excepción salía a la cara del usuario en vez de contarle qué pasa. Se guarda solo la
+                    // primera —un lote entero suele fallar por el mismo motivo, y no tiene sentido apilar un
+                    // aviso por archivo— pero se sigue intentando el resto, que puede que sí entre.
+                    failure ??= ex;
+                }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SessionLockedException)
-            {
-                // Importar a una sesión protegida y bloqueada cifra con una clave que no está en memoria, y
-                // eso lanza SessionLockedException desde dentro de un manejador de Drop: sin este catch la
-                // excepción salía a la cara del usuario en vez de contarle qué pasa. Se guarda solo la
-                // primera —un lote entero suele fallar por el mismo motivo, y no tiene sentido apilar un
-                // aviso por archivo— pero se sigue intentando el resto, que puede que sí entre.
-                failure ??= ex;
-            }
+        }
+
+        try
+        {
+            using var batch = _vaultService.BeginBatch();
+            var small = sourcePaths.Count <= InlineImportCount
+                && sourcePaths.Sum(p => File.Exists(p) ? new FileInfo(p).Length : 0) <= InlineImportBytes;
+            if (small) Copy();
+            else await Task.Run(Copy);
+        }
+        catch (Exception ex)
+        {
+            LogService.Error("La importación de archivos se interrumpió", ex);
+            failure ??= ex;
         }
 
         if (importedPaths.Count > 0)

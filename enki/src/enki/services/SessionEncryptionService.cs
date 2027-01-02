@@ -205,15 +205,35 @@ public sealed class SessionEncryptionService
     /// the DEK currently unlocked for <paramref name="sessionRootPath"/>. Throws
     /// <see cref="SessionLockedException"/> if that session isn't unlocked — callers must not treat that
     /// as "empty content", only as "access blocked".</summary>
-    public byte[] Encrypt(string sessionRootPath, ReadOnlySpan<byte> plaintext) =>
-        EncryptBytes(GetUnlockedDek(sessionRootPath), plaintext);
+    public byte[] Encrypt(string sessionRootPath, ReadOnlySpan<byte> plaintext)
+    {
+        var dek = CopyUnlockedDek(sessionRootPath);
+        try { return EncryptBytes(dek, plaintext); }
+        finally { CryptographicOperations.ZeroMemory(dek); }
+    }
 
     /// <summary>Inverse of <see cref="Encrypt"/>. Throws <see cref="SessionLockedException"/> if locked,
     /// or <see cref="CryptographicException"/> if the payload's AEAD tag doesn't match (corrupted or
     /// tampered file) — the two failures are deliberately distinguishable so a caller can log/report them
     /// differently instead of collapsing both to the same generic error.</summary>
-    public byte[] Decrypt(string sessionRootPath, ReadOnlySpan<byte> ciphertext) =>
-        DecryptBytes(GetUnlockedDek(sessionRootPath), ciphertext);
+    public byte[] Decrypt(string sessionRootPath, ReadOnlySpan<byte> ciphertext)
+    {
+        var dek = CopyUnlockedDek(sessionRootPath);
+        try { return DecryptBytes(dek, ciphertext); }
+        finally { CryptographicOperations.ZeroMemory(dek); }
+    }
+
+    /// <summary>Una copia de la clave, para usarla fuera del cerrojo: <see cref="Lock(string)"/> pone a cero
+    /// la original, y cifrar en segundo plano con ella a medio borrar dejaría un archivo que no se podría
+    /// volver a descifrar. Quien la pide la borra al terminar.</summary>
+    private byte[] CopyUnlockedDek(string sessionRootPath)
+    {
+        lock (_lock)
+        {
+            if (_unlockedDeks.TryGetValue(sessionRootPath, out var dek)) return (byte[])dek.Clone();
+        }
+        throw new SessionLockedException(sessionRootPath);
+    }
 
     private byte[] GetUnlockedDek(string sessionRootPath)
     {

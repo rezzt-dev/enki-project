@@ -69,7 +69,7 @@ public sealed class GlobalSearchEngine(
         {
             if (!Includes(criteria, type, isSourceEnabled)) continue;
             var hits = type == GlobalSearchResultType.Note
-                ? SearchNotes(criteria.Text.Trim(), MaxCountedResults + 1, token)
+                ? SearchNotes(criteria.Text.Trim(), MaxCountedResults + 1, null, token)
                 : SearchType(criteria, type, token);
             total += hits.Take(MaxCountedResults + 1 - total).Count();
             if (total > MaxCountedResults) break;
@@ -79,9 +79,11 @@ public sealed class GlobalSearchEngine(
 
     /// <summary>Aciertos de un solo tipo, sin comprobar si el tipo está incluido. Perezoso: el popup lo
     /// materializa dentro de su propio <c>Task.Run</c>.</summary>
-    public IEnumerable<GlobalSearchHit> SearchType(SavedSearch criteria, GlobalSearchResultType type, CancellationToken token) => type switch
+    /// <param name="notes">Las notas sobre las que buscar, si quien llama ya las tiene recorridas.</param>
+    public IEnumerable<GlobalSearchHit> SearchType(SavedSearch criteria, GlobalSearchResultType type,
+        CancellationToken token, IReadOnlyList<NoteFile>? notes = null) => type switch
     {
-        GlobalSearchResultType.Note => SearchNotes(criteria.Text.Trim(), MaxNoteResults, token),
+        GlobalSearchResultType.Note => SearchNotes(criteria.Text.Trim(), MaxNoteResults, notes, token),
         GlobalSearchResultType.KanbanCard => SearchKanban(criteria, token),
         GlobalSearchResultType.PolarTask => SearchPolar(criteria, token),
         GlobalSearchResultType.Reminder => SearchReminders(criteria, token),
@@ -90,10 +92,14 @@ public sealed class GlobalSearchEngine(
 
     /// <summary>Notas por texto completo (<see cref="NoteSearchService"/>), incluidas las de sesiones
     /// desbloqueadas. Sin texto no hay notas: ningún filtro de nota se puede expresar sin él.</summary>
-    private IEnumerable<GlobalSearchHit> SearchNotes(string query, int maxResults, CancellationToken token)
+    private IEnumerable<GlobalSearchHit> SearchNotes(string query, int maxResults,
+        IReadOnlyList<NoteFile>? notes, CancellationToken token)
     {
         if (query.Length == 0) yield break;
-        foreach (var hit in noteSearchService.Search(query, maxResults, token))
+        var hits = notes is null
+            ? noteSearchService.Search(query, maxResults, token)
+            : noteSearchService.Search(notes, query, maxResults, token);
+        foreach (var hit in hits)
         {
             token.ThrowIfCancellationRequested();
             yield return new GlobalSearchHit(GlobalSearchResultType.Note, hit.Note.FullPath, hit.Note.Title,

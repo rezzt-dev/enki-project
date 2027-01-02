@@ -6504,6 +6504,9 @@ Feliz escritura.</value>
   <data name="ExternalImport_EmptyMessage" xml:space="preserve"><value>La exportación no contiene elementos compatibles.</value></data>
   <data name="ExternalImport_SuccessTitle" xml:space="preserve"><value>Importación completada</value></data>
   <data name="ExternalImport_SuccessMessage" xml:space="preserve"><value>Notas: {0}; tareas: {1}; eventos: {2}; adjuntos: {3}.</value></data>
+  <data name="ExternalImport_Reading" xml:space="preserve"><value>Leyendo la exportación…</value></data>
+  <data name="ExternalImport_Progress" xml:space="preserve"><value>Importando {0} de {1}…</value></data>
+  <data name="ExternalImport_CancelledTitle" xml:space="preserve"><value>Importación cancelada</value></data>
   <data name="ExternalImport_ErrorTitle" xml:space="preserve"><value>Error de importación</value></data>
   <data name="ExternalImport_ErrorMessage" xml:space="preserve"><value>No se pudieron importar los datos. Comprueba el formato y los permisos del archivo.</value></data>
   <data name="ExternalImport_PartialMessage" xml:space="preserve"><value>La importación se interrumpió. Ya se añadieron {0} notas, {1} tareas, {2} eventos y {3} adjuntos.</value></data>

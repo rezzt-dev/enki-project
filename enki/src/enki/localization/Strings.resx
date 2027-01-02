@@ -6505,6 +6505,9 @@ Happy writing.</value>
   <data name="ExternalImport_EmptyMessage" xml:space="preserve"><value>The export contains no supported items.</value></data>
   <data name="ExternalImport_SuccessTitle" xml:space="preserve"><value>Import complete</value></data>
   <data name="ExternalImport_SuccessMessage" xml:space="preserve"><value>Notes: {0}; tasks: {1}; events: {2}; attachments: {3}.</value></data>
+  <data name="ExternalImport_Reading" xml:space="preserve"><value>Reading the export…</value></data>
+  <data name="ExternalImport_Progress" xml:space="preserve"><value>Importing {0} of {1}…</value></data>
+  <data name="ExternalImport_CancelledTitle" xml:space="preserve"><value>Import canceled</value></data>
   <data name="ExternalImport_ErrorTitle" xml:space="preserve"><value>Import failed</value></data>
   <data name="ExternalImport_ErrorMessage" xml:space="preserve"><value>Could not import data. Check the file format and permissions.</value></data>
   <data name="ExternalImport_PartialMessage" xml:space="preserve"><value>Import stopped. Already added: {0} notes, {1} tasks, {2} events and {3} attachments.</value></data>

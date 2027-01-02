@@ -131,22 +131,31 @@ public sealed class ReminderService
         return reminder;
     }
 
-    /// <summary>Crea un evento importado visible en el calendario sin programar una notificación.
-    /// Se guarda una sola vez, ya marcado como atendido y sin sincronizar a Polar,
-    /// para evitar avisos en cualquiera de los dos dispositivos.</summary>
+    /// <summary>Como <see cref="CreateImportedEvents"/> para uno solo.</summary>
     public Reminder CreateImportedEvent(string title, string description, DateTime startUtc, int? durationMinutes)
     {
-        var reminder = new Reminder
+        CreateImportedEvents([new ExternalImportService.CalendarEvent(title, description, startUtc, durationMinutes)]);
+        return Reminders[0];
+    }
+
+    /// <summary>Crea eventos importados visibles en el calendario sin programar notificaciones. Se guardan
+    /// una sola vez, ya marcados como atendidos y sin sincronizar a Polar, para evitar avisos en cualquiera
+    /// de los dos dispositivos. Entran todos o ninguno.</summary>
+    public void CreateImportedEvents(IReadOnlyList<ExternalImportService.CalendarEvent> events)
+    {
+        if (events.Count == 0) return;
+        var created = events.Select(item => new Reminder
         {
-            Id = Guid.NewGuid().ToString(), Title = title, Description = description,
-            NotifyAtUtc = startUtc, DurationMinutes = durationMinutes,
+            Id = Guid.NewGuid().ToString(), Title = item.Title, Description = item.Description,
+            NotifyAtUtc = item.StartUtc, DurationMinutes = item.DurationMinutes,
             Icon = "CalendarBlankOutline", IsTriggered = true, Dirty = false,
             IsImportedCalendarEvent = true
-        };
-        Reminders.Insert(0, reminder);
+        }).ToList();
+        // El último importado queda el primero, como si se hubieran creado de uno en uno.
+        created.Reverse();
+        Reminders.InsertRange(0, created);
         try { Save(); }
-        catch { Reminders.Remove(reminder); throw; }
-        return reminder;
+        catch { Reminders.RemoveRange(0, created.Count); throw; }
     }
 
     /// <summary>Si el recordatorio ya está en su ventana de aviso previo (o ha vencido) y sigue activo.</summary>

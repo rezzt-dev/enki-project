@@ -15,6 +15,7 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
     private readonly VaultService _vaultService;
     private readonly NoteSearchService _noteSearchService;
     private readonly Action<NoteFile> _onOpenNote;
+    private readonly OpenSearchNotes _openNotes;
 
     [ObservableProperty]
     private string _searchText = string.Empty;
@@ -39,6 +40,7 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
         _vaultService = vaultService;
         _noteSearchService = noteSearchService;
         _onOpenNote = onOpenNote;
+        _openNotes = new OpenSearchNotes(vaultService);
     }
 
     partial void OnSearchTextChanged(string value)
@@ -58,6 +60,7 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
 
         // Cerrado no conserva títulos ni extractos: pueden ser de una sesión que se bloquee después.
         CancelSearch();
+        ForgetNotes();
         Results.Clear();
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(ShowPrompt));
