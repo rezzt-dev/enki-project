@@ -464,4 +464,19 @@ public sealed partial class EnhancedDesignUiTests
         Assert.Equal(_vm.AssistantPanelEnabled, actions.GetVisualDescendants().OfType<Button>()
             .Single(button => button.Name == "AssistantTrigger").IsEffectivelyVisible);
     }
+
+    [Theory]
+    [InlineData(InterfaceDesign.Default)]
+    [InlineData(InterfaceDesign.Enhanced)]
+    public void QuickSwitcher_TakesTheFocusWhenItOpens(InterfaceDesign design)
+    {
+        Open(1280, 800, design: design);
+
+        _vm.OpenQuickSwitcher();
+        Spin(300);
+
+        var field = Assert.IsAssignableFrom<TextBox>(Focused);
+        field.Text = "x";
+        Assert.Equal("x", _vm.QuickSwitcher.SearchText);
+    }
 }
