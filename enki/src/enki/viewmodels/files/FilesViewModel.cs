@@ -292,6 +292,7 @@ public sealed partial class FilesViewModel : ViewModelBase
 
     public void Reload()
     {
+        using var span = InteractionTrace.Measure("Archivos.Recargar");
         if (IsSelectedSessionLocked) FolderManager.CloseCommand.Execute(null);
         PasteEntryCommand.NotifyCanExecuteChanged();
         CopyEntryCommand.NotifyCanExecuteChanged();

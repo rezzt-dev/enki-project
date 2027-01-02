@@ -167,6 +167,7 @@ public sealed partial class NotesViewModel
     {
         if (!IsSimplifiedView) return;
 
+        using var span = InteractionTrace.Measure("Notas.RecargarÁrbol");
         var expandedPaths = SimpleTreeRoots.Count > 0
             ? CollectExpandedTreePaths(SimpleTreeRoots).ToHashSet(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>(_settingsService?.Settings.NotesSimpleExpandedFolderPaths ?? [],

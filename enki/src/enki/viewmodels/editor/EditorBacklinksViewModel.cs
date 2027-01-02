@@ -53,6 +53,7 @@ public sealed partial class EditorBacklinksViewModel : ObservableObject
     /// mismo barrido, sin releer el vault.</summary>
     public void Refresh(NoteFile currentNote)
     {
+        using var span = InteractionTrace.Measure("Editor.Enlaces");
         _currentNote = currentNote;
         var allNotesWithContent = _vaultService.GetAllNotesAcrossVaultWithContent();
         var backlinks = EditorBacklinksService.FindBacklinks(allNotesWithContent, currentNote);

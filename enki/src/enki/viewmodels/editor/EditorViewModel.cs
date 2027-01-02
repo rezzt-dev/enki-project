@@ -526,6 +526,7 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     private void RefreshWikiLinkScopeNotes()
     {
+        using var span = InteractionTrace.Measure("Editor.DestinosDeEnlace");
         WikiLinkScopeNotes = _vaultService.GetAllNotesAcrossVault();
     }
 
@@ -609,6 +610,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     public void Save(string currentText)
     {
         if (IsClosed) return;
+        using var span = InteractionTrace.Measure("Editor.Guardar");
         if (currentText == _lastSavedContent)
         {
             IsDirty = false;

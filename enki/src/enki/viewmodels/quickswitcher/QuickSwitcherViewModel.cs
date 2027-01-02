@@ -113,6 +113,7 @@ public sealed partial class QuickSwitcherViewModel : ObservableObject
     /// <see cref="NoteFile.Preview"/> (160 caracteres) sino el cuerpo completo de cada nota.</para></summary>
     private void RefreshResults()
     {
+        using var span = InteractionTrace.Measure("SelectorRápido.Buscar");
         Results.Clear();
         SelectedIndex = 0;
 

@@ -10,6 +10,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### CASTELLANO
 
 #### AÑADIDO
+- añadir una traza de fluidez apagada por defecto (`ENKI_TRACE_UI=1`), que anota cuánto tarda en responder la interfaz y qué la bloquea (`InteractionTrace`)
+- añadir el banco de rendimiento con vaults sintéticos y su línea base (`scripts/performance-benchmark/`, `rendimiento-linea-base.md`, `rendimiento-plan.md`)
 - añadir a las carpetas, resultados, conversaciones y agentes de la interfaz mejorada el foco con Tab y la activación con Intro o Espacio (`RowActivation`)
 - añadir `.docs/resources/program-screenshots/mejorada/` con las capturas de la interfaz mejorada en español de España e inglés británico, en claro y en oscuro
 - añadir la descripción de la interfaz mejorada a `tema-diseno-estilo-enki.md` y `sistema-diseno-web.md`
@@ -549,6 +551,8 @@ decir, cualquier cambio puede romper compatibilidad entre versiones menores hast
 ### ENGLISH
 
 #### ADDED
+- add a responsiveness trace, off by default (`ENKI_TRACE_UI=1`), that logs how long the interface takes to respond and what blocks it (`InteractionTrace`)
+- add the performance benchmark with synthetic vaults and its baseline (`scripts/performance-benchmark/`, `rendimiento-linea-base.md`, `rendimiento-plan.md`)
 - add Tab focus and Enter or Space activation to folders, results, chats and agents in the enhanced interface (`RowActivation`)
 - add `.docs/resources/program-screenshots/mejorada/` with enhanced interface captures in Spanish (Spain) and British English, light and dark
 - add the enhanced interface description to `tema-diseno-estilo-enki.md` and `sistema-diseno-web.md`

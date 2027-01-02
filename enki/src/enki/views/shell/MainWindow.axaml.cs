@@ -116,6 +116,8 @@ public partial class MainWindow : Window
         AddHandler(PointerPressedEvent, (_, _) => _viewModel?.NoteUserInteraction(), RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, (_, _) => _viewModel?.NoteUserInteraction(), RoutingStrategies.Tunnel);
 
+        InteractionTrace.Attach(this);
+
         PropertyChanged += OnWindowPropertyChanged;
         Closing += OnWindowClosing;
     }

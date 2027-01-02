@@ -262,6 +262,7 @@ public sealed partial class MainWindowViewModel
         _dirtyPages.Remove(page);
         if (ViewModelFor(page) is null) return;
 
+        using var span = InteractionTrace.Measure("Sección.Recargar", page);
         switch (page)
         {
             case AppPage.Dashboard: Dashboard!.Reload(); break;
@@ -471,6 +472,7 @@ public sealed partial class MainWindowViewModel
         var slice = Stopwatch.StartNew();
         try
         {
+            using var span = InteractionTrace.Measure("Precarga", step.Page);
             step.Run();
         }
         catch (Exception ex)

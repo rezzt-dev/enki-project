@@ -383,6 +383,7 @@ public sealed partial class NotesViewModel : ViewModelBase
 
     public void Reload()
     {
+        using var span = InteractionTrace.Measure("Notas.Recargar");
         EnsureQueryVault();
         if (IsSelectedSessionLocked) FolderManager.CloseCommand.Execute(null);
         PasteEntryCommand.NotifyCanExecuteChanged();
@@ -725,6 +726,8 @@ public sealed partial class NotesViewModel : ViewModelBase
             if (caretOffset is { } offset) existing.RequestCaretAt(offset);
             return;
         }
+
+        using var span = InteractionTrace.Measure("Notas.AbrirPestaña");
 
         // The closure below captures the `editor` variable itself, not its value at this point (still
         // null) — by the time Back/Delete actually invoke it, the assignment on the next line has already

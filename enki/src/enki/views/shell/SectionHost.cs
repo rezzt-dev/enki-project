@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Threading;
+using enki.Services;
 
 namespace enki.Views;
 
@@ -130,6 +131,7 @@ public sealed class SectionHost : Panel
             if (ReferenceEquals(_activeView, view)) _activeView = null;
         }
 
+        using var span = InteractionTrace.Measure("Sección.Construir", type.Name);
         var built = DesignViews.CreateEnhanced(type) ?? this.FindDataTemplate(page)?.Build(page);
         if (built is null) return null;
         built.DataContext = page;
